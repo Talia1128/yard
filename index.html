@@ -667,9 +667,6 @@ function hydrateImagesInDOM() {
   });
 }
 
-async function refreshFeed(manual = false) {
-  if (!getToken()) {
-    
 const savedCss = localStorage.getItem("snail_yard_custom_css");
 if (savedCss) document.getElementById("remoteCustomStyle").textContent = savedCss;
 
@@ -683,7 +680,9 @@ async function syncCustomCss() {
   } catch {}
 }
 
-renderFeed();
+async function refreshFeed(manual = false) {
+  if (!getToken()) {
+    renderFeed();
     return;
   }
   if (manual) showToast("正在同步小院子……");
