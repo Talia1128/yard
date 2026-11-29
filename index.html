@@ -54,7 +54,7 @@
 
   /* 极简无框顶栏 */
   .top-nav {
-    height: 44px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -80,7 +80,7 @@
   .nav-btn:active { opacity: 0.55; }
 
   .nav-title {
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 400;
     color: #8D8579;
     letter-spacing: 0.04em;
@@ -122,8 +122,8 @@
   }
 
   .avatar {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     object-fit: cover;
     flex-shrink: 0;
@@ -137,14 +137,14 @@
   }
 
   .author-name {
-    font-size: 13.5px;
+    font-size: 15.5px;
     font-weight: 400;
     color: var(--ink-author);
     line-height: 1.2;
   }
 
   .time-text {
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 400;
     color: var(--ink-muted);
     line-height: 1.2;
@@ -162,7 +162,7 @@
     color: var(--ink-muted);
     padding: 3px 4px;
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 14px;
     font-weight: 400;
     cursor: pointer;
     display: inline-flex;
@@ -179,8 +179,8 @@
     border: none;
     background: transparent;
     color: #C7BFB2;
-    font-size: 15px;
-    padding: 2px 3px;
+    font-size: 17px;
+    padding: 2px 4px;
     cursor: pointer;
     line-height: 1;
   }
@@ -194,9 +194,9 @@
 
   .post-body {
     margin: 10px 0 0 0;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 400;
-    line-height: 1.72;
+    line-height: 1.70;
     letter-spacing: 0.01em;
     color: var(--ink-post);
     white-space: pre-wrap;
@@ -232,7 +232,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    font-size: 12.5px;
+    font-size: 14px;
     font-weight: 400;
     color: var(--ink-muted);
   }
@@ -251,7 +251,7 @@
   }
 
   .comment-item {
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 400;
     line-height: 1.62;
     letter-spacing: 0.01em;
@@ -281,7 +281,7 @@
     background: var(--bg-oat);
     padding: 0 13px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 400;
     color: var(--ink-post);
     outline: none;
@@ -325,7 +325,7 @@
   }
 
   .modal-title {
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 400;
     color: var(--ink-author);
     margin-bottom: 11px;
@@ -341,7 +341,7 @@
     background: var(--bg-oat);
     padding: 10px 12px;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 400;
     color: var(--ink-post);
     outline: none;
@@ -454,12 +454,13 @@
   .lightbox.open { display: flex; }
   .lightbox img { max-width: 100%; max-height: 86vh; border-radius: 14px; }
 </style>
+<style id="remoteCustomStyle"></style>
 </head>
 <body>
 <div class="app-shell">
   <header class="top-nav">
     <button class="nav-btn" onclick="openSettings()" aria-label="设置">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
         <line x1="4" y1="7" x2="20" y2="7"></line>
         <line x1="4" y1="12" x2="20" y2="12"></line>
         <line x1="4" y1="17" x2="20" y2="17"></line>
@@ -469,7 +470,7 @@
     <div class="nav-title" onclick="refreshFeed(true)" title="点击刷新小院子">蜗牛壳 • 小院子</div>
 
     <button class="nav-btn" onclick="openComposer()" aria-label="新动态">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
         <line x1="12" y1="5" x2="12" y2="19"></line>
         <line x1="5" y1="12" x2="19" y2="12"></line>
       </svg>
@@ -668,12 +669,27 @@ function hydrateImagesInDOM() {
 
 async function refreshFeed(manual = false) {
   if (!getToken()) {
-    renderFeed();
+    
+const savedCss = localStorage.getItem("snail_yard_custom_css");
+if (savedCss) document.getElementById("remoteCustomStyle").textContent = savedCss;
+
+async function syncCustomCss() {
+  if (!getToken()) return;
+  try {
+    const meta = await ghFetchContent("custom.css");
+    const css = b64ToUtf8(meta.content);
+    localStorage.setItem("snail_yard_custom_css", css);
+    document.getElementById("remoteCustomStyle").textContent = css;
+  } catch {}
+}
+
+renderFeed();
     return;
   }
   if (manual) showToast("正在同步小院子……");
   try {
     ensureXixiAvatar();
+    syncCustomCss();
     const meta = await ghFetchContent("moments.json");
     posts = JSON.parse(b64ToUtf8(meta.content));
     try { localStorage.setItem(CACHE_POSTS_KEY, JSON.stringify(posts)); } catch {}
