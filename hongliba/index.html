@@ -56,12 +56,22 @@
     filter:saturate(.75) brightness(.92); transition:filter .2s; pointer-events:none; }
   .slot.on .icon { filter:none; animation:pop .35s cubic-bezier(.3,1.6,.5,1); }
   @keyframes pop { 0% { transform:translate(-50%,-52%) scale(.8); } 100% { transform:translate(-50%,-52%) scale(1); } }
-  /* 两个小人站在露台上，脚踩的位置量自效果图；站着会轻轻一呼一吸 */
-  .char { position:absolute; transform:translateX(-50%); transform-origin:50% 100%; pointer-events:none; }
-  .char img { display:block; width:100%; transform-origin:50% 100%; animation:breathe 3.2s ease-in-out infinite; }
-  #robot img { animation-delay:-1.6s; }
-  .char::before { content:""; position:absolute; left:12%; right:12%; bottom:-2.5%; height:7%; border-radius:50%;
-    background:radial-gradient(closest-side, rgba(60,30,10,.45), rgba(60,30,10,0)); }
+  /* 两个小人站在露台上，脚踩的位置量自效果图；站着会轻轻一呼一吸。
+     要“融进画里”靠三样：脚下贴地的接触阴影、顺着场景光线拖出去的身体投影、跟着天色变暗变冷 */
+  .char { position:absolute; transform:translateX(-50%); pointer-events:none; --night:0; }
+  .char .body { position:relative; display:block; width:100%; transform-origin:50% 100%; animation:breathe 3.2s ease-in-out infinite;
+    filter:brightness(calc(1 - var(--night) * .32)) saturate(calc(1 - var(--night) * .35)); }
+  #robot .body, #robot .tint { animation-delay:-1.6s; }
+  /* 夜里的冷色：用小人自己的轮廓当模子，只给身上蒙一层深蓝 */
+  .char .tint { position:absolute; inset:0; background:#1b2b5a; mix-blend-mode:multiply; opacity:calc(var(--night) * .55);
+    -webkit-mask:var(--shape) center/100% 100% no-repeat; mask:var(--shape) center/100% 100% no-repeat;
+    transform-origin:50% 100%; animation:breathe 3.2s ease-in-out infinite; }
+  /* 身体投影：同一张图压成黑影、往地上放倒。白天的光从右上来（桌子的影子往左落），影子往左后方拖 */
+  .char .cast { position:absolute; left:0; bottom:0; width:100%; transform-origin:50% 100%;
+    transform:scaleY(.32) skewX(52deg); filter:brightness(0) blur(3px); opacity:calc(.28 - var(--night) * .16); }
+  /* 接触阴影：脚底贴地的那一小团，最深 */
+  .char::before { content:""; position:absolute; left:14%; right:14%; bottom:-2%; height:5.5%; border-radius:50%;
+    background:radial-gradient(closest-side, rgba(40,20,5,.6), rgba(40,20,5,.25) 60%, rgba(40,20,5,0)); }
   @keyframes breathe { 0%,100% { transform:scale(1,1); } 50% { transform:scale(1.015,.985); } }
   .label { position:absolute; top:80%; width:26%; text-align:center; font-family:var(--sign-font),"PingFang SC",sans-serif; font-weight:400; font-size:3.5vw; color:#4a2a12; letter-spacing:.05em;  pointer-events:none; }
 </style>
@@ -73,8 +83,9 @@
     <img class="layer" id="night" src="img/night.webp" alt="">
     <div id="lamp"></div>
     <div id="stakes"></div>
-    <div class="char" id="chick"><img src="img/ui/chick.png" alt=""></div>
-    <div class="char" id="robot"><img src="img/ui/robot.png" alt=""></div>
+    <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
+    <div class="char" id="robot"><img class="cast" src="img/ui/robot.png" alt=""><img class="body" src="img/ui/robot.png" alt=""><div class="tint"></div></div>
+    <div class="char" id="chick"><img class="cast" src="img/ui/chick.png" alt=""><img class="body" src="img/ui/chick.png" alt=""><div class="tint"></div></div>
   </div>
   <div id="fade"></div>
   <div class="hud" id="hud-date"></div>
@@ -144,7 +155,7 @@ function buildToolbar() {
 const CHAR = { chick: { feet: [150, 1398], h: 300 }, robot: { feet: [392, 1390], h: 345 } };
 function placeChars() {
   for (const [id, c] of Object.entries(CHAR)) {
-    const el = document.getElementById(id), img = el.querySelector("img");
+    const el = document.getElementById(id), img = el.querySelector(".body");
     const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : .8;
     const h = c.h, w = h * ratio;
     el.style.left = pct(c.feet[0], W); el.style.top = pct(c.feet[1] - h, H);
@@ -152,11 +163,18 @@ function placeChars() {
   }
 }
 function paintChars(d) {
-  const set = (id, src) => { const img = document.querySelector(`#${id} img`); if (!img.src.endsWith(src)) { img.src = src; img.onload = placeChars; } };
+  const set = (id, src) => {
+    const el = document.getElementById(id), img = el.querySelector(".body");
+    if (img.src.endsWith(src)) return;
+    img.src = src; img.onload = placeChars;
+    el.querySelector(".cast").src = src;
+    el.style.setProperty("--shape", `url(${src})`);
+  };
   set("chick", d["xixi.water"] ? "img/ui/chick-water.png" : "img/ui/chick.png");
   set("robot", d["sonny.cover"] ? "img/ui/robot-cloth.png" : "img/ui/robot.png");
 }
-document.querySelectorAll(".char img").forEach(i => i.addEventListener("load", placeChars));
+document.querySelectorAll(".char .body").forEach(i => i.addEventListener("load", placeChars));
+document.querySelectorAll(".char").forEach(el => el.style.setProperty("--shape", `url(${el.querySelector(".body").getAttribute("src")})`));
 function paintToolbar() {
   const d = loadDay(); let n = 0;
   paintChars(d);
@@ -224,6 +242,7 @@ function render(data, layout) {
   document.getElementById("night").style.opacity = lvl;
   document.body.classList.toggle("night", lvl > .5);
   paintSky(lvl);
+  document.querySelectorAll(".char").forEach(el => el.style.setProperty("--night", lvl));
 
   const asleep = q.get("sleep") === "1";   // 以后从睡眠模式的记录里读
   document.getElementById("lamp").style.opacity = (lvl > .5 && !asleep) ? 1 : 0;
