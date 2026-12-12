@@ -13,10 +13,8 @@
   html { margin:0; padding:0; width:100%; height:100%; background:#1d82cf; overflow:hidden; }
   body { margin:0; padding:0; width:100%; min-height:100%; min-height:100lvh; background:#1d82cf; overflow:hidden; touch-action:none;
     font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif; -webkit-user-select:none; user-select:none; }
-  /* 外层视口：直接贴满包含刘海状态栏与底部小横条在内的整块物理屏幕 */
-  #viewport { position:fixed; top:0; left:0; width:100vw; height:100lvh; overflow:hidden; }
-  /* 舞台：按底图 852×1846 的比例“铺满”整屏（cover），多出来的一点边缘裁掉；
-     垄、木签、小人都用百分比摆在舞台上，以后的木牌和工具栏贴着屏幕边，不跟舞台走 */
+  #viewport { position:fixed; inset:0; overflow:hidden; }
+  /* 舞台：垄、木签、小人都用百分比摆在舞台上，跟着场景一起移动缩放；以后的木牌和工具栏贴着屏幕边，不跟舞台走 */
   #stage { position:absolute; overflow:hidden; }
   .layer { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; -webkit-touch-callout:none; }
   #night { opacity:0; transition:opacity 2s linear; }
@@ -27,8 +25,8 @@
     font-weight:800; color:#4a2a12; letter-spacing:1px; text-shadow:0 1px 0 rgba(255,230,190,.6);
     font-size:calc(var(--w, 440px) * .032); cursor:pointer; }
   .night .stake { color:#2c1a0e; text-shadow:none; }
-  /* iPhone 桌面网页的状态栏那一条画不进去，只能涂成纯色：取图片顶边天空的颜色，再往下柔柔地化开，接缝就看不出来 */
-  #fade { position:absolute; left:0; right:0; top:0; height:9%; pointer-events:none; }
+  /* 状态栏那一条只能是纯色：取图片顶边的天色，再往下轻轻化开一点，接缝看不出来 */
+  #fade { position:absolute; left:0; right:0; top:0; height:3%; pointer-events:none; }
 </style>
 </head>
 <body>
@@ -45,21 +43,24 @@
 const W = 852, H = 1846;
 const pct = (v, total) => (v / total * 100) + "%";
 
-// 铺满整块物理屏幕（含状态栏与底部小横条）：不再把 html/body 写死 fixed inset:0，避免被 iOS 锁进安全区
+// 场景从状态栏下面开始，按屏幕宽度等比放，不拉伸，天空一点不裁；
+// 高度放不下就裁掉最下面的空露台（工具栏以后单独贴在屏幕底边）。状态栏那一条涂成图片顶边的天色。
+function safeTop() {
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden;";
+  document.body.appendChild(probe);
+  const v = probe.getBoundingClientRect().height; probe.remove(); return v;
+}
 function fit() {
-  const vp = document.getElementById("viewport");
   const st = document.getElementById("stage");
-  const sw = Math.max(window.innerWidth, document.documentElement.clientWidth);
-  const rawH = Math.max(window.innerHeight, document.documentElement.clientHeight, vp.getBoundingClientRect().height);
-  const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
-  const screenH = sw <= rawH ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  const sh = isStandalone ? Math.max(rawH, screenH) : rawH;
-  vp.style.width = sw + "px";
-  vp.style.height = sh + "px";
-  const scale = Math.max(sw / W, sh / H);
+  const sw = window.innerWidth, sh = window.innerHeight, top = safeTop();
+  const avail = sh - top;
+  const scale = Math.max(sw / W, avail / H);          // 一般就是按宽度；只有屏幕特别长才放大一点、裁两边
   const w = W * scale, h = H * scale;
-  Object.assign(st.style, { width: w + "px", height: h + "px", left: (sw - w) / 2 + "px", top: (sh - h) / 2 + "px" });
+  Object.assign(st.style, { width: w + "px", height: h + "px", left: (sw - w) / 2 + "px", top: top + "px" });
   st.style.setProperty("--w", w + "px");
+  const f = document.getElementById("fade");
+  f.style.top = top + "px"; f.style.height = (h * .035) + "px";
 }
 fit();
 addEventListener("resize", fit);
