@@ -27,6 +27,28 @@
   .night .stake { color:#2c1a0e; text-shadow:none; }
   /* 状态栏那一条只能是纯色：取图片顶边的天色，再往下轻轻化开一点，接缝看不出来 */
   #fade { position:absolute; left:0; right:0; top:0; height:3%; pointer-events:none; }
+
+  /* 顶上三块牌子：贴着状态栏下沿；底下工具栏：贴着屏幕底边。尺寸都按屏幕宽度算 */
+  .hud { position:absolute; top:calc(var(--top, 0px) + 1.5vw); background:center/100% 100% no-repeat;
+    display:flex; align-items:center; justify-content:center; color:#4a2a12; font-weight:800; pointer-events:none; }
+  #hud-date { left:3vw; width:27vw; aspect-ratio:518/280; background-image:url(img/ui/plaque-date.png);
+    font-size:4.3vw; padding-top:6.2vw; }
+  #hud-weather { left:31.5vw; top:calc(var(--top, 0px) + 7.6vw); width:15vw; aspect-ratio:332/148; background-image:url(img/ui/pill.png);
+    font-size:3.6vw; }
+  #hud-counter { right:3vw; width:27.5vw; aspect-ratio:529/280; background-image:url(img/ui/plaque-counter.png);
+    font-size:4vw; padding-top:6.2vw; padding-left:6vw; }
+  #toolbar { position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 1vw);
+    display:flex; justify-content:center; gap:1.2vw; }
+  .panel { position:relative; width:47.6vw; aspect-ratio:790/567; background:url(img/ui/panel.png) center/100% 100% no-repeat; }
+  .panel .avatar { position:absolute; left:51.1%; top:24%; width:27%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; }
+  .slot { position:absolute; top:42%; width:26%; aspect-ratio:282/275; background:url(img/ui/slot-off.png) center/100% 100% no-repeat; cursor:pointer;
+    transition:transform .12s ease; }
+  .slot:active { transform:scale(.94); }
+  .slot.on { background-image:url(img/ui/slot-on.png); }
+  .slot .check { position:absolute; right:-6%; bottom:-6%; width:38%; aspect-ratio:168/170; background:url(img/ui/leaf-check.png) center/100% no-repeat;
+    opacity:0; transform:scale(.4); transition:all .25s cubic-bezier(.3,1.6,.5,1); }
+  .slot.on .check { opacity:1; transform:scale(1); }
+  .label { position:absolute; top:80%; width:26%; text-align:center; font-weight:800; font-size:3.3vw; color:#4a2a12; pointer-events:none; }
 </style>
 </head>
 <body>
@@ -38,6 +60,13 @@
     <div id="stakes"></div>
   </div>
   <div id="fade"></div>
+  <div class="hud" id="hud-date"></div>
+  <div class="hud" id="hud-weather"></div>
+  <div class="hud" id="hud-counter"></div>
+  <div id="toolbar">
+    <div class="panel" data-who="xixi"><img class="avatar" src="img/ui/avatar-chick.png" alt=""></div>
+    <div class="panel" data-who="sonny"><img class="avatar" src="img/ui/avatar-robot.png" alt=""></div>
+  </div>
 </div>
 <script>
 const W = 852, H = 1846;
@@ -61,10 +90,56 @@ function fit() {
   st.style.setProperty("--w", w + "px");
   const f = document.getElementById("fade");
   f.style.top = top + "px"; f.style.height = (h * .035) + "px";
+  document.getElementById("viewport").style.setProperty("--top", top + "px");
 }
 fit();
 addEventListener("resize", fit);
 addEventListener("orientationchange", () => setTimeout(fit, 300));
+
+// ===== 顶上牌子和底下工具栏 =====
+const BTN = {
+  xixi:  [["water", "浇水"], ["sun", "晒太阳"], ["feed", "施肥"]],
+  sonny: [["loosen", "松土"], ["cover", "盖棚"], ["bug", "捉虫"]],
+};
+const WEEK = "日一二三四五六";
+function todayKey() { return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); }
+// 先存在手机本地，试手感用；接上 GitHub 以后改成存进 Moments 仓库
+function loadDay() { try { return JSON.parse(localStorage.getItem("hongliba-" + todayKey())) || {}; } catch (e) { return {}; } }
+function saveDay(d) { localStorage.setItem("hongliba-" + todayKey(), JSON.stringify(d)); }
+function buildToolbar() {
+  const pos = [19, 50, 81];
+  document.querySelectorAll(".panel").forEach(panel => {
+    const who = panel.dataset.who;
+    BTN[who].forEach(([key, name], i) => {
+      const s = document.createElement("div");
+      s.className = "slot"; s.dataset.key = who + "." + key;
+      s.style.left = (pos[i] - 13) + "%";
+      s.innerHTML = '<div class="check"></div>';
+      s.onclick = () => { const d = loadDay(); d[s.dataset.key] = !d[s.dataset.key]; saveDay(d); paintToolbar(); };
+      panel.appendChild(s);
+      const l = document.createElement("div");
+      l.className = "label"; l.style.left = (pos[i] - 13) + "%"; l.textContent = name;
+      panel.appendChild(l);
+    });
+  });
+}
+function paintToolbar() {
+  const d = loadDay(); let n = 0;
+  document.querySelectorAll(".slot").forEach(s => { const on = !!d[s.dataset.key]; s.classList.toggle("on", on); if (on) n++; });
+  document.getElementById("hud-counter").textContent = `今日 ${n}/6`;
+  const t = new Date(Date.now() + 8 * 3600e3);
+  document.getElementById("hud-date").textContent = `${t.getUTCMonth() + 1}.${t.getUTCDate()} 周${WEEK[t.getUTCDay()]}`;
+}
+// 杭州此刻的天气（open-meteo，免费、不要钥匙）
+const WX = c => c === 0 ? "晴" : c <= 2 ? "多云" : c === 3 ? "阴" : c <= 48 ? "雾" : c <= 67 || (c >= 80 && c <= 82) ? "雨" : c <= 77 || c === 85 || c === 86 ? "雪" : "雷雨";
+function loadWeather() {
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&current=temperature_2m,weather_code&timezone=Asia%2FShanghai")
+    .then(r => r.json()).then(j => {
+      document.getElementById("hud-weather").textContent = `${WX(j.current.weather_code)} ${Math.round(j.current.temperature_2m)}°`;
+    }).catch(() => {});
+}
+buildToolbar(); paintToolbar(); loadWeather();
+setInterval(loadWeather, 30 * 60e3);
 const q = new URLSearchParams(location.search);   // 预览用：?t=21:30 看某个时刻，?sleep=1 看睡着的样子
 
 // 北京时间的“现在”，单位：一天里的第几分钟
@@ -137,7 +212,7 @@ Promise.all([
 ]).then(([data, layout]) => {
   render(data, layout);
   measureAll();
-  setInterval(() => render(data, layout), 60e3);
+  setInterval(() => { render(data, layout); paintToolbar(); }, 60e3);
 });
 </script>
 </body>
