@@ -9,7 +9,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css">
+<link rel="stylesheet" href="fonts/KuaiLe.css">
 <style>
+  /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
+  :root { --sign-font:"ZhuYuan"; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { margin:0; padding:0; width:100%; height:100%; background:#1d82cf; overflow:hidden; }
   body { margin:0; padding:0; width:100%; min-height:100%; min-height:100lvh; background:#1d82cf; overflow:hidden; touch-action:none;
@@ -23,7 +26,7 @@
     background:radial-gradient(circle, rgba(255,205,120,.85) 0%, rgba(255,175,85,.38) 28%, rgba(255,160,60,0) 60%);
     mix-blend-mode:screen; opacity:0; transition:opacity 3s ease; pointer-events:none; }
   .stake { position:absolute; display:flex; align-items:center; justify-content:center;
-    font-family:"ZhuYuan","PingFang SC",sans-serif; font-weight:400; color:#4a2a12; letter-spacing:.05em; 
+    font-family:var(--sign-font),"PingFang SC",sans-serif; font-weight:400; color:#4a2a12; letter-spacing:.05em; 
     font-size:calc(var(--w, 440px) * .032); cursor:pointer; }
   .night .stake { color:#2c1a0e; }
   /* 状态栏那一条只能是纯色：取图片顶边的天色，再往下轻轻化开一点，接缝看不出来 */
@@ -31,7 +34,7 @@
 
   /* 顶上三块牌子：贴着状态栏下沿；底下工具栏：贴着屏幕底边。尺寸都按屏幕宽度算 */
   .hud { position:absolute; top:calc(var(--top, 0px) + 1.5vw); background:center/100% 100% no-repeat;
-    display:flex; align-items:center; justify-content:center; font-family:"ZhuYuan","PingFang SC",sans-serif; color:#4a2a12; font-weight:400; letter-spacing:.05em;  pointer-events:none; }
+    display:flex; align-items:center; justify-content:center; font-family:var(--sign-font),"PingFang SC",sans-serif; color:#4a2a12; font-weight:400; letter-spacing:.05em;  pointer-events:none; }
   #hud-date { left:3vw; width:27vw; aspect-ratio:518/280; background-image:url(img/ui/plaque-date.png);
     font-size:4.3vw; padding-top:6.2vw; }
   #hud-weather { left:31.5vw; top:calc(var(--top, 0px) + 7.6vw); width:15vw; aspect-ratio:332/148; background-image:url(img/ui/pill.png);
@@ -53,7 +56,7 @@
     filter:saturate(.75) brightness(.92); transition:filter .2s; pointer-events:none; }
   .slot.on .icon { filter:none; animation:pop .35s cubic-bezier(.3,1.6,.5,1); }
   @keyframes pop { 0% { transform:translate(-50%,-52%) scale(.8); } 100% { transform:translate(-50%,-52%) scale(1); } }
-  .label { position:absolute; top:80%; width:26%; text-align:center; font-family:"ZhuYuan","PingFang SC",sans-serif; font-weight:400; font-size:3.5vw; color:#4a2a12; letter-spacing:.05em;  pointer-events:none; }
+  .label { position:absolute; top:80%; width:26%; text-align:center; font-family:var(--sign-font),"PingFang SC",sans-serif; font-weight:400; font-size:3.5vw; color:#4a2a12; letter-spacing:.05em;  pointer-events:none; }
 </style>
 </head>
 <body>

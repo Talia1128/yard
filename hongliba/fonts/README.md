@@ -1,2 +1,4 @@
-红篱笆木牌、工具栏和木签用的字：猫啃珠圆体（MaokenZhuyuanTi，基于 RocknRoll，SIL OFL；取自 npm 包 @chinese-fonts/mkzyt）。
-只截了用得到的字（index 里那些标签、星期、天气、菜名）。加新字要重新截：把 @chinese-fonts/mkzyt 的 result.css 里覆盖新字的切片拷来，再用 pyftsubset 只留需要的字。
+红篱笆木牌、工具栏和木签用的字：
+- 现在用：猫啃珠圆体（MaokenZhuyuanTi，基于 RocknRoll，SIL OFL；取自 npm 包 @chinese-fonts/mkzyt），文件在 zhuyuan/。
+- 备用 A：站酷快乐体（ZCOOL KuaiLe，SIL OFL），kuaile.woff2。她说哪天看腻了就换 A：把 index.html 里 --sign-font 改成 "KuaiLe"。
+两种都只截了用得到的字。加新字要重新截：珠圆体从 @chinese-fonts/mkzyt 的切片里用 pyftsubset 截；快乐体用 fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&text=…
