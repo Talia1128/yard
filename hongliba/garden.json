@@ -3,13 +3,13 @@
     {
       "id": 1,
       "crop": "草莓",
-      "stage": 4,
+      "stage": 1,
       "cols": 2
     },
     {
       "id": 2,
       "crop": "南瓜",
-      "stage": 4,
+      "stage": 1,
       "cols": 2
     }
   ],

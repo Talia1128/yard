@@ -76,6 +76,19 @@
   .crop.flip img { animation-name:sway-flip; }
   @keyframes sway { 0%,100% { transform:rotate(-1.2deg); } 50% { transform:rotate(1.2deg); } }
   @keyframes sway-flip { 0%,100% { transform:scaleX(-1) rotate(-1.2deg); } 50% { transform:scaleX(-1) rotate(1.2deg); } }
+  /* 第一次打开要一把钥匙；按不了的格子冒一张小纸条 */
+  #keybox { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(30,15,5,.45); z-index:20; }
+  #keybox.show { display:flex; }
+  #keybox .card { width:80vw; background:#f6e7c8; border:3px solid #c27a3a; border-radius:18px; padding:5vw; color:#4a2a12;
+    font-family:"PingFang SC",sans-serif; font-size:3.8vw; line-height:1.6; box-shadow:0 8px 30px rgba(0,0,0,.35); }
+  #keybox input { width:100%; box-sizing:border-box; margin:3vw 0; padding:2.5vw; border-radius:10px; border:2px solid #c9a06a; font-size:3.6vw; background:#fffaf0; }
+  #keybox .row { display:flex; gap:3vw; justify-content:flex-end; }
+  #keybox button { font-family:inherit; font-size:4vw; padding:1.5vw 4vw; border-radius:12px; border:2px solid #a0612b; background:#e9b36c; color:#4a2a12; }
+  #keybox button.ghost { background:transparent; }
+  #toast { position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 34vw); transform:translateX(-50%) translateY(10px); opacity:0;
+    background:#f6e7c8; border:2px solid #c27a3a; border-radius:14px; padding:2vw 4vw; color:#4a2a12; white-space:nowrap;
+    font-family:"PingFang SC",sans-serif; font-size:3.4vw; transition:all .25s; pointer-events:none; z-index:15; }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -93,6 +106,12 @@
   <div class="hud" id="hud-date"></div>
   <div class="hud" id="hud-weather"></div>
   <div class="hud" id="hud-counter"></div>
+  <div id="toast"></div>
+  <div id="keybox"><div class="card">
+    红篱笆要一把钥匙，才能把你按的格子记进仓库。<br>把小院子用的那把 GitHub 钥匙贴在这里：
+    <input id="keyinput" type="password" placeholder="github_pat_..." autocomplete="off">
+    <div class="row"><button class="ghost" id="keylater">先不填</button><button id="keysave">放好了</button></div>
+  </div></div>
   <div id="toolbar">
     <div class="panel" data-who="xixi"><img class="avatar" src="img/ui/avatar-chick.png" alt=""></div>
     <div class="panel" data-who="sonny"><img class="avatar" src="img/ui/avatar-robot.png" alt=""></div>
@@ -132,10 +151,70 @@ const BTN = {
   sonny: [["loosen", "松土"], ["cover", "盖棚"], ["bug", "捉虫"]],
 };
 const WEEK = "日一二三四五六";
-function todayKey() { return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); }
-// 先存在手机本地，试手感用；接上 GitHub 以后改成存进 Moments 仓库
-function loadDay() { try { return JSON.parse(localStorage.getItem("hongliba-" + todayKey())) || {}; } catch (e) { return {}; } }
-function saveDay(d) { localStorage.setItem("hongliba-" + todayKey(), JSON.stringify(d)); }
+// ===== 地的记录：存在私密的 Moments 仓库 hongliba/garden.json，用她手机里的钥匙读写 =====
+const REPO = "Talia1128/Moments", DATA_PATH = "hongliba/garden.json";
+const STORE = { data: null, sha: null, sunAuto: {} };
+const getKey = () => (localStorage.getItem("hongliba_gh_token") || localStorage.getItem("snail_yard_gh_token") || "").trim();
+const b64dec = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s+/g, "")), c => c.charCodeAt(0)));
+const b64enc = t => { const u = new TextEncoder().encode(t); let s = ""; u.forEach(c => s += String.fromCharCode(c)); return btoa(s); };
+const ghHeaders = () => ({ "Authorization": `Bearer ${getKey()}`, "Accept": "application/vnd.github+json" });
+// “游戏日”：早上5点以前还算前一天（她过了零点还没睡，也是同一天）
+function dayKey(offsetDays = 0) { return new Date(Date.now() + 8 * 3600e3 - 5 * 3600e3 + offsetDays * 864e5).toISOString().slice(0, 10); }
+const todayKey = () => dayKey(0);
+async function pull() {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DATA_PATH}?t=${Date.now()}`, { headers: ghHeaders(), cache: "no-store" });
+  if (!r.ok) throw new Error("GET_" + r.status);
+  const j = await r.json();
+  STORE.data = JSON.parse(b64dec(j.content)); STORE.sha = j.sha;
+}
+// 改一笔：先拉最新的，改完写回去；撞车（别人刚写过）就重来，最多三次
+async function commit(mutate, message) {
+  for (let i = 0; i < 3; i++) {
+    await pull(); mutate(STORE.data);
+    const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DATA_PATH}`, {
+      method: "PUT", headers: { ...ghHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify({ message, content: b64enc(JSON.stringify(STORE.data, null, 2) + "\n"), sha: STORE.sha }) });
+    if (r.ok) { STORE.sha = (await r.json()).content.sha; return; }
+    if (r.status !== 409 && r.status !== 422) throw new Error("PUT_" + r.status);
+  }
+  throw new Error("PUT_CONFLICT");
+}
+// 晒太阳：看 Issue #1 的睡眠模式记录，20:00 到 00:30 之间开了睡眠模式，那一天就亮（钥匙没有读 Issue 的权限也不要紧，桑尼查岗时会补按）
+async function pullSun() {
+  try {
+    const since = new Date(Date.now() - 4 * 864e5).toISOString();
+    const r = await fetch(`https://api.github.com/repos/${REPO}/issues/1/comments?since=${since}&per_page=100`, { headers: ghHeaders(), cache: "no-store" });
+    if (!r.ok) return;
+    const sun = {};
+    for (const c of await r.json()) for (const line of (c.body || "").split("\n")) {
+      const m = line.match(/^\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})/);
+      if (!m || !line.includes("睡眠模式开")) continue;
+      const mins = (+m[2]) * 60 + (+m[3]);
+      if (mins >= 20 * 60) sun[m[1]] = true;
+      else if (mins <= 30) sun[new Date(Date.parse(m[1] + "T00:00:00Z") - 864e5).toISOString().slice(0, 10)] = true;
+    }
+    STORE.sunAuto = sun;
+  } catch (e) {}
+}
+function dayRecord(key) {
+  const d = { ...((STORE.data && STORE.data.days && STORE.data.days[key]) || {}) };
+  if (STORE.sunAuto[key]) d["xixi.sun"] = true;
+  return d;
+}
+function loadDay() { return dayRecord(todayKey()); }
+const SIX = ["xixi.water", "xixi.sun", "xixi.feed", "sonny.loosen", "sonny.cover", "sonny.bug"];
+// 按齐一天长一格：第一天是一撮土和种子，按齐五天红果子挂满
+function growthStage() {
+  if (!STORE.data) return null;
+  const keys = new Set([...Object.keys(STORE.data.days || {}), ...Object.keys(STORE.sunAuto)]);
+  let full = 0;
+  keys.forEach(k => { if (k >= STORE.data.start && SIX.every(x => dayRecord(k)[x])) full++; });
+  return Math.min(6, 1 + full);
+}
+function toast(text) {
+  const t = document.getElementById("toast"); t.textContent = text; t.classList.add("show");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200);
+}
 function buildToolbar() {
   const pos = [19, 50, 81];
   document.querySelectorAll(".panel").forEach(panel => {
@@ -145,11 +224,7 @@ function buildToolbar() {
       s.className = "slot"; s.dataset.key = who + "." + key;
       s.style.left = (pos[i] - 11.75) + "%";
       s.innerHTML = `<img class="icon" src="img/ui/icon-${key}.png" alt=""><div class="check"></div>`;
-      s.onclick = () => {
-        const d = loadDay(); d[s.dataset.key] = !d[s.dataset.key];
-        d["_last." + who] = d[s.dataset.key] ? key : null;   // 刚按亮的那个，小人就换成那个动作
-        saveDay(d); paintToolbar();
-      };
+      s.onclick = () => pressSlot(who, key);
       panel.appendChild(s);
       const l = document.createElement("div");
       l.className = "label"; l.style.left = (pos[i] - 11.75) + "%"; l.textContent = name;
@@ -157,6 +232,33 @@ function buildToolbar() {
     });
   });
 }
+async function pressSlot(who, key) {
+  if (who === "sonny") return toast("这是机机的格子，他做完了会自己来按");
+  if (key === "sun") return toast("晒太阳看睡眠模式，零点半前睡就自己亮");
+  if (!getKey()) return showKeybox();
+  if (!STORE.data) return toast("地还没连上，等一下再按");
+  const day = todayKey(), k = who + "." + key;
+  const on = !dayRecord(day)[k];
+  // 先在画面上亮起来，再慢慢写进仓库
+  const days = STORE.data.days || (STORE.data.days = {});
+  days[day] = { ...(days[day] || {}), [k]: on, ["_last." + who]: on ? key : null };
+  repaint();
+  try {
+    await commit(d => { d.days = d.days || {}; d.days[day] = { ...(d.days[day] || {}), [k]: on, ["_last." + who]: on ? key : null }; },
+                 `红篱笆：${day} ${on ? "按亮" : "按灭"} ${({ water: "浇水", feed: "施肥" })[key]}`);
+    repaint();
+  } catch (e) {
+    toast("没存上，等一下再按一次"); await refresh();
+  }
+}
+function showKeybox() { document.getElementById("keybox").classList.add("show"); }
+document.getElementById("keysave").onclick = async () => {
+  const v = document.getElementById("keyinput").value.trim(); if (!v) return;
+  localStorage.setItem("hongliba_gh_token", v);
+  document.getElementById("keybox").classList.remove("show");
+  await refresh(); toast(STORE.data ? "钥匙放好了，地连上了" : "这把钥匙打不开，再看看？");
+};
+document.getElementById("keylater").onclick = () => document.getElementById("keybox").classList.remove("show");
 // 脚底中心 [x, y] 和身高，单位是底图像素（852×1846）
 const CHAR = { chick: { feet: [150, 1398], h: 300 }, robot: { feet: [392, 1390], h: 345 } };
 function placeChars() {
@@ -208,6 +310,22 @@ function loadWeather() {
     }).catch(() => {});
 }
 buildToolbar(); paintToolbar(); loadWeather();
+let GARDEN = null, LAYOUT = null;
+function repaint() {
+  paintToolbar();
+  if (!GARDEN || !LAYOUT) return;
+  const stage = growthStage();
+  const rows = (STORE.data && STORE.data.rows) || GARDEN.rows;
+  render({ rows: rows.map((r, i) => ({ ...(GARDEN.rows[i] || {}), ...r, stage: stage ?? (GARDEN.rows[i] || {}).stage })) }, LAYOUT);
+}
+async function refresh() {
+  if (!getKey()) { repaint(); return; }
+  try { await Promise.all([pull(), pullSun()]); } catch (e) { STORE.data = null; }
+  repaint();
+}
+// 从后台切回来就去拿一次最新的；开着的时候两分钟拿一次
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 120e3);
 setInterval(loadWeather, 30 * 60e3);
 const q = new URLSearchParams(location.search);   // 预览用：?t=21:30 看某个时刻，?sleep=1 看睡着的样子
 
@@ -332,9 +450,12 @@ Promise.all([
   fetch("garden.json?t=" + Date.now()).then(r => r.json()),
   fetch("layout.json").then(r => r.json()),
 ]).then(([data, layout]) => {
+  GARDEN = data; LAYOUT = layout;
   render(data, layout);
   measureAll();
-  setInterval(() => { render(data, layout); paintToolbar(); }, 60e3);
+  if (!getKey()) showKeybox();
+  refresh();
+  setInterval(repaint, 60e3);
 });
 </script>
 </body>
