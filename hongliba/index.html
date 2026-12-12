@@ -68,6 +68,17 @@
   .night .char::before { background:rgba(4,8,22,.78); left:7%; right:7%; height:9%; }
   @keyframes breathe { 0%,100% { transform:scale(1,1); } 50% { transform:scale(1.015,.985); } }
   .label { position:absolute; top:79%; width:23.5%; text-align:center; font-family:var(--sign-font),"PingFang SC",sans-serif; font-weight:400; font-size:3.5vw; color:#4a2a12; letter-spacing:.05em;  pointer-events:none; }
+  /* 作物层：按远近透视种在垄上，底部中心对准土面 */
+  #crops { position:absolute; inset:0; pointer-events:none; }
+  .crop { position:absolute; transform:translate(-50%,-100%); pointer-events:none; }
+  .crop::before { content:""; position:absolute; left:10%; right:10%; bottom:-2%; height:20%; border-radius:50%; z-index:0;
+    background:rgba(38,16,4,.52); filter:blur(1.8px); }
+  .night .crop::before { background:rgba(4,8,22,.72); }
+  .crop img { position:relative; z-index:1; display:block; width:100%; height:auto; -webkit-touch-callout:none; }
+  .crop img { transform-origin:50% 100%; animation:sway 3.6s ease-in-out infinite; }
+  .crop.flip img { animation-name:sway-flip; }
+  @keyframes sway { 0%,100% { transform:rotate(-1.2deg); } 50% { transform:rotate(1.2deg); } }
+  @keyframes sway-flip { 0%,100% { transform:scaleX(-1) rotate(-1.2deg); } 50% { transform:scaleX(-1) rotate(1.2deg); } }
 </style>
 </head>
 <body>
@@ -76,6 +87,7 @@
     <img class="layer" id="day" src="img/day.webp" alt="">
     <img class="layer" id="night" src="img/night.webp" alt="">
     <div id="lamp"></div>
+    <div id="crops"></div>
     <div id="stakes"></div>
     <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
     <div class="char" id="robot"><img class="body" src="img/ui/robot.png" alt=""></div>
@@ -230,6 +242,58 @@ function measureAll() {
 ["day", "night"].forEach(id => document.getElementById(id).addEventListener("load", measureAll));
 addEventListener("resize", () => setTimeout(measureAll, 50));
 
+const CROP_KEY = { "南瓜": "pumpkin", "草莓": "strawberry", "葡萄": "grape" };
+const STAGE_SCALE = [0, .42, .44, .64, .78, .88, 1];
+let lastCropSig = "";
+
+function renderCrops(data, layout) {
+  const stageOverride = Number(q.get("stage")) || 0;     // 预览用：?stage=6 看所有作物长满的样子
+  const sig = JSON.stringify(data.rows) + "|" + stageOverride;
+  if (sig === lastCropSig) return;
+  lastCropSig = sig;
+
+  const box = document.getElementById("crops");
+  box.innerHTML = "";
+  const items = [];
+
+  layout.rows.forEach((r, i) => {
+    const rd = data.rows[i];
+    if (!rd) return;
+    const key = CROP_KEY[rd.crop];
+    const stage = Math.min(6, Math.max(0, stageOverride || rd.stage || 0));
+    if (!key || stage < 1) return;
+
+    // 一畦种两排：沿着畦的中线从远到近摆，越近越大、两排分得越开
+    const [x0, y0, x1, y1] = r.line;
+    const [yStart, yEnd] = r.plant || [y0 + 20, y1 + 22];
+    const [dxFar, dxNear] = r.dx || [21, 46];
+    const count = 6;
+    const src = `img/crops/${key}-${stage}.png`;
+    for (let k = 0; k < count; k++) {
+      const p = Math.pow(k / (count - 1), 1.12);
+      const cx = x0 + (x1 - x0) * p, cy = yStart + (yEnd - yStart) * p;
+      const persp = .55 + .45 * p;
+      const baseW = (r.size || 106) * (STAGE_SCALE[stage] || 1) * persp;
+      const dx = dxFar + (dxNear - dxFar) * p;
+      items.push(
+        { x: cx - dx, y: cy - 2 * persp, w: baseW * (k % 2 ? 1.03 : .97), flip: k % 2 === 1, src, d: (k * 0.37) % 2 },
+        { x: cx + dx, y: cy + 2 * persp, w: baseW * (k % 2 ? .97 : 1.03), flip: k % 2 === 0, src, d: (k * 0.37 + 1.1) % 2 }
+      );
+    }
+  });
+
+  items.sort((a, b) => a.y - b.y);
+  items.forEach(it => {
+    const el = document.createElement("div");
+    el.className = "crop" + (it.flip ? " flip" : "");
+    el.style.left = pct(it.x, W);
+    el.style.top = pct(it.y, H);
+    el.style.width = pct(it.w, W);
+    el.innerHTML = `<img src="${it.src}" alt="" style="animation-delay:-${it.d.toFixed(2)}s">`;
+    box.appendChild(el);
+  });
+}
+
 function render(data, layout) {
   const lvl = nightLevel(nowMinutes());
   document.getElementById("night").style.opacity = lvl;
@@ -239,6 +303,8 @@ function render(data, layout) {
 
   const asleep = q.get("sleep") === "1";   // 以后从睡眠模式的记录里读
   document.getElementById("lamp").style.opacity = (lvl > .5 && !asleep) ? 1 : 0;
+
+  renderCrops(data, layout);
 
   const box = document.getElementById("stakes");
   box.innerHTML = "";
