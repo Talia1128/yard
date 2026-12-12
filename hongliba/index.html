@@ -64,6 +64,8 @@
   /* 接触阴影：脚底贴地的那一小团，最深 */
   .char::before { content:""; position:absolute; left:10%; right:10%; bottom:-3%; height:8%; border-radius:50%; z-index:0;
     background:rgba(40,18,4,.55); filter:blur(1.5px); }
+  /* 夜里地板是深蓝灰的，棕色影子会看不见：换成更深的夜色，稍微大一点 */
+  .night .char::before { background:rgba(4,8,22,.78); left:7%; right:7%; height:9%; }
   @keyframes breathe { 0%,100% { transform:scale(1,1); } 50% { transform:scale(1.015,.985); } }
   .label { position:absolute; top:80%; width:26%; text-align:center; font-family:var(--sign-font),"PingFang SC",sans-serif; font-weight:400; font-size:3.5vw; color:#4a2a12; letter-spacing:.05em;  pointer-events:none; }
 </style>
