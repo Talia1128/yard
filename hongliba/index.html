@@ -41,7 +41,7 @@
     font-size:3.6vw; }
   #hud-counter { right:3vw; width:27.5vw; aspect-ratio:529/280; background-image:url(img/ui/plaque-counter.png);
     font-size:4vw; padding-top:6.2vw; padding-left:6vw; }
-  #toolbar { position:absolute; left:0; right:0; bottom:max(calc(env(safe-area-inset-bottom) - 22px), 1vw);
+  #toolbar { position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 2vw);
     display:flex; justify-content:center; gap:1.2vw; }
   .panel { position:relative; width:47.6vw; aspect-ratio:1549/912; background:url(img/ui/panel.png) center/100% 100% no-repeat; }
   .panel .avatar { position:absolute; left:50%; top:20.2%; width:18.6%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; }
