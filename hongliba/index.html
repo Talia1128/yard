@@ -32,7 +32,7 @@
   /* 顶上三块牌子：贴着状态栏下沿；底下工具栏：贴着屏幕底边。尺寸都按屏幕宽度算 */
   .hud { position:absolute; top:calc(var(--top, 0px) + 1.5vw); background:center/100% 100% no-repeat;
     display:flex; align-items:center; justify-content:center; font-family:var(--sign-font),"PingFang SC",sans-serif; color:#4a2a12; font-weight:400; letter-spacing:.05em;  pointer-events:none; }
-  #hud-date { pointer-events:auto; cursor:pointer; left:3vw; width:27vw; aspect-ratio:518/280; background-image:url(img/ui/plaque-date.png);
+  #hud-date { left:3vw; width:27vw; aspect-ratio:518/280; background-image:url(img/ui/plaque-date.png);
     font-size:4.3vw; padding-top:6.2vw; }
   #hud-weather { left:31.5vw; top:calc(var(--top, 0px) + 7.6vw); width:15vw; aspect-ratio:332/148; background-image:url(img/ui/pill.png);
     font-size:3.6vw; }
@@ -100,9 +100,6 @@
 </div>
 <script>
 const W = 852, H = 1846;
-// 点一下日期牌就“偷看”别的时辰：白天 → 傍晚 → 夜晚 → 回到现在。只在这次打开里有效，下次打开还是真实时间
-const PEEKS = [null, ["看白天", 11 * 60], ["看傍晚", 17 * 60 + 25], ["看夜晚", 21 * 60]];
-let peek = 0;
 const pct = (v, total) => (v / total * 100) + "%";
 
 // 场景从状态栏下面开始，按屏幕宽度等比放，不拉伸，天空一点不裁；
@@ -200,7 +197,7 @@ function paintToolbar() {
   document.querySelectorAll(".slot").forEach(s => { const on = !!d[s.dataset.key]; s.classList.toggle("on", on); if (on) n++; });
   document.getElementById("hud-counter").textContent = `今日 ${n}/6`;
   const t = new Date(Date.now() + 8 * 3600e3);
-  document.getElementById("hud-date").textContent = PEEKS[peek] ? PEEKS[peek][0] : `${t.getUTCMonth() + 1}.${t.getUTCDate()} 周${WEEK[t.getUTCDay()]}`;
+  document.getElementById("hud-date").textContent = `${t.getUTCMonth() + 1}.${t.getUTCDate()} 周${WEEK[t.getUTCDay()]}`;
 }
 // 杭州此刻的天气（open-meteo，免费、不要钥匙）
 const WX = c => c === 0 ? "晴" : c <= 2 ? "多云" : c === 3 ? "阴" : c <= 48 ? "雾" : c <= 67 || (c >= 80 && c <= 82) ? "雨" : c <= 77 || c === 85 || c === 86 ? "雪" : "雷雨";
@@ -216,7 +213,6 @@ const q = new URLSearchParams(location.search);   // 预览用：?t=21:30 看某
 
 // 北京时间的“现在”，单位：一天里的第几分钟
 function nowMinutes() {
-  if (PEEKS[peek]) return PEEKS[peek][1];
   if (q.get("t")) { const [h, m] = q.get("t").split(":").map(Number); return h * 60 + (m || 0); }
   const d = new Date(Date.now() + 8 * 3600e3);
   return d.getUTCHours() * 60 + d.getUTCMinutes();
@@ -338,7 +334,6 @@ Promise.all([
 ]).then(([data, layout]) => {
   render(data, layout);
   measureAll();
-  document.getElementById("hud-date").onclick = () => { peek = (peek + 1) % PEEKS.length; render(data, layout); paintToolbar(); };
   setInterval(() => { render(data, layout); paintToolbar(); }, 60e3);
 });
 </script>
