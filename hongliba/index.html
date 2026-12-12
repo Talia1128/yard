@@ -22,7 +22,7 @@
     background:radial-gradient(circle, rgba(255,205,120,.85) 0%, rgba(255,175,85,.38) 28%, rgba(255,160,60,0) 60%);
     mix-blend-mode:screen; opacity:0; transition:opacity 3s ease; pointer-events:none; }
   .stake { position:absolute; display:flex; align-items:center; justify-content:center;
-    font-weight:800; color:#4a2a12; letter-spacing:1px; text-shadow:0 1px 0 rgba(255,230,190,.6);
+    font-weight:500; color:#3e230f; letter-spacing:1px; text-shadow:0 1px 0 rgba(255,230,190,.6);
     font-size:calc(var(--w, 440px) * .032); cursor:pointer; }
   .night .stake { color:#2c1a0e; text-shadow:none; }
   /* 状态栏那一条只能是纯色：取图片顶边的天色，再往下轻轻化开一点，接缝看不出来 */
@@ -30,7 +30,7 @@
 
   /* 顶上三块牌子：贴着状态栏下沿；底下工具栏：贴着屏幕底边。尺寸都按屏幕宽度算 */
   .hud { position:absolute; top:calc(var(--top, 0px) + 1.5vw); background:center/100% 100% no-repeat;
-    display:flex; align-items:center; justify-content:center; color:#4a2a12; font-weight:800; pointer-events:none; }
+    display:flex; align-items:center; justify-content:center; color:#3e230f; font-weight:500; pointer-events:none; }
   #hud-date { left:3vw; width:27vw; aspect-ratio:518/280; background-image:url(img/ui/plaque-date.png);
     font-size:4.3vw; padding-top:6.2vw; }
   #hud-weather { left:31.5vw; top:calc(var(--top, 0px) + 7.6vw); width:15vw; aspect-ratio:332/148; background-image:url(img/ui/pill.png);
@@ -48,7 +48,7 @@
   .slot .check { position:absolute; right:-6%; bottom:-6%; width:38%; aspect-ratio:168/170; background:url(img/ui/leaf-check.png) center/100% no-repeat;
     opacity:0; transform:scale(.4); transition:all .25s cubic-bezier(.3,1.6,.5,1); }
   .slot.on .check { opacity:1; transform:scale(1); }
-  .label { position:absolute; top:80%; width:26%; text-align:center; font-weight:800; font-size:3.3vw; color:#4a2a12; pointer-events:none; }
+  .label { position:absolute; top:80%; width:26%; text-align:center; font-weight:500; font-size:3.4vw; color:#3e230f; pointer-events:none; }
 </style>
 </head>
 <body>
