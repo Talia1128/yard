@@ -57,16 +57,13 @@
   .slot.on .icon { filter:none; animation:pop .35s cubic-bezier(.3,1.6,.5,1); }
   @keyframes pop { 0% { transform:translate(-50%,-52%) scale(.8); } 100% { transform:translate(-50%,-52%) scale(1); } }
   /* 两个小人站在露台上，脚踩的位置量自效果图；站着会轻轻一呼一吸。
-     要“融进画里”：脚下贴地的接触阴影、顺着场景光线拖出去的身体投影（跟着天色变暗变冷那一样试过，她不喜欢，撤了） */
+     脚下有一小团贴地的接触阴影（身体投影、夜里变暗变冷都试过，她不要，撤了） */
   .char { position:absolute; transform:translateX(-50%); pointer-events:none; --night:0; }
-  .char .body { position:relative; display:block; width:100%; transform-origin:50% 100%; animation:breathe 3.2s ease-in-out infinite; }
+  .char .body { position:relative; z-index:1; display:block; width:100%; transform-origin:50% 100%; animation:breathe 3.2s ease-in-out infinite; }
   #robot .body { animation-delay:-1.6s; }
-  /* 身体投影：同一张图压成黑影、往地上放倒。白天的光从右上来（桌子的影子往左落），影子往左后方拖 */
-  .char .cast { position:absolute; left:0; bottom:0; width:100%; transform-origin:50% 100%;
-    transform:scaleY(.32) skewX(52deg); filter:brightness(0) blur(3px); opacity:calc(.28 - var(--night) * .16); }
   /* 接触阴影：脚底贴地的那一小团，最深 */
-  .char::before { content:""; position:absolute; left:14%; right:14%; bottom:-2%; height:5.5%; border-radius:50%;
-    background:radial-gradient(closest-side, rgba(40,20,5,.6), rgba(40,20,5,.25) 60%, rgba(40,20,5,0)); }
+  .char::before { content:""; position:absolute; left:10%; right:10%; bottom:-3%; height:8%; border-radius:50%; z-index:0;
+    background:rgba(40,18,4,.55); filter:blur(1.5px); }
   @keyframes breathe { 0%,100% { transform:scale(1,1); } 50% { transform:scale(1.015,.985); } }
   .label { position:absolute; top:80%; width:26%; text-align:center; font-family:var(--sign-font),"PingFang SC",sans-serif; font-weight:400; font-size:3.5vw; color:#4a2a12; letter-spacing:.05em;  pointer-events:none; }
 </style>
@@ -79,8 +76,8 @@
     <div id="lamp"></div>
     <div id="stakes"></div>
     <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
-    <div class="char" id="robot"><img class="cast" src="img/ui/robot.png" alt=""><img class="body" src="img/ui/robot.png" alt=""></div>
-    <div class="char" id="chick"><img class="cast" src="img/ui/chick.png" alt=""><img class="body" src="img/ui/chick.png" alt=""></div>
+    <div class="char" id="robot"><img class="body" src="img/ui/robot.png" alt=""></div>
+    <div class="char" id="chick"><img class="body" src="img/ui/chick.png" alt=""></div>
   </div>
   <div id="fade"></div>
   <div class="hud" id="hud-date"></div>
@@ -162,7 +159,6 @@ function paintChars(d) {
     const el = document.getElementById(id), img = el.querySelector(".body");
     if (img.src.endsWith(src)) return;
     img.src = src; img.onload = placeChars;
-    el.querySelector(".cast").src = src;
     el.style.setProperty("--shape", `url(${src})`);
   };
   set("chick", d["xixi.water"] ? "img/ui/chick-water.png" : "img/ui/chick.png");
