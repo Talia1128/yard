@@ -6,17 +6,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="红篱笆">
-<meta name="theme-color" content="#3d8fe0" id="theme">
 <title>红篱笆</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html, body { margin:0; height:100%; background:#3d8fe0; overflow:hidden;
+  html, body { margin:0; position:fixed; inset:0; width:100%; background:#3d8fe0; overflow:hidden;
     font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif; -webkit-user-select:none; user-select:none; }
   /* 舞台：按底图 852×1846 的比例“铺满”屏幕（cover），多出来的一点边缘裁掉；
      垄、木签、小人都用百分比摆在舞台上，以后的木牌和工具栏贴着屏幕边，不跟舞台走 */
-  #stage { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
-    width:max(100vw, calc(100lvh * 852 / 1846)); aspect-ratio:852/1846; overflow:hidden; }
+  #stage { position:absolute; overflow:hidden; }
   .layer { position:absolute; inset:0; width:100%; height:100%; }
   #night { opacity:0; transition:opacity 2s linear; }
   #lamp { position:absolute; left:80%; top:65%; width:70%; aspect-ratio:1; transform:translate(-50%,-50%);
@@ -24,9 +22,8 @@
     mix-blend-mode:screen; opacity:0; transition:opacity 3s ease; pointer-events:none; }
   .stake { position:absolute; display:flex; align-items:center; justify-content:center;
     font-weight:800; color:#4a2a12; letter-spacing:1px; text-shadow:0 1px 0 rgba(255,230,190,.6);
-    font-size:calc(var(--w) * .032); cursor:pointer; }
+    font-size:calc(var(--w, 440px) * .032); cursor:pointer; }
   .night .stake { color:#2c1a0e; text-shadow:none; }
-  #stage { --w: max(100vw, calc(100lvh * 852 / 1846)); }
 </style>
 </head>
 <body>
@@ -39,6 +36,21 @@
 <script>
 const W = 852, H = 1846;
 const pct = (v, total) => (v / total * 100) + "%";
+
+// 铺满整块屏幕：从桌面图标打开时，iPhone 给网页的高度会少掉状态栏那一截，
+// 所以直接按整块屏幕的尺寸来算，图盖住状态栏和底部小横条
+function fit() {
+  const st = document.getElementById("stage");
+  const sw = window.innerWidth;
+  const sh = Math.max(window.innerHeight, navigator.standalone ? screen.height : 0);
+  document.documentElement.style.height = document.body.style.height = sh + "px";
+  const w = Math.max(sw, sh * W / H), h = w * H / W;
+  Object.assign(st.style, { width: w + "px", height: h + "px", left: (sw - w) / 2 + "px", top: (sh - h) / 2 + "px" });
+  st.style.setProperty("--w", w + "px");
+}
+fit();
+addEventListener("resize", fit);
+addEventListener("orientationchange", () => setTimeout(fit, 300));
 const q = new URLSearchParams(location.search);   // 预览用：?t=21:30 看某个时刻，?sleep=1 看睡着的样子
 
 // 北京时间的“现在”，单位：一天里的第几分钟
@@ -60,7 +72,7 @@ function render(data, layout) {
   document.body.classList.toggle("night", lvl > .5);
   const sky = lvl > .5 ? "#0c1836" : "#3d8fe0";
   document.documentElement.style.background = sky; document.body.style.background = sky;
-  document.getElementById("theme").setAttribute("content", sky);
+
   const asleep = q.get("sleep") === "1";   // 以后从睡眠模式的记录里读
   document.getElementById("lamp").style.opacity = (lvl > .5 && !asleep) ? 1 : 0;
 
