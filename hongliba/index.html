@@ -56,6 +56,13 @@
     filter:saturate(.75) brightness(.92); transition:filter .2s; pointer-events:none; }
   .slot.on .icon { filter:none; animation:pop .35s cubic-bezier(.3,1.6,.5,1); }
   @keyframes pop { 0% { transform:translate(-50%,-52%) scale(.8); } 100% { transform:translate(-50%,-52%) scale(1); } }
+  /* 两个小人站在露台上，脚踩的位置量自效果图；站着会轻轻一呼一吸 */
+  .char { position:absolute; transform:translateX(-50%); transform-origin:50% 100%; pointer-events:none; }
+  .char img { display:block; width:100%; transform-origin:50% 100%; animation:breathe 3.2s ease-in-out infinite; }
+  #robot img { animation-delay:-1.6s; }
+  .char::before { content:""; position:absolute; left:12%; right:12%; bottom:-2.5%; height:7%; border-radius:50%;
+    background:radial-gradient(closest-side, rgba(60,30,10,.45), rgba(60,30,10,0)); }
+  @keyframes breathe { 0%,100% { transform:scale(1,1); } 50% { transform:scale(1.015,.985); } }
   .label { position:absolute; top:80%; width:26%; text-align:center; font-family:var(--sign-font),"PingFang SC",sans-serif; font-weight:400; font-size:3.5vw; color:#4a2a12; letter-spacing:.05em;  pointer-events:none; }
 </style>
 </head>
@@ -66,6 +73,8 @@
     <img class="layer" id="night" src="img/night.webp" alt="">
     <div id="lamp"></div>
     <div id="stakes"></div>
+    <div class="char" id="chick"><img src="img/ui/chick.png" alt=""></div>
+    <div class="char" id="robot"><img src="img/ui/robot.png" alt=""></div>
   </div>
   <div id="fade"></div>
   <div class="hud" id="hud-date"></div>
@@ -131,8 +140,26 @@ function buildToolbar() {
     });
   });
 }
+// 脚底中心 [x, y] 和身高，单位是底图像素（852×1846）
+const CHAR = { chick: { feet: [150, 1428], h: 300 }, robot: { feet: [392, 1420], h: 345 } };
+function placeChars() {
+  for (const [id, c] of Object.entries(CHAR)) {
+    const el = document.getElementById(id), img = el.querySelector("img");
+    const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : .8;
+    const h = c.h, w = h * ratio;
+    el.style.left = pct(c.feet[0], W); el.style.top = pct(c.feet[1] - h, H);
+    el.style.width = pct(w, W);
+  }
+}
+function paintChars(d) {
+  const set = (id, src) => { const img = document.querySelector(`#${id} img`); if (!img.src.endsWith(src)) { img.src = src; img.onload = placeChars; } };
+  set("chick", d["xixi.water"] ? "img/ui/chick-water.png" : "img/ui/chick.png");
+  set("robot", d["sonny.cover"] ? "img/ui/robot-cloth.png" : "img/ui/robot.png");
+}
+document.querySelectorAll(".char img").forEach(i => i.addEventListener("load", placeChars));
 function paintToolbar() {
   const d = loadDay(); let n = 0;
+  paintChars(d);
   document.querySelectorAll(".slot").forEach(s => { const on = !!d[s.dataset.key]; s.classList.toggle("on", on); if (on) n++; });
   document.getElementById("hud-counter").textContent = `今日 ${n}/6`;
   const t = new Date(Date.now() + 8 * 3600e3);
