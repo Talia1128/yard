@@ -2,20 +2,25 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="红篱笆">
 <title>红篱笆</title>
-<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
-  html, body { margin:0; position:fixed; inset:0; width:100%; background:#3d8fe0; overflow:hidden;
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { margin:0; padding:0; width:100%; height:100%; background:#3d8fe0; overflow:hidden; }
+  body { margin:0; padding:0; width:100%; min-height:100%; min-height:100lvh; background:#3d8fe0; overflow:hidden; touch-action:none;
     font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif; -webkit-user-select:none; user-select:none; }
-  /* 舞台：按底图 852×1846 的比例“铺满”屏幕（cover），多出来的一点边缘裁掉；
+  /* 外层视口：直接贴满包含刘海状态栏与底部小横条在内的整块物理屏幕 */
+  #viewport { position:fixed; top:0; left:0; width:100vw; height:100lvh; overflow:hidden; }
+  /* 舞台：按底图 852×1846 的比例“铺满”整屏（cover），多出来的一点边缘裁掉；
      垄、木签、小人都用百分比摆在舞台上，以后的木牌和工具栏贴着屏幕边，不跟舞台走 */
   #stage { position:absolute; overflow:hidden; }
-  .layer { position:absolute; inset:0; width:100%; height:100%; }
+  .layer { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; -webkit-touch-callout:none; }
   #night { opacity:0; transition:opacity 2s linear; }
   #lamp { position:absolute; left:80%; top:65%; width:70%; aspect-ratio:1; transform:translate(-50%,-50%);
     background:radial-gradient(circle, rgba(255,205,120,.85) 0%, rgba(255,175,85,.38) 28%, rgba(255,160,60,0) 60%);
@@ -27,24 +32,31 @@
 </style>
 </head>
 <body>
-<div id="stage">
-  <img class="layer" id="day" src="img/day.webp" alt="">
-  <img class="layer" id="night" src="img/night.webp" alt="">
-  <div id="lamp"></div>
-  <div id="stakes"></div>
+<div id="viewport">
+  <div id="stage">
+    <img class="layer" id="day" src="img/day.webp" alt="">
+    <img class="layer" id="night" src="img/night.webp" alt="">
+    <div id="lamp"></div>
+    <div id="stakes"></div>
+  </div>
 </div>
 <script>
 const W = 852, H = 1846;
 const pct = (v, total) => (v / total * 100) + "%";
 
-// 铺满整块屏幕：从桌面图标打开时，iPhone 给网页的高度会少掉状态栏那一截，
-// 所以直接按整块屏幕的尺寸来算，图盖住状态栏和底部小横条
+// 铺满整块物理屏幕（含状态栏与底部小横条）：不再把 html/body 写死 fixed inset:0，避免被 iOS 锁进安全区
 function fit() {
+  const vp = document.getElementById("viewport");
   const st = document.getElementById("stage");
-  const sw = window.innerWidth;
-  const sh = Math.max(window.innerHeight, navigator.standalone ? screen.height : 0);
-  document.documentElement.style.height = document.body.style.height = sh + "px";
-  const w = Math.max(sw, sh * W / H), h = w * H / W;
+  const sw = Math.max(window.innerWidth, document.documentElement.clientWidth);
+  const rawH = Math.max(window.innerHeight, document.documentElement.clientHeight, vp.getBoundingClientRect().height);
+  const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+  const screenH = sw <= rawH ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const sh = isStandalone ? Math.max(rawH, screenH) : rawH;
+  vp.style.width = sw + "px";
+  vp.style.height = sh + "px";
+  const scale = Math.max(sw / W, sh / H);
+  const w = W * scale, h = H * scale;
   Object.assign(st.style, { width: w + "px", height: h + "px", left: (sw - w) / 2 + "px", top: (sh - h) / 2 + "px" });
   st.style.setProperty("--w", w + "px");
 }
