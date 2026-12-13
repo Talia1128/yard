@@ -371,7 +371,7 @@ function measureAll() {
 ["day", "night"].forEach(id => document.getElementById(id).addEventListener("load", measureAll));
 addEventListener("resize", () => setTimeout(measureAll, 50));
 
-const CROP_KEY = { "南瓜": "pumpkin", "草莓": "strawberry", "葡萄": "grape" };
+const CROP_KEY = { "南瓜": "pumpkin", "草莓": "strawberry", "葡萄": "grape", "土豆": "potato", "胡萝卜": "carrot", "西兰花": "broccoli", "小番茄": "tomato" };
 const STAGE_SCALE = [0, .42, .44, .64, .78, .88, 1];
 let lastCropSig = "";
 
@@ -396,10 +396,10 @@ function renderCrops(data, layout) {
     const [x0, y0, x1, y1] = r.line;
     const [yStart, yEnd] = r.plant || [y0 + 20, y1 + 22];
     const [dxFar, dxNear] = r.dx || [21, 46];
-    const count = 6;
+    const count = r.count || 6;
     const src = `img/crops/${key}-${stage}.png`;
     for (let k = 0; k < count; k++) {
-      const p = Math.pow(k / (count - 1), 1.12);
+      const p = count > 1 ? Math.pow(k / (count - 1), 1.12) : 1;
       const cx = x0 + (x1 - x0) * p, cy = yStart + (yEnd - yStart) * p;
       const persp = .55 + .45 * p;
       const baseW = (r.size || 106) * (STAGE_SCALE[stage] || 1) * persp;
@@ -441,6 +441,7 @@ function render(data, layout) {
     el.className = "stake";
     el.style.left = pct(l, W); el.style.top = pct(t, H);
     el.style.width = pct(rr - l, W); el.style.height = pct(b - t, H);
+    if (r.font) el.style.fontSize = `calc(var(--w, 440px) * ${r.font})`;
     el.textContent = data.rows[i].crop || "？";
     box.appendChild(el);
   });

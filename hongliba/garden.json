@@ -2,13 +2,25 @@
   "rows": [
     {
       "id": 1,
-      "crop": "草莓",
+      "crop": "胡萝卜",
       "stage": 1,
       "cols": 2
     },
     {
       "id": 2,
-      "crop": "南瓜",
+      "crop": "西兰花",
+      "stage": 1,
+      "cols": 2
+    },
+    {
+      "id": 3,
+      "crop": "土豆",
+      "stage": 1,
+      "cols": 2
+    },
+    {
+      "id": 4,
+      "crop": "小番茄",
       "stage": 1,
       "cols": 2
     }
