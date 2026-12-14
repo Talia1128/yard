@@ -342,7 +342,7 @@
     const isOverview = sceneKey === "overview";
     document.getElementById("k-hotspots").style.display = isOverview && !cookState ? "block" : "none";
     const backSign = document.getElementById("btn-to-garden");
-    backSign.textContent = isOverview ? "回田里" : "回厨房";
+    backSign.textContent = isOverview ? "去菜园" : "回厨房";
     backSign.style.display = cookState ? "none" : "flex";
     document.getElementById("kitchen-top-right").style.display = cookState ? "none" : "flex";
     // 工具栏只在厨房院子总图显示，进入近景和做菜时一律隐藏
@@ -2151,10 +2151,9 @@
       else closeKitchen();
     };
     document.getElementById("k-coin-pill").onclick = () => { SFX.pop(); marketTab = "buy"; openModal("market"); };
+    document.getElementById("k-dock-menu").onclick = () => { SFX.pop(); openModal("menu"); };
     document.getElementById("k-dock-basket").onclick = () => { SFX.pop(); openModal("basket"); };
     document.getElementById("k-dock-market").onclick = () => { SFX.pop(); marketTab = "sell"; openModal("market"); };
-    document.getElementById("k-dock-menu").onclick = () => { SFX.pop(); openModal("menu"); };
-    document.getElementById("k-dock-book").onclick = () => { SFX.pop(); openModal("cookbook"); };
     document.getElementById("k-modal-mask").onclick = e => { if (e.target.id === "k-modal-mask") closeModal(); };
     document.getElementById("cook-exit").onclick = () => confirmExitCook(() => stopCook());
 

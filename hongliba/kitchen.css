@@ -196,17 +196,17 @@
   50% { transform: translateX(-50%) translateY(-3px); }
 }
 
-/* 底部厨房精巧四格木质工具栏（紧贴最底、留出左下角山茶花，仅在厨房院子总图显示） */
+/* 底部厨房精巧三格木质工具栏（菜单｜菜篮｜集市，紧贴最底留出山茶花） */
 #k-dock {
   position: absolute;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + .5vw);
+  bottom: calc(env(safe-area-inset-bottom) + .6vw);
   transform: translateX(-50%);
   z-index: 12;
-  width: 82vw;
-  max-width: 390px;
-  aspect-ratio: 1040 / 318;
-  background: url(img/kitchen/ui-dock-bar.png?v=3) center / 100% 100% no-repeat;
+  width: 74vw;
+  max-width: 350px;
+  aspect-ratio: 960 / 331;
+  background: url(img/kitchen/ui-dock-bar.png?v=4) center / 100% 100% no-repeat;
   filter: drop-shadow(0 5px 12px rgba(28, 12, 2, .4));
 }
 #k-dock.hidden { display: none; }
@@ -214,26 +214,25 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 18%;
+  width: 24%;
   transform: translateX(-50%);
   cursor: pointer;
   color: #4a2a12;
   font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 3.2vw;
+  font-size: 3.1vw;
   letter-spacing: .05em;
 }
-#k-dock-basket { left: 17.35%; }
-#k-dock-market { left: 39.22%; }
-#k-dock-menu   { left: 60.86%; }
-#k-dock-book   { left: 82.65%; }
+#k-dock-menu   { left: 18.77%; }
+#k-dock-basket { left: 50.19%; }
+#k-dock-market { left: 81.16%; }
 .k-dock-btn:active img { transform: translate(-50%, -50%) scale(.91); }
 .k-dock-btn img {
   position: absolute;
   left: 50%;
-  top: 41%;
+  top: 46.8%;
   transform: translate(-50%, -50%);
-  width: 66%;
-  height: 38%;
+  width: 52%;
+  height: 36%;
   object-fit: contain;
   display: block;
   transition: transform .12s ease;
@@ -243,15 +242,15 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 81%;
+  top: 81.5%;
   transform: translateY(-50%);
   text-align: center;
   line-height: 1;
 }
 .k-badge {
   position: absolute;
-  top: 14%;
-  right: 10%;
+  top: 17%;
+  right: 15%;
   min-width: 4.4vw;
   height: 4.4vw;
   padding: 0 1vw;
