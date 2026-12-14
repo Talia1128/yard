@@ -196,42 +196,48 @@
   50% { transform: translateX(-50%) translateY(-3px); }
 }
 
-/* 底部厨房浮动功能托盘 */
+/* 底部厨房实木托盘工具栏（仅在厨房院子总图显示） */
 #k-dock {
   position: absolute;
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom) + 3vw);
   transform: translateX(-50%);
   z-index: 12;
+  width: 88vw;
+  max-width: 430px;
+  aspect-ratio: 1040 / 276;
+  background: url(img/kitchen/ui-dock-bar.png) center / 100% 100% no-repeat;
   display: flex;
   align-items: center;
-  gap: 2.4vw;
-  background: rgba(246, 231, 200, .94);
-  border: 3px solid #b57034;
-  border-radius: 22px;
-  padding: 1.8vw 3.2vw;
-  box-shadow: 0 6px 22px rgba(40, 18, 4, .34);
+  justify-content: space-evenly;
+  padding: 2vw 5vw 2.4vw;
+  filter: drop-shadow(0 6px 14px rgba(28, 12, 2, .45));
 }
 #k-dock.hidden { display: none; }
 .k-dock-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .6vw;
+  justify-content: center;
+  gap: .5vw;
   min-width: 15vw;
   cursor: pointer;
-  color: #4a2a12;
+  color: #fdf3dd;
+  text-shadow: 0 1px 3px rgba(32, 14, 3, .8);
   font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 3.1vw;
+  font-size: 3.3vw;
+  letter-spacing: .06em;
   position: relative;
 }
 .k-dock-btn:active { transform: scale(.92); }
 .k-dock-btn img {
-  width: 10.5vw;
-  height: 10.5vw;
+  width: 10.6vw;
+  height: 10.6vw;
+  max-width: 50px;
+  max-height: 50px;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 2px 3px rgba(45, 20, 4, .2));
+  filter: drop-shadow(0 3px 5px rgba(24, 9, 2, .48));
 }
 .k-badge {
   position: absolute;
