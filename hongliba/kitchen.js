@@ -205,9 +205,13 @@
     if (kitchenTopColors[sceneKey]) { applyKitchenSky(kitchenTopColors[sceneKey]); return; }
     try {
       const c = document.createElement("canvas");
+      const nw = img.naturalWidth || 120;
       c.width = 120; c.height = 1;
       const g = c.getContext("2d");
-      g.drawImage(img, 0, 2, img.naturalWidth || 120, 1, 0, 0, 120, 1);
+      // overview 左上是绿树叶，取右半边纯蓝天区域采样更融合
+      const sx = sceneKey === "overview" ? Math.round(nw * 0.55) : 0;
+      const sw = sceneKey === "overview" ? Math.round(nw * 0.40) : nw;
+      g.drawImage(img, sx, 2, sw, 1, 0, 0, 120, 1);
       const d = g.getImageData(0, 0, 120, 1).data;
       let r = 0, gr = 0, b = 0, n = 0;
       for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i+1]; b += d[i+2]; n++; }
@@ -312,7 +316,7 @@
       el.style.top = (s.y / H * 100) + "%";
       el.style.width = (s.w / W * 100) + "%";
       el.style.height = (s.h / H * 100) + "%";
-      el.innerHTML = `<span class="spot-tag">${s.name}</span>`;
+      el.setAttribute("aria-label", s.name);
       el.onclick = () => {
         SFX.pop();
         if (s.id === "market") openModal("market");
