@@ -283,8 +283,9 @@
 
     const isOverview = sceneKey === "overview";
     document.getElementById("k-hotspots").style.display = isOverview && !cookState ? "block" : "none";
-    document.getElementById("k-back-overview").classList.toggle("show", !isOverview && !cookState);
-    document.getElementById("btn-to-garden").style.display = cookState ? "none" : "flex";
+    const backSign = document.getElementById("btn-to-garden");
+    backSign.textContent = isOverview ? "回田里" : "回厨房";
+    backSign.style.display = cookState ? "none" : "flex";
     document.getElementById("kitchen-top-right").style.display = cookState ? "none" : "flex";
     document.getElementById("k-dock").classList.toggle("hidden", !!cookState);
 
@@ -1469,8 +1470,11 @@
     setupGardenInteractions();
 
     document.getElementById("btn-to-kitchen").onclick = () => { SFX.pop(); openKitchen("overview"); };
-    document.getElementById("btn-to-garden").onclick = () => { SFX.pop(); closeKitchen(); };
-    document.getElementById("k-back-overview").onclick = () => { SFX.pop(); setScene("overview"); };
+    document.getElementById("btn-to-garden").onclick = () => {
+      SFX.pop();
+      if (currentScene !== "overview") setScene("overview");
+      else closeKitchen();
+    };
     document.getElementById("k-coin-pill").onclick = () => { SFX.pop(); marketTab = "buy"; openModal("market"); };
     document.getElementById("k-dock-basket").onclick = () => { SFX.pop(); openModal("basket"); };
     document.getElementById("k-dock-market").onclick = () => { SFX.pop(); marketTab = "sell"; openModal("market"); };

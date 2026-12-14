@@ -348,8 +348,9 @@
   border-radius: 14px;
   border: 2px solid #cfa065;
   background: #f5e6c8;
-  font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 4vw;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 400;
+  font-size: 3.8vw;
   color: #6c4320;
   cursor: pointer;
 }
@@ -416,8 +417,9 @@
   max-height: 64px;
 }
 .k-card-name {
-  font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 3.8vw;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 400;
+  font-size: 3.7vw;
 }
 .k-card-sub {
   font-size: 2.9vw;
@@ -438,7 +440,8 @@
   border: 2px solid #a05b20;
   background: linear-gradient(180deg, #f3bc6c, #df983f);
   color: #4a250a;
-  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 400;
   font-size: 3.5vw;
   cursor: pointer;
   display: inline-flex;
@@ -494,8 +497,9 @@
 }
 .recipe-info { flex: 1; min-width: 0; }
 .recipe-name {
-  font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 4.4vw;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 400;
+  font-size: 4.2vw;
   margin-bottom: 1vw;
 }
 .recipe-desc {

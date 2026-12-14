@@ -8,9 +8,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="fonts/ZhuYuan.css">
+<link rel="stylesheet" href="fonts/ZhuYuan.css?v=2">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css">
+<link rel="stylesheet" href="kitchen.css?v=2">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -136,7 +136,6 @@
   <div id="kitchen-fade"></div>
   <div class="nav-sign" id="btn-to-garden">回田里</div>
   <div id="kitchen-top-right">
-    <div class="k-pill" id="k-back-overview">← 回总图</div>
     <div class="k-pill" id="k-coin-pill"><img src="img/kitchen/ui-coin.png" alt=""><span id="k-coin-val">0</span></div>
   </div>
   <div id="k-station-bar"></div>
@@ -525,6 +524,6 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js"></script>
+<script src="kitchen.js?v=2"></script>
 </body>
 </html>
