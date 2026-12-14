@@ -283,7 +283,9 @@ async function pressSlot(who, key) {
   if (!getKey()) return showKeybox();
   if (!STORE.data) return toast("地还没连上，等一下再按");
   const day = todayKey(), k = who + "." + key;
-  const on = !dayRecord(day)[k];
+  // 12.14 汐汐定：按亮了就不还原，防手一碰熄掉；真按错了跟机机说，他用 press.py --off 灭
+  if (dayRecord(day)[k]) return toast("今天已经亮啦～按错了跟机机说");
+  const on = true;
   // 先在画面上亮起来，再慢慢写进仓库
   const days = STORE.data.days || (STORE.data.days = {});
   days[day] = { ...(days[day] || {}), [k]: on, ["_last." + who]: on ? key : null };
