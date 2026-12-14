@@ -10,6 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
+<link rel="stylesheet" href="kitchen.css">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -101,11 +102,14 @@
     <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
     <div class="char" id="robot"><img class="body" src="img/ui/robot.png" alt=""></div>
     <div class="char" id="chick"><img class="body" src="img/ui/chick.png" alt=""></div>
+    <div id="garden-wreath"><img src="img/kitchen/dish-wreath-done.png" alt="花环沙拉"></div>
+    <div id="table-dish"><img src="" alt="露台小桌菜"></div>
   </div>
   <div id="fade"></div>
   <div class="hud" id="hud-date"></div>
   <div class="hud" id="hud-weather"></div>
   <div class="hud" id="hud-counter"></div>
+  <div class="nav-sign" id="btn-to-kitchen">去厨房</div>
   <div id="toast"></div>
   <div id="keybox"><div class="card">
     红篱笆要一把钥匙，才能把你按的格子记进仓库。<br>把小院子用的那把 GitHub 钥匙贴在这里：
@@ -117,6 +121,54 @@
     <div class="panel" data-who="sonny"><img class="avatar" src="img/ui/avatar-robot.png" alt=""></div>
   </div>
 </div>
+
+<!-- ===== 海边厨房视图 ===== -->
+<div id="kitchen-view">
+  <div id="kitchen-stage">
+    <img id="kitchen-bg" src="img/kitchen/bg-overview.webp" alt="">
+    <div id="oven-dim"></div>
+    <div id="oven-rig">
+      <div id="oven-cavity"><img id="oven-turkey" src="img/kitchen/dish-turkey-raw.png" alt=""></div>
+      <img id="oven-door-3d" src="img/kitchen/oven-door.png" alt="">
+    </div>
+    <div id="k-hotspots"></div>
+  </div>
+  <div id="kitchen-fade"></div>
+  <div class="nav-sign" id="btn-to-garden">回田里</div>
+  <div id="kitchen-top-right">
+    <div class="k-pill" id="k-back-overview">← 回总图</div>
+    <div class="k-pill" id="k-coin-pill"><img src="img/kitchen/ui-coin.png" alt=""><span id="k-coin-val">0</span></div>
+  </div>
+  <div id="k-station-bar"></div>
+  <div id="k-dock">
+    <div class="k-dock-btn" id="k-dock-basket"><img src="img/kitchen/ui-basket.png" alt=""><span>篮子</span><span class="k-badge" id="k-basket-badge"></span></div>
+    <div class="k-dock-btn" id="k-dock-market"><img src="img/kitchen/ui-coins.png" alt=""><span>集市</span></div>
+    <div class="k-dock-btn" id="k-dock-menu"><img src="img/kitchen/tool-knife.png" alt=""><span>做菜</span></div>
+    <div class="k-dock-btn" id="k-dock-book"><img src="img/kitchen/ui-book.png" alt=""><span>图鉴</span></div>
+  </div>
+  <!-- 做菜小游戏覆盖层 -->
+  <div id="cook-layer">
+    <div class="k-pill" id="cook-exit">← 退出</div>
+    <div id="cook-stars-hud"></div>
+    <div id="cook-banner">
+      <div id="cook-step-title"></div>
+      <div id="cook-step-hint"></div>
+    </div>
+    <div id="cook-play-area"></div>
+  </div>
+</div>
+
+<!-- 共用弹窗（集市、篮子、菜单、图鉴、结算、桌菜） -->
+<div class="k-modal-mask" id="k-modal-mask">
+  <div class="k-modal">
+    <div class="k-modal-hd">
+      <div class="k-modal-title" id="k-modal-title"></div>
+      <button class="k-close" id="k-modal-close">×</button>
+    </div>
+    <div class="k-modal-bd" id="k-modal-bd"></div>
+  </div>
+</div>
+<div class="demo-pill" id="demo-pill">体验模式（不改动真实仓库）</div>
 <script>
 const W = 852, H = 1846;
 const pct = (v, total) => (v / total * 100) + "%";
@@ -313,6 +365,7 @@ buildToolbar(); paintToolbar(); loadWeather();
 let GARDEN = null, LAYOUT = null;
 function repaint() {
   paintToolbar();
+  if (window.KITCHEN) window.KITCHEN.syncUI();
   if (!GARDEN || !LAYOUT) return;
   const stage = growthStage();
   const rows = (STORE.data && STORE.data.rows) || GARDEN.rows;
@@ -447,6 +500,19 @@ function render(data, layout) {
   });
 }
 
+window.HONGLIBA = {
+  store: STORE,
+  todayKey,
+  commit,
+  toast,
+  refresh,
+  repaint,
+  safeTop,
+  getKey,
+  showKeybox,
+  growthStage,
+};
+
 Promise.all([
   fetch("garden.json?t=" + Date.now()).then(r => r.json()),
   fetch("layout.json").then(r => r.json()),
@@ -454,10 +520,11 @@ Promise.all([
   GARDEN = data; LAYOUT = layout;
   render(data, layout);
   measureAll();
-  if (!getKey()) showKeybox();
+  if (!getKey() && q.get("demo") !== "1") showKeybox();
   refresh();
   setInterval(repaint, 60e3);
 });
 </script>
+<script src="kitchen.js"></script>
 </body>
 </html>

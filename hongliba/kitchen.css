@@ -1,0 +1,967 @@
+/* ===== 红篱笆 · 海边厨房与小游戏样式 ===== */
+
+/* 田页“去厨房”小木牌 & 露台桌菜 & 篱笆花环 */
+.nav-sign {
+  position: absolute;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: center/100% 100% no-repeat;
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  color: #4a2a12;
+  letter-spacing: .06em;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 6px rgba(40, 18, 4, .32));
+  transition: transform .15s ease;
+}
+.nav-sign:active { transform: scale(.93); }
+#btn-to-kitchen {
+  right: 2.2vw;
+  top: calc(var(--top, 0px) + 21vw);
+  width: 24vw;
+  aspect-ratio: 400 / 250;
+  background-image: url(img/kitchen/ui-sign-right.png);
+  font-size: 3.7vw;
+  padding-right: 3.2vw;
+  padding-bottom: .5vw;
+}
+#btn-to-garden {
+  left: 2.2vw;
+  top: calc(var(--top, 0px) + 2.6vw);
+  width: 23.5vw;
+  aspect-ratio: 400 / 246;
+  background-image: url(img/kitchen/ui-sign-left.png);
+  font-size: 3.6vw;
+  padding-left: 3.2vw;
+  padding-bottom: .5vw;
+}
+
+/* 挂在红篱笆上的花环沙拉 */
+#garden-wreath {
+  position: absolute;
+  left: 49.5%;
+  top: 25.5%;
+  width: 17.5%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  cursor: pointer;
+  display: none;
+  filter: drop-shadow(0 4px 8px rgba(30, 15, 5, .38));
+  transform-origin: 50% 8%;
+  animation: wreath-sway 4.2s ease-in-out infinite;
+}
+#garden-wreath.show { display: block; }
+#garden-wreath img { width: 100%; height: auto; display: block; }
+@keyframes wreath-sway {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-2deg); }
+  50% { transform: translate(-50%, -50%) rotate(2deg); }
+}
+
+/* 放在露台小桌上的成品菜 */
+#table-dish {
+  position: absolute;
+  left: 66%;
+  top: 69.5%;
+  width: 16%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  cursor: pointer;
+  display: none;
+  filter: drop-shadow(0 4px 6px rgba(35, 16, 4, .4));
+  animation: dish-bob 3s ease-in-out infinite;
+}
+#table-dish.show { display: block; }
+#table-dish img { width: 100%; height: auto; display: block; }
+@keyframes dish-bob {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+  50% { transform: translate(-50%, -50%) translateY(-2px); }
+}
+
+/* ===== 页面滑屏切换容器 ===== */
+#kitchen-view {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  background: #1b81d0;
+  transform: translateX(100%);
+  transition: transform .36s cubic-bezier(.25, .9, .3, 1);
+  overflow: hidden;
+  pointer-events: none;
+}
+#kitchen-view.open {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+#kitchen-stage {
+  position: absolute;
+  overflow: hidden;
+  background: #1b81d0;
+}
+#kitchen-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  transition: filter .3s ease, transform .35s ease;
+}
+#kitchen-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3.5%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 顶部厨房小栏：金币＋返回总图 */
+#kitchen-top-right {
+  position: absolute;
+  right: 2.6vw;
+  top: calc(var(--top, 0px) + 3vw);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+}
+.k-pill {
+  display: flex;
+  align-items: center;
+  gap: 1.4vw;
+  background: rgba(248, 234, 206, .94);
+  border: 2.5px solid #b57034;
+  border-radius: 999px;
+  padding: 1vw 3vw 1vw 1.6vw;
+  color: #4a2a12;
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 4vw;
+  box-shadow: 0 3px 10px rgba(45, 20, 4, .26);
+  cursor: pointer;
+}
+.k-pill:active { transform: scale(.95); }
+.k-pill img { width: 6.4vw; height: 6.4vw; object-fit: contain; display: block; }
+#k-back-overview {
+  display: none;
+  padding: 1.3vw 3.2vw;
+  font-size: 3.6vw;
+}
+#k-back-overview.show { display: flex; }
+
+/* 总图热区与轻盈标签 */
+#k-hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+.k-spot {
+  position: absolute;
+  cursor: pointer;
+  border-radius: 14px;
+  transition: background .18s;
+}
+.k-spot:active { background: rgba(255, 240, 195, .24); }
+.k-spot .spot-tag {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  transform: translateX(-50%);
+  background: rgba(252, 242, 220, .92);
+  border: 1.5px solid #c27b3a;
+  color: #4a2a12;
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: calc(var(--kw, 400px) * .031);
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(40, 18, 4, .22);
+  pointer-events: none;
+  opacity: .92;
+}
+.k-spot.spot-market .spot-tag {
+  background: #fff3cf;
+  border-color: #d68524;
+  animation: tag-float 2.6s ease-in-out infinite;
+}
+.k-spot.spot-menu .spot-tag {
+  background: #ffe9d6;
+  border-color: #c86428;
+}
+@keyframes tag-float {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-3px); }
+}
+
+/* 底部厨房浮动功能托盘 */
+#k-dock {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 3vw);
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 2.4vw;
+  background: rgba(246, 231, 200, .94);
+  border: 3px solid #b57034;
+  border-radius: 22px;
+  padding: 1.8vw 3.2vw;
+  box-shadow: 0 6px 22px rgba(40, 18, 4, .34);
+}
+#k-dock.hidden { display: none; }
+.k-dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .6vw;
+  min-width: 15vw;
+  cursor: pointer;
+  color: #4a2a12;
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 3.1vw;
+  position: relative;
+}
+.k-dock-btn:active { transform: scale(.92); }
+.k-dock-btn img {
+  width: 10.5vw;
+  height: 10.5vw;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(45, 20, 4, .2));
+}
+.k-badge {
+  position: absolute;
+  top: -1vw;
+  right: 1vw;
+  min-width: 4.5vw;
+  height: 4.5vw;
+  padding: 0 1vw;
+  border-radius: 999px;
+  background: #d95232;
+  color: #fff;
+  font-family: -apple-system, sans-serif;
+  font-size: 2.7vw;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.k-badge.show { display: flex; }
+
+/* 近景工位浏览提示条 */
+#k-station-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 24vw);
+  transform: translateX(-50%);
+  z-index: 11;
+  background: rgba(248, 236, 210, .94);
+  border: 2px solid #b87336;
+  border-radius: 16px;
+  padding: 2vw 4vw;
+  color: #4a2a12;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 3.4vw;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(40, 18, 4, .26);
+  display: none;
+}
+#k-station-bar.show { display: block; }
+
+/* ===== 通用暖木奶油弹窗（集市、篮子、菜单、图鉴、结算） ===== */
+.k-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(28, 14, 5, .52);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 4vw;
+}
+.k-modal-mask.show { display: flex; }
+.k-modal {
+  width: 92vw;
+  max-width: 460px;
+  max-height: 82vh;
+  background: #fbf2de;
+  border: 3.5px solid #b36b2f;
+  border-radius: 22px;
+  box-shadow: 0 14px 40px rgba(25, 10, 2, .45);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #4a2a12;
+}
+.k-modal-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3.4vw 4.2vw 2.6vw;
+  background: linear-gradient(180deg, #f3dfb8, #ebd0a0);
+  border-bottom: 2px solid #d4a66a;
+}
+.k-modal-title {
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 5vw;
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+}
+.k-modal-title img { width: 7vw; height: 7vw; object-fit: contain; }
+.k-close {
+  width: 8vw;
+  height: 8vw;
+  border-radius: 50%;
+  border: 2px solid #a8642b;
+  background: #fdf4e3;
+  color: #5c3416;
+  font-size: 4.8vw;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.k-modal-bd {
+  padding: 3.6vw 4vw 4.4vw;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* 集市页签 */
+.k-tabs {
+  display: flex;
+  gap: 2vw;
+  margin-bottom: 3.2vw;
+}
+.k-tab {
+  flex: 1;
+  text-align: center;
+  padding: 2.2vw 0;
+  border-radius: 14px;
+  border: 2px solid #cfa065;
+  background: #f5e6c8;
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 4vw;
+  color: #6c4320;
+  cursor: pointer;
+}
+.k-tab.active {
+  background: #df9a49;
+  border-color: #9e5a1d;
+  color: #fffaf0;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .14);
+}
+.k-wallet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff8e8;
+  border: 2px dashed #d4a66a;
+  border-radius: 14px;
+  padding: 2vw 3.2vw;
+  margin-bottom: 3vw;
+  font-size: 3.5vw;
+}
+.k-wallet-coins {
+  display: flex;
+  align-items: center;
+  gap: 1.4vw;
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 4.6vw;
+  color: #b56510;
+}
+.k-wallet-coins img { width: 6.4vw; height: 6.4vw; }
+
+/* 网格卡片（集市、篮子） */
+.k-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.6vw;
+}
+.k-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.2vw;
+}
+.k-card {
+  background: #fffaf0;
+  border: 2px solid #dec092;
+  border-radius: 16px;
+  padding: 2.6vw 2.2vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.2vw;
+}
+.k-card img {
+  width: 18vw;
+  height: 18vw;
+  max-width: 82px;
+  max-height: 82px;
+  object-fit: contain;
+}
+.k-grid-3 .k-card img {
+  width: 14vw;
+  height: 14vw;
+  max-width: 64px;
+  max-height: 64px;
+}
+.k-card-name {
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 3.8vw;
+}
+.k-card-sub {
+  font-size: 2.9vw;
+  color: #8a643d;
+  line-height: 1.35;
+}
+.k-card-warn {
+  font-size: 2.6vw;
+  color: #c25724;
+  background: #fff0e2;
+  padding: .5vw 1.6vw;
+  border-radius: 8px;
+}
+.k-btn {
+  width: 100%;
+  padding: 1.8vw 2.4vw;
+  border-radius: 12px;
+  border: 2px solid #a05b20;
+  background: linear-gradient(180deg, #f3bc6c, #df983f);
+  color: #4a250a;
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 3.5vw;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1vw;
+}
+.k-btn:active { transform: scale(.96); }
+.k-btn:disabled {
+  opacity: .45;
+  filter: grayscale(.6);
+  cursor: not-allowed;
+}
+.k-btn.secondary {
+  background: linear-gradient(180deg, #f6e7c8, #e8d2a7);
+  border-color: #b5884f;
+  color: #5b3818;
+}
+.k-btn.danger {
+  background: linear-gradient(180deg, #f3997d, #d86446);
+  border-color: #9e3820;
+  color: #fffaf5;
+}
+.k-btn img.mini-coin { width: 4.2vw; height: 4.2vw; max-width: 20px; max-height: 20px; }
+
+/* 菜谱卡片 */
+.recipe-card {
+  background: #fffaf0;
+  border: 2.5px solid #d7b27a;
+  border-radius: 18px;
+  padding: 3.2vw;
+  margin-bottom: 3.2vw;
+}
+.recipe-card.gold {
+  border-color: #e2a41f;
+  box-shadow: 0 0 0 2px rgba(242, 195, 72, .35), 0 4px 16px rgba(205, 145, 20, .2);
+}
+.recipe-top {
+  display: flex;
+  gap: 3vw;
+  align-items: center;
+}
+.recipe-thumb {
+  width: 24vw;
+  height: 24vw;
+  max-width: 104px;
+  max-height: 104px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: #f8ecd5;
+  border-radius: 14px;
+  padding: 1.4vw;
+}
+.recipe-info { flex: 1; min-width: 0; }
+.recipe-name {
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 4.4vw;
+  margin-bottom: 1vw;
+}
+.recipe-desc {
+  font-size: 3vw;
+  color: #7c5632;
+  line-height: 1.45;
+  margin-bottom: 1.6vw;
+}
+.recipe-ings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4vw;
+  margin-bottom: 2.4vw;
+}
+.ing-chip {
+  font-size: 2.9vw;
+  padding: .8vw 2vw;
+  border-radius: 999px;
+  background: #f3e4c5;
+  border: 1.5px solid #cfa367;
+  color: #4d2c12;
+}
+.ing-chip.miss {
+  background: #fdeae5;
+  border-color: #df8e78;
+  color: #b03d22;
+}
+.recipe-actions {
+  display: flex;
+  gap: 2.2vw;
+}
+.stars-row {
+  display: inline-flex;
+  gap: 1vw;
+  align-items: center;
+}
+.stars-row img { width: 5vw; height: 5vw; max-width: 24px; max-height: 24px; }
+
+/* 图鉴煤球记录 */
+.coal-box {
+  margin-top: 2vw;
+  padding: 2vw 2.6vw;
+  background: #f5ece0;
+  border: 1.5px dashed #b59b80;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 2.4vw;
+  font-size: 2.9vw;
+  color: #6b4e38;
+}
+.coal-box img { width: 13vw; height: 13vw; max-width: 56px; max-height: 56px; object-fit: contain; }
+
+/* ===== 做菜小游戏交互覆盖层 ===== */
+#cook-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: none;
+  pointer-events: auto;
+  touch-action: none;
+}
+#cook-layer.show { display: block; }
+
+#cook-banner {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top, 0px) + 14.5vw);
+  transform: translateX(-50%);
+  width: 88vw;
+  max-width: 420px;
+  background: rgba(252, 242, 218, .95);
+  border: 2.5px solid #b56d2f;
+  border-radius: 18px;
+  padding: 2.2vw 3.6vw;
+  color: #4a2a12;
+  text-align: center;
+  box-shadow: 0 5px 18px rgba(35, 15, 4, .28);
+  z-index: 16;
+}
+#cook-step-title {
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 4.3vw;
+  margin-bottom: .6vw;
+}
+#cook-step-hint {
+  font-size: 3.1vw;
+  color: #774e2a;
+}
+#cook-exit {
+  position: absolute;
+  left: 2.6vw;
+  top: calc(var(--top, 0px) + 3vw);
+  z-index: 17;
+  padding: 1.3vw 3.2vw;
+  font-size: 3.5vw;
+}
+#cook-stars-hud {
+  position: absolute;
+  right: 2.6vw;
+  top: calc(var(--top, 0px) + 3vw);
+  z-index: 17;
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  background: rgba(252, 242, 218, .94);
+  border: 2px solid #b56d2f;
+  border-radius: 999px;
+  padding: 1.2vw 2.6vw;
+}
+#cook-stars-hud img { width: 5.2vw; height: 5.2vw; }
+
+/* 中央操作区 & 底部食材托盘 */
+#cook-play-area {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+}
+#cook-tray {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 3.5vw);
+  transform: translateX(-50%);
+  width: 92vw;
+  max-width: 440px;
+  background: rgba(246, 231, 200, .95);
+  border: 3px solid #b36b2f;
+  border-radius: 20px;
+  padding: 2.4vw 3vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 2vw;
+  box-shadow: 0 6px 24px rgba(30, 14, 4, .34);
+  z-index: 16;
+}
+.drag-item {
+  width: 15.5vw;
+  height: 15.5vw;
+  max-width: 72px;
+  max-height: 72px;
+  background: #fffaf0;
+  border: 2px solid #d4a66a;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  position: relative;
+  touch-action: none;
+  transition: transform .15s, opacity .2s;
+}
+.drag-item img { width: 82%; height: 82%; object-fit: contain; pointer-events: none; }
+.drag-item.used { opacity: .22; pointer-events: none; transform: scale(.85); }
+
+.floating-drag {
+  position: fixed;
+  z-index: 40;
+  width: 18vw;
+  height: 18vw;
+  max-width: 82px;
+  max-height: 82px;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.12);
+  filter: drop-shadow(0 6px 12px rgba(30, 12, 2, .38));
+}
+
+/* 烤火鸡第一步＆第二步：台面中央大烤盘 */
+.turkey-board-wrap {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 78vw;
+  max-width: 360px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.turkey-board-wrap img.turkey-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(35, 16, 4, .36));
+  pointer-events: none;
+}
+.turkey-belly-ring {
+  position: absolute;
+  left: 56%;
+  top: 54%;
+  width: 34%;
+  height: 44%;
+  transform: translate(-50%, -50%);
+  border: 3px dashed rgba(255, 224, 118, .92);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 232, 148, .26), transparent 72%);
+  pointer-events: none;
+  animation: pulse-ring 1.6s ease-in-out infinite;
+}
+@keyframes pulse-ring {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .9; }
+  50% { transform: translate(-50%, -50%) scale(1.08); opacity: .55; }
+}
+.sauce-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.meter-box {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 25vw);
+  transform: translateX(-50%);
+  width: 82vw;
+  max-width: 380px;
+  background: rgba(252, 242, 218, .95);
+  border: 2.5px solid #b56d2f;
+  border-radius: 16px;
+  padding: 2vw 3.2vw;
+  z-index: 16;
+}
+.meter-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 3.6vw;
+  color: #4a2a12;
+  margin-bottom: 1.2vw;
+}
+.meter-track {
+  height: 3.2vw;
+  max-height: 16px;
+  border-radius: 999px;
+  background: #e5cfa6;
+  overflow: hidden;
+  border: 1.5px solid #b57a3c;
+  position: relative;
+}
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f3ba4a, #df7724);
+  transition: width .08s linear;
+}
+
+/* ===== 炉灶＋烤箱 3D 翻门动画（按 852×1720 精确坐标绑定在 stage 内） ===== */
+#oven-dim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58%;
+  background: linear-gradient(180deg, rgba(16, 8, 3, .45), rgba(16, 8, 3, .12) 80%, transparent);
+  pointer-events: none;
+  z-index: 6;
+  display: none;
+}
+#oven-dim.show { display: block; }
+
+#oven-rig {
+  position: absolute;
+  left: 25.23%;
+  top: 63.84%;
+  width: 60.45%;
+  height: 28.95%;
+  z-index: 8;
+  display: none;
+  perspective: 680px;
+  pointer-events: none;
+}
+#oven-rig.show { display: block; }
+#oven-cavity {
+  position: absolute;
+  left: 11%;
+  top: 16%;
+  width: 78%;
+  height: 74%;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 198, 92, .72), rgba(75, 36, 12, .92) 78%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#oven-turkey {
+  width: 82%;
+  height: auto;
+  display: block;
+  transition: transform .45s cubic-bezier(.3, 1.3, .4, 1);
+}
+#oven-turkey.flipped { transform: scaleX(-1); }
+#oven-turkey.out { transform: translateY(34%) scale(1.16); }
+
+#oven-door-3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 98%;
+  transition: transform .55s cubic-bezier(.35, .95, .3, 1);
+  backface-visibility: hidden;
+}
+#oven-door-3d.open {
+  transform: rotateX(-78deg);
+}
+
+/* 烤箱温度色带条 */
+.oven-bar-track {
+  height: 4.4vw;
+  max-height: 20px;
+  border-radius: 999px;
+  border: 2px solid #8c5220;
+  background: linear-gradient(90deg,
+    #fff4dc 0%,
+    #fde09b 30%,
+    #f2b841 45%,
+    #d9841c 55%,
+    #c96c12 65%,
+    #8f4110 76%,
+    #3d2115 90%,
+    #1b1412 100%);
+  position: relative;
+  overflow: visible;
+}
+.oven-gold-zone {
+  position: absolute;
+  left: 55%;
+  width: 10%;
+  top: -3px;
+  bottom: -3px;
+  border: 2.5px solid #fffbe0;
+  border-radius: 6px;
+  box-shadow: 0 0 8px rgba(255, 232, 122, .95);
+  pointer-events: none;
+}
+.oven-needle {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 5px;
+  border-radius: 3px;
+  background: #fff;
+  border: 1.5px solid #4a2208;
+  transform: translateX(-50%);
+  left: 0%;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .4);
+}
+
+/* 蒸汽与星星飞出粒子 */
+.steam-puff {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .85), rgba(255, 250, 235, 0));
+  pointer-events: none;
+  z-index: 42;
+  animation: steam-up 1.3s ease-out forwards;
+}
+@keyframes steam-up {
+  0% { transform: translate(-50%, -50%) scale(.5); opacity: .9; }
+  100% { transform: translate(-50%, -190%) scale(2.8); opacity: 0; }
+}
+.fly-star {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  z-index: 45;
+  pointer-events: none;
+  transition: all 1.15s cubic-bezier(.22, .85, .36, 1);
+  filter: drop-shadow(0 0 12px rgba(255, 215, 70, .95));
+}
+
+/* ===== 花环沙拉交互区 ===== */
+.wreath-plate-zone {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 78vw;
+  height: 78vw;
+  max-width: 350px;
+  max-height: 350px;
+  transform: translate(-50%, -50%);
+}
+.wreath-plate-zone img.base-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(30, 14, 4, .34));
+}
+.wreath-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.wreath-piece {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(20, 10, 2, .3));
+  animation: piece-pop .28s cubic-bezier(.3, 1.5, .5, 1);
+}
+@keyframes piece-pop {
+  0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+.broc-source {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 48vw;
+  max-width: 220px;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  filter: drop-shadow(0 8px 16px rgba(30, 15, 5, .34));
+  transition: transform .1s ease;
+}
+.broc-source:active { transform: translate(-50%, -50%) scale(.91); }
+.broc-counter {
+  position: absolute;
+  left: 50%;
+  top: 76%;
+  transform: translateX(-50%);
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 5vw;
+  color: #fffaf0;
+  text-shadow: 0 2px 6px rgba(40, 16, 4, .85);
+}
+
+/* 结算弹窗展示大图 */
+.result-hero {
+  width: 48vw;
+  height: 48vw;
+  max-width: 220px;
+  max-height: 220px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 2vw;
+  filter: drop-shadow(0 6px 14px rgba(45, 20, 4, .28));
+}
+.result-center { text-align: center; }
+.result-note {
+  font-size: 3.4vw;
+  color: #6b4420;
+  line-height: 1.6;
+  margin: 2vw 0 3.6vw;
+}
+.demo-pill {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--top, 0px) + 1.5vw);
+  transform: translateX(-50%);
+  z-index: 50;
+  background: rgba(217, 82, 50, .92);
+  color: #fff;
+  font-size: 2.8vw;
+  padding: .6vw 2.6vw;
+  border-radius: 999px;
+  pointer-events: none;
+  display: none;
+}
+.demo-pill.show { display: block; }
