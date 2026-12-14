@@ -55,8 +55,9 @@
     {
       id: "turkey",
       code: "001",
+      shortCode: "01",
       name: "会飞星星的烤火鸡",
-      desc: "洗切 · 塞料撒星 · 刷酱烤制",
+      story: "金黄酥脆的外皮裹着焦糖蜜香，腹中藏进绵软小土豆、胡萝卜与三颗微光星尘。出炉热气氤氲时，星光会带着圣诞夜的心愿，飞向院角的小金桂。",
       need: { "火鸡": 1, "土豆": 2, "胡萝卜": 2, "星星": 1 },
       imgDone: "img/kitchen/dish-turkey-done.png",
       imgCoal: "img/kitchen/dish-turkey-coal.png",
@@ -65,8 +66,9 @@
     {
       id: "wreath",
       code: "002",
+      shortCode: "02",
       name: "挂在篱笆上的花环沙拉",
-      desc: "洗切 · 画环点果 · 挂虾撒雪",
+      story: "翠绿西兰花围作冬日花环，点缀油亮烤小番茄与粉嫩鲜甜虾，轻撒一层细雪芝士霜，系上红格丝绒结——挂在红篱笆上，一直甜到新年。",
       need: { "西兰花": 3, "小番茄": 2, "虾": 1 },
       imgDone: "img/kitchen/dish-wreath-done.png",
       imgCoal: "img/kitchen/dish-wreath-coal.png",
@@ -126,6 +128,9 @@
   let currentScene = "overview";
   let currentModal = null;
   let marketTab = "sell";
+  let basketTab = "all";
+  let journalTab = "recipes";
+  let journalDetailId = null;
   let cookState = null; // 正在做的菜状态机
 
   function ensureKitchenData(d) {
@@ -413,31 +418,38 @@
     if (currentModal) renderModalContent(currentModal);
   }
 
-  // ===== 复古手账弹窗管理 =====
-  const JOURNAL_MODALS = ["market", "basket", "menu", "cookbook"];
-  function syncBookmarks(type) {
-    const bm = document.getElementById("k-bookmarks");
-    const mask = document.getElementById("k-modal-mask");
-    const isJournal = JOURNAL_MODALS.includes(type);
-    if (bm) {
-      bm.classList.toggle("show", isJournal);
-      bm.querySelectorAll(".k-bm").forEach(el => {
-        el.classList.toggle("active", el.dataset.bm === type);
-      });
-    }
-    if (mask) mask.style.padding = isJournal ? "4vw 7.2vw 4vw 3vw" : "4vw";
-  }
-
+  // ===== 主题弹窗管理（海蓝集市 / 蕾丝菜篮 / 活页手账食谱图鉴 / 轻柔小窗） =====
   function openModal(type) {
-    currentModal = type;
-    syncBookmarks(type);
-    renderModalContent(type);
+    if (type === "menu" || type === "cookbook") {
+      currentModal = "journal";
+      journalTab = "recipes";
+      journalDetailId = null;
+    } else {
+      currentModal = type;
+    }
+    renderModalContent(currentModal);
     document.getElementById("k-modal-mask").classList.add("show");
   }
   function closeModal() {
     currentModal = null;
-    syncBookmarks(null);
+    journalDetailId = null;
     document.getElementById("k-modal-mask").classList.remove("show");
+  }
+
+  function renderDialog(title, bodyHtml) {
+    const shell = document.getElementById("k-modal-shell");
+    shell.innerHTML = `
+      <div class="dialog-sheet">
+        <div class="dialog-hd">
+          <span>${title}</span>
+          <button class="k-x" data-close aria-label="关闭">×</button>
+        </div>
+        <div class="dialog-bd">${bodyHtml}</div>
+      </div>
+    `;
+    const cx = shell.querySelector("[data-close]");
+    if (cx) cx.onclick = () => closeModal();
+    document.getElementById("k-modal-mask").classList.add("show");
   }
 
   function starsHtml(n, max = 3) {
@@ -461,76 +473,74 @@
     return now.getUTCDay() === 0;
   }
 
-  const TAPE_STYLES = ["has-tape", "", "has-tape tape-rose", "", "has-tape tape-sage", "", "has-tape tape-sky"];
-
   function renderModalContent(type) {
-    const titleEl = document.getElementById("k-modal-title");
-    const bd = document.getElementById("k-modal-bd");
+    const shell = document.getElementById("k-modal-shell");
     const d = getData();
     const basket = d.basket || {};
 
+    // 1) 海边集市：淡蓝水彩贝壳丝带风
     if (type === "market") {
-      titleEl.textContent = "海边集市";
-      let html = `
-        <div class="k-subbar">
-          <div class="k-tabs">
-            <div class="k-tab ${marketTab === "sell" ? "active" : ""}" data-mtab="sell">卖菜</div>
-            <div class="k-tab ${marketTab === "buy" ? "active" : ""}" data-mtab="buy">买肉</div>
-          </div>
-          <div class="k-coin-chip"><img src="img/kitchen/ui-coin.png" alt=""><span>${d.coins || 0}</span></div>
-        </div>
-      `;
+      let cardsHtml = "";
       if (marketTab === "sell") {
-        html += `<div class="k-grid">`;
-        VEG_SELL_ORDER.forEach((name, idx) => {
+        VEG_SELL_ORDER.forEach(name => {
           const it = ITEMS[name];
           const qty = basket[name] || 0;
           if (qty === 0 && it.keepHint === 0) return;
-          const tape = TAPE_STYLES[idx % TAPE_STYLES.length];
-          const keep = it.keepHint > 0 ? `<span class="k-keep-dot">留${it.keepHint}</span>` : "";
-          html += `
-            <div class="k-card ${tape}">
-              <span class="k-stamp ${qty > 0 ? "" : "empty"}">×${qty}</span>
-              <div class="k-card-frame">
-                <img src="${it.icon}" alt="${itemLabel(name)}">
-                ${keep}
-              </div>
-              <div class="k-card-name">${itemLabel(name)}</div>
-              <button class="k-btn" data-sell="${name}" ${qty <= 0 ? "disabled" : ""}>
-                +<img class="mini-coin" src="img/kitchen/ui-coin.png" alt="">${it.sell}
+          const keep = it.keepHint > 0 ? `<span class="sea-keep">留${it.keepHint}</span>` : "";
+          cardsHtml += `
+            <div class="sea-card">
+              <span class="sea-qty ${qty === 0 ? "zero" : ""}">×${qty}</span>
+              ${keep}
+              <img class="sea-pic" src="${it.icon}" alt="${itemLabel(name)}">
+              <div class="sea-name">${itemLabel(name)}</div>
+              <button class="sea-btn" data-sell="${name}" ${qty <= 0 ? "disabled" : ""}>
+                +<img src="img/kitchen/ui-coin.png" alt="">${it.sell}
               </button>
             </div>
           `;
         });
-        html += `</div>`;
       } else {
-        html += `<div class="k-grid">`;
-        MEAT_BUY_ORDER.forEach((name, idx) => {
+        MEAT_BUY_ORDER.forEach(name => {
           const it = ITEMS[name];
           const qty = basket[name] || 0;
           const canBuy = (d.coins || 0) >= it.buy;
-          const tape = TAPE_STYLES[idx % TAPE_STYLES.length];
-          html += `
-            <div class="k-card ${tape}">
-              <span class="k-stamp ${qty > 0 ? "" : "empty"}">×${qty}</span>
-              <div class="k-card-frame">
-                <img src="${it.icon}" alt="${itemLabel(name)}">
-              </div>
-              <div class="k-card-name">${itemLabel(name)}</div>
-              <button class="k-btn" data-buy="${name}" ${!canBuy ? "disabled" : ""}>
-                <img class="mini-coin" src="img/kitchen/ui-coin.png" alt="">${it.buy}
+          cardsHtml += `
+            <div class="sea-card">
+              <span class="sea-qty ${qty === 0 ? "zero" : ""}">×${qty}</span>
+              <img class="sea-pic" src="${it.icon}" alt="${itemLabel(name)}">
+              <div class="sea-name">${itemLabel(name)}</div>
+              <button class="sea-btn" data-buy="${name}" ${!canBuy ? "disabled" : ""}>
+                <img src="img/kitchen/ui-coin.png" alt="">${it.buy}
               </button>
             </div>
           `;
         });
-        html += `</div>`;
       }
-      bd.innerHTML = html;
 
-      bd.querySelectorAll("[data-mtab]").forEach(el => {
+      shell.innerHTML = `
+        <div class="sea-sheet">
+          <div class="sea-hd">
+            <div class="sea-title-tag">海边集市</div>
+            <button class="k-x" data-close aria-label="关闭">×</button>
+          </div>
+          <div class="sea-subbar">
+            <div class="sea-tabs">
+              <div class="sea-tab ${marketTab === "sell" ? "active" : ""}" data-mtab="sell">卖菜</div>
+              <div class="sea-tab ${marketTab === "buy" ? "active" : ""}" data-mtab="buy">买肉</div>
+            </div>
+            <div class="sea-coin-pill"><img src="img/kitchen/ui-coin.png" alt=""><span>${d.coins || 0}</span></div>
+          </div>
+          <div class="k-scroll-bd">
+            <div class="sea-grid">${cardsHtml}</div>
+          </div>
+        </div>
+      `;
+
+      shell.querySelector("[data-close]").onclick = () => closeModal();
+      shell.querySelectorAll("[data-mtab]").forEach(el => {
         el.onclick = () => { marketTab = el.dataset.mtab; SFX.pop(); renderModalContent("market"); };
       });
-      bd.querySelectorAll("[data-sell]").forEach(btn => {
+      shell.querySelectorAll("[data-sell]").forEach(btn => {
         btn.onclick = async () => {
           const name = btn.dataset.sell;
           const price = ITEMS[name].sell;
@@ -543,7 +553,7 @@
           window.HONGLIBA && window.HONGLIBA.toast(`卖出${itemLabel(name)} +${price}`);
         };
       });
-      bd.querySelectorAll("[data-buy]").forEach(btn => {
+      shell.querySelectorAll("[data-buy]").forEach(btn => {
         btn.onclick = async () => {
           const name = btn.dataset.buy;
           const price = ITEMS[name].buy;
@@ -559,45 +569,59 @@
       return;
     }
 
+    // 2) 小菜篮：奶油蕾丝小花卡片风
     if (type === "basket") {
-      titleEl.textContent = "小菜篮";
       const weekId = getWeekId();
       const stage = (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || 1;
       const alreadyHarvested = d.harvestedWeek === weekId;
       const canHarvest = (isSunday() || IS_DEMO) && !alreadyHarvested;
       const harvestYield = stage >= 6 ? 6 : Math.max(2, stage);
 
-      let html = `
-        <div class="k-subbar">
-          <span class="k-status-chip">${alreadyHarvested ? "本周已收菜" : (isSunday() ? "周日可收菜" : `生长期 ${stage}/6 · 周日收`)}</span>
-          ${canHarvest ? `<button class="k-btn secondary" id="btn-harvest" style="width:auto;padding:1.2vw 3.6vw;">收菜 +${harvestYield}</button>` : ""}
+      const allVeg = VEG_SELL_ORDER.filter(k => (basket[k] || 0) > 0 || ITEMS[k].keepHint > 0);
+      let list = [];
+      if (basketTab === "veg") list = allVeg;
+      else if (basketTab === "meat") list = MEAT_BUY_ORDER;
+      else if (basketTab === "sp") list = SP_ORDER;
+      else list = [...allVeg, ...MEAT_BUY_ORDER, ...SP_ORDER];
+
+      const cardsHtml = list.map(name => {
+        const it = ITEMS[name], qty = basket[name] || 0;
+        return `
+          <div class="lace-card ${qty === 0 ? "empty" : ""}">
+            <span class="lace-qty">×${qty}</span>
+            <div class="lace-name">${itemLabel(name)}</div>
+            <img src="${it.icon}" alt="${itemLabel(name)}">
+          </div>
+        `;
+      }).join("");
+
+      shell.innerHTML = `
+        <div class="lace-sheet">
+          <div class="lace-hd">
+            <div class="lace-title">小菜篮</div>
+            <button class="k-x" data-close aria-label="关闭">×</button>
+          </div>
+          <div class="lace-bar">
+            <div class="lace-filters">
+              <div class="lace-ftab ${basketTab === "all" ? "active" : ""}" data-btab="all">全部</div>
+              <div class="lace-ftab ${basketTab === "veg" ? "active" : ""}" data-btab="veg">蔬菜</div>
+              <div class="lace-ftab ${basketTab === "meat" ? "active" : ""}" data-btab="meat">肉类</div>
+              <div class="lace-ftab ${basketTab === "sp" ? "active" : ""}" data-btab="sp">特殊</div>
+            </div>
+            ${canHarvest
+              ? `<button class="lace-harvest-btn" id="btn-harvest">收菜 +${harvestYield}</button>`
+              : `<span class="lace-stage-tag">${alreadyHarvested ? "本周已收" : `生长 ${stage}/6`}</span>`}
+          </div>
+          <div class="k-scroll-bd">
+            <div class="lace-grid">${cardsHtml}</div>
+          </div>
         </div>
       `;
 
-      const groups = [
-        ["蔬菜", VEG_SELL_ORDER],
-        ["肉类海鲜", MEAT_BUY_ORDER],
-        ["特殊食材", SP_ORDER],
-      ];
-      groups.forEach(([label, keys]) => {
-        const list = keys.filter(k => (basket[k] || 0) > 0 || label !== "蔬菜" || (ITEMS[k].keepHint > 0));
-        html += `<div class="k-cat-label">${label}</div><div class="k-grid-3">`;
-        list.forEach(name => {
-          const it = ITEMS[name], qty = basket[name] || 0;
-          html += `
-            <div class="k-card" style="${qty === 0 ? "opacity:.62;" : ""}">
-              <span class="k-stamp ${qty > 0 ? "" : "empty"}">×${qty}</span>
-              <div class="k-card-frame">
-                <img src="${it.icon}" alt="${itemLabel(name)}">
-              </div>
-              <div class="k-card-name">${itemLabel(name)}</div>
-            </div>
-          `;
-        });
-        html += `</div>`;
+      shell.querySelector("[data-close]").onclick = () => closeModal();
+      shell.querySelectorAll("[data-btab]").forEach(el => {
+        el.onclick = () => { basketTab = el.dataset.btab; SFX.pop(); renderModalContent("basket"); };
       });
-      bd.innerHTML = html;
-
       const hBtn = document.getElementById("btn-harvest");
       if (hBtn) {
         hBtn.onclick = async () => {
@@ -617,45 +641,154 @@
       return;
     }
 
-    if (type === "menu") {
-      titleEl.textContent = "今日菜单";
+    // 3) 活页手账食谱图鉴（菜单＋图鉴合二为一：未点开是图鉴，点开是蛋糕风制作详情页）
+    if (type === "journal") {
       const today = window.HONGLIBA ? window.HONGLIBA.todayKey() : "2026-12-14";
       const practiceLeft = IS_DEMO || d.practiceUsed !== today;
 
-      let html = "";
-      RECIPES.forEach((rec, idx) => {
-        const entry = (d.cookbook && d.cookbook[rec.id]) || {};
-        const isGold = (entry.bestStars || 0) >= 3;
+      let pageInner = "";
+      if (journalDetailId) {
+        // 详情页：熔盐火山蛋糕风制作 UI（无美食属性，带美食描述＋制作材料图＋前往制作）
+        const rec = RECIPES.find(r => r.id === journalDetailId) || RECIPES[0];
+        const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0 };
+        const unlocked = entry.count > 0;
         let canCook = true;
-        let chips = "";
-        Object.entries(rec.need).forEach(([k, v]) => {
+        const needEntries = Object.entries(rec.need);
+        const matsHtml = needEntries.map(([k, v]) => {
           const have = basket[k] || 0;
           if (have < v) canCook = false;
-          chips += `<span class="ing-chip ${have < v ? "miss" : ""}">${itemLabel(k)} ${have}/${v}</span>`;
-        });
-        html += `
-          <div class="recipe-card ${isGold ? "gold" : ""} ${idx % 2 === 0 ? "has-tape" : ""}">
-            <span class="k-stamp">${rec.code || ("00" + (idx + 1))}</span>
-            <div class="recipe-top">
-              <img class="recipe-thumb" src="${rec.imgDone}" alt="${rec.name}">
-              <div class="recipe-info">
-                <div class="recipe-name">${rec.name}</div>
-                <div class="recipe-desc">${rec.desc}</div>
+          const it = ITEMS[k] || {};
+          return `
+            <div class="mat-card">
+              <div class="mat-icon"><img src="${it.icon}" alt="${itemLabel(k)}"></div>
+              <div class="mat-name">${itemLabel(k)}</div>
+              <div class="mat-cnt ${have < v ? "miss" : ""}">${have}/${v}</div>
+            </div>
+          `;
+        }).join("");
+
+        pageInner = `
+          <div class="detail-flag">${rec.shortCode || "01"}</div>
+          <div class="detail-topbar">
+            <button class="detail-back" id="j-back">‹ 返回图鉴</button>
+          </div>
+          <div class="k-scroll-bd detail-wrap">
+            <div class="detail-hero">
+              <div class="detail-art">
+                <img src="${rec.imgDone}" alt="${rec.name}">
+              </div>
+              <div class="detail-info">
+                <div class="detail-brush-title">${rec.name}</div>
+                <div class="detail-story">${rec.story}</div>
+                <div class="detail-record">
+                  ${starsHtml(entry.bestStars || 0)}
+                  <span>${unlocked ? `已做 ${entry.count} 次` : "尚未解锁"}</span>
+                </div>
               </div>
             </div>
-            <div class="recipe-ings">${chips}</div>
-            <div class="recipe-actions">
-              <button class="k-btn" data-cook="${rec.id}" data-mode="real" ${!canCook ? "disabled" : ""}>开做</button>
-              <button class="k-btn secondary" data-cook="${rec.id}" data-mode="practice" ${!practiceLeft ? "disabled" : ""}>
-                ${practiceLeft ? "练习" : "明日再练"}
+            <div class="detail-mats-box">
+              <div class="detail-mats-tag">制作材料</div>
+              <div class="detail-mats-grid ${needEntries.length === 3 ? "cols-3" : ""}">
+                ${matsHtml}
+              </div>
+            </div>
+            <div class="detail-actions">
+              <button class="btn-stitch" data-cook="${rec.id}" data-mode="real" ${!canCook ? "disabled" : ""}>前往制作 ›</button>
+              <button class="btn-stitch soft" data-cook="${rec.id}" data-mode="practice" ${!practiceLeft ? "disabled" : ""}>
+                ${practiceLeft ? "练习手感" : "明日再练"}
               </button>
             </div>
           </div>
         `;
-      });
-      bd.innerHTML = html;
+      } else if (journalTab === "recipes") {
+        // 图鉴总览（点开任意菜进入制作详情页）
+        const cardsHtml = RECIPES.map((rec, idx) => {
+          const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0 };
+          const unlocked = entry.count > 0;
+          const isGold = entry.bestStars >= 3;
+          return `
+            <div class="book-card ${isGold ? "gold" : ""} ${idx % 2 === 0 ? "has-tape" : ""}" data-open-rec="${rec.id}">
+              <span class="book-code">${rec.code}</span>
+              <div class="book-frame">
+                <img src="${rec.imgDone}" alt="${rec.name}" style="${unlocked ? "" : "filter:saturate(.78) opacity(.86);"}">
+              </div>
+              <div class="book-name">${rec.name}</div>
+              <div>${starsHtml(entry.bestStars || 0)}</div>
+              <div class="book-sub">${unlocked ? `做过 ${entry.count} 次` : "轻点查看做法"}</div>
+            </div>
+          `;
+        }).join("");
+        pageInner = `<div class="k-scroll-bd journal-body"><div class="book-grid">${cardsHtml}</div></div>`;
+      } else if (journalTab === "coal") {
+        let coalHtml = "";
+        RECIPES.forEach(rec => {
+          const entry = (d.cookbook && d.cookbook[rec.id]) || {};
+          if (entry.coal && entry.coal.length) {
+            const last = entry.coal[entry.coal.length - 1];
+            coalHtml += `
+              <div class="coal-box">
+                <img src="${rec.imgCoal}" alt="${rec.coalName}">
+                <div>
+                  <div style="color:#5b3d22;font-size:3.5vw;margin-bottom:.6vw;">${rec.coalName} ×${entry.coal.length}</div>
+                  <div>${last.by} · ${last.date}</div>
+                </div>
+              </div>
+            `;
+          }
+        });
+        pageInner = `<div class="k-scroll-bd journal-body">${coalHtml || `<div class="j-empty">厨房干干净净，还没有炭宝宝呢～</div>`}</div>`;
+      } else {
+        const logs = (d.cookLog || []).slice(-10).reverse();
+        const logsHtml = logs.map(lg => `
+          <div class="k-log-row">
+            <span>${lg.date.slice(5)} · ${lg.dish}${lg.practice ? "（练）" : ""}</span>
+            <span>${lg.coal ? "🔥炭" : "⭐".repeat(lg.stars || 1)}</span>
+          </div>
+        `).join("");
+        pageInner = `<div class="k-scroll-bd journal-body">${logsHtml || `<div class="j-empty">还没有下厨记录，挑一道菜开火吧～</div>`}</div>`;
+      }
 
-      bd.querySelectorAll("[data-cook]").forEach(btn => {
+      shell.innerHTML = `
+        <div class="journal-binder">
+          <div class="journal-top-tabs">
+            <div class="j-tab t-yellow ${journalTab === "recipes" ? "active" : ""}" data-jtab="recipes">食谱</div>
+            <div class="j-tab t-mint ${journalTab === "coal" ? "active" : ""}" data-jtab="coal">炭宝宝</div>
+            <div class="j-tab t-pink ${journalTab === "log" ? "active" : ""}" data-jtab="log">记录</div>
+          </div>
+          <button class="k-x journal-close" data-close aria-label="关闭">×</button>
+          <div class="journal-rings" aria-hidden="true"></div>
+          <div class="journal-page">
+            ${pageInner}
+            <div class="journal-ft" aria-hidden="true"></div>
+          </div>
+        </div>
+      `;
+
+      shell.querySelector("[data-close]").onclick = () => closeModal();
+      shell.querySelectorAll("[data-jtab]").forEach(el => {
+        el.onclick = () => {
+          journalTab = el.dataset.jtab;
+          journalDetailId = null;
+          SFX.pop();
+          renderModalContent("journal");
+        };
+      });
+      shell.querySelectorAll("[data-open-rec]").forEach(card => {
+        card.onclick = () => {
+          journalDetailId = card.dataset.openRec;
+          SFX.pop();
+          renderModalContent("journal");
+        };
+      });
+      const backBtn = document.getElementById("j-back");
+      if (backBtn) {
+        backBtn.onclick = () => {
+          journalDetailId = null;
+          SFX.pop();
+          renderModalContent("journal");
+        };
+      }
+      shell.querySelectorAll("[data-cook]").forEach(btn => {
         btn.onclick = async () => {
           const id = btn.dataset.cook;
           const isPractice = btn.dataset.mode === "practice";
@@ -673,55 +806,6 @@
           startCook(rec, isPractice);
         };
       });
-      return;
-    }
-
-    if (type === "cookbook") {
-      titleEl.textContent = "美食图鉴";
-      let html = `<div class="k-grid">`;
-      let coalHtml = "";
-      RECIPES.forEach((rec, idx) => {
-        const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0, coal: [] };
-        const unlocked = entry.count > 0;
-        const isGold = entry.bestStars >= 3;
-        const tape = TAPE_STYLES[idx % TAPE_STYLES.length];
-        html += `
-          <div class="k-card ${tape}" style="${isGold ? "border-color:#d8b35e;box-shadow:0 0 0 1.5px rgba(242,209,122,.45),0 3px 10px rgba(176,134,48,.14);" : ""}">
-            <span class="k-stamp ${unlocked ? "" : "empty"}">${rec.code || ("00" + (idx + 1))}</span>
-            <div class="k-card-frame">
-              <img src="${rec.imgDone}" alt="${rec.name}" style="${unlocked ? "" : "filter:brightness(.22) opacity(.42);"}">
-            </div>
-            <div class="k-card-name">${rec.name}</div>
-            <div>${starsHtml(entry.bestStars || 0)}</div>
-            <div class="k-card-sub">${unlocked ? `做过 ${entry.count} 次` : "未解锁"}</div>
-          </div>
-        `;
-        if (entry.coal && entry.coal.length) {
-          const last = entry.coal[entry.coal.length - 1];
-          coalHtml += `
-            <div class="coal-box">
-              <img src="${rec.imgCoal}" alt="${rec.coalName}">
-              <div>
-                <div style="color:#5b3d22;margin-bottom:.4vw;">${rec.coalName} ×${entry.coal.length}</div>
-                <div>${last.by} · ${last.date}</div>
-              </div>
-            </div>
-          `;
-        }
-      });
-      html += `</div>${coalHtml}`;
-
-      const logs = (d.cookLog || []).slice(-6).reverse();
-      if (logs.length) {
-        html += `<div class="k-cat-label">下厨记录</div>`;
-        logs.forEach(lg => {
-          html += `<div class="k-log-row">
-            <span>${lg.date.slice(5)} · ${lg.dish}${lg.practice ? "（练）" : ""}</span>
-            <span>${lg.coal ? "🔥炭" : "⭐".repeat(lg.stars || 1)}</span>
-          </div>`;
-        });
-      }
-      bd.innerHTML = html;
     }
   }
 
@@ -770,10 +854,8 @@
   }
 
   function confirmExitCook(onConfirm) {
-    const titleEl = document.getElementById("k-modal-title");
-    const bd = document.getElementById("k-modal-bd");
-    titleEl.textContent = "现在离开吗？";
-    bd.innerHTML = `
+    currentModal = "confirm";
+    renderDialog("现在离开吗？", `
       <div class="result-center">
         <div class="result-note">${cookState && cookState.isPractice ? "练习模式随时可以退出，明天还能再来练哦。" : "现在走，锅里的东西就不要了哦（食材不会退回篮子）。"}</div>
         <div class="recipe-actions">
@@ -781,10 +863,7 @@
           <button class="k-btn danger" id="exit-leave">还是走吧</button>
         </div>
       </div>
-    `;
-    currentModal = "confirm";
-    syncBookmarks(null);
-    document.getElementById("k-modal-mask").classList.add("show");
+    `);
     document.getElementById("exit-stay").onclick = () => closeModal();
     document.getElementById("exit-leave").onclick = () => { closeModal(); onConfirm(); };
   }
@@ -830,9 +909,7 @@
     }
 
     // 弹出结算卡片
-    const titleEl = document.getElementById("k-modal-title");
-    const bd = document.getElementById("k-modal-bd");
-    titleEl.textContent = isCoal ? `糟了，变成${recipe.coalName}啦！` : (isPractice ? "练习完成！" : "大餐出炉啦！");
+    const resTitle = isCoal ? `糟了，变成${recipe.coalName}啦！` : (isPractice ? "练习完成！" : "大餐出炉啦！");
     const imgSrc = isCoal ? recipe.imgCoal : recipe.imgDone;
     const noteText = isPractice
       ? `这次练习的手感能拿到 ${finalStars} 颗星！${extraMsg ? " " + extraMsg : ""}（练习不扣食材、不进图鉴）`
@@ -842,7 +919,8 @@
           ? `已经稳稳挂到红篱笆上啦，一直挂到元旦！回田里看看吧。`
           : `星星飞向小金桂啦！烤火鸡已经摆上露台小桌，回田里点它就能吃掉～`;
 
-    bd.innerHTML = `
+    currentModal = "result";
+    renderDialog(resTitle, `
       <div class="result-center">
         <img class="result-hero" src="${imgSrc}" alt="">
         ${isCoal ? "" : `<div style="margin:1.6vw 0;">${starsHtml(finalStars)}</div>`}
@@ -851,10 +929,7 @@
           <button class="k-btn" id="res-ok">${!isPractice && !isCoal ? "回田里看看" : "回厨房"}</button>
         </div>
       </div>
-    `;
-    currentModal = "result";
-    syncBookmarks(null);
-    document.getElementById("k-modal-mask").classList.add("show");
+    `);
     document.getElementById("res-ok").onclick = () => {
       const goGarden = !isPractice && !isCoal;
       closeModal();
@@ -2027,19 +2102,14 @@
         const w = getData().doorWreath;
         if (!w) return;
         SFX.pop();
-        const titleEl = document.getElementById("k-modal-title");
-        const bd = document.getElementById("k-modal-bd");
-        titleEl.textContent = "挂在篱笆上的花环沙拉";
-        bd.innerHTML = `
+        currentModal = "wreath-info";
+        renderDialog("挂在篱笆上的花环沙拉", `
           <div class="result-center">
             <img class="result-hero" src="img/kitchen/dish-wreath-done.png" alt="">
             <div style="margin:1.4vw 0;">${starsHtml(w.stars || 3)}</div>
             <div class="result-note">${w.date || "圣诞节"} 做好的圣诞花环，稳稳挂在咱俩的红篱笆上，一直挂到元旦！</div>
           </div>
-        `;
-        currentModal = "wreath-info";
-        syncBookmarks(null);
-        document.getElementById("k-modal-mask").classList.add("show");
+        `);
       };
     }
 
@@ -2049,20 +2119,15 @@
         const td = getData().tableDish;
         if (!td) return;
         SFX.pop();
-        const titleEl = document.getElementById("k-modal-title");
-        const bd = document.getElementById("k-modal-bd");
-        titleEl.textContent = td.name;
-        bd.innerHTML = `
+        currentModal = "eat-dish";
+        renderDialog(td.name, `
           <div class="result-center">
             <img class="result-hero" src="${td.img}" alt="">
             ${td.isCoal ? "" : `<div style="margin:1.4vw 0;">${starsHtml(td.stars || 3)}</div>`}
             <div class="result-note">${td.by || "汐汐"} · ${td.date || ""}<br>${td.note || "刚端上露台小桌，趁热吃掉吧！"}</div>
             <button class="k-btn" id="eat-dish-btn">啊呜一口吃掉！</button>
           </div>
-        `;
-        currentModal = "eat-dish";
-        syncBookmarks(null);
-        document.getElementById("k-modal-mask").classList.add("show");
+        `);
         document.getElementById("eat-dish-btn").onclick = async () => {
           SFX.win();
           await saveData(data => { data.tableDish = null; }, `红篱笆：吃掉了露台小桌上的《${td.name}》`);
@@ -2090,10 +2155,6 @@
     document.getElementById("k-dock-market").onclick = () => { SFX.pop(); marketTab = "sell"; openModal("market"); };
     document.getElementById("k-dock-menu").onclick = () => { SFX.pop(); openModal("menu"); };
     document.getElementById("k-dock-book").onclick = () => { SFX.pop(); openModal("cookbook"); };
-    document.querySelectorAll(".k-bm").forEach(btn => {
-      btn.onclick = () => { SFX.pop(); openModal(btn.dataset.bm); };
-    });
-    document.getElementById("k-modal-close").onclick = () => closeModal();
     document.getElementById("k-modal-mask").onclick = e => { if (e.target.id === "k-modal-mask") closeModal(); };
     document.getElementById("cook-exit").onclick = () => confirmExitCook(() => stopCook());
 
