@@ -196,44 +196,44 @@
   50% { transform: translateX(-50%) translateY(-3px); }
 }
 
-/* 底部厨房四格木质工具栏（与田地 #toolbar 同底边位置，仅在厨房院子总图显示） */
+/* 底部厨房精巧四格木质工具栏（紧贴最底、留出左下角山茶花，仅在厨房院子总图显示） */
 #k-dock {
   position: absolute;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 2vw);
+  bottom: calc(env(safe-area-inset-bottom) + .5vw);
   transform: translateX(-50%);
   z-index: 12;
-  width: 95.6vw;
-  max-width: 455px;
-  aspect-ratio: 1040 / 332;
-  background: url(img/kitchen/ui-dock-bar.png?v=2) center / 100% 100% no-repeat;
-  filter: drop-shadow(0 6px 14px rgba(28, 12, 2, .4));
+  width: 82vw;
+  max-width: 390px;
+  aspect-ratio: 1040 / 318;
+  background: url(img/kitchen/ui-dock-bar.png?v=3) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 5px 12px rgba(28, 12, 2, .4));
 }
 #k-dock.hidden { display: none; }
 .k-dock-btn {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 19%;
+  width: 18%;
   transform: translateX(-50%);
   cursor: pointer;
   color: #4a2a12;
   font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 3.6vw;
+  font-size: 3.2vw;
   letter-spacing: .05em;
 }
-#k-dock-basket { left: 16.54%; }
-#k-dock-market { left: 38.87%; }
-#k-dock-menu   { left: 61.08%; }
-#k-dock-book   { left: 83.39%; }
+#k-dock-basket { left: 17.35%; }
+#k-dock-market { left: 39.22%; }
+#k-dock-menu   { left: 60.86%; }
+#k-dock-book   { left: 82.65%; }
 .k-dock-btn:active img { transform: translate(-50%, -50%) scale(.91); }
 .k-dock-btn img {
   position: absolute;
   left: 50%;
-  top: 40.5%;
+  top: 41%;
   transform: translate(-50%, -50%);
-  width: 68%;
-  height: 39%;
+  width: 66%;
+  height: 38%;
   object-fit: contain;
   display: block;
   transition: transform .12s ease;
@@ -243,7 +243,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 80.5%;
+  top: 81%;
   transform: translateY(-50%);
   text-align: center;
   line-height: 1;
@@ -985,3 +985,239 @@
   display: none;
 }
 .demo-pill.show { display: block; }
+
+/* ===== 水槽洗菜：水流、泥点、白泡泡、沥水板 ===== */
+.water-stream {
+  position: absolute;
+  left: 65.5%;
+  top: 46.5%;
+  width: 3.4vw;
+  max-width: 16px;
+  height: 15%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(210, 245, 255, .92), rgba(145, 220, 250, .55) 70%, rgba(255, 255, 255, .85));
+  border-radius: 999px;
+  filter: blur(.5px);
+  pointer-events: none;
+  animation: water-flow .35s linear infinite;
+}
+@keyframes water-flow {
+  0% { opacity: .82; transform: translateX(-50%) scaleX(.92); }
+  50% { opacity: 1; transform: translateX(-50%) scaleX(1.08); }
+  100% { opacity: .82; transform: translateX(-50%) scaleX(.92); }
+}
+.wash-zone {
+  position: absolute;
+  left: 55%;
+  top: 59%;
+  width: 48vw;
+  height: 38vw;
+  max-width: 225px;
+  max-height: 180px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+.wash-veg {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: filter .25s ease, transform .2s ease;
+  filter: drop-shadow(0 6px 10px rgba(20, 12, 5, .36)) brightness(.92) sepia(.18);
+}
+.wash-veg.clean {
+  filter: drop-shadow(0 0 12px rgba(255, 250, 210, .9)) brightness(1.06);
+  transform: scale(1.04);
+}
+.mud-spot {
+  position: absolute;
+  width: 7.5vw;
+  height: 6vw;
+  max-width: 34px;
+  max-height: 28px;
+  border-radius: 48% 52% 45% 55%;
+  background: radial-gradient(circle at 38% 35%, #8a5b32, #4d2f16 80%);
+  opacity: .92;
+  pointer-events: none;
+  transition: transform .22s ease, opacity .22s ease;
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .35);
+}
+.mud-spot.gone {
+  transform: scale(.15);
+  opacity: 0;
+}
+.soap-bubble {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .95), rgba(180, 238, 255, .45) 68%, rgba(255, 255, 255, .75));
+  border: 1px solid rgba(255, 255, 255, .85);
+  pointer-events: none;
+  z-index: 42;
+  animation: bubble-pop .75s ease-out forwards;
+}
+@keyframes bubble-pop {
+  0% { transform: translate(-50%, -50%) scale(.4); opacity: .95; }
+  100% { transform: translate(-50%, -155%) scale(1.35); opacity: 0; }
+}
+.drain-slot {
+  position: absolute;
+  left: 11%;
+  top: 58%;
+  width: 22vw;
+  max-width: 96px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4vw;
+  pointer-events: none;
+}
+.drain-slot img {
+  width: 15vw;
+  max-width: 66px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(25, 10, 2, .35));
+  animation: piece-pop .32s ease;
+}
+
+/* ===== 案板切菜：竹篮、花瓣碗、居中木砧板、窄虚线刀光 ===== */
+.board-basket-peek {
+  position: absolute;
+  left: 33%;
+  top: 41%;
+  width: 24vw;
+  max-width: 108px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  gap: 1vw;
+  pointer-events: none;
+}
+.board-basket-peek img {
+  width: 11vw;
+  max-width: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(30, 12, 2, .35));
+}
+.board-bowl-peek {
+  position: absolute;
+  width: 13vw;
+  max-width: 58px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(30, 12, 2, .35));
+  animation: piece-pop .32s ease;
+}
+.board-bowl-1 { left: 58.5%; top: 43%; }
+.board-bowl-2 { left: 76.5%; top: 45%; }
+
+.cut-stage {
+  position: absolute;
+  left: 50%;
+  top: 58.5%;
+  width: 78vw;
+  height: 52vw;
+  max-width: 360px;
+  max-height: 240px;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+.cut-veg-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56%;
+  height: 76%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 7px 14px rgba(30, 12, 2, .35));
+  transition: transform .12s ease;
+}
+.cut-veg-img.shake {
+  animation: veg-shake .28s ease;
+}
+@keyframes veg-shake {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0); }
+  25% { transform: translate(-53%, -50%) rotate(-5deg); }
+  75% { transform: translate(-47%, -50%) rotate(5deg); }
+}
+.cut-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.cut-knife-fx {
+  position: fixed;
+  width: 18vw;
+  max-width: 82px;
+  pointer-events: none;
+  z-index: 44;
+  transform: translate(-50%, -50%) rotate(-32deg);
+  transition: transform .16s ease, opacity .2s ease;
+}
+.cut-feedback {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  transform: translateX(-50%);
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 4.5vw;
+  color: #fff6cf;
+  text-shadow: 0 2px 6px rgba(45, 16, 2, .88);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ===== 特殊食材点撒交互（星星／雪花） ===== */
+.special-tap-orb {
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  width: 24vw;
+  height: 24vw;
+  max-width: 106px;
+  max-height: 106px;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: orb-float 1.8s ease-in-out infinite;
+}
+.special-tap-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(255, 224, 110, .95));
+  pointer-events: none;
+}
+.special-tap-orb:active { transform: translate(-50%, -50%) scale(.86); }
+@keyframes orb-float {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0) scale(1); }
+  50% { transform: translate(-50%, -50%) translateY(-6px) scale(1.06); }
+}
+.sparkle-drop {
+  position: fixed;
+  width: 30px;
+  height: 30px;
+  z-index: 43;
+  pointer-events: none;
+  transition: all .68s cubic-bezier(.24, .82, .38, 1);
+  filter: drop-shadow(0 0 10px rgba(255, 228, 130, .95));
+}
+
+/* 确保轻提示在厨房视图和做菜层之上可见 */
+#toast {
+  z-index: 60 !important;
+}
+
+
