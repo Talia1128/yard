@@ -287,15 +287,9 @@
     backSign.textContent = isOverview ? "回田里" : "回厨房";
     backSign.style.display = cookState ? "none" : "flex";
     document.getElementById("kitchen-top-right").style.display = cookState ? "none" : "flex";
-    document.getElementById("k-dock").classList.toggle("hidden", !!cookState);
-
-    const bar = document.getElementById("k-station-bar");
-    if (!isOverview && !cookState && spec.tip) {
-      bar.textContent = spec.tip;
-      bar.classList.add("show");
-    } else {
-      bar.classList.remove("show");
-    }
+    // 工具栏只在厨房院子总图显示，进入近景和做菜时一律隐藏
+    document.getElementById("k-dock").classList.toggle("hidden", !isOverview || !!cookState);
+    document.getElementById("k-station-bar").classList.remove("show");
 
     // 烤箱模式微压暗角
     const isOvenView = sceneKey === "oven";
