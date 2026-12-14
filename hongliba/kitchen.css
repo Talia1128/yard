@@ -289,119 +289,252 @@
 }
 #k-station-bar.show { display: block; }
 
-/* ===== 通用暖木奶油弹窗（集市、篮子、菜单、图鉴、结算） ===== */
+/* ===== 奶油马卡龙 · 复古手账弹窗（集市、菜篮、菜单、图鉴、结算） ===== */
 .k-modal-mask {
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: rgba(28, 14, 5, .52);
+  background: rgba(54, 41, 26, .42);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 4vw;
+  padding: 4vw 6.4vw 4vw 3.2vw;
 }
 .k-modal-mask.show { display: flex; }
-.k-modal {
-  width: 92vw;
-  max-width: 460px;
+
+.k-modal-shell {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
   max-height: 82vh;
-  background: #fbf2de;
-  border: 3.5px solid #b36b2f;
-  border-radius: 22px;
-  box-shadow: 0 14px 40px rgba(25, 10, 2, .45);
+  display: flex;
+  align-items: stretch;
+}
+
+/* 右侧马卡龙布书签页签（参考复古手账本） */
+.k-bookmarks {
+  position: absolute;
+  right: calc(-1 * min(6.6vw, 30px));
+  top: min(13vw, 56px);
+  display: none;
+  flex-direction: column;
+  gap: min(2.2vw, 10px);
+  z-index: 1;
+}
+.k-bookmarks.show { display: flex; }
+.k-bm {
+  width: 7.4vw;
+  max-width: 34px;
+  padding: 2.4vw .8vw 2.4vw 1.5vw;
+  border-radius: 0 9px 9px 0;
+  border: 1px solid rgba(145, 114, 78, .48);
+  border-left: none;
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 3.1vw;
+  line-height: 1.18;
+  writing-mode: vertical-rl;
+  letter-spacing: .1em;
+  color: #5d4228;
+  cursor: pointer;
+  box-shadow: 2px 2px 6px rgba(92, 66, 36, .16);
+  transition: transform .16s ease, filter .16s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.k-bm.bm-rose   { background: #f2cdc6; border-color: #d6a49c; }
+.k-bm.bm-butter { background: #f7e29c; border-color: #d7ba6c; }
+.k-bm.bm-sage   { background: #cfe0b9; border-color: #a6bc8c; }
+.k-bm.bm-sky    { background: #bdd5e6; border-color: #93b2c9; }
+.k-bm.active {
+  transform: translateX(1.1vw);
+  color: #4a2e16;
+  box-shadow: 3px 3px 8px rgba(84, 58, 28, .22);
+}
+
+/* 复古手账奶油纸本主体 */
+.k-modal {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-height: 82vh;
+  background-color: #fbf5e6;
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(242, 223, 174, .42), transparent 34%),
+    radial-gradient(circle at 100% 0%, rgba(242, 223, 174, .36), transparent 32%),
+    radial-gradient(circle at 100% 100%, rgba(235, 217, 176, .28), transparent 34%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  border: 1.5px solid #d5bf98;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 0 0 4px #fbf5e6,
+    inset 0 0 0 5px rgba(210, 188, 148, .48),
+    0 14px 36px rgba(64, 43, 18, .3);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  color: #4a2a12;
+  color: #5b3e24;
 }
+
+/* 顶部居中复古纸牌标题（无厚重橘色顶栏） */
 .k-modal-hd {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 3.4vw 4.2vw 2.6vw;
-  background: linear-gradient(180deg, #f3dfb8, #ebd0a0);
-  border-bottom: 2px solid #d4a66a;
+  justify-content: center;
+  padding: 4vw 12vw 2.4vw;
+  background: transparent;
 }
 .k-modal-title {
+  position: relative;
   font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 5vw;
-  display: flex;
+  font-size: 4.9vw;
+  letter-spacing: .12em;
+  color: #573a1e;
+  background: linear-gradient(180deg, #f8edd3, #f1e0bd);
+  border: 1.2px solid #cdb285;
+  border-radius: 12px;
+  padding: 1.4vw 5.2vw;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 245, .85),
+    0 2px 6px rgba(132, 98, 54, .12);
+  display: inline-flex;
   align-items: center;
-  gap: 2vw;
+  gap: 1.4vw;
 }
-.k-modal-title img { width: 7vw; height: 7vw; object-fit: contain; }
-.k-close {
-  width: 8vw;
-  height: 8vw;
+.k-modal-title::before,
+.k-modal-title::after {
+  content: "";
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  border: 2px solid #a8642b;
-  background: #fdf4e3;
-  color: #5c3416;
-  font-size: 4.8vw;
+  background: #c7aa7a;
+  opacity: .8;
+}
+.k-modal-title img { display: none; }
+
+.k-close {
+  position: absolute;
+  right: 3.4vw;
+  top: 3.4vw;
+  width: 7.4vw;
+  height: 7.4vw;
+  max-width: 34px;
+  max-height: 34px;
+  border-radius: 50%;
+  border: 1px solid #d4bf99;
+  background: #fdf9ee;
+  color: #8c6a46;
+  font-size: 4.5vw;
+  font-weight: 300;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  box-shadow: 0 1px 4px rgba(120, 88, 46, .1);
 }
+.k-close:active { transform: scale(.92); }
+
 .k-modal-bd {
-  padding: 3.6vw 4vw 4.4vw;
+  padding: 1.2vw 3.8vw 3vw;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
 }
 
-/* 集市页签 */
-.k-tabs {
-  display: flex;
-  gap: 2vw;
-  margin-bottom: 3.2vw;
+/* 底部极细复古卷草小爱心装饰线 */
+.k-modal-ft {
+  height: 5.4vw;
+  max-height: 24px;
+  flex-shrink: 0;
+  background: center/52% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 24'%3E%3Cpath d='M12 12 C42 12, 54 6, 72 12 C82 15, 92 14, 98 12' fill='none' stroke='%23cdb58c' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M208 12 C178 12, 166 6, 148 12 C138 15, 128 14, 122 12' fill='none' stroke='%23cdb58c' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M110 17 C110 17 103 12.5 103 8.8 C103 6.5 105 5.2 107 5.5 C108.5 5.7 109.5 6.8 110 7.8 C110.5 6.8 111.5 5.7 113 5.5 C115 5.2 117 6.5 117 8.8 C117 12.5 110 17 110 17 Z' fill='%23dfc59a'/%3E%3C/svg%3E");
+  opacity: .9;
 }
-.k-tab {
-  flex: 1;
-  text-align: center;
-  padding: 2.2vw 0;
-  border-radius: 14px;
-  border: 2px solid #cfa065;
-  background: #f5e6c8;
-  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  font-weight: 400;
-  font-size: 3.8vw;
-  color: #6c4320;
-  cursor: pointer;
-}
-.k-tab.active {
-  background: #df9a49;
-  border-color: #9e5a1d;
-  color: #fffaf0;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .14);
-}
-.k-wallet-bar {
+
+/* 顶部精简单行工具条（左页签／右金币，极简不啰嗦） */
+.k-subbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fff8e8;
-  border: 2px dashed #d4a66a;
-  border-radius: 14px;
-  padding: 2vw 3.2vw;
+  gap: 2vw;
   margin-bottom: 3vw;
-  font-size: 3.5vw;
 }
-.k-wallet-coins {
+.k-tabs {
+  display: inline-flex;
+  gap: 1.6vw;
+  background: #f3ead5;
+  border: 1px solid #dfd0b2;
+  border-radius: 999px;
+  padding: .8vw;
+}
+.k-tab {
+  padding: 1.3vw 4.2vw;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 400;
+  font-size: 3.4vw;
+  letter-spacing: .04em;
+  color: #8b6c4a;
+  cursor: pointer;
+  transition: all .16s ease;
+}
+.k-tab.active {
+  background: #f7e19c;
+  border-color: #d2b262;
+  color: #54371a;
+  box-shadow: 0 1px 4px rgba(154, 118, 52, .16);
+}
+.k-coin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2vw;
+  padding: 1.1vw 3vw 1.1vw 1.8vw;
+  border-radius: 999px;
+  background: #fdf8eb;
+  border: 1px solid #dcc89e;
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: 3.9vw;
+  color: #8f5c1e;
+}
+.k-coin-chip img { width: 5vw; height: 5vw; max-width: 22px; max-height: 22px; }
+
+.k-status-chip {
+  font-size: 3vw;
+  color: #826646;
+  background: #f4ecda;
+  border: 1px solid #dfd0b2;
+  border-radius: 999px;
+  padding: 1.1vw 3vw;
+}
+
+/* 分类小标 */
+.k-cat-label {
   display: flex;
   align-items: center;
-  gap: 1.4vw;
-  font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 4.6vw;
-  color: #b56510;
+  gap: 2vw;
+  font-size: 3vw;
+  letter-spacing: .08em;
+  color: #8d6e4c;
+  margin: 2.8vw 0 2vw;
 }
-.k-wallet-coins img { width: 6.4vw; height: 6.4vw; }
+.k-cat-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(210, 189, 150, .75), transparent);
+}
+.k-cat-label:first-of-type { margin-top: .8vw; }
 
-/* 网格卡片（集市、篮子） */
+/* 复古拍立得手账卡片网格 */
 .k-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 2.6vw;
+  gap: 2.8vw;
 }
 .k-grid-3 {
   display: grid;
@@ -409,96 +542,204 @@
   gap: 2.2vw;
 }
 .k-card {
-  background: #fffaf0;
-  border: 2px solid #dec092;
-  border-radius: 16px;
-  padding: 2.6vw 2.2vw;
+  position: relative;
+  background: #fefbf2;
+  border: 1px solid #dfd0b2;
+  border-radius: 14px;
+  padding: 2vw 2vw 2.2vw;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1.2vw;
+  gap: 1.4vw;
+  box-shadow: 0 2px 8px rgba(132, 98, 54, .09);
 }
-.k-card img {
-  width: 18vw;
-  height: 18vw;
-  max-width: 82px;
-  max-height: 82px;
+/* 交替卡角半透明和纸胶带 */
+.k-card.has-tape::after {
+  content: "";
+  position: absolute;
+  top: -1.1vw;
+  right: 1.8vw;
+  width: 9.5vw;
+  height: 3.1vw;
+  max-width: 44px;
+  max-height: 14px;
+  background: rgba(232, 214, 174, .68);
+  border-left: 1px dashed rgba(196, 173, 128, .5);
+  border-right: 1px dashed rgba(196, 173, 128, .5);
+  transform: rotate(22deg);
+  pointer-events: none;
+  z-index: 3;
+}
+.k-card.tape-rose::after { background: rgba(240, 200, 194, .64); }
+.k-card.tape-sage::after { background: rgba(203, 219, 181, .64); }
+.k-card.tape-sky::after  { background: rgba(182, 207, 224, .64); }
+
+/* 卡片左上角复古雾蓝／奶油编号＆库存小标签 */
+.k-stamp {
+  position: absolute;
+  top: 1.4vw;
+  left: 1.4vw;
+  z-index: 3;
+  min-width: 6.4vw;
+  padding: .4vw 1.7vw;
+  border-radius: 7px;
+  background: #9bb8cd;
+  border: 1px solid #fffdf6;
+  color: #fffdf8;
+  font-size: 2.6vw;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: .03em;
+  box-shadow: 0 1px 3px rgba(96, 124, 146, .25);
+}
+.k-stamp.empty {
+  background: #ebe2ce;
+  color: #9b8466;
+  box-shadow: none;
+}
+.k-stamp.rose {
+  background: #dfa8a0;
+  color: #fffdf8;
+}
+
+/* 食材／菜肴暖奶油鹅黄底托画框（把精致盘子放大突出） */
+.k-card-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.15 / 1;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 48%, #fcf4da 0%, #f3e5c0 100%);
+  border: 1px solid rgba(215, 193, 148, .5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.6vw;
+  overflow: hidden;
+}
+.k-card-frame img {
+  width: 88%;
+  height: 88%;
   object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(105, 74, 34, .18));
 }
-.k-grid-3 .k-card img {
-  width: 14vw;
-  height: 14vw;
-  max-width: 64px;
-  max-height: 64px;
+.k-grid-3 .k-card {
+  padding: 1.6vw 1.5vw 1.8vw;
+  gap: 1vw;
 }
+.k-grid-3 .k-card-frame {
+  aspect-ratio: 1 / 1;
+  padding: 1.4vw;
+}
+.k-grid-3 .k-card-frame img {
+  width: 84%;
+  height: 84%;
+}
+.k-keep-dot {
+  position: absolute;
+  right: 1.2vw;
+  bottom: 1.2vw;
+  font-size: 2.3vw;
+  padding: .25vw 1.4vw;
+  border-radius: 999px;
+  background: rgba(242, 206, 199, .92);
+  color: #8f4940;
+  border: 1px solid rgba(214, 160, 152, .65);
+}
+
 .k-card-name {
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
   font-weight: 400;
-  font-size: 3.7vw;
+  font-size: 3.5vw;
+  letter-spacing: .04em;
+  color: #5b3d22;
+  line-height: 1.25;
 }
+.k-grid-3 .k-card-name { font-size: 3.1vw; }
 .k-card-sub {
-  font-size: 2.9vw;
-  color: #8a643d;
-  line-height: 1.35;
+  font-size: 2.7vw;
+  color: #937653;
+  line-height: 1.3;
 }
-.k-card-warn {
-  font-size: 2.6vw;
-  color: #c25724;
-  background: #fff0e2;
-  padding: .5vw 1.6vw;
-  border-radius: 8px;
-}
+
+/* 马卡龙低饱和温柔按钮（禁用态也是暖米纸色，绝不用冷灰） */
 .k-btn {
   width: 100%;
-  padding: 1.8vw 2.4vw;
-  border-radius: 12px;
-  border: 2px solid #a05b20;
-  background: linear-gradient(180deg, #f3bc6c, #df983f);
-  color: #4a250a;
+  padding: 1.45vw 2.4vw;
+  border-radius: 999px;
+  border: 1px solid #d1af60;
+  background: linear-gradient(180deg, #fae6a8, #f2d584);
+  color: #5a3c1c;
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
   font-weight: 400;
-  font-size: 3.5vw;
+  font-size: 3.3vw;
+  letter-spacing: .03em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 1vw;
+  box-shadow: 0 1px 3px rgba(154, 118, 48, .15);
+  transition: transform .12s ease;
 }
 .k-btn:active { transform: scale(.96); }
 .k-btn:disabled {
-  opacity: .45;
-  filter: grayscale(.6);
+  background: #f5eee0;
+  border-color: #e3d6be;
+  color: #b59f82;
+  box-shadow: none;
   cursor: not-allowed;
 }
+.k-btn:disabled img.mini-coin { opacity: .48; }
 .k-btn.secondary {
-  background: linear-gradient(180deg, #f6e7c8, #e8d2a7);
-  border-color: #b5884f;
-  color: #5b3818;
+  background: linear-gradient(180deg, #e2edd3, #d2e2bd);
+  border-color: #a9bf8f;
+  color: #4b5e36;
+}
+.k-btn.rose {
+  background: linear-gradient(180deg, #f7d9d4, #eec4bd);
+  border-color: #d4a199;
+  color: #743e37;
 }
 .k-btn.danger {
-  background: linear-gradient(180deg, #f3997d, #d86446);
-  border-color: #9e3820;
-  color: #fffaf5;
+  background: linear-gradient(180deg, #f2c0b5, #e6a395);
+  border-color: #c98172;
+  color: #6b2e22;
 }
-.k-btn img.mini-coin { width: 4.2vw; height: 4.2vw; max-width: 20px; max-height: 20px; }
+.k-btn img.mini-coin { width: 4vw; height: 4vw; max-width: 18px; max-height: 18px; }
 
-/* 菜谱卡片 */
+/* 菜谱手账卡 */
 .recipe-card {
-  background: #fffaf0;
-  border: 2.5px solid #d7b27a;
-  border-radius: 18px;
-  padding: 3.2vw;
-  margin-bottom: 3.2vw;
+  position: relative;
+  background: #fefbf2;
+  border: 1px solid #dfd0b2;
+  border-radius: 16px;
+  padding: 3vw 3vw 2.8vw;
+  margin-bottom: 3vw;
+  box-shadow: 0 2px 8px rgba(132, 98, 54, .09);
 }
 .recipe-card.gold {
-  border-color: #e2a41f;
-  box-shadow: 0 0 0 2px rgba(242, 195, 72, .35), 0 4px 16px rgba(205, 145, 20, .2);
+  border-color: #d9b664;
+  box-shadow: 0 0 0 1.5px rgba(242, 209, 122, .45), 0 3px 12px rgba(176, 134, 48, .14);
+}
+.recipe-card.has-tape::after {
+  content: "";
+  position: absolute;
+  top: -1vw;
+  right: 3vw;
+  width: 10.5vw;
+  height: 3.2vw;
+  max-width: 48px;
+  max-height: 14px;
+  background: rgba(232, 214, 174, .68);
+  transform: rotate(16deg);
+  pointer-events: none;
 }
 .recipe-top {
   display: flex;
   gap: 3vw;
   align-items: center;
+  margin-bottom: 2.2vw;
 }
 .recipe-thumb {
   width: 24vw;
@@ -507,41 +748,44 @@
   max-height: 104px;
   object-fit: contain;
   flex-shrink: 0;
-  background: #f8ecd5;
-  border-radius: 14px;
-  padding: 1.4vw;
+  background: radial-gradient(circle at 50% 48%, #fcf4da 0%, #f3e5c0 100%);
+  border: 1px solid rgba(215, 193, 148, .55);
+  border-radius: 12px;
+  padding: 1.6vw;
 }
 .recipe-info { flex: 1; min-width: 0; }
 .recipe-name {
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
   font-weight: 400;
-  font-size: 4.2vw;
+  font-size: 4vw;
+  letter-spacing: .04em;
+  color: #54371c;
   margin-bottom: 1vw;
 }
 .recipe-desc {
-  font-size: 3vw;
-  color: #7c5632;
+  font-size: 2.8vw;
+  color: #8f7250;
   line-height: 1.45;
   margin-bottom: 1.6vw;
 }
 .recipe-ings {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.4vw;
-  margin-bottom: 2.4vw;
+  gap: 1.3vw;
+  margin-bottom: 2.2vw;
 }
 .ing-chip {
-  font-size: 2.9vw;
-  padding: .8vw 2vw;
+  font-size: 2.7vw;
+  padding: .65vw 2.1vw;
   border-radius: 999px;
-  background: #f3e4c5;
-  border: 1.5px solid #cfa367;
-  color: #4d2c12;
+  background: #ebf2e1;
+  border: 1px solid #c3d4ae;
+  color: #52663c;
 }
 .ing-chip.miss {
-  background: #fdeae5;
-  border-color: #df8e78;
-  color: #b03d22;
+  background: #faebe8;
+  border-color: #e4bcb5;
+  color: #9e5348;
 }
 .recipe-actions {
   display: flex;
@@ -549,25 +793,38 @@
 }
 .stars-row {
   display: inline-flex;
-  gap: 1vw;
+  gap: .9vw;
   align-items: center;
 }
-.stars-row img { width: 5vw; height: 5vw; max-width: 24px; max-height: 24px; }
+.stars-row img { width: 4.5vw; height: 4.5vw; max-width: 21px; max-height: 21px; }
 
-/* 图鉴煤球记录 */
+/* 图鉴煤球小笺与记录条 */
 .coal-box {
-  margin-top: 2vw;
-  padding: 2vw 2.6vw;
-  background: #f5ece0;
-  border: 1.5px dashed #b59b80;
+  margin-top: 2.6vw;
+  padding: 2vw 2.8vw;
+  background: #f6efe0;
+  border: 1px dashed #d3bfa0;
   border-radius: 12px;
   display: flex;
   align-items: center;
   gap: 2.4vw;
   font-size: 2.9vw;
-  color: #6b4e38;
+  color: #7c6044;
 }
-.coal-box img { width: 13vw; height: 13vw; max-width: 56px; max-height: 56px; object-fit: contain; }
+.coal-box img { width: 11.5vw; height: 11.5vw; max-width: 50px; max-height: 50px; object-fit: contain; }
+.k-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5vw 2.6vw;
+  margin-bottom: 1.4vw;
+  background: #fdf9ee;
+  border: 1px solid #e5d8be;
+  border-radius: 10px;
+  font-size: 2.9vw;
+  color: #75583a;
+}
+
 
 /* ===== 做菜小游戏交互覆盖层 ===== */
 #cook-layer {

@@ -24,27 +24,28 @@
     { id: "menu",   name: "今日菜单", x: 572, y: 968, w: 108, h: 130, cls: "spot-menu" },
   ];
 
-  // 全部物品图标与 5/6 倍数价目表（12.14 汐汐定）
+  // 全部物品图标、展示名与 5/6 倍数价目表（内部键名保持兼容 garden.json）
   const ITEMS = {
-    "土豆":   { icon: "img/crops/potato-7.png",         cat: "veg",  sell: 5,  keepHint: 2 },
-    "胡萝卜": { icon: "img/crops/carrot-7.png",         cat: "veg",  sell: 5,  keepHint: 2 },
-    "西兰花": { icon: "img/crops/broccoli-7.png",       cat: "veg",  sell: 6,  keepHint: 3 },
-    "小番茄": { icon: "img/crops/tomato-7.png",         cat: "veg",  sell: 6,  keepHint: 2 },
-    "草莓":   { icon: "img/crops/strawberry-6.png",     cat: "veg",  sell: 6,  keepHint: 0 },
-    "南瓜":   { icon: "img/crops/pumpkin-6.png",        cat: "veg",  sell: 6,  keepHint: 0 },
-    "虾":     { icon: "img/kitchen/meat-shrimp.png",    cat: "meat", buy: 12 },
-    "鱼":     { icon: "img/kitchen/meat-fish.png",      cat: "meat", buy: 12 },
-    "鸡":     { icon: "img/kitchen/meat-chicken.png",   cat: "meat", buy: 15 },
-    "蟹":     { icon: "img/kitchen/meat-crab.png",      cat: "meat", buy: 18 },
-    "牛排":   { icon: "img/kitchen/meat-steak.png",     cat: "meat", buy: 20 },
-    "羊排":   { icon: "img/kitchen/meat-lamb.png",      cat: "meat", buy: 20 },
-    "火鸡":   { icon: "img/kitchen/meat-turkey.png",    cat: "meat", buy: 24 },
-    "星星":   { icon: "img/kitchen/sp-star.png",        cat: "sp" },
-    "月光":   { icon: "img/kitchen/sp-moonlight.png",   cat: "sp" },
-    "雪花":   { icon: "img/kitchen/sp-snowflake.png",   cat: "sp" },
-    "蜂蜜":   { icon: "img/kitchen/sp-honey.png",       cat: "sp" },
-    "香草":   { icon: "img/kitchen/sp-herbs.png",       cat: "sp" },
+    "土豆":   { display: "小土豆",   icon: "img/crops/potato-7.png",         cat: "veg",  sell: 5,  keepHint: 2 },
+    "胡萝卜": { display: "胡萝卜",   icon: "img/crops/carrot-7.png",         cat: "veg",  sell: 5,  keepHint: 2 },
+    "西兰花": { display: "西兰花",   icon: "img/crops/broccoli-7.png",       cat: "veg",  sell: 6,  keepHint: 3 },
+    "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.png",         cat: "veg",  sell: 6,  keepHint: 2 },
+    "草莓":   { display: "奶油草莓", icon: "img/crops/strawberry-6.png",     cat: "veg",  sell: 6,  keepHint: 0 },
+    "南瓜":   { display: "贝贝南瓜", icon: "img/crops/pumpkin-6.png",        cat: "veg",  sell: 6,  keepHint: 0 },
+    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png",    cat: "meat", buy: 12 },
+    "鱼":     { display: "海鲷鱼",   icon: "img/kitchen/meat-fish.png",      cat: "meat", buy: 12 },
+    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png",   cat: "meat", buy: 15 },
+    "蟹":     { display: "鲜青蟹",   icon: "img/kitchen/meat-crab.png",      cat: "meat", buy: 18 },
+    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png",     cat: "meat", buy: 20 },
+    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png",      cat: "meat", buy: 20 },
+    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png",    cat: "meat", buy: 24 },
+    "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png",        cat: "sp" },
+    "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png",   cat: "sp" },
+    "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png",   cat: "sp" },
+    "蜂蜜":   { display: "槐花蜜",   icon: "img/kitchen/sp-honey.png",       cat: "sp" },
+    "香草":   { display: "迷迭香",   icon: "img/kitchen/sp-herbs.png",       cat: "sp" },
   };
+  const itemLabel = k => (ITEMS[k] && ITEMS[k].display) || k;
 
   const VEG_SELL_ORDER = ["土豆", "胡萝卜", "西兰花", "小番茄", "草莓", "南瓜"];
   const MEAT_BUY_ORDER = ["火鸡", "虾", "鱼", "鸡", "蟹", "牛排", "羊排"];
@@ -53,8 +54,9 @@
   const RECIPES = [
     {
       id: "turkey",
+      code: "001",
       name: "会飞星星的烤火鸡",
-      desc: "水槽洗菜、案板限时切块、给火鸡塞料撒星光、8秒刷酱，再盯双层黑烤箱翻面出炉！",
+      desc: "洗切 · 塞料撒星 · 刷酱烤制",
       need: { "火鸡": 1, "土豆": 2, "胡萝卜": 2, "星星": 1 },
       imgDone: "img/kitchen/dish-turkey-done.png",
       imgCoal: "img/kitchen/dish-turkey-coal.png",
@@ -62,8 +64,9 @@
     },
     {
       id: "wreath",
+      code: "002",
       name: "挂在篱笆上的花环沙拉",
-      desc: "水槽洗菜、掰8朵西兰花＋限时切小番茄、画花环、点6颗番茄、挂3只虾铃铛撒初雪霜，挂红篱笆到元旦。",
+      desc: "洗切 · 画环点果 · 挂虾撒雪",
       need: { "西兰花": 3, "小番茄": 2, "虾": 1 },
       imgDone: "img/kitchen/dish-wreath-done.png",
       imgCoal: "img/kitchen/dish-wreath-coal.png",
@@ -410,14 +413,30 @@
     if (currentModal) renderModalContent(currentModal);
   }
 
-  // ===== 弹窗管理 =====
+  // ===== 复古手账弹窗管理 =====
+  const JOURNAL_MODALS = ["market", "basket", "menu", "cookbook"];
+  function syncBookmarks(type) {
+    const bm = document.getElementById("k-bookmarks");
+    const mask = document.getElementById("k-modal-mask");
+    const isJournal = JOURNAL_MODALS.includes(type);
+    if (bm) {
+      bm.classList.toggle("show", isJournal);
+      bm.querySelectorAll(".k-bm").forEach(el => {
+        el.classList.toggle("active", el.dataset.bm === type);
+      });
+    }
+    if (mask) mask.style.padding = isJournal ? "4vw 7.2vw 4vw 3vw" : "4vw";
+  }
+
   function openModal(type) {
     currentModal = type;
+    syncBookmarks(type);
     renderModalContent(type);
     document.getElementById("k-modal-mask").classList.add("show");
   }
   function closeModal() {
     currentModal = null;
+    syncBookmarks(null);
     document.getElementById("k-modal-mask").classList.remove("show");
   }
 
@@ -442,6 +461,8 @@
     return now.getUTCDay() === 0;
   }
 
+  const TAPE_STYLES = ["has-tape", "", "has-tape tape-rose", "", "has-tape tape-sage", "", "has-tape tape-sky"];
+
   function renderModalContent(type) {
     const titleEl = document.getElementById("k-modal-title");
     const bd = document.getElementById("k-modal-bd");
@@ -449,32 +470,34 @@
     const basket = d.basket || {};
 
     if (type === "market") {
-      titleEl.innerHTML = `<img src="img/kitchen/ui-coins.png" alt="">海边集市`;
+      titleEl.textContent = "海边集市";
       let html = `
-        <div class="k-wallet-bar">
-          <span>我的小蜗牛钱包${IS_DEMO ? "（体验模式）" : ""}</span>
-          <span class="k-wallet-coins"><img src="img/kitchen/ui-coin.png" alt="">${d.coins || 0}</span>
-        </div>
-        <div class="k-tabs">
-          <div class="k-tab ${marketTab === "sell" ? "active" : ""}" data-mtab="sell">卖菜换金币</div>
-          <div class="k-tab ${marketTab === "buy" ? "active" : ""}" data-mtab="buy">买肉和海鲜</div>
+        <div class="k-subbar">
+          <div class="k-tabs">
+            <div class="k-tab ${marketTab === "sell" ? "active" : ""}" data-mtab="sell">卖菜</div>
+            <div class="k-tab ${marketTab === "buy" ? "active" : ""}" data-mtab="buy">买肉</div>
+          </div>
+          <div class="k-coin-chip"><img src="img/kitchen/ui-coin.png" alt=""><span>${d.coins || 0}</span></div>
         </div>
       `;
       if (marketTab === "sell") {
         html += `<div class="k-grid">`;
-        VEG_SELL_ORDER.forEach(name => {
+        VEG_SELL_ORDER.forEach((name, idx) => {
           const it = ITEMS[name];
           const qty = basket[name] || 0;
-          if (qty === 0 && it.keepHint === 0) return; // 未种的草莓南瓜有库存才显示
-          const warn = it.keepHint > 0 ? `<div class="k-card-warn">圣诞菜需留 ${it.keepHint} 份</div>` : "";
+          if (qty === 0 && it.keepHint === 0) return;
+          const tape = TAPE_STYLES[idx % TAPE_STYLES.length];
+          const keep = it.keepHint > 0 ? `<span class="k-keep-dot">留${it.keepHint}</span>` : "";
           html += `
-            <div class="k-card">
-              <img src="${it.icon}" alt="${name}">
-              <div class="k-card-name">${name}</div>
-              <div class="k-card-sub">篮子里有 ${qty} 份</div>
-              ${warn}
+            <div class="k-card ${tape}">
+              <span class="k-stamp ${qty > 0 ? "" : "empty"}">×${qty}</span>
+              <div class="k-card-frame">
+                <img src="${it.icon}" alt="${itemLabel(name)}">
+                ${keep}
+              </div>
+              <div class="k-card-name">${itemLabel(name)}</div>
               <button class="k-btn" data-sell="${name}" ${qty <= 0 ? "disabled" : ""}>
-                卖1份 +${it.sell}<img class="mini-coin" src="img/kitchen/ui-coin.png" alt="">
+                +<img class="mini-coin" src="img/kitchen/ui-coin.png" alt="">${it.sell}
               </button>
             </div>
           `;
@@ -482,17 +505,20 @@
         html += `</div>`;
       } else {
         html += `<div class="k-grid">`;
-        MEAT_BUY_ORDER.forEach(name => {
+        MEAT_BUY_ORDER.forEach((name, idx) => {
           const it = ITEMS[name];
           const qty = basket[name] || 0;
           const canBuy = (d.coins || 0) >= it.buy;
+          const tape = TAPE_STYLES[idx % TAPE_STYLES.length];
           html += `
-            <div class="k-card">
-              <img src="${it.icon}" alt="${name}">
-              <div class="k-card-name">${name}</div>
-              <div class="k-card-sub">篮子里有 ${qty} 份</div>
+            <div class="k-card ${tape}">
+              <span class="k-stamp ${qty > 0 ? "" : "empty"}">×${qty}</span>
+              <div class="k-card-frame">
+                <img src="${it.icon}" alt="${itemLabel(name)}">
+              </div>
+              <div class="k-card-name">${itemLabel(name)}</div>
               <button class="k-btn" data-buy="${name}" ${!canBuy ? "disabled" : ""}>
-                买1份 ${it.buy}<img class="mini-coin" src="img/kitchen/ui-coin.png" alt="">
+                <img class="mini-coin" src="img/kitchen/ui-coin.png" alt="">${it.buy}
               </button>
             </div>
           `;
@@ -513,8 +539,8 @@
           await saveData(data => {
             data.basket[name] = Math.max(0, (data.basket[name] || 0) - 1);
             data.coins = (data.coins || 0) + price;
-          }, `红篱笆集市：卖出 1 份${name}，得 ${price} 金币`);
-          window.HONGLIBA && window.HONGLIBA.toast(`卖掉1份${name}，+${price}小蜗牛金币`);
+          }, `红篱笆集市：卖出 1 份${itemLabel(name)}，得 ${price} 金币`);
+          window.HONGLIBA && window.HONGLIBA.toast(`卖出${itemLabel(name)} +${price}`);
         };
       });
       bd.querySelectorAll("[data-buy]").forEach(btn => {
@@ -526,15 +552,15 @@
           await saveData(data => {
             data.coins = Math.max(0, (data.coins || 0) - price);
             data.basket[name] = (data.basket[name] || 0) + 1;
-          }, `红篱笆集市：花 ${price} 金币买入 1 份${name}`);
-          window.HONGLIBA && window.HONGLIBA.toast(`买到1份${name}，放进共用篮子啦`);
+          }, `红篱笆集市：花 ${price} 金币买入 1 份${itemLabel(name)}`);
+          window.HONGLIBA && window.HONGLIBA.toast(`买到${itemLabel(name)} ×1`);
         };
       });
       return;
     }
 
     if (type === "basket") {
-      titleEl.innerHTML = `<img src="img/kitchen/ui-basket.png" alt="">共用篮子`;
+      titleEl.textContent = "小菜篮";
       const weekId = getWeekId();
       const stage = (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || 1;
       const alreadyHarvested = d.harvestedWeek === weekId;
@@ -542,27 +568,29 @@
       const harvestYield = stage >= 6 ? 6 : Math.max(2, stage);
 
       let html = `
-        <div class="k-wallet-bar">
-          <span>${alreadyHarvested ? "本周的菜已经收进篮子啦" : (isSunday() ? "今天周日，可以把田里的菜收进篮子！" : `作物生长期：第 ${stage}/6 格（周日收菜）`)}</span>
-          ${canHarvest ? `<button class="k-btn" id="btn-harvest" style="width:auto;padding:1.4vw 3vw;">收菜(+${harvestYield})</button>` : ""}
+        <div class="k-subbar">
+          <span class="k-status-chip">${alreadyHarvested ? "本周已收菜" : (isSunday() ? "周日可收菜" : `生长期 ${stage}/6 · 周日收`)}</span>
+          ${canHarvest ? `<button class="k-btn secondary" id="btn-harvest" style="width:auto;padding:1.2vw 3.6vw;">收菜 +${harvestYield}</button>` : ""}
         </div>
       `;
 
       const groups = [
-        ["地里收的蔬菜", VEG_SELL_ORDER],
-        ["集市买的净肉", MEAT_BUY_ORDER],
-        ["稀有特殊食材", SP_ORDER],
+        ["蔬菜", VEG_SELL_ORDER],
+        ["肉类海鲜", MEAT_BUY_ORDER],
+        ["特殊食材", SP_ORDER],
       ];
       groups.forEach(([label, keys]) => {
-        const list = keys.filter(k => (basket[k] || 0) > 0 || label !== "地里收的蔬菜" || (ITEMS[k].keepHint > 0));
-        html += `<div style="font-family:var(--sign-font);font-size:3.8vw;margin:2.6vw 0 1.6vw;">${label}</div><div class="k-grid-3">`;
+        const list = keys.filter(k => (basket[k] || 0) > 0 || label !== "蔬菜" || (ITEMS[k].keepHint > 0));
+        html += `<div class="k-cat-label">${label}</div><div class="k-grid-3">`;
         list.forEach(name => {
           const it = ITEMS[name], qty = basket[name] || 0;
           html += `
-            <div class="k-card" style="${qty === 0 ? "opacity:.5;" : ""}">
-              <img src="${it.icon}" alt="${name}">
-              <div class="k-card-name">${name}</div>
-              <div class="k-card-sub">× ${qty}</div>
+            <div class="k-card" style="${qty === 0 ? "opacity:.62;" : ""}">
+              <span class="k-stamp ${qty > 0 ? "" : "empty"}">×${qty}</span>
+              <div class="k-card-frame">
+                <img src="${it.icon}" alt="${itemLabel(name)}">
+              </div>
+              <div class="k-card-name">${itemLabel(name)}</div>
             </div>
           `;
         });
@@ -580,26 +608,22 @@
             rows.forEach(r => {
               if (r.crop) data.basket[r.crop] = (data.basket[r.crop] || 0) + harvestYield;
             });
-            // 周日冒出特殊食材：星星（圣诞周保底 1 颗）
             data.basket["星星"] = (data.basket["星星"] || 0) + 1;
             data.harvestedWeek = weekId;
           }, `红篱笆周日收菜：每块地收 ${harvestYield} 份＋1颗星星`);
-          window.HONGLIBA && window.HONGLIBA.toast(`收菜啦！四样菜各+${harvestYield}，还捡到1颗小星星！`);
+          window.HONGLIBA && window.HONGLIBA.toast(`收菜成功！各 +${harvestYield}，拾到小星星 ×1`);
         };
       }
       return;
     }
 
     if (type === "menu") {
-      titleEl.innerHTML = `<img src="img/kitchen/tool-knife.png" alt="">今日菜单`;
+      titleEl.textContent = "今日菜单";
       const today = window.HONGLIBA ? window.HONGLIBA.todayKey() : "2026-12-14";
       const practiceLeft = IS_DEMO || d.practiceUsed !== today;
 
-      let html = `<div class="k-wallet-bar" style="font-size:3.2vw;">
-        <span>练习模式每天1次：不扣食材、没有炭，用来练手感</span>
-      </div>`;
-
-      RECIPES.forEach(rec => {
+      let html = "";
+      RECIPES.forEach((rec, idx) => {
         const entry = (d.cookbook && d.cookbook[rec.id]) || {};
         const isGold = (entry.bestStars || 0) >= 3;
         let canCook = true;
@@ -607,10 +631,11 @@
         Object.entries(rec.need).forEach(([k, v]) => {
           const have = basket[k] || 0;
           if (have < v) canCook = false;
-          chips += `<span class="ing-chip ${have < v ? "miss" : ""}">${k} ${have}/${v}</span>`;
+          chips += `<span class="ing-chip ${have < v ? "miss" : ""}">${itemLabel(k)} ${have}/${v}</span>`;
         });
         html += `
-          <div class="recipe-card ${isGold ? "gold" : ""}">
+          <div class="recipe-card ${isGold ? "gold" : ""} ${idx % 2 === 0 ? "has-tape" : ""}">
+            <span class="k-stamp">${rec.code || ("00" + (idx + 1))}</span>
             <div class="recipe-top">
               <img class="recipe-thumb" src="${rec.imgDone}" alt="${rec.name}">
               <div class="recipe-info">
@@ -620,9 +645,9 @@
             </div>
             <div class="recipe-ings">${chips}</div>
             <div class="recipe-actions">
-              <button class="k-btn" data-cook="${rec.id}" data-mode="real" ${!canCook ? "disabled" : ""}>正式开做</button>
+              <button class="k-btn" data-cook="${rec.id}" data-mode="real" ${!canCook ? "disabled" : ""}>开做</button>
               <button class="k-btn secondary" data-cook="${rec.id}" data-mode="practice" ${!practiceLeft ? "disabled" : ""}>
-                ${practiceLeft ? "练习一次" : "明天再来练"}
+                ${practiceLeft ? "练习" : "明日再练"}
               </button>
             </div>
           </div>
@@ -637,7 +662,6 @@
           const rec = RECIPES.find(r => r.id === id);
           if (!rec) return;
           if (!isPractice) {
-            // 正式开做立即扣食材
             const ok = await saveData(data => {
               Object.entries(rec.need).forEach(([k, v]) => {
                 data.basket[k] = Math.max(0, (data.basket[k] || 0) - v);
@@ -653,42 +677,47 @@
     }
 
     if (type === "cookbook") {
-      titleEl.innerHTML = `<img src="img/kitchen/ui-book.png" alt="">美食图鉴`;
-      let html = "";
-      RECIPES.forEach(rec => {
+      titleEl.textContent = "美食图鉴";
+      let html = `<div class="k-grid">`;
+      let coalHtml = "";
+      RECIPES.forEach((rec, idx) => {
         const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0, coal: [] };
         const unlocked = entry.count > 0;
         const isGold = entry.bestStars >= 3;
+        const tape = TAPE_STYLES[idx % TAPE_STYLES.length];
         html += `
-          <div class="recipe-card ${isGold ? "gold" : ""}">
-            <div class="recipe-top">
-              <img class="recipe-thumb" src="${rec.imgDone}" alt="${rec.name}" style="${unlocked ? "" : "filter:brightness(.18) opacity(.55);"}">
-              <div class="recipe-info">
-                <div class="recipe-name">${rec.name}${isGold ? " ✨" : ""}</div>
-                <div style="margin:1.2vw 0;">${starsHtml(entry.bestStars || 0)}</div>
-                <div class="recipe-desc">${unlocked ? `已做成 ${entry.count} 次${isGold ? " · 三星金边已点亮！" : ""}` : "还没做出来呢，快去厨房试试吧"}</div>
-              </div>
+          <div class="k-card ${tape}" style="${isGold ? "border-color:#d8b35e;box-shadow:0 0 0 1.5px rgba(242,209,122,.45),0 3px 10px rgba(176,134,48,.14);" : ""}">
+            <span class="k-stamp ${unlocked ? "" : "empty"}">${rec.code || ("00" + (idx + 1))}</span>
+            <div class="k-card-frame">
+              <img src="${rec.imgDone}" alt="${rec.name}" style="${unlocked ? "" : "filter:brightness(.22) opacity(.42);"}">
             </div>
-            ${entry.coal && entry.coal.length ? `
-              <div class="coal-box">
-                <img src="${rec.imgCoal}" alt="${rec.coalName}">
-                <div>
-                  <div style="font-family:var(--sign-font);font-size:3.5vw;margin-bottom:.4vw;">${rec.coalName} × ${entry.coal.length}</div>
-                  <div>最近一次：${entry.coal[entry.coal.length - 1].by} · ${entry.coal[entry.coal.length - 1].date} 做糊的</div>
-                </div>
-              </div>
-            ` : ""}
+            <div class="k-card-name">${rec.name}</div>
+            <div>${starsHtml(entry.bestStars || 0)}</div>
+            <div class="k-card-sub">${unlocked ? `做过 ${entry.count} 次` : "未解锁"}</div>
           </div>
         `;
+        if (entry.coal && entry.coal.length) {
+          const last = entry.coal[entry.coal.length - 1];
+          coalHtml += `
+            <div class="coal-box">
+              <img src="${rec.imgCoal}" alt="${rec.coalName}">
+              <div>
+                <div style="color:#5b3d22;margin-bottom:.4vw;">${rec.coalName} ×${entry.coal.length}</div>
+                <div>${last.by} · ${last.date}</div>
+              </div>
+            </div>
+          `;
+        }
       });
+      html += `</div>${coalHtml}`;
 
       const logs = (d.cookLog || []).slice(-6).reverse();
       if (logs.length) {
-        html += `<div style="font-family:var(--sign-font);font-size:3.8vw;margin:2.8vw 0 1.4vw;">最近下厨记录</div>`;
+        html += `<div class="k-cat-label">下厨记录</div>`;
         logs.forEach(lg => {
-          html += `<div class="k-wallet-bar" style="padding:1.6vw 2.8vw;margin-bottom:1.6vw;font-size:3vw;">
-            <span>${lg.date} · ${lg.by} · ${lg.dish}${lg.practice ? "（练习）" : ""}</span>
-            <span>${lg.coal ? "🔥变炭了" : "⭐".repeat(lg.stars || 1)}</span>
+          html += `<div class="k-log-row">
+            <span>${lg.date.slice(5)} · ${lg.dish}${lg.practice ? "（练）" : ""}</span>
+            <span>${lg.coal ? "🔥炭" : "⭐".repeat(lg.stars || 1)}</span>
           </div>`;
         });
       }
@@ -754,6 +783,7 @@
       </div>
     `;
     currentModal = "confirm";
+    syncBookmarks(null);
     document.getElementById("k-modal-mask").classList.add("show");
     document.getElementById("exit-stay").onclick = () => closeModal();
     document.getElementById("exit-leave").onclick = () => { closeModal(); onConfirm(); };
@@ -823,6 +853,7 @@
       </div>
     `;
     currentModal = "result";
+    syncBookmarks(null);
     document.getElementById("k-modal-mask").classList.add("show");
     document.getElementById("res-ok").onclick = () => {
       const goGarden = !isPractice && !isCoal;
@@ -2007,6 +2038,7 @@
           </div>
         `;
         currentModal = "wreath-info";
+        syncBookmarks(null);
         document.getElementById("k-modal-mask").classList.add("show");
       };
     }
@@ -2029,6 +2061,7 @@
           </div>
         `;
         currentModal = "eat-dish";
+        syncBookmarks(null);
         document.getElementById("k-modal-mask").classList.add("show");
         document.getElementById("eat-dish-btn").onclick = async () => {
           SFX.win();
@@ -2057,6 +2090,9 @@
     document.getElementById("k-dock-market").onclick = () => { SFX.pop(); marketTab = "sell"; openModal("market"); };
     document.getElementById("k-dock-menu").onclick = () => { SFX.pop(); openModal("menu"); };
     document.getElementById("k-dock-book").onclick = () => { SFX.pop(); openModal("cookbook"); };
+    document.querySelectorAll(".k-bm").forEach(btn => {
+      btn.onclick = () => { SFX.pop(); openModal(btn.dataset.bm); };
+    });
     document.getElementById("k-modal-close").onclick = () => closeModal();
     document.getElementById("k-modal-mask").onclick = e => { if (e.target.id === "k-modal-mask") closeModal(); };
     document.getElementById("cook-exit").onclick = () => confirmExitCook(() => stopCook());

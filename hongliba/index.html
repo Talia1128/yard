@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=2">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=5">
+<link rel="stylesheet" href="kitchen.css?v=6">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -157,14 +157,23 @@
   </div>
 </div>
 
-<!-- 共用弹窗（集市、篮子、菜单、图鉴、结算、桌菜） -->
+<!-- 共用复古手账弹窗（集市、菜篮、菜单、图鉴、结算、桌菜） -->
 <div class="k-modal-mask" id="k-modal-mask">
-  <div class="k-modal">
-    <div class="k-modal-hd">
-      <div class="k-modal-title" id="k-modal-title"></div>
-      <button class="k-close" id="k-modal-close">×</button>
+  <div class="k-modal-shell" id="k-modal-shell">
+    <div class="k-bookmarks" id="k-bookmarks">
+      <button class="k-bm bm-rose" data-bm="market">集市</button>
+      <button class="k-bm bm-butter" data-bm="basket">菜篮</button>
+      <button class="k-bm bm-sage" data-bm="menu">菜单</button>
+      <button class="k-bm bm-sky" data-bm="cookbook">图鉴</button>
     </div>
-    <div class="k-modal-bd" id="k-modal-bd"></div>
+    <div class="k-modal">
+      <div class="k-modal-hd">
+        <div class="k-modal-title" id="k-modal-title"></div>
+        <button class="k-close" id="k-modal-close" aria-label="关闭">×</button>
+      </div>
+      <div class="k-modal-bd" id="k-modal-bd"></div>
+      <div class="k-modal-ft" aria-hidden="true"></div>
+    </div>
   </div>
 </div>
 <div class="demo-pill" id="demo-pill">体验模式（不改动真实仓库）</div>
@@ -524,6 +533,6 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=4"></script>
+<script src="kitchen.js?v=5"></script>
 </body>
 </html>
