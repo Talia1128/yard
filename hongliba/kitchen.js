@@ -91,8 +91,8 @@
           type: "cut",
           scene: "board",
           dragFromBasket: true,
-          shrinkMs: 1500,
-          pauseMs: 500,
+          shrinkMs: 900,
+          pauseMs: 300,
           maxMistakes: 3,
           tasks: [
             { id: "potato", name: "土豆", mode: "chunk", cuts: CUT_COUNTS.chunk, bowlIndex: 1 },
@@ -140,7 +140,8 @@
           rawImg: "img/kitchen/cook/dish-turkey-raw.webp",
           doneImg: "img/kitchen/cook/dish-turkey-done.webp",
           coalImg: "img/kitchen/cook/dish-turkey-coal.webp",
-          durationSec: 3.6,
+          durationSec: 2.3,
+          laceWidth: 8,
           perfectRange: [55, 65],
           okRange: [45, 75],
           coalAt: 90,
@@ -179,8 +180,8 @@
           type: "cut",
           scene: "board",
           dragFromBasket: true,
-          shrinkMs: 1500,
-          pauseMs: 500,
+          shrinkMs: 900,
+          pauseMs: 300,
           maxMistakes: 3,
           tasks: [
             { id: "broccoli", name: "西兰花", mode: "chunk", cutLabel: "", cuts: CUT_COUNTS.chunk, bowlIndex: 1 },
@@ -193,7 +194,8 @@
           rawImg: "img/kitchen/cook/wash-tomato-clean.webp",
           doneImg: "img/kitchen/cook/wash-tomato-clean.webp",
           coalImg: "img/kitchen/cook/dish-wreath-coal.webp",
-          durationSec: 3.6,
+          durationSec: 2.3,
+          laceWidth: 8,
           perfectRange: [55, 65],
           okRange: [45, 75],
           coalAt: 90,
@@ -1848,9 +1850,9 @@
         done: false,
       }));
       const dragFromBasket = stepCfg.dragFromBasket !== false;
-      const SHRINK_DUR = stepCfg.shrinkMs || 1500;
+      const SHRINK_DUR = stepCfg.shrinkMs || 900;
       const PEAK_GRACE = stepCfg.peakGraceMs || 180;
-      const PAUSE_MS = stepCfg.pauseMs || 500;
+      const PAUSE_MS = stepCfg.pauseMs || 300;
       const MAX_MISTAKES = stepCfg.maxMistakes || 3;
 
       const area = document.getElementById("cook-play-area");
@@ -2249,7 +2251,7 @@
         const elapsed = performance.now() - cutStartT;
         const ratio = elapsed / SHRINK_DUR;
 
-        if (ratio < 0.32) {
+        if (ratio < 0.30) {
           phase = "pause";
           curLine = null;
           recordMistake("太早啦");
@@ -2260,7 +2262,7 @@
 
         phase = "pause";
         curLine = null;
-        const isPerfect = ratio >= 0.72;
+        const isPerfect = ratio >= 0.68;
         SFX.chop();
         if (isPerfect) tone(1180, 0.11, "sine", 0.055, 0.03);
         showFeedback(isPerfect ? "完美！" : "还行", isPerfect ? "perfect" : "ok");
@@ -2304,12 +2306,13 @@
             cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
           } else {
             const progress = Math.min(1, elapsed / SHRINK_DUR);
-            const halfW = Math.max(2.2, curLine.maxHalfW * (1 - progress));
+            const halfW = Math.max(0, curLine.maxHalfW * (1 - progress));
             const halfL = curLine.len * 0.5;
+            const beamHalfL = halfL * 0.94;
             const angle = Math.atan2(curLine.uy, curLine.ux);
             let peakFlash = 0;
-            if (elapsed >= SHRINK_DUR * 0.86) {
-              const fp = Math.min(1, (elapsed - SHRINK_DUR * 0.86) / (SHRINK_DUR * 0.14 + PEAK_GRACE));
+            if (elapsed >= SHRINK_DUR * 0.84) {
+              const fp = Math.min(1, (elapsed - SHRINK_DUR * 0.84) / (SHRINK_DUR * 0.16 + PEAK_GRACE));
               peakFlash = Math.sin(fp * Math.PI);
             }
 
@@ -2317,40 +2320,53 @@
             ctx2d.translate(curLine.cx, curLine.cy);
             ctx2d.rotate(angle);
 
-            // 外层浓郁发散柔和光晕（无描边，珍珠白微带粉）
-            ctx2d.save();
-            ctx2d.scale(halfL * 1.24, Math.max(15, halfW * 1.62));
-            const outerG = ctx2d.createRadialGradient(0, 0, 0, 0, 0, 1);
-            outerG.addColorStop(0, `rgba(255, 246, 251, ${(0.82 + peakFlash * 0.18).toFixed(3)})`);
-            outerG.addColorStop(0.46, `rgba(255, 216, 234, ${(0.62 + peakFlash * 0.24).toFixed(3)})`);
-            outerG.addColorStop(0.76, `rgba(255, 198, 224, ${(0.30 + peakFlash * 0.16).toFixed(3)})`);
-            outerG.addColorStop(1, "rgba(255, 198, 224, 0)");
-            ctx2d.fillStyle = outerG;
-            ctx2d.beginPath();
-            ctx2d.arc(0, 0, 1, 0, Math.PI * 2);
-            ctx2d.fill();
-            ctx2d.restore();
+            // 两条纯淡柠檬黄光束条：无边框描线、无朦胧雾团，从两侧快速笔直向中心虚线靠拢
+            const drawLemonBeam = (yCenter) => {
+              // 贴身柔光晕层（纯光束，两端自然淡出）
+              ctx2d.save();
+              const auraH = 10.5 + peakFlash * 3.0;
+              const auraG = ctx2d.createLinearGradient(-beamHalfL, 0, beamHalfL, 0);
+              const auraA = (0.38 + peakFlash * 0.22).toFixed(3);
+              auraG.addColorStop(0, "rgba(255, 244, 134, 0)");
+              auraG.addColorStop(0.14, `rgba(255, 244, 134, ${auraA})`);
+              auraG.addColorStop(0.5, `rgba(255, 248, 158, ${auraA})`);
+              auraG.addColorStop(0.86, `rgba(255, 244, 134, ${auraA})`);
+              auraG.addColorStop(1, "rgba(255, 244, 134, 0)");
+              ctx2d.fillStyle = auraG;
+              ctx2d.beginPath();
+              ctx2d.roundRect(-beamHalfL, yCenter - auraH * 0.5, beamHalfL * 2, auraH, auraH * 0.5);
+              ctx2d.fill();
 
-            // 主体浓郁收窄光带（在黄色土豆和橙色胡萝卜上都清晰醒目）
-            ctx2d.save();
-            ctx2d.scale(halfL * 1.06, Math.max(5.5, halfW * 1.08));
-            const coreG = ctx2d.createRadialGradient(0, 0, 0, 0, 0, 1);
-            coreG.addColorStop(0, `rgba(255, 254, 255, ${(0.96 + peakFlash * 0.04).toFixed(3)})`);
-            coreG.addColorStop(0.55, `rgba(255, 232, 243, ${(0.84 + peakFlash * 0.14).toFixed(3)})`);
-            coreG.addColorStop(0.84, `rgba(255, 212, 232, ${(0.44 + peakFlash * 0.18).toFixed(3)})`);
-            coreG.addColorStop(1, "rgba(255, 212, 232, 0)");
-            ctx2d.fillStyle = coreG;
-            ctx2d.beginPath();
-            ctx2d.arc(0, 0, 1, 0, Math.PI * 2);
-            ctx2d.fill();
-            ctx2d.restore();
+              // 核心纯淡柠檬黄光束条（无描边，明亮利落）
+              const coreH = 4.4 + peakFlash * 1.4;
+              const coreG = ctx2d.createLinearGradient(-beamHalfL, 0, beamHalfL, 0);
+              coreG.addColorStop(0, "rgba(255, 250, 178, 0)");
+              coreG.addColorStop(0.12, "rgba(255, 248, 162, 0.94)");
+              coreG.addColorStop(0.5, "rgba(255, 252, 188, 0.98)");
+              coreG.addColorStop(0.88, "rgba(255, 248, 162, 0.94)");
+              coreG.addColorStop(1, "rgba(255, 250, 178, 0)");
+              ctx2d.shadowColor = "rgba(255, 236, 92, 0.92)";
+              ctx2d.shadowBlur = 9;
+              ctx2d.fillStyle = coreG;
+              ctx2d.beginPath();
+              ctx2d.roundRect(-beamHalfL, yCenter - coreH * 0.5, beamHalfL * 2, coreH, coreH * 0.5);
+              ctx2d.fill();
+              ctx2d.restore();
+            };
+
+            if (halfW > 1.2) {
+              drawLemonBeam(-halfW);
+              drawLemonBeam(halfW);
+            } else {
+              drawLemonBeam(0);
+            }
 
             // 中心细米白色虚线切线
             ctx2d.lineCap = "round";
             ctx2d.setLineDash([5, 5]);
             ctx2d.strokeStyle = "rgba(255, 250, 240, 0.96)";
             ctx2d.lineWidth = 1.4;
-            ctx2d.shadowColor = "rgba(128, 86, 62, 0.42)";
+            ctx2d.shadowColor = "rgba(128, 86, 62, 0.46)";
             ctx2d.shadowBlur = 3;
             ctx2d.beginPath();
             ctx2d.moveTo(-halfL * 0.90, 0);
@@ -2358,19 +2374,26 @@
             ctx2d.stroke();
             ctx2d.setLineDash([]);
 
-            // 最窄瞬间闪亮珍珠星芒
+            // 两束光条合拢撞线瞬间：淡柠檬黄闪光＋小星芒
             if (peakFlash > 0.05) {
-              ctx2d.strokeStyle = `rgba(255, 250, 252, ${(peakFlash * 0.95).toFixed(3)})`;
-              ctx2d.lineWidth = 2.4 + peakFlash * 2.6;
-              ctx2d.shadowColor = "rgba(255, 230, 242, 0.98)";
-              ctx2d.shadowBlur = 16;
+              ctx2d.save();
+              const flashH = 5.0 + peakFlash * 3.2;
+              const flashG = ctx2d.createLinearGradient(-beamHalfL, 0, beamHalfL, 0);
+              const fa = (peakFlash * 0.95).toFixed(3);
+              flashG.addColorStop(0, "rgba(255, 251, 184, 0)");
+              flashG.addColorStop(0.15, `rgba(255, 248, 160, ${fa})`);
+              flashG.addColorStop(0.5, `rgba(255, 253, 206, ${fa})`);
+              flashG.addColorStop(0.85, `rgba(255, 248, 160, ${fa})`);
+              flashG.addColorStop(1, "rgba(255, 251, 184, 0)");
+              ctx2d.shadowColor = "rgba(255, 238, 102, 0.98)";
+              ctx2d.shadowBlur = 14;
+              ctx2d.fillStyle = flashG;
               ctx2d.beginPath();
-              ctx2d.moveTo(-halfL * 0.96, 0);
-              ctx2d.lineTo(halfL * 0.96, 0);
-              ctx2d.stroke();
+              ctx2d.roundRect(-beamHalfL, -flashH * 0.5, beamHalfL * 2, flashH, flashH * 0.5);
+              ctx2d.fill();
 
-              const sr = 6 + peakFlash * 9;
-              ctx2d.fillStyle = `rgba(255, 252, 254, ${(peakFlash * 0.95).toFixed(3)})`;
+              const sr = 6 + peakFlash * 8;
+              ctx2d.fillStyle = `rgba(255, 253, 204, ${(peakFlash * 0.96).toFixed(3)})`;
               ctx2d.beginPath();
               ctx2d.moveTo(0, -sr);
               ctx2d.quadraticCurveTo(0, 0, sr * 0.72, 0);
@@ -2378,6 +2401,7 @@
               ctx2d.quadraticCurveTo(0, 0, -sr * 0.72, 0);
               ctx2d.quadraticCurveTo(0, 0, 0, -sr);
               ctx2d.fill();
+              ctx2d.restore();
             }
             ctx2d.restore();
           }
@@ -2875,22 +2899,22 @@
       clearCookTimers();
       setScene(stepCfg.scene || "oven");
 
-      const passSec = stepCfg.durationSec || 3.6; // 单程耗时（去程/返程各走一次）
-      const laceSpan = stepCfg.laceWidth || 12;   // 蕾丝目标区宽度（占有效轨道 12%）
-      const okPad = stepCfg.okPad || 10;          // 蕾丝左右容差带（踩中扣1星）
+      const passSec = stepCfg.durationSec || 2.3; // 单程耗时（去程/返程各走一次）
+      const laceSpan = stepCfg.laceWidth || 8;    // 蕾丝目标区宽度（占有效轨道 8%）
+      const okPad = stepCfg.okPad || 8;           // 蕾丝左右容差带（踩中扣1星）
       const pass1Cfg = (stepCfg.sides && stepCfg.sides[0]) || { bakingText: "烘烤中…", btnText: "翻面", perfectToast: "第一轮完美金黄！" };
       const pass2Cfg = (stepCfg.sides && stepCfg.sides[1]) || { bakingText: "收尾烘烤中…", btnText: "出炉", perfectToast: "完美金黄！出炉！" };
 
       function pickRandomRange(avoidCenter) {
-        // 在 20% ~ (82% - laceSpan) 之间随机生成蕾丝区间，避开贴边；返程尽量与去程拉开位置
-        const minS = 20;
-        const maxS = Math.max(minS + 4, 82 - laceSpan);
+        // 在 24% ~ (76% - laceSpan) 之间随机生成蕾丝区间，折返留出充足反应缓冲；返程与去程拉开位置
+        const minS = 24;
+        const maxS = Math.max(minS + 4, 76 - laceSpan);
         let best = [minS, minS + laceSpan];
         for (let attempt = 0; attempt < 16; attempt++) {
           const st = Math.round(minS + Math.random() * (maxS - minS));
           const c = st + laceSpan * 0.5;
           best = [st, st + laceSpan];
-          if (avoidCenter == null || Math.abs(c - avoidCenter) >= 22) break;
+          if (avoidCenter == null || Math.abs(c - avoidCenter) >= 20) break;
         }
         return best;
       }
