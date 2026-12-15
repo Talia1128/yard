@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=22">
+<link rel="stylesheet" href="kitchen.css?v=23">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -95,14 +95,14 @@
 <body>
 <div id="viewport">
   <div id="stage">
-    <img class="layer" id="day" src="img/day.webp" alt="">
-    <img class="layer" id="night" src="img/night.webp" alt="">
+    <img class="layer" id="day" src="img/day.png" alt="">
+    <img class="layer" id="night" src="img/night.png" alt="">
     <div id="crops"></div>
     <div id="stakes"></div>
     <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
     <div class="char" id="robot"><img class="body" src="img/ui/robot.png" alt=""></div>
     <div class="char" id="chick"><img class="body" src="img/ui/chick.png" alt=""></div>
-    <div id="garden-wreath"><img src="img/kitchen/dish-wreath-done.png" alt="花环沙拉"></div>
+    <div id="garden-wreath"><img src="img/kitchen/dish-wreath-done.png?v=2" alt="花环沙拉"></div>
     <div id="table-dish"><img src="" alt="露台小桌菜"></div>
   </div>
   <div id="fade"></div>
@@ -125,10 +125,10 @@
 <!-- ===== 海边厨房视图 ===== -->
 <div id="kitchen-view">
   <div id="kitchen-stage">
-    <img id="kitchen-bg" src="img/kitchen/bg-overview.webp" alt="">
+    <img id="kitchen-bg" src="img/kitchen/bg-overview.png" alt="">
     <div id="oven-dim"></div>
     <div id="oven-rig">
-      <div id="oven-cavity"><img id="oven-turkey" src="img/kitchen/dish-turkey-raw.png" alt=""></div>
+      <div id="oven-cavity"><img id="oven-turkey" src="img/kitchen/dish-turkey-raw.png?v=2" alt=""></div>
       <img id="oven-door-3d" src="img/kitchen/oven-door.png" alt="">
     </div>
     <div id="k-hotspots"></div>
@@ -522,6 +522,6 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=17"></script>
+<script src="kitchen.js?v=18"></script>
 </body>
 </html>

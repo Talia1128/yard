@@ -641,7 +641,7 @@
   background-position: center;
 }
 .book-pg-btn.active {
-  background-image: url(img/kitchen/ui-pearl-pg-on.png?v=2);
+  background-image: url(img/kitchen/ui-pearl-pg-on.png?v=3);
   color: #fffbf4;
   text-shadow: 0 1px 2px rgba(60, 82, 108, .48);
 }

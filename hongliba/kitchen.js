@@ -3,13 +3,13 @@
   "use strict";
 
   const BG_SPECS = {
-    overview: { src: "img/kitchen/bg-overview.webp", w: 852, h: 1846, label: "海边厨房总图", tip: "" },
-    board:    { src: "img/kitchen/bg-board.webp",    w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
-    plate:    { src: "img/kitchen/bg-plate.webp",    w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
-    sink:     { src: "img/kitchen/bg-sink.webp",     w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
-    stove:    { src: "img/kitchen/bg-stove.webp",    w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
-    oven:     { src: "img/kitchen/bg-stove.webp",    w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
-    brick:    { src: "img/kitchen/bg-brick.webp",    w: 852, h: 1846, label: "砖砌烤炉", tip: "海边柴火砖窑：留着以后做窑烤披萨和海边烧烤" },
+    overview: { src: "img/kitchen/bg-overview.png", w: 852, h: 1846, label: "海边厨房总图", tip: "" },
+    board:    { src: "img/kitchen/bg-board.png",    w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
+    plate:    { src: "img/kitchen/bg-plate.png",    w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
+    sink:     { src: "img/kitchen/bg-sink.png",     w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
+    stove:    { src: "img/kitchen/bg-stove.png",    w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
+    oven:     { src: "img/kitchen/bg-stove.png",    w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
+    brick:    { src: "img/kitchen/bg-brick.jpeg",   w: 852, h: 1846, label: "砖砌烤炉", tip: "海边柴火砖窑：留着以后做窑烤披萨和海边烧烤" },
   };
 
   // 总图热区（按 852×1846 像素量取）
@@ -32,18 +32,18 @@
     "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.png?v=2",       cat: "veg",  sell: 6,  keepHint: 2 },
     "草莓":   { display: "奶油草莓", icon: "img/crops/strawberry-6.png",       cat: "veg",  sell: 6,  keepHint: 0 },
     "南瓜":   { display: "贝贝南瓜", icon: "img/crops/pumpkin-6.png",          cat: "veg",  sell: 6,  keepHint: 0 },
-    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png?v=3",  cat: "meat", buy: 12 },
-    "鱼":     { display: "海鲷鱼",   icon: "img/kitchen/meat-fish.png?v=3",    cat: "meat", buy: 12 },
-    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png?v=3", cat: "meat", buy: 15 },
-    "蟹":     { display: "鲜青蟹",   icon: "img/kitchen/meat-crab.png?v=3",    cat: "meat", buy: 18 },
-    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=3",   cat: "meat", buy: 20 },
-    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=3",    cat: "meat", buy: 20 },
-    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=5",  cat: "meat", buy: 24 },
-    "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png?v=2",      cat: "sp" },
-    "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png?v=2", cat: "sp" },
-    "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png?v=2", cat: "sp" },
-    "蜂蜜":   { display: "槐花蜜",   icon: "img/kitchen/sp-honey.png?v=2",     cat: "sp" },
-    "香草":   { display: "迷迭香",   icon: "img/kitchen/sp-herbs.png?v=2",     cat: "sp" },
+    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png?v=4",  cat: "meat", buy: 12 },
+    "鱼":     { display: "海鲷鱼",   icon: "img/kitchen/meat-fish.png?v=4",    cat: "meat", buy: 12 },
+    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png?v=4", cat: "meat", buy: 15 },
+    "蟹":     { display: "鲜青蟹",   icon: "img/kitchen/meat-crab.png?v=4",    cat: "meat", buy: 18 },
+    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=4",   cat: "meat", buy: 20 },
+    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=4",    cat: "meat", buy: 20 },
+    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=6",  cat: "meat", buy: 24 },
+    "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png?v=3",      cat: "sp" },
+    "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png?v=3", cat: "sp" },
+    "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png?v=3", cat: "sp" },
+    "蜂蜜":   { display: "槐花蜜",   icon: "img/kitchen/sp-honey.png?v=3",     cat: "sp" },
+    "香草":   { display: "迷迭香",   icon: "img/kitchen/sp-herbs.png?v=3",     cat: "sp" },
   };
   const itemLabel = k => (ITEMS[k] && ITEMS[k].display) || k;
 
@@ -60,8 +60,8 @@
       favorite: "桑尼爱吃",
       story: "圣诞夜刚出炉的金黄火鸡，腹中藏着小土豆、胡萝卜与一颗星星。出炉时星光会飞向小金桂。",
       need: { "火鸡": 1, "土豆": 2, "胡萝卜": 2, "星星": 1 },
-      imgDone: "img/kitchen/dish-turkey-done.png",
-      imgCoal: "img/kitchen/dish-turkey-coal.png",
+      imgDone: "img/kitchen/dish-turkey-done.png?v=2",
+      imgCoal: "img/kitchen/dish-turkey-coal.png?v=2",
       coalName: "火鸡炭",
     },
     {
@@ -72,8 +72,8 @@
       favorite: "汐汐爱吃",
       story: "西兰花围成冬日花环，点缀红彤彤的小番茄与鲜甜虾铃铛。做好挂在红篱笆门上，一直挂到元旦。",
       need: { "西兰花": 3, "小番茄": 2, "虾": 1 },
-      imgDone: "img/kitchen/dish-wreath-done.png",
-      imgCoal: "img/kitchen/dish-wreath-coal.png",
+      imgDone: "img/kitchen/dish-wreath-done.png?v=2",
+      imgCoal: "img/kitchen/dish-wreath-coal.png?v=2",
       coalName: "沙拉炭",
     },
   ];
@@ -433,8 +433,8 @@
     [7.7, 63.1, 40.2, 21.3], [49.8, 63.1, 40.3, 21.3],
   ];
   const PG5_CFG = { top: 88.2, h: 5.4, w: 7.4, prev: 19.3, next: 71.9, pages: [29.1, 37.8, 46.1, 54.3, 62.7] };
-  const LACE_MAT_URL = "img/kitchen/ui-lace-mat-white.png?v=2";
-  const BRASS_SNAIL_URL = "img/kitchen/ui-snail-brass.png?v=2";
+  const LACE_MAT_URL = "img/kitchen/ui-lace-mat-white.png?v=3";
+  const BRASS_SNAIL_URL = "img/kitchen/ui-snail-brass.png?v=3";
 
   function openModal(type) {
     if (type === "cookbook" || type === "menu") {
