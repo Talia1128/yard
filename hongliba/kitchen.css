@@ -1426,7 +1426,7 @@
   pointer-events: auto;
 }
 
-/* ===== 水槽洗菜：流动半透明细水流、不规则浅棕泥渍、白泡泡、闪光滑向沥水板 ===== */
+/* ===== 水槽洗菜：水槽内洗菜篮、原图带泥/干净双层像素重合搓洗、留在篮中闪光 ===== */
 .water-fx-canvas {
   position: absolute;
   inset: 0;
@@ -1435,79 +1435,75 @@
   pointer-events: none;
   z-index: 6;
 }
-.wash-zone {
+.wash-basket-stage {
   position: absolute;
-  left: 61%;
-  top: 60.5%;
-  width: 44%;
-  height: 22%;
+  left: 52.2%;
+  top: 60.8%;
+  width: 63.5%;
+  aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   touch-action: none;
   z-index: 4;
-  transition: left .52s cubic-bezier(.25, .86, .35, 1), top .52s cubic-bezier(.25, .86, .35, 1), transform .52s cubic-bezier(.25, .86, .35, 1), opacity .35s ease;
 }
-.wash-zone.is-carrot {
-  left: 69%;
-  top: 59%;
-}
-.wash-zone.sliding-out {
-  left: 9.5%;
-  top: 57.5%;
-  transform: translate(-50%, -50%) scale(.44);
-  pointer-events: none;
-}
-.wash-veg-wrap {
-  position: relative;
-  display: inline-block;
-  max-width: 86%;
-  max-height: 86%;
-  pointer-events: none;
-}
-.wash-veg {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 16vh;
+.wash-basket-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   pointer-events: none;
-  transition: filter .26s ease, transform .26s ease;
-  filter: drop-shadow(0 6px 10px rgba(20, 12, 5, .34)) brightness(.95) sepia(.08);
+  filter: drop-shadow(0 6px 12px rgba(20, 12, 5, .36));
+  z-index: 1;
 }
-.wash-veg-wrap.clean .wash-veg {
-  filter: drop-shadow(0 0 18px rgba(255, 252, 224, .98)) brightness(1.18) saturate(1.06);
-  transform: scale(1.05);
+.wash-item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+  z-index: 2;
+  transition: transform .28s cubic-bezier(.25, 1.35, .45, 1);
+}
+.wash-item .wash-clean-img,
+.wash-item .wash-dirty-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+.wash-item .wash-clean-img {
+  filter: drop-shadow(0 4px 8px rgba(24, 14, 6, .32));
+  transition: filter .3s ease;
+}
+.wash-item .wash-dirty-cv {
+  transition: opacity .24s ease-out;
+}
+.wash-item.is-clean {
+  animation: wash-clean-pop .44s cubic-bezier(.25, 1.4, .45, 1);
+}
+.wash-item.is-clean .wash-clean-img {
+  filter: drop-shadow(0 0 14px rgba(255, 250, 212, .92)) drop-shadow(0 4px 8px rgba(24, 14, 6, .24)) brightness(1.06) saturate(1.05);
+}
+@keyframes wash-clean-pop {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  45% { transform: translate(-50%, -50%) scale(1.08); }
+  100% { transform: translate(-50%, -50%) scale(1); }
 }
 .wash-shine-glint {
   position: absolute;
   pointer-events: none;
   z-index: 7;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   transform: translate(-50%, -50%) scale(.3);
-  animation: wash-glint .46s ease-out forwards;
+  animation: wash-glint .62s ease-out forwards;
 }
 @keyframes wash-glint {
   0% { transform: translate(-50%, -50%) scale(.2) rotate(0deg); opacity: 0; }
-  35% { transform: translate(-50%, -50%) scale(1.18) rotate(25deg); opacity: 1; }
+  38% { transform: translate(-50%, -50%) scale(1.22) rotate(25deg); opacity: 1; }
   100% { transform: translate(-50%, -50%) scale(.5) rotate(60deg); opacity: 0; }
-}
-.mud-smudge {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  transition: opacity .12s ease-out, filter .14s ease-out;
-  z-index: 3;
-}
-.mud-smudge svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
 }
 .soap-bubble {
   position: fixed;
@@ -1524,45 +1520,77 @@
   0% { transform: translate(-50%, -50%) scale(.35); opacity: .92; }
   100% { transform: translate(-50%, -150%) scale(1.25); opacity: 0; }
 }
-.drain-slot {
-  position: absolute;
-  left: 9.2%;
-  top: 57.5%;
-  width: 19%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.2vw;
-  pointer-events: none;
-  z-index: 3;
-}
-.drain-slot img {
-  width: 82%;
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 6px rgba(25, 10, 2, .35));
-}
 
-/* ===== 案板切菜：竹篮、花瓣碗、居中木砧板、金色收窄切线与真实厨刀 ===== */
-.board-basket-peek {
+/* ===== 案板备菜：左上角竹编篮拖净菜上砧板 → 柔和光带切菜 / 掰菜 → 装花瓣小碗 ===== */
+.board-basket-zone {
   position: absolute;
-  left: 32%;
-  top: 42.5%;
-  width: 28%;
+  left: 32.2%;
+  top: 41.6%;
+  width: 34%;
+  height: 11.2%;
   transform: translate(-50%, -50%);
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 1vw;
+  gap: 1.5%;
+  z-index: 8;
   pointer-events: none;
-  z-index: 3;
 }
-.board-basket-peek img {
-  width: 44%;
-  height: auto;
+.basket-veg-item {
+  position: relative;
+  width: 48%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  transition: transform .18s ease, opacity .2s ease;
+}
+.basket-veg-item.single { width: 56%; }
+.basket-veg-item img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(30, 12, 2, .35));
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(30, 12, 2, .38));
+}
+.basket-veg-item.ready img {
+  animation: basket-veg-glow 2.1s ease-in-out infinite;
+}
+.basket-veg-item.dragging {
+  opacity: .28;
+  transform: scale(.9);
+}
+.basket-veg-item.locked {
+  pointer-events: none;
+  opacity: .88;
+}
+.basket-veg-item.done {
+  display: none;
+}
+@keyframes basket-veg-glow {
+  0%, 100% { filter: drop-shadow(0 3px 6px rgba(30, 12, 2, .38)); }
+  50% { filter: drop-shadow(0 3px 7px rgba(30, 12, 2, .32)) drop-shadow(0 0 10px rgba(255, 244, 198, .78)); }
+}
+.board-drop-hint {
+  position: absolute;
+  left: 44%;
+  top: 52%;
+  width: 44%;
+  height: 68%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 246, 249, .46) 0%, rgba(255, 232, 240, .24) 52%, rgba(255, 232, 240, 0) 78%);
+  pointer-events: none;
+  z-index: 4;
+  animation: board-drop-pulse 1.9s ease-in-out infinite;
+}
+@keyframes board-drop-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(.94); opacity: .72; }
+  50% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
 }
 .board-bowl-peek {
   position: absolute;
@@ -1601,6 +1629,18 @@
   filter: drop-shadow(0 7px 14px rgba(30, 12, 2, .34));
   transition: transform .16s ease, opacity .18s ease;
 }
+.cut-veg-img.pluckable {
+  left: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.cut-veg-img.pluckable:active {
+  transform: translate(-50%, -50%) scale(.91);
+}
+.cut-veg-img.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
 .cut-veg-img.cut-pop {
   animation: cut-split-pop .24s cubic-bezier(.28, 1.35, .45, 1);
 }
@@ -1625,6 +1665,9 @@
   touch-action: none;
   z-index: 6;
 }
+.cut-canvas.disabled {
+  pointer-events: none;
+}
 .board-knife {
   position: absolute;
   left: 79%;
@@ -1635,7 +1678,10 @@
   z-index: 9;
   transform: translate(-50%, -50%) rotate(4deg);
   filter: drop-shadow(0 6px 10px rgba(30, 12, 2, .38));
-  transition: left .28s cubic-bezier(.25, .9, .3, 1), top .28s cubic-bezier(.25, .9, .3, 1), transform .24s ease;
+  transition: left .28s cubic-bezier(.25, .9, .3, 1), top .28s cubic-bezier(.25, .9, .3, 1), transform .24s ease, opacity .2s ease;
+}
+.board-knife.hidden {
+  opacity: 0;
 }
 .board-knife.active {
   transition: transform .08s ease;
@@ -1808,9 +1854,26 @@
   touch-action: none;
   z-index: 8;
 }
+.stuff-bowl.slot-1,
 .stuff-bowl.bowl-potato { left: 59.0%; top: 43.2%; }
+.stuff-bowl.slot-2,
 .stuff-bowl.bowl-carrot { left: 76.2%; top: 45.2%; }
 .stuff-bowl.empty { pointer-events: none; }
+.plate-float-hint {
+  position: absolute;
+  left: 50%;
+  top: 29.5%;
+  transform: translate(-50%, -50%);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 3.5vw;
+  letter-spacing: .06em;
+  color: #fff6e8;
+  text-shadow: 0 1px 6px rgba(35, 16, 4, .82);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 16;
+}
 .stuff-bowl-pile {
   width: 72%;
   height: auto;

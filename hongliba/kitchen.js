@@ -51,6 +51,20 @@
   const MEAT_BUY_ORDER = ["火鸡", "虾", "鱼", "鸡", "蟹", "牛排", "羊排"];
   const SP_ORDER = ["星星", "月光", "雪花", "蜂蜜", "香草"];
 
+  // 通用食材洗菜/切菜素材注册表（新增菜谱只需在这里补齐素材路径，无需改组件代码）
+  const WASH_ASSETS = {
+    "土豆":   { dirty: "img/kitchen/wash-potato-dirty.png",     clean: "img/kitchen/wash-potato-clean.png",     whole: "img/kitchen/veg-potato.png?v=2",   cut: "img/kitchen/cut-potato.png?v=2" },
+    "胡萝卜": { dirty: "img/kitchen/wash-carrot-dirty.png",     clean: "img/kitchen/wash-carrot-clean.png",     whole: "img/kitchen/veg-carrot.png?v=2",   cut: "img/kitchen/cut-carrot.png?v=2" },
+    "西兰花": { dirty: "img/kitchen/wash-broccoli-dirty.png",   clean: "img/kitchen/wash-broccoli-clean.png",   whole: "img/kitchen/veg-broccoli.png?v=2", cut: "img/kitchen/cut-broccoli.png?v=2", bit: "img/kitchen/bit-broccoli.png" },
+    "小番茄": { dirty: "img/kitchen/wash-tomato-dirty.png",     clean: "img/kitchen/wash-tomato-clean.png",     whole: "img/kitchen/veg-tomato.png?v=2",   cut: "img/kitchen/cut-tomato.png?v=2",   bit: "img/kitchen/bit-tomato.png" },
+    "草莓":   { dirty: "img/kitchen/wash-strawberry-dirty.png", clean: "img/kitchen/wash-strawberry-clean.png" },
+    "南瓜":   { dirty: "img/kitchen/wash-pumpkin-dirty.png",    clean: "img/kitchen/wash-pumpkin-clean.png" },
+  };
+
+  // 通用切菜刀数规矩（12.14 汐汐定：片状一律 5 刀，块状一律 4 刀）
+  const CUT_COUNTS = { slice: 5, chunk: 4 };
+
+  // 菜谱配置表：每道菜由 steps 数组驱动通用组件，以后新增菜谱只加配置和素材，不改组件代码
   const RECIPES = [
     {
       id: "turkey",
@@ -63,6 +77,82 @@
       imgDone: "img/kitchen/dish-turkey-done.png?v=2",
       imgCoal: "img/kitchen/dish-turkey-coal.png?v=2",
       coalName: "火鸡炭",
+      steps: [
+        {
+          type: "wash",
+          scene: "sink",
+          cleanThreshold: 0.68,
+          items: [
+            { id: "potato", name: "土豆" },
+            { id: "carrot", name: "胡萝卜" },
+          ],
+        },
+        {
+          type: "cut",
+          scene: "board",
+          dragFromBasket: true,
+          shrinkMs: 1500,
+          pauseMs: 500,
+          maxMistakes: 3,
+          tasks: [
+            { id: "potato", name: "土豆", mode: "chunk", cuts: CUT_COUNTS.chunk, bowlIndex: 1 },
+            { id: "carrot", name: "胡萝卜", mode: "chunk", cuts: CUT_COUNTS.chunk, bowlIndex: 2 },
+          ],
+        },
+        {
+          type: "dragDrop",
+          scene: "plate",
+          layout: "bowls",
+          targetImg: "img/kitchen/dish-turkey-raw.png?v=2",
+          targetRing: { left: 71, top: 58, width: 30, height: 44 },
+          hintToast: "从碗里往火鸡肚子里拖哦～",
+          sources: [
+            { id: "potato", name: "土豆", img: "img/kitchen/cut-potato.png?v=2", count: 4, slot: 1 },
+            { id: "carrot", name: "胡萝卜", img: "img/kitchen/cut-carrot.png?v=2", count: 4, slot: 2 },
+          ],
+        },
+        {
+          type: "tapSpecial",
+          scene: "plate",
+          keepStage: true,
+          orbId: "star-orb",
+          orbImg: "img/kitchen/sp-star.png",
+          orbAlt: "星星",
+          taps: 3,
+          dropPerTap: 2,
+          toastDone: "三颗星光都藏进火鸡肚子啦！",
+          finishDelayMs: 650,
+        },
+        {
+          type: "brush",
+          scene: "plate",
+          targetImg: "img/kitchen/dish-turkey-raw.png?v=2",
+          durationSec: 8,
+          perfectPct: 90,
+          okPct: 60,
+          finishPct: 96,
+          color: "rgba(218, 128, 28, 0.34)",
+          dryMsg: "有一块干巴巴的，扣 1 颗星",
+        },
+        {
+          type: "oven",
+          scene: "oven",
+          rawImg: "img/kitchen/dish-turkey-raw.png?v=2",
+          doneImg: "img/kitchen/dish-turkey-done.png?v=2",
+          coalImg: "img/kitchen/dish-turkey-coal.png?v=2",
+          durationSec: 10,
+          perfectRange: [55, 65],
+          okRange: [45, 75],
+          coalAt: 90,
+          earlyMsg: "还没上色呢",
+          perfectText: "完美金黄！",
+          practiceRescueMsg: "差点烤成火鸡炭！练习模式帮你抢救下来啦",
+          sides: [
+            { bakingText: "第 1 面烘烤中…", btnText: "翻面", perfectToast: "第一面完美金黄！" },
+            { bakingText: "第 2 面烘烤中…", btnText: "出炉", perfectToast: "第二面完美金黄！出炉！" },
+          ],
+        },
+      ],
     },
     {
       id: "wreath",
@@ -75,11 +165,83 @@
       imgDone: "img/kitchen/dish-wreath-done.png?v=2",
       imgCoal: "img/kitchen/dish-wreath-coal.png?v=2",
       coalName: "沙拉炭",
+      steps: [
+        {
+          type: "wash",
+          scene: "sink",
+          cleanThreshold: 0.68,
+          items: [
+            { id: "broccoli", name: "西兰花" },
+            { id: "tomato", name: "小番茄" },
+          ],
+        },
+        {
+          type: "cut",
+          scene: "board",
+          dragFromBasket: true,
+          shrinkMs: 1500,
+          pauseMs: 500,
+          maxMistakes: 3,
+          tasks: [
+            { id: "broccoli", name: "西兰花", mode: "pluck", cuts: 8, unit: "朵", bowlIndex: 1 },
+            { id: "tomato", name: "小番茄", mode: "chunk", cuts: CUT_COUNTS.chunk, bowlIndex: 2 },
+          ],
+        },
+        {
+          type: "drawCircle",
+          scene: "plate",
+          plateImg: "img/kitchen/tool-plate.png",
+          pieceImg: "img/kitchen/bit-broccoli.png",
+          pieceCount: 8,
+          pieceWidthPct: 23,
+          maxFails: 3,
+          coalOnFail: true,
+          roundnessThreshold: 0.22,
+          closeDistRatio: 0.24,
+          strokeColor: "rgba(222, 182, 92, 0.88)",
+          hintText: "在盘子上画一个闭合的花环",
+          goodToast: "画得好圆！满分花环底座！",
+          skewToast: "有点歪歪的，西兰花就照着你画的摆啦～",
+          practiceRescueMsg: "三次没合上！练习模式帮你收成圆圈啦",
+        },
+        {
+          type: "tapPlace",
+          scene: "plate",
+          keepStage: true,
+          pieceImg: "img/kitchen/bit-tomato.png",
+          count: 6,
+          pieceWidthPct: 13,
+          evennessThreshold: 0.85,
+          hintLabel: "点上小番茄",
+          outsideToast: "点在西兰花环上哦！",
+          goodToast: "红果子点得真匀称！",
+          badToast: "小番茄有点挤在一块儿了，扣1星",
+        },
+        {
+          type: "dragDrop",
+          scene: "plate",
+          keepStage: true,
+          layout: "tray",
+          sources: [
+            { id: "shrimp", name: "虾", img: "img/kitchen/meat-shrimp.png?v=4", count: 3, pieceWidthPct: 19 },
+          ],
+          hangAngles: [-Math.PI * 0.2, Math.PI * 0.5, Math.PI * 1.15],
+        },
+        {
+          type: "tapSpecial",
+          scene: "plate",
+          keepStage: true,
+          orbId: "snow-orb",
+          orbImg: "img/kitchen/sp-snowflake.png",
+          orbAlt: "雪花",
+          taps: 1,
+          dropPerTap: 6,
+          transformToImg: "img/kitchen/dish-wreath-done.png?v=2",
+          finishDelayMs: 1150,
+        },
+      ],
     },
   ];
-
-  // 通用切菜刀数规矩（12.14 汐汐定：片状一律 5 刀，块状一律 4 刀）
-  const CUT_COUNTS = { slice: 5, chunk: 4 };
 
   // ===== 极轻 WebAudio 合成音效（零外部音频文件） =====
   let actx = null;
@@ -1085,11 +1247,33 @@
       stars: 3,
       timers: [],
       raf: null,
+      stepIdx: 0,
+      ctx: {},
     };
     document.getElementById("cook-layer").classList.add("show");
     updateCookHud();
-    if (recipe.id === "turkey") startTurkeyStep1();
-    else if (recipe.id === "wreath") startWreathStep1();
+    runNextStep();
+  }
+
+  function runNextStep() {
+    if (!cookState) return;
+    const steps = cookState.recipe.steps || [];
+    if (cookState.stepIdx >= steps.length) {
+      finishCook(false);
+      return;
+    }
+    const stepCfg = steps[cookState.stepIdx];
+    const runner = COOK_COMPONENTS[stepCfg.type];
+    if (!runner) {
+      cookState.stepIdx++;
+      runNextStep();
+      return;
+    }
+    runner(stepCfg, cookState.ctx, () => {
+      if (!cookState) return;
+      cookState.stepIdx++;
+      runNextStep();
+    });
   }
 
   function clearCookTimers() {
@@ -1191,1615 +1375,1784 @@
     document.getElementById("res-x").onclick = () => finishExit(false);
   }
 
-  // ===== 通用工位步骤：水槽搓洗（半透明流动细水流＋不规则棕色污渍＋白泡泡渐淡＋闪光滑向沥水板，不扣星不变炭） =====
-  const MUD_PATHS = [
-    "M13,18 C11,11 19,6 27,9 C32,5 42,7 45,14 C51,18 49,28 42,31 C40,38 30,41 23,37 C15,40 8,34 10,27 C6,24 8,19 13,18 Z",
-    "M10,21 C14,12 24,8 34,11 C40,7 49,13 47,21 C51,27 44,36 35,34 C29,41 18,39 15,32 C8,31 7,25 10,21 Z",
-    "M16,12 C23,6 34,8 38,14 C46,14 50,23 44,29 C46,36 37,41 30,37 C22,42 12,37 13,29 C7,25 9,15 16,12 Z",
-    "M12,15 C19,9 30,11 36,8 C44,10 49,19 44,26 C48,33 39,39 31,36 C25,40 16,37 14,30 C7,28 7,19 12,15 Z",
-    "M18,10 C27,6 38,10 42,17 C49,21 47,32 39,34 C34,41 22,40 18,33 C10,33 7,24 12,18 C11,14 14,11 18,10 Z",
-  ];
-  const MUD_SKIN_PRESETS = {
-    "土豆": [
-      { l: 24, t: 40, s: 21 },
-      { l: 55, t: 31, s: 16 },
-      { l: 39, t: 55, s: 24 },
-      { l: 72, t: 54, s: 18 },
-      { l: 28, t: 70, s: 17 },
-      { l: 56, t: 73, s: 20 },
-    ],
-    "胡萝卜": [
-      { l: 47, t: 54, s: 18 },
-      { l: 33, t: 62, s: 22 },
-      { l: 49, t: 67, s: 16 },
-      { l: 26, t: 74, s: 19 },
-      { l: 39, t: 79, s: 17 },
-      { l: 21, t: 85, s: 15 },
-    ],
-    default: [
-      { l: 34, t: 38, s: 20 },
-      { l: 61, t: 35, s: 18 },
-      { l: 48, t: 54, s: 23 },
-      { l: 34, t: 65, s: 17 },
-      { l: 62, t: 62, s: 19 },
-    ],
-  };
-
-  function makeMudSvg(pathIdx, uid) {
-    const d = MUD_PATHS[pathIdx % MUD_PATHS.length];
-    const fid = `mud-blur-${uid}`;
-    return `
-      <svg viewBox="0 0 56 48" preserveAspectRatio="none">
-        <defs>
-          <filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="1.35"></feGaussianBlur>
-          </filter>
-        </defs>
-        <g filter="url(#${fid})">
-          <path d="${d}" fill="rgba(96, 58, 26, 0.62)"></path>
-          <path d="${d}" fill="rgba(72, 42, 18, 0.44)" transform="translate(5,4) scale(0.76)"></path>
-        </g>
-        <circle cx="17" cy="19" r="1.9" fill="rgba(68, 38, 16, 0.46)"></circle>
-        <circle cx="37" cy="25" r="1.5" fill="rgba(68, 38, 16, 0.42)"></circle>
-        <circle cx="28" cy="33" r="1.3" fill="rgba(68, 38, 16, 0.38)"></circle>
-        <circle cx="43" cy="16" r="1.1" fill="rgba(78, 46, 20, 0.36)"></circle>
-      </svg>
-    `;
+  // ===== 通用做菜组件库（所有菜谱均由 RECIPES[].steps 纯配置驱动，新增菜谱无需改组件代码） =====
+  function resolveVegAsset(item) {
+    const reg = WASH_ASSETS[item.name] || {};
+    return {
+      ...item,
+      dirtyImg: item.dirtyImg || reg.dirty || item.wholeImg || reg.whole || "",
+      cleanImg: item.cleanImg || reg.clean || item.wholeImg || reg.whole || "",
+      wholeImg: item.wholeImg || reg.whole || reg.clean || "",
+      cutImg:   item.cutImg   || reg.cut   || reg.clean || "",
+      bitImg:   item.bitImg   || reg.bit   || reg.cut   || "",
+    };
   }
 
-  function startWashStep(items, stepTitle, onDone) {
-    clearCookTimers();
-    setScene("sink");
-    const area = document.getElementById("cook-play-area");
-    area.innerHTML = `
-      <div class="cook-stage-frame" id="cook-stage-frame">
-        <canvas class="water-fx-canvas" id="water-fx-cv"></canvas>
-        <div class="drain-slot" id="wash-drain"></div>
-        <div class="wash-zone" id="wash-zone"></div>
-      </div>
-    `;
-    syncCookStageFrame();
+  function spawnShineGlints(wrapEl) {
+    const pts = [
+      { l: 24, t: 28, d: 0 },
+      { l: 74, t: 26, d: 90 },
+      { l: 50, t: 48, d: 170 },
+      { l: 32, t: 70, d: 250 },
+      { l: 70, t: 66, d: 330 },
+      { l: 42, t: 32, d: 440 },
+      { l: 60, t: 58, d: 540 },
+    ];
+    pts.forEach(p => {
+      cookState && cookState.timers.push(setTimeout(() => {
+        if (!wrapEl || !wrapEl.isConnected) return;
+        const g = document.createElement("div");
+        g.className = "wash-shine-glint";
+        g.style.left = p.l + "%";
+        g.style.top = p.t + "%";
+        g.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" fill="#fffdf0" opacity="0.96"/></svg>`;
+        wrapEl.appendChild(g);
+        setTimeout(() => g.remove(), 660);
+      }, p.d));
+    });
+  }
 
-    const frame = document.getElementById("cook-stage-frame");
-    const waterCv = document.getElementById("water-fx-cv");
-    const wctx = waterCv.getContext("2d");
-    const zone = document.getElementById("wash-zone");
-    const drain = document.getElementById("wash-drain");
+  const COOK_COMPONENTS = {
+    // ------------------------------------------------------------------
+    // 1. 通用水槽洗菜组件（带泥菜躺在水槽洗菜篮中，搓洗实时擦出干净原图、
+    //    洗净留在篮中闪光不移出，全部洗完再切换下一工位）
+    // ------------------------------------------------------------------
+    wash(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "sink");
+      const items = (stepCfg.items || []).map(resolveVegAsset);
+      const cleanThreshold = stepCfg.cleanThreshold || 0.68;
 
-    let idx = 0;
-    let scrubbing = false;
-    let lastPtr = null;
-    let lastBubbleT = 0;
-    let lastSoundT = 0;
-    let transitioning = false;
-    let activeSpots = [];
+      const area = document.getElementById("cook-play-area");
+      const layouts = {
+        1: [{ l: 50, t: 51, w: 62 }],
+        2: [{ l: 33, t: 51, w: 52 }, { l: 67, t: 51, w: 52 }],
+        3: [{ l: 32, t: 44, w: 45 }, { l: 68, t: 44, w: 45 }, { l: 50, t: 60, w: 45 }],
+      };
+      const slotPos = layouts[items.length] || items.map((_, i) => ({
+        l: 28 + (i % 2) * 44,
+        t: 42 + Math.floor(i / 2) * 20,
+        w: 42,
+      }));
 
-    // 流动半透明细水流＋落到菜上溅出的小水花
-    const splashes = [];
-    let waterPhase = 0;
-    let prevWaterT = performance.now();
+      area.innerHTML = `
+        <div class="cook-stage-frame" id="cook-stage-frame">
+          <canvas class="water-fx-canvas" id="water-fx-cv"></canvas>
+          <div class="wash-basket-stage" id="wash-basket-stage">
+            <img class="wash-basket-img" src="img/kitchen/wash-basket.png" alt="洗菜篮">
+            ${items.map((it, i) => {
+              const p = slotPos[i];
+              return `
+                <div class="wash-item" data-wash-idx="${i}" data-name="${it.name}" style="left:${p.l}%;top:${p.t}%;width:${p.w}%;">
+                  <img class="wash-clean-img" src="${it.cleanImg}" alt="${it.name}">
+                  <canvas class="wash-dirty-cv" id="wash-dirty-cv-${i}"></canvas>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+      syncCookStageFrame();
 
-    function syncWaterCanvas() {
-      const r = frame.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const tw = Math.max(1, Math.round(r.width * dpr));
-      const th = Math.max(1, Math.round(r.height * dpr));
-      if (waterCv.width !== tw || waterCv.height !== th) {
-        waterCv.width = tw;
-        waterCv.height = th;
-      }
-      return { w: r.width, h: r.height, dpr };
-    }
+      const frame = document.getElementById("cook-stage-frame");
+      const waterCv = document.getElementById("water-fx-cv");
+      const wctx = waterCv.getContext("2d");
+      const basketEl = document.getElementById("wash-basket-stage");
 
-    function tickWater(now) {
-      if (!cookState || !document.getElementById("water-fx-cv")) return;
-      const dt = Math.min(0.05, (now - prevWaterT) / 1000);
-      prevWaterT = now;
-      waterPhase += dt * 11;
+      const GRID = 20;
+      let finishedAll = false;
+      let scrubbing = false;
+      let lastPtr = null;
+      let lastBubbleT = 0;
+      let lastSoundT = 0;
 
-      const { w, h, dpr } = syncWaterCanvas();
-      wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      wctx.clearRect(0, 0, w, h);
+      // 初始化每样菜的双层像素重合擦洗状态
+      const itemStates = items.map((it, i) => {
+        const el = basketEl.querySelector(`.wash-item[data-wash-idx="${i}"]`);
+        const cv = document.getElementById(`wash-dirty-cv-${i}`);
+        const st = {
+          idx: i,
+          resolved: it,
+          el,
+          cv,
+          cctx: cv.getContext("2d"),
+          ready: false,
+          cleaned: false,
+          bodyCells: new Set(),
+          scrubbedCells: new Set(),
+        };
 
-      // 精确对齐水龙头弯嘴出口 (65.6%, 47.2%)
-      const sx = w * 0.656;
-      const sy = h * 0.472;
-      let hitY = h * 0.575;
-      const vegEl = document.getElementById("wash-veg");
-      if (vegEl && !transitioning) {
-        const fr = frame.getBoundingClientRect();
-        const vr = vegEl.getBoundingClientRect();
-        if (vr.height > 10) {
-          const yFrac = vegEl.alt === "胡萝卜" ? 0.54 : 0.28;
-          hitY = Math.max(sy + 18, Math.min(h * 0.64, (vr.top - fr.top) + vr.height * yFrac));
+        const dirtyImgObj = new Image();
+        dirtyImgObj.crossOrigin = "anonymous";
+        const drawDirty = () => {
+          if (!cookState || !cv.isConnected) return;
+          const r = el.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const sz = Math.max(180, Math.round(Math.max(r.width, r.height) * dpr));
+          cv.width = sz;
+          cv.height = sz;
+          st.cctx.clearRect(0, 0, sz, sz);
+          st.cctx.drawImage(dirtyImgObj, 0, 0, sz, sz);
+
+          // 采样菜身真实有效像素（剔除透明底），精确计算搓洗干净进度
+          const probe = document.createElement("canvas");
+          probe.width = GRID;
+          probe.height = GRID;
+          const pctx = probe.getContext("2d");
+          pctx.drawImage(dirtyImgObj, 0, 0, GRID, GRID);
+          const data = pctx.getImageData(0, 0, GRID, GRID).data;
+          st.bodyCells.clear();
+          for (let gy = 0; gy < GRID; gy++) {
+            for (let gx = 0; gx < GRID; gx++) {
+              if (data[(gy * GRID + gx) * 4 + 3] > 36) {
+                st.bodyCells.add(gy * GRID + gx);
+              }
+            }
+          }
+          if (st.bodyCells.size === 0) {
+            for (let k = 0; k < GRID * GRID; k++) st.bodyCells.add(k);
+          }
+          st.ready = true;
+          el.dataset.ready = "1";
+        };
+        dirtyImgObj.onload = () => requestAnimationFrame(drawDirty);
+        dirtyImgObj.src = it.dirtyImg;
+        return st;
+      });
+
+      // 流动半透明细水流＋落入洗菜篮溅出小水花
+      const splashes = [];
+      let waterPhase = 0;
+      let prevWaterT = performance.now();
+
+      function syncWaterCanvas() {
+        const r = frame.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const tw = Math.max(1, Math.round(r.width * dpr));
+        const th = Math.max(1, Math.round(r.height * dpr));
+        if (waterCv.width !== tw || waterCv.height !== th) {
+          waterCv.width = tw;
+          waterCv.height = th;
         }
-      } else if (transitioning) {
-        hitY = h * 0.635;
+        return { w: r.width, h: r.height, dpr };
       }
-      const len = Math.max(20, hitY - sy);
-      const baseHalf = Math.max(2.2, w * 0.0085);
 
-      // 外层半透明水膜（有轻微摆动和收腰流动感）
-      wctx.save();
-      const grad = wctx.createLinearGradient(sx, sy, sx, hitY);
-      grad.addColorStop(0, "rgba(235, 250, 255, 0.48)");
-      grad.addColorStop(0.55, "rgba(195, 236, 252, 0.34)");
-      grad.addColorStop(1, "rgba(255, 255, 255, 0.52)");
-      wctx.fillStyle = grad;
-      wctx.beginPath();
-      const steps = 16;
-      for (let i = 0; i <= steps; i++) {
-        const f = i / steps;
-        const y = sy + len * f;
-        const wobble = Math.sin(waterPhase - f * 6.5) * (0.9 + f * 1.1);
-        const hw = baseHalf * (1.08 - f * 0.22 + Math.sin(waterPhase * 1.3 - f * 9) * 0.12);
-        if (i === 0) wctx.moveTo(sx - hw + wobble, y);
-        else wctx.lineTo(sx - hw + wobble, y);
-      }
-      for (let i = steps; i >= 0; i--) {
-        const f = i / steps;
-        const y = sy + len * f;
-        const wobble = Math.sin(waterPhase - f * 6.5) * (0.9 + f * 1.1);
-        const hw = baseHalf * (1.08 - f * 0.22 + Math.cos(waterPhase * 1.2 - f * 8.5) * 0.12);
-        wctx.lineTo(sx + hw + wobble, y);
-      }
-      wctx.closePath();
-      wctx.fill();
+      function tickWater(now) {
+        if (!cookState || !document.getElementById("water-fx-cv")) return;
+        const dt = Math.min(0.05, (now - prevWaterT) / 1000);
+        prevWaterT = now;
+        waterPhase += dt * 11;
 
-      // 内部两道流动银白水丝
-      wctx.lineCap = "round";
-      for (let s = 0; s < 2; s++) {
-        const offset = (s === 0 ? -0.35 : 0.32) * baseHalf;
-        wctx.strokeStyle = s === 0 ? "rgba(255, 255, 255, 0.62)" : "rgba(220, 246, 255, 0.45)";
-        wctx.lineWidth = s === 0 ? 1.35 : 1.0;
-        wctx.setLineDash([len * 0.22, len * 0.16]);
-        wctx.lineDashOffset = -(waterPhase * 10 + s * 14);
+        const { w, h, dpr } = syncWaterCanvas();
+        wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        wctx.clearRect(0, 0, w, h);
+
+        // 水龙头弯嘴出口 (65.6%, 47.4%) -> 落入洗菜篮中的菜上
+        const sx = w * 0.656;
+        const sy = h * 0.474;
+        const hitY = h * 0.578;
+        const len = Math.max(20, hitY - sy);
+        const baseHalf = Math.max(2.2, w * 0.0085);
+
+        wctx.save();
+        const grad = wctx.createLinearGradient(sx, sy, sx, hitY);
+        grad.addColorStop(0, "rgba(235, 250, 255, 0.48)");
+        grad.addColorStop(0.55, "rgba(195, 236, 252, 0.34)");
+        grad.addColorStop(1, "rgba(255, 255, 255, 0.54)");
+        wctx.fillStyle = grad;
         wctx.beginPath();
-        for (let i = 0; i <= 10; i++) {
-          const f = i / 10;
+        const steps = 16;
+        for (let i = 0; i <= steps; i++) {
+          const f = i / steps;
           const y = sy + len * f;
-          const wobble = Math.sin(waterPhase - f * 6.5 + s) * (0.7 + f * 0.9);
-          if (i === 0) wctx.moveTo(sx + offset + wobble, y);
-          else wctx.lineTo(sx + offset + wobble, y);
+          const wobble = Math.sin(waterPhase - f * 6.5) * (0.9 + f * 1.1);
+          const hw = baseHalf * (1.08 - f * 0.22 + Math.sin(waterPhase * 1.3 - f * 9) * 0.12);
+          if (i === 0) wctx.moveTo(sx - hw + wobble, y);
+          else wctx.lineTo(sx - hw + wobble, y);
         }
-        wctx.stroke();
-      }
-      wctx.setLineDash([]);
-
-      // 落水点薄水雾与轻溅水环
-      const halo = wctx.createRadialGradient(sx, hitY, 1, sx, hitY, baseHalf * 3.8);
-      halo.addColorStop(0, "rgba(255, 255, 255, 0.62)");
-      halo.addColorStop(0.55, "rgba(218, 246, 255, 0.26)");
-      halo.addColorStop(1, "rgba(218, 246, 255, 0)");
-      wctx.fillStyle = halo;
-      wctx.beginPath();
-      wctx.ellipse(sx, hitY, baseHalf * 3.8, baseHalf * 1.9, 0, 0, Math.PI * 2);
-      wctx.fill();
-
-      // 持续溅出细小水花颗粒
-      if (Math.random() < 0.72) {
-        const side = Math.random() < 0.5 ? -1 : 1;
-        splashes.push({
-          x: sx + (Math.random() - 0.5) * baseHalf * 2.2,
-          y: hitY,
-          vx: side * (16 + Math.random() * 36),
-          vy: -(28 + Math.random() * 44),
-          r: 1.2 + Math.random() * 1.9,
-          life: 0,
-          maxLife: 0.26 + Math.random() * 0.22,
-        });
-      }
-      for (let i = splashes.length - 1; i >= 0; i--) {
-        const p = splashes[i];
-        p.life += dt;
-        if (p.life >= p.maxLife) { splashes.splice(i, 1); continue; }
-        p.vy += 210 * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        const alpha = (1 - p.life / p.maxLife) * 0.72;
-        wctx.fillStyle = `rgba(240, 252, 255, ${alpha.toFixed(3)})`;
-        wctx.beginPath();
-        wctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        for (let i = steps; i >= 0; i--) {
+          const f = i / steps;
+          const y = sy + len * f;
+          const wobble = Math.sin(waterPhase - f * 6.5) * (0.9 + f * 1.1);
+          const hw = baseHalf * (1.08 - f * 0.22 + Math.cos(waterPhase * 1.2 - f * 8.5) * 0.12);
+          wctx.lineTo(sx + hw + wobble, y);
+        }
+        wctx.closePath();
         wctx.fill();
+
+        wctx.lineCap = "round";
+        for (let s = 0; s < 2; s++) {
+          const offset = (s === 0 ? -0.35 : 0.32) * baseHalf;
+          wctx.strokeStyle = s === 0 ? "rgba(255, 255, 255, 0.62)" : "rgba(220, 246, 255, 0.45)";
+          wctx.lineWidth = s === 0 ? 1.35 : 1.0;
+          wctx.setLineDash([len * 0.22, len * 0.16]);
+          wctx.lineDashOffset = -(waterPhase * 10 + s * 14);
+          wctx.beginPath();
+          for (let i = 0; i <= 10; i++) {
+            const f = i / 10;
+            const y = sy + len * f;
+            const wobble = Math.sin(waterPhase - f * 6.5 + s) * (0.7 + f * 0.9);
+            if (i === 0) wctx.moveTo(sx + offset + wobble, y);
+            else wctx.lineTo(sx + offset + wobble, y);
+          }
+          wctx.stroke();
+        }
+        wctx.setLineDash([]);
+
+        const halo = wctx.createRadialGradient(sx, hitY, 1, sx, hitY, baseHalf * 3.8);
+        halo.addColorStop(0, "rgba(255, 255, 255, 0.62)");
+        halo.addColorStop(0.55, "rgba(218, 246, 255, 0.26)");
+        halo.addColorStop(1, "rgba(218, 246, 255, 0)");
+        wctx.fillStyle = halo;
+        wctx.beginPath();
+        wctx.ellipse(sx, hitY, baseHalf * 3.8, baseHalf * 1.9, 0, 0, Math.PI * 2);
+        wctx.fill();
+
+        if (Math.random() < 0.72) {
+          const side = Math.random() < 0.5 ? -1 : 1;
+          splashes.push({
+            x: sx + (Math.random() - 0.5) * baseHalf * 2.2,
+            y: hitY,
+            vx: side * (16 + Math.random() * 36),
+            vy: -(28 + Math.random() * 44),
+            r: 1.2 + Math.random() * 1.9,
+            life: 0,
+            maxLife: 0.26 + Math.random() * 0.22,
+          });
+        }
+        for (let i = splashes.length - 1; i >= 0; i--) {
+          const p = splashes[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) { splashes.splice(i, 1); continue; }
+          p.vy += 210 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          const alpha = (1 - p.life / p.maxLife) * 0.72;
+          wctx.fillStyle = `rgba(240, 252, 255, ${alpha.toFixed(3)})`;
+          wctx.beginPath();
+          wctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          wctx.fill();
+        }
+        wctx.restore();
+        cookState.raf = requestAnimationFrame(tickWater);
       }
-      wctx.restore();
+
+      function markItemClean(st) {
+        if (st.cleaned) return;
+        st.cleaned = true;
+        st.cv.style.opacity = "0";
+        st.el.classList.add("is-clean");
+        st.el.dataset.clean = "1";
+        spawnShineGlints(st.el);
+        SFX.ding();
+
+        // 全部洗完后再切到案板近景，洗净的菜留在篮中闪光不移出
+        if (!finishedAll && itemStates.every(x => x.cleaned)) {
+          finishedAll = true;
+          scrubbing = false;
+          ctx.washedItems = itemStates.map(x => x.resolved);
+          window.HONGLIBA && window.HONGLIBA.toast("洗得干干净净，去案板备菜啦！");
+          cookState.timers.push(setTimeout(() => {
+            if (!cookState) return;
+            if (cookState.raf) { cancelAnimationFrame(cookState.raf); cookState.raf = null; }
+            onDone();
+          }, 880));
+        }
+      }
+
+      function eraseDirtyAt(st, clientX, clientY) {
+        if (!st.ready || st.cleaned) return false;
+        const r = st.el.getBoundingClientRect();
+        if (r.width < 10 || r.height < 10) return false;
+        const pad = r.width * 0.14;
+        if (clientX < r.left - pad || clientX > r.right + pad || clientY < r.top - pad || clientY > r.bottom + pad) {
+          return false;
+        }
+        const nx = (clientX - r.left) / r.width;
+        const ny = (clientY - r.top) / r.height;
+        const cx = nx * st.cv.width;
+        const cy = ny * st.cv.height;
+        const rad = st.cv.width * 0.165;
+
+        // 柔软羽化擦除顶层带泥原图，露出底下的干净带水珠原图
+        st.cctx.save();
+        st.cctx.globalCompositeOperation = "destination-out";
+        const g = st.cctx.createRadialGradient(cx, cy, rad * 0.18, cx, cy, rad);
+        g.addColorStop(0, "rgba(0,0,0,0.92)");
+        g.addColorStop(0.62, "rgba(0,0,0,0.52)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        st.cctx.fillStyle = g;
+        st.cctx.beginPath();
+        st.cctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        st.cctx.fill();
+        st.cctx.restore();
+
+        // 标记对应菜身网格已被搓洗
+        const gr = Math.max(2, Math.ceil(GRID * 0.145));
+        const gcx = Math.floor(nx * GRID);
+        const gcy = Math.floor(ny * GRID);
+        let hitBody = false;
+        for (let dy = -gr; dy <= gr; dy++) {
+          for (let dx = -gr; dx <= gr; dx++) {
+            if (dx * dx + dy * dy > gr * gr) continue;
+            const gx = gcx + dx, gy = gcy + dy;
+            if (gx >= 0 && gx < GRID && gy >= 0 && gy < GRID) {
+              const key = gy * GRID + gx;
+              if (st.bodyCells.has(key)) {
+                hitBody = true;
+                st.scrubbedCells.add(key);
+              }
+            }
+          }
+        }
+
+        if (st.scrubbedCells.size / st.bodyCells.size >= cleanThreshold) {
+          markItemClean(st);
+        }
+        return hitBody;
+      }
+
+      function scrubStroke(x0, y0, x1, y1) {
+        if (finishedAll || !cookState) return;
+        const dist = Math.hypot(x1 - x0, y1 - y0);
+        const steps = Math.max(1, Math.ceil(dist / 10));
+        let touchedAny = false;
+        for (let s = 0; s <= steps; s++) {
+          const t = steps === 0 ? 1 : s / steps;
+          const px = x0 + (x1 - x0) * t;
+          const py = y0 + (y1 - y0) * t;
+          itemStates.forEach(st => {
+            if (eraseDirtyAt(st, px, py)) touchedAny = true;
+          });
+        }
+        const now = performance.now();
+        if (touchedAny) {
+          if (now - lastBubbleT > 46) {
+            lastBubbleT = now;
+            spawnSoapBubble(x1, y1);
+            if (Math.random() < 0.55) {
+              spawnSoapBubble(x1 + (Math.random() - 0.5) * 18, y1 + (Math.random() - 0.5) * 14);
+            }
+          }
+          if (now - lastSoundT > 140) {
+            lastSoundT = now;
+            SFX.splash();
+          }
+        } else if (now - lastBubbleT > 110 && dist > 6) {
+          lastBubbleT = now;
+          spawnSoapBubble(x1, y1);
+        }
+      }
+
+      basketEl.addEventListener("pointerdown", e => {
+        if (finishedAll) return;
+        e.preventDefault();
+        basketEl.setPointerCapture(e.pointerId);
+        scrubbing = true;
+        lastPtr = { x: e.clientX, y: e.clientY };
+        scrubStroke(e.clientX, e.clientY, e.clientX, e.clientY);
+      });
+      basketEl.addEventListener("pointermove", e => {
+        if (!scrubbing || finishedAll) return;
+        const p0 = lastPtr || { x: e.clientX, y: e.clientY };
+        lastPtr = { x: e.clientX, y: e.clientY };
+        scrubStroke(p0.x, p0.y, e.clientX, e.clientY);
+      });
+      const endScrub = () => { scrubbing = false; lastPtr = null; };
+      basketEl.addEventListener("pointerup", endScrub);
+      basketEl.addEventListener("pointercancel", endScrub);
 
       cookState.raf = requestAnimationFrame(tickWater);
-    }
+    },
 
-    function spawnShineGlints(wrapEl) {
-      const pts = [
-        { l: 24, t: 28, d: 0 },
-        { l: 74, t: 26, d: 70 },
-        { l: 52, t: 50, d: 130 },
-        { l: 34, t: 72, d: 180 },
-      ];
-      pts.forEach(p => {
-        cookState.timers.push(setTimeout(() => {
-          if (!wrapEl || !wrapEl.isConnected) return;
-          const g = document.createElement("div");
-          g.className = "wash-shine-glint";
-          g.style.left = p.l + "%";
-          g.style.top = p.t + "%";
-          g.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" fill="#fffdf0" opacity="0.95"/></svg>`;
-          wrapEl.appendChild(g);
-          setTimeout(() => g.remove(), 480);
-        }, p.d));
+    // ------------------------------------------------------------------
+    // 2. 通用案板备菜/切菜组件（支持先从左上角竹编篮把洗好的净菜拖上砧板，
+    //    再按配置切块/切片 4/5 刀 或 掰菜 N 下，切完装进右边花瓣小碗）
+    // ------------------------------------------------------------------
+    cut(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "board");
+      const tasks = (stepCfg.tasks || []).map((t, i) => ({
+        ...resolveVegAsset(t),
+        taskIdx: i,
+        cuts: t.cuts || CUT_COUNTS[t.mode] || CUT_COUNTS.chunk,
+        bowlIndex: t.bowlIndex || (i + 1),
+        done: false,
+      }));
+      const dragFromBasket = stepCfg.dragFromBasket !== false;
+      const SHRINK_DUR = stepCfg.shrinkMs || 1500;
+      const PEAK_GRACE = stepCfg.peakGraceMs || 180;
+      const PAUSE_MS = stepCfg.pauseMs || 500;
+      const MAX_MISTAKES = stepCfg.maxMistakes || 3;
+
+      const area = document.getElementById("cook-play-area");
+      area.innerHTML = `
+        <div class="cook-stage-frame" id="cook-stage-frame">
+          <div class="cut-counter-float" id="cut-counter"></div>
+          <div class="board-basket-zone" id="board-basket-zone">
+            ${tasks.map(t => `
+              <div class="basket-veg-item ${tasks.length === 1 ? "single" : ""}" data-task-idx="${t.taskIdx}" data-name="${t.name}">
+                <img src="${t.cleanImg}" alt="${t.name}">
+              </div>
+            `).join("")}
+          </div>
+          ${stepCfg.initialBowl1Img ? `<img class="board-bowl-peek board-bowl-1" src="${stepCfg.initialBowl1Img}" alt="">` : ""}
+          <div class="cut-stage" id="cut-stage">
+            <div class="board-drop-hint" id="board-drop-hint" style="display:none;"></div>
+            <img class="cut-veg-img hidden" id="cut-veg-img" src="" alt="">
+            <canvas class="cut-canvas disabled" id="cut-cv"></canvas>
+            <div class="cut-feedback" id="cut-fb"></div>
+          </div>
+          <img class="board-knife" id="cut-knife" src="img/kitchen/tool-knife.png?v=2" alt="厨刀">
+        </div>
+      `;
+      syncCookStageFrame();
+
+      const frame = document.getElementById("cook-stage-frame");
+      const basketZone = document.getElementById("board-basket-zone");
+      const stage = document.getElementById("cut-stage");
+      const dropHint = document.getElementById("board-drop-hint");
+      const vegImg = document.getElementById("cut-veg-img");
+      const cv = document.getElementById("cut-cv");
+      const ctx2d = cv.getContext("2d");
+      const fbEl = document.getElementById("cut-fb");
+      const counterEl = document.getElementById("cut-counter");
+      const knifeEl = document.getElementById("cut-knife");
+
+      let activeTask = null;
+      let cutIdx = 0;
+      let mistakes = 0;
+      let starDeducted = false;
+      let phase = "waitDrag"; // waitDrag | active | pluck | pause | done
+      let cutStartT = 0;
+      let curLine = null;
+      let slicing = false;
+      let judgedThisStroke = false;
+      let swipePts = [];
+      let glintTrail = [];
+      const bowlEls = {};
+
+      function syncCutCanvas() {
+        const r = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = Math.max(220, Math.round(r.width));
+        const ch = Math.max(120, Math.round(r.height));
+        if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) {
+          cv.width = Math.round(cw * dpr);
+          cv.height = Math.round(ch * dpr);
+        }
+        return { cw, ch, dpr };
+      }
+
+      function showFeedback(text, kind = "ok") {
+        if (!fbEl) return;
+        fbEl.textContent = text;
+        fbEl.style.color = kind === "perfect" ? "#ffe680" : (kind === "bad" ? "#ffd2c2" : "#fff7dc");
+        clearTimeout(fbEl._t);
+        fbEl._t = setTimeout(() => { if (fbEl) fbEl.textContent = ""; }, 780);
+      }
+
+      function recordMistake(msg) {
+        mistakes++;
+        SFX.bad();
+        showFeedback(msg, "bad");
+        vegImg.classList.remove("shake");
+        void vegImg.offsetWidth;
+        vegImg.classList.add("shake");
+        if (mistakes === MAX_MISTAKES && !starDeducted) {
+          starDeducted = true;
+          cookState.stars = Math.max(1, cookState.stars - 1);
+          updateCookHud();
+          window.HONGLIBA && window.HONGLIBA.toast(`失误累计 ${MAX_MISTAKES} 次，扣 1 颗星`);
+        }
+      }
+
+      function placeKnifeRest() {
+        if (!knifeEl) return;
+        knifeEl.classList.remove("active", "chopping");
+        knifeEl.style.left = "";
+        knifeEl.style.top = "";
+      }
+
+      function moveKnifeToPointer(clientX, clientY) {
+        if (!knifeEl || !frame) return;
+        const fr = frame.getBoundingClientRect();
+        if (!fr.width || !fr.height) return;
+        knifeEl.style.left = (((clientX - fr.left) / fr.width) * 100).toFixed(2) + "%";
+        knifeEl.style.top = (((clientY - fr.top) / fr.height) * 100).toFixed(2) + "%";
+      }
+
+      function updateBowlFill(task, doneCuts) {
+        const key = "bowl-" + task.bowlIndex;
+        const bowlCls = task.bowlIndex <= 1 ? "board-bowl-1" : "board-bowl-2";
+        let el = bowlEls[key];
+        if (!el) {
+          el = document.createElement("img");
+          el.src = task.cutImg;
+          el.alt = task.name;
+          el.className = `board-bowl-peek ${bowlCls}`;
+          frame.appendChild(el);
+          bowlEls[key] = el;
+        }
+        const ratio = Math.min(1, doneCuts / task.cuts);
+        const sc = 0.56 + ratio * 0.44;
+        el.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(2)})`;
+      }
+
+      function updateCounterText() {
+        if (!counterEl) return;
+        if (phase === "waitDrag") {
+          const left = tasks.filter(t => !t.done);
+          if (left.length === 1) counterEl.textContent = `把${left[0].name}拖到砧板上`;
+          else if (left.length > 1) counterEl.textContent = "把净菜拖到砧板上";
+          else counterEl.textContent = "";
+          return;
+        }
+        if (!activeTask) { counterEl.textContent = ""; return; }
+        if (activeTask.mode === "pluck") {
+          counterEl.textContent = `掰${activeTask.name} ${cutIdx} / ${activeTask.cuts} ${activeTask.unit || "朵"}`;
+        } else {
+          const kindLabel = activeTask.mode === "slice" ? "片" : "块";
+          const curNum = Math.min(cutIdx + 1, activeTask.cuts);
+          counterEl.textContent = `切${activeTask.name}${kindLabel} ${curNum} / ${activeTask.cuts} 刀`;
+        }
+      }
+
+      function enterWaitDrag() {
+        if (!cookState) return;
+        const remaining = tasks.filter(t => !t.done);
+        if (remaining.length === 0) {
+          phase = "done";
+          activeTask = null;
+          curLine = null;
+          if (cookState.raf) { cancelAnimationFrame(cookState.raf); cookState.raf = null; }
+          cookState.timers.push(setTimeout(() => onDone(), 420));
+          return;
+        }
+
+        if (!dragFromBasket) {
+          beginTaskOnBoard(remaining[0]);
+          return;
+        }
+
+        phase = "waitDrag";
+        activeTask = null;
+        curLine = null;
+        vegImg.classList.add("hidden");
+        vegImg.classList.remove("pluckable", "cut-pop", "shake");
+        vegImg.onclick = null;
+        cv.classList.add("disabled");
+        if (dropHint) dropHint.style.display = "block";
+        if (knifeEl) {
+          knifeEl.classList.remove("hidden");
+          placeKnifeRest();
+        }
+        basketZone.querySelectorAll(".basket-veg-item").forEach(el => {
+          const ti = Number(el.dataset.taskIdx);
+          const tk = tasks[ti];
+          el.classList.toggle("done", tk.done);
+          el.classList.toggle("ready", !tk.done);
+          el.classList.remove("locked", "dragging");
+        });
+        updateCounterText();
+      }
+
+      function makeCutLine(task, idx) {
+        const { cw, ch } = syncCutCanvas();
+        const angles = [-12, 10, -8, 13, -10];
+        const deg = angles[idx % angles.length];
+        const rad = (deg * Math.PI) / 180;
+        const isCarrot = task.name === "胡萝卜";
+        const cx = cw * (isCarrot ? 0.39 : 0.44) + ((idx % 2 === 0 ? -1 : 1) * cw * 0.025);
+        const cy = ch * (isCarrot ? 0.60 : 0.52);
+        const len = Math.min(cw * 0.34, ch * 0.72);
+        const ux = Math.sin(rad);
+        const uy = Math.cos(rad);
+        const half = len * 0.5;
+        return {
+          ax: cx - ux * half, ay: cy - uy * half,
+          bx: cx + ux * half, by: cy + uy * half,
+          cx, cy, ux, uy, len,
+          maxHalfW: Math.max(38, Math.min(64, cw * 0.17)),
+        };
+      }
+
+      function segCross(a, b, c, d) {
+        const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
+        return (ccw(a, c, d) !== ccw(b, c, d)) && (ccw(a, b, c) !== ccw(a, b, d));
+      }
+
+      function checkSwipeCrossed(pts, ln) {
+        if (!ln || pts.length < 2) return false;
+        let totalLen = 0;
+        for (let i = 1; i < pts.length; i++) {
+          totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        }
+        if (totalLen < 20) return false;
+        const pad = 22;
+        const extA = { x: ln.ax - ln.ux * pad, y: ln.ay - ln.uy * pad };
+        const extB = { x: ln.bx + ln.ux * pad, y: ln.by + ln.uy * pad };
+        for (let i = 1; i < pts.length; i++) {
+          if (segCross(pts[i - 1], pts[i], extA, extB)) return true;
+        }
+        let nearCount = 0, minT = Infinity, maxT = -Infinity;
+        for (const p of pts) {
+          const vx = p.x - ln.ax, vy = p.y - ln.ay;
+          const proj = vx * ln.ux + vy * ln.uy;
+          const perp = Math.abs(vx * (-ln.uy) + vy * ln.ux);
+          if (perp <= 30 && proj >= -20 && proj <= ln.len + 20) {
+            nearCount++;
+            if (proj < minT) minT = proj;
+            if (proj > maxT) maxT = proj;
+          }
+        }
+        return nearCount >= 2 && (maxT - minT) >= 26;
+      }
+
+      function spawnNextCut() {
+        if (!cookState || !activeTask || phase === "done") return;
+        vegImg.src = activeTask.wholeImg;
+        vegImg.alt = activeTask.name;
+        vegImg.classList.remove("hidden", "cut-pop", "shake");
+        curLine = makeCutLine(activeTask, cutIdx);
+        cutStartT = performance.now();
+        phase = "active";
+        updateCounterText();
+      }
+
+      function beginTaskOnBoard(task) {
+        if (!cookState) return;
+        activeTask = task;
+        cutIdx = 0;
+        if (dropHint) dropHint.style.display = "none";
+
+        // 锁定竹篮中其他未处理的菜，当前菜从竹篮消失
+        basketZone.querySelectorAll(".basket-veg-item").forEach(el => {
+          const ti = Number(el.dataset.taskIdx);
+          if (ti === task.taskIdx) {
+            el.classList.add("done");
+            el.classList.remove("ready", "dragging");
+          } else if (!tasks[ti].done) {
+            el.classList.remove("ready");
+            el.classList.add("locked");
+          }
+        });
+
+        vegImg.src = task.wholeImg;
+        vegImg.alt = task.name;
+        vegImg.classList.remove("hidden", "cut-pop", "shake", "pluckable");
+        void vegImg.offsetWidth;
+        vegImg.classList.add("cut-pop");
+        SFX.pop();
+
+        if (task.mode === "pluck") {
+          phase = "pluck";
+          curLine = null;
+          cv.classList.add("disabled");
+          if (knifeEl) knifeEl.classList.add("hidden");
+          vegImg.classList.add("pluckable");
+          updateCounterText();
+
+          vegImg.onclick = e => {
+            if (!cookState || phase !== "pluck" || !activeTask) return;
+            cutIdx++;
+            SFX.snap();
+            updateCounterText();
+            updateBowlFill(activeTask, cutIdx);
+
+            // 飞出一小朵落进右边对应花瓣小碗
+            const bit = document.createElement("img");
+            bit.src = activeTask.bitImg;
+            bit.className = "fly-star";
+            bit.style.left = e.clientX + "px";
+            bit.style.top = e.clientY + "px";
+            bit.style.filter = "drop-shadow(0 3px 6px rgba(20,10,2,.3))";
+            document.body.appendChild(bit);
+            const fr = frame.getBoundingClientRect();
+            const bx = fr.left + fr.width * (activeTask.bowlIndex <= 1 ? 0.59 : 0.762);
+            const by = fr.top + fr.height * (activeTask.bowlIndex <= 1 ? 0.432 : 0.452);
+            requestAnimationFrame(() => {
+              bit.style.left = bx + "px";
+              bit.style.top = by + "px";
+              bit.style.transform = `scale(.75) rotate(${(Math.random() - 0.5) * 90}deg)`;
+              bit.style.opacity = "0";
+            });
+            setTimeout(() => bit.remove(), 750);
+
+            if (cutIdx >= activeTask.cuts) {
+              phase = "pause";
+              vegImg.onclick = null;
+              vegImg.classList.remove("pluckable");
+              activeTask.done = true;
+              SFX.ding();
+              cookState.timers.push(setTimeout(() => enterWaitDrag(), 480));
+            }
+          };
+          return;
+        }
+
+        // 切块 / 切片模式
+        vegImg.onclick = null;
+        cv.classList.remove("disabled");
+        if (knifeEl) {
+          knifeEl.classList.remove("hidden");
+          placeKnifeRest();
+        }
+        phase = "pause";
+        updateCounterText();
+        cookState.timers.push(setTimeout(() => spawnNextCut(), 220));
+      }
+
+      // 绑定左上角竹编篮里的每样净菜拖拽到砧板上
+      basketZone.querySelectorAll(".basket-veg-item").forEach(itemEl => {
+        const ti = Number(itemEl.dataset.taskIdx);
+        let dragging = false, ghost = null, sx = 0, sy = 0;
+
+        itemEl.addEventListener("pointerdown", e => {
+          if (phase !== "waitDrag" || tasks[ti].done) return;
+          e.preventDefault();
+          itemEl.setPointerCapture(e.pointerId);
+          dragging = true;
+          sx = e.clientX;
+          sy = e.clientY;
+          itemEl.classList.add("dragging");
+          ghost = document.createElement("img");
+          ghost.src = tasks[ti].cleanImg;
+          ghost.className = "floating-drag";
+          ghost.style.left = e.clientX + "px";
+          ghost.style.top = e.clientY + "px";
+          document.body.appendChild(ghost);
+        });
+
+        itemEl.addEventListener("pointermove", e => {
+          if (!dragging || !ghost) return;
+          ghost.style.left = e.clientX + "px";
+          ghost.style.top = e.clientY + "px";
+        });
+
+        function finishBasketDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          itemEl.classList.remove("dragging");
+          if (ghost) { ghost.remove(); ghost = null; }
+          if (!e || phase !== "waitDrag" || tasks[ti].done) return;
+
+          const sr = stage.getBoundingClientRect();
+          const overBoard = e.clientX >= sr.left - 32 && e.clientX <= sr.right + 32 && e.clientY >= sr.top - 32 && e.clientY <= sr.bottom + 36;
+          const dy = e.clientY - sy;
+          const dist = Math.hypot(e.clientX - sx, dy);
+          if (overBoard || (dy >= 30 && dist >= 34)) {
+            beginTaskOnBoard(tasks[ti]);
+          } else {
+            window.HONGLIBA && window.HONGLIBA.toast("把菜拖到下面的木砧板上哦～");
+          }
+        }
+
+        itemEl.addEventListener("pointerup", finishBasketDrag);
+        itemEl.addEventListener("pointercancel", () => {
+          dragging = false;
+          itemEl.classList.remove("dragging");
+          if (ghost) { ghost.remove(); ghost = null; }
+        });
       });
-    }
 
-    function loadVeg() {
-      if (!cookState) return;
-      if (idx >= items.length) {
-        if (cookState.raf) { cancelAnimationFrame(cookState.raf); cookState.raf = null; }
-        window.HONGLIBA && window.HONGLIBA.toast("洗得干干净净，去案板备菜啦！");
-        cookState.timers.push(setTimeout(() => onDone(), 460));
+      function evaluateCut() {
+        if (!cookState || phase !== "active" || !curLine || !activeTask) return;
+        const elapsed = performance.now() - cutStartT;
+        const ratio = elapsed / SHRINK_DUR;
+
+        if (ratio < 0.32) {
+          phase = "pause";
+          curLine = null;
+          recordMistake("太早啦");
+          cookState.timers.push(setTimeout(() => placeKnifeRest(), 150));
+          cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
+          return;
+        }
+
+        phase = "pause";
+        curLine = null;
+        const isPerfect = ratio >= 0.72;
+        SFX.chop();
+        if (isPerfect) tone(1180, 0.11, "sine", 0.055, 0.03);
+        showFeedback(isPerfect ? "完美！" : "还行", isPerfect ? "perfect" : "ok");
+
+        if (knifeEl) {
+          knifeEl.classList.add("chopping");
+          cookState.timers.push(setTimeout(() => placeKnifeRest(), 140));
+        }
+
+        vegImg.src = activeTask.cutImg;
+        vegImg.classList.remove("cut-pop");
+        void vegImg.offsetWidth;
+        vegImg.classList.add("cut-pop");
+
+        cutIdx++;
+        updateBowlFill(activeTask, cutIdx);
+
+        if (cutIdx >= activeTask.cuts) {
+          SFX.ding();
+          activeTask.done = true;
+          cookState.timers.push(setTimeout(() => enterWaitDrag(), PAUSE_MS + 120));
+        } else {
+          cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
+        }
+      }
+
+      function renderCutFrame(now) {
+        if (!cookState || phase === "done" || !document.getElementById("cut-cv")) return;
+        const { cw, ch, dpr } = syncCutCanvas();
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx2d.clearRect(0, 0, cw, ch);
+
+        if (phase === "active" && curLine) {
+          const elapsed = now - cutStartT;
+          if (elapsed > SHRINK_DUR + PEAK_GRACE) {
+            phase = "pause";
+            curLine = null;
+            recordMistake("错过了");
+            cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
+          } else {
+            const progress = Math.min(1, elapsed / SHRINK_DUR);
+            const halfW = Math.max(2.2, curLine.maxHalfW * (1 - progress));
+            const halfL = curLine.len * 0.5;
+            const angle = Math.atan2(curLine.uy, curLine.ux);
+            let peakFlash = 0;
+            if (elapsed >= SHRINK_DUR * 0.86) {
+              const fp = Math.min(1, (elapsed - SHRINK_DUR * 0.86) / (SHRINK_DUR * 0.14 + PEAK_GRACE));
+              peakFlash = Math.sin(fp * Math.PI);
+            }
+
+            ctx2d.save();
+            ctx2d.translate(curLine.cx, curLine.cy);
+            ctx2d.rotate(angle);
+
+            // 外层发散柔和光晕（无描边，珍珠白微带粉）
+            ctx2d.save();
+            ctx2d.scale(halfL * 1.18, Math.max(12, halfW * 1.52));
+            const outerG = ctx2d.createRadialGradient(0, 0, 0, 0, 0, 1);
+            outerG.addColorStop(0, `rgba(255, 246, 250, ${(0.62 + peakFlash * 0.30).toFixed(3)})`);
+            outerG.addColorStop(0.45, `rgba(255, 222, 236, ${(0.44 + peakFlash * 0.24).toFixed(3)})`);
+            outerG.addColorStop(0.78, `rgba(255, 208, 228, ${(0.18 + peakFlash * 0.12).toFixed(3)})`);
+            outerG.addColorStop(1, "rgba(255, 208, 228, 0)");
+            ctx2d.fillStyle = outerG;
+            ctx2d.beginPath();
+            ctx2d.arc(0, 0, 1, 0, Math.PI * 2);
+            ctx2d.fill();
+            ctx2d.restore();
+
+            // 主体收窄光带
+            ctx2d.save();
+            ctx2d.scale(halfL * 1.02, Math.max(4.5, halfW));
+            const coreG = ctx2d.createRadialGradient(0, 0, 0, 0, 0, 1);
+            coreG.addColorStop(0, `rgba(255, 253, 254, ${(0.84 + peakFlash * 0.16).toFixed(3)})`);
+            coreG.addColorStop(0.58, `rgba(255, 234, 243, ${(0.68 + peakFlash * 0.18).toFixed(3)})`);
+            coreG.addColorStop(0.86, `rgba(255, 218, 234, ${(0.28 + peakFlash * 0.14).toFixed(3)})`);
+            coreG.addColorStop(1, "rgba(255, 218, 234, 0)");
+            ctx2d.fillStyle = coreG;
+            ctx2d.beginPath();
+            ctx2d.arc(0, 0, 1, 0, Math.PI * 2);
+            ctx2d.fill();
+            ctx2d.restore();
+
+            // 中心深金棕色细切线
+            ctx2d.lineCap = "round";
+            ctx2d.strokeStyle = "#6e441f";
+            ctx2d.lineWidth = 2.0;
+            ctx2d.shadowColor = "rgba(255, 244, 248, 0.85)";
+            ctx2d.shadowBlur = 5;
+            ctx2d.beginPath();
+            ctx2d.moveTo(-halfL * 0.90, 0);
+            ctx2d.lineTo(halfL * 0.90, 0);
+            ctx2d.stroke();
+
+            // 最窄瞬间闪亮珍珠星芒
+            if (peakFlash > 0.05) {
+              ctx2d.strokeStyle = `rgba(255, 250, 252, ${(peakFlash * 0.95).toFixed(3)})`;
+              ctx2d.lineWidth = 2.4 + peakFlash * 2.6;
+              ctx2d.shadowColor = "rgba(255, 230, 242, 0.98)";
+              ctx2d.shadowBlur = 16;
+              ctx2d.beginPath();
+              ctx2d.moveTo(-halfL * 0.96, 0);
+              ctx2d.lineTo(halfL * 0.96, 0);
+              ctx2d.stroke();
+
+              const sr = 6 + peakFlash * 9;
+              ctx2d.fillStyle = `rgba(255, 252, 254, ${(peakFlash * 0.95).toFixed(3)})`;
+              ctx2d.beginPath();
+              ctx2d.moveTo(0, -sr);
+              ctx2d.quadraticCurveTo(0, 0, sr * 0.72, 0);
+              ctx2d.quadraticCurveTo(0, 0, 0, sr);
+              ctx2d.quadraticCurveTo(0, 0, -sr * 0.72, 0);
+              ctx2d.quadraticCurveTo(0, 0, 0, -sr);
+              ctx2d.fill();
+            }
+            ctx2d.restore();
+          }
+        }
+
+        // 很淡的银白刀光轨迹
+        glintTrail = glintTrail.filter(p => now - p.t < 240);
+        if (glintTrail.length >= 2) {
+          ctx2d.save();
+          ctx2d.lineCap = "round";
+          ctx2d.lineJoin = "round";
+          for (let i = 1; i < glintTrail.length; i++) {
+            const p0 = glintTrail[i - 1], p1 = glintTrail[i];
+            const age = (now - p1.t) / 240;
+            const alpha = Math.max(0, 1 - age) * 0.44;
+            ctx2d.strokeStyle = `rgba(246, 251, 255, ${alpha.toFixed(3)})`;
+            ctx2d.lineWidth = 4.2 * (1 - age * 0.55);
+            ctx2d.shadowColor = "rgba(220, 238, 255, 0.45)";
+            ctx2d.shadowBlur = 6;
+            ctx2d.beginPath();
+            ctx2d.moveTo(p0.x, p0.y);
+            ctx2d.lineTo(p1.x, p1.y);
+            ctx2d.stroke();
+          }
+          ctx2d.restore();
+        }
+
+        cookState.raf = requestAnimationFrame(renderCutFrame);
+      }
+
+      function getStagePt(e) {
+        const r = stage.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+
+      cv.addEventListener("pointerdown", e => {
+        if (!cookState || phase !== "active") return;
+        e.preventDefault();
+        cv.setPointerCapture(e.pointerId);
+        slicing = true;
+        judgedThisStroke = false;
+        const p = getStagePt(e);
+        swipePts = [p];
+        glintTrail.push({ x: p.x, y: p.y, t: performance.now() });
+        if (knifeEl) {
+          knifeEl.classList.add("active");
+          moveKnifeToPointer(e.clientX, e.clientY);
+        }
+      });
+      cv.addEventListener("pointermove", e => {
+        if (!slicing || !cookState) return;
+        const p = getStagePt(e);
+        swipePts.push(p);
+        glintTrail.push({ x: p.x, y: p.y, t: performance.now() });
+        if (knifeEl) moveKnifeToPointer(e.clientX, e.clientY);
+        if (!judgedThisStroke && phase === "active" && curLine && checkSwipeCrossed(swipePts, curLine)) {
+          judgedThisStroke = true;
+          evaluateCut();
+        }
+      });
+      function endStroke() {
+        if (!slicing) return;
+        slicing = false;
+        if (!judgedThisStroke) placeKnifeRest();
+      }
+      cv.addEventListener("pointerup", endStroke);
+      cv.addEventListener("pointercancel", () => { slicing = false; placeKnifeRest(); });
+
+      enterWaitDrag();
+      cookState.raf = requestAnimationFrame(renderCutFrame);
+    },
+
+    // ------------------------------------------------------------------
+    // 3. 通用拖食材组件（支持花瓣小碗整堆拖放 bowls & 底部托盘挂件 tray）
+    // ------------------------------------------------------------------
+    dragDrop(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "plate");
+      const area = document.getElementById("cook-play-area");
+      const layout = stepCfg.layout || "bowls";
+
+      if (layout === "bowls") {
+        const sources = (stepCfg.sources || []).map((s, idx) => ({
+          id: s.id || `src-${idx}`,
+          name: s.name || "",
+          img: s.img,
+          total: s.count || 4,
+          left: s.count || 4,
+          slot: s.slot || (idx + 1),
+        }));
+        const ringCfg = stepCfg.targetRing || { left: 71, top: 58, width: 30, height: 44 };
+        const ringStyle = `left:${ringCfg.left}%;top:${ringCfg.top}%;width:${ringCfg.width}%;height:${ringCfg.height}%;`;
+
+        area.innerHTML = `
+          <div class="cook-stage-frame" id="cook-stage-frame">
+            ${sources.map(s => `
+              <div class="stuff-bowl slot-${s.slot} bowl-${s.id}" data-bowl="${s.id}">
+                <img class="stuff-bowl-pile" id="pile-${s.id}" src="${s.img}" alt="${s.name}">
+              </div>
+            `).join("")}
+            <div class="stuff-turkey-wrap" id="turkey-wrap">
+              <img class="turkey-img" src="${stepCfg.targetImg}" alt="">
+              <div class="turkey-belly-ring" id="belly-ring" style="${ringStyle}"></div>
+            </div>
+          </div>
+        `;
+        syncCookStageFrame();
+        ctx.plateTarget = {
+          wrap: document.getElementById("turkey-wrap"),
+          ring: document.getElementById("belly-ring"),
+        };
+
+        const srcMap = {};
+        sources.forEach(s => { srcMap[s.id] = s; });
+
+        function updateBowlVisual(key) {
+          const b = srcMap[key];
+          const bowlEl = area.querySelector(`.stuff-bowl[data-bowl="${key}"]`);
+          const pileEl = document.getElementById(`pile-${key}`);
+          if (!pileEl || !bowlEl) return;
+          if (b.left <= 0) {
+            pileEl.style.opacity = "0";
+            pileEl.style.transform = "translateY(22%) scale(0.2)";
+            bowlEl.classList.add("empty");
+          } else {
+            const ratio = b.left / b.total;
+            const sc = 0.36 + ratio * 0.64;
+            const dy = Math.round((1 - ratio) * 22);
+            pileEl.style.opacity = "1";
+            pileEl.style.transform = `translateY(${dy}%) scale(${sc.toFixed(2)})`;
+          }
+        }
+
+        function launchIntoTarget(key, fromX, fromY) {
+          const b = srcMap[key];
+          if (!b || b.left <= 0) return;
+          b.left--;
+          updateBowlVisual(key);
+
+          const ring = document.getElementById("belly-ring");
+          const r = ring.getBoundingClientRect();
+          const tx = r.left + r.width / 2;
+          const ty = r.top + r.height / 2;
+
+          const fly = document.createElement("img");
+          fly.src = b.img;
+          fly.className = "stuff-fly-piece flying";
+          fly.style.left = fromX + "px";
+          fly.style.top = fromY + "px";
+          fly.style.transform = "translate(-50%, -50%) scale(0.92)";
+          document.body.appendChild(fly);
+
+          requestAnimationFrame(() => {
+            fly.style.left = tx + "px";
+            fly.style.top = ty + "px";
+            fly.style.transform = `translate(-50%, -50%) scale(0.32) rotate(${(Math.random() - 0.5) * 80}deg)`;
+            fly.style.opacity = "0";
+          });
+          setTimeout(() => fly.remove(), 380);
+
+          SFX.pop();
+          cookState.timers.push(setTimeout(() => {
+            if (!cookState) return;
+            spawnSteamBurst(tx, ty, 3);
+          }, 220));
+
+          if (sources.every(s => s.left <= 0)) {
+            cookState.timers.push(setTimeout(() => onDone(), 460));
+          }
+        }
+
+        area.querySelectorAll(".stuff-bowl").forEach(bowlEl => {
+          const key = bowlEl.dataset.bowl;
+          let dragging = false, ghost = null, sx = 0, sy = 0;
+          bowlEl.addEventListener("pointerdown", e => {
+            if (srcMap[key].left <= 0) return;
+            e.preventDefault();
+            bowlEl.setPointerCapture(e.pointerId);
+            dragging = true; sx = e.clientX; sy = e.clientY;
+            ghost = document.createElement("img");
+            ghost.src = srcMap[key].img;
+            ghost.className = "floating-drag";
+            ghost.style.left = e.clientX + "px";
+            ghost.style.top = e.clientY + "px";
+            document.body.appendChild(ghost);
+          });
+          bowlEl.addEventListener("pointermove", e => {
+            if (!dragging || !ghost) return;
+            ghost.style.left = e.clientX + "px";
+            ghost.style.top = e.clientY + "px";
+          });
+          function finishDrag(e) {
+            if (!dragging) return;
+            dragging = false;
+            if (ghost) { ghost.remove(); ghost = null; }
+            if (!e || srcMap[key].left <= 0) return;
+            const wrap = document.getElementById("turkey-wrap");
+            const wr = wrap ? wrap.getBoundingClientRect() : null;
+            const dy = e.clientY - sy;
+            const dist = Math.hypot(e.clientX - sx, dy);
+            const overTarget = wr && e.clientX >= wr.left - 25 && e.clientX <= wr.right + 25 && e.clientY >= wr.top - 25 && e.clientY <= wr.bottom + 25;
+            if (overTarget || (dy >= 28 && dist >= 32)) {
+              launchIntoTarget(key, e.clientX, e.clientY);
+            } else {
+              window.HONGLIBA && window.HONGLIBA.toast(stepCfg.hintToast || "往目标里拖哦～");
+            }
+          }
+          bowlEl.addEventListener("pointerup", finishDrag);
+          bowlEl.addEventListener("pointercancel", () => { dragging = false; if (ghost) { ghost.remove(); ghost = null; } });
+        });
         return;
       }
-      transitioning = false;
-      zone.style.transition = "none";
-      zone.classList.remove("sliding-out");
-      void zone.offsetWidth;
-      zone.style.transition = "";
 
-      const it = items[idx];
-      setBanner(stepTitle, `来回搓掉${it.name}表皮的泥渍（第 ${idx + 1}/${items.length} 样）`);
-      zone.classList.toggle("is-carrot", it.name === "胡萝卜");
+      // 托盘单份挂放/摆盘模式（如花环沙拉挂 3 只虾铃铛）
+      let zone = ctx.circle && ctx.circle.zone && ctx.circle.zone.isConnected ? ctx.circle.zone : document.getElementById("wreath-zone");
+      if (!zone) {
+        area.innerHTML = `<div class="wreath-plate-zone" id="wreath-zone"><img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/tool-plate.png"}" alt=""></div>`;
+        zone = document.getElementById("wreath-zone");
+        const zr = zone.getBoundingClientRect();
+        ctx.circle = { zone, cx: zr.width * 0.5, cy: zr.height * 0.5, meanR: zr.width * 0.3, w: zr.width, h: zr.height };
+      }
+      const { cx, cy, meanR, w, h } = ctx.circle;
 
-      const preset = MUD_SKIN_PRESETS[it.name] || MUD_SKIN_PRESETS.default;
-      const count = Math.min(preset.length, 4 + Math.floor(Math.random() * 3)); // 4~6 处
-      const picked = preset.slice().sort(() => Math.random() - 0.5).slice(0, count);
+      const flatItems = [];
+      (stepCfg.sources || []).forEach(s => {
+        const cnt = s.count || 1;
+        for (let i = 0; i < cnt; i++) {
+          flatItems.push({ id: s.id, name: s.name, img: s.img, pieceWidthPct: s.pieceWidthPct || 19 });
+        }
+      });
+      const angles = stepCfg.hangAngles || flatItems.map((_, i) => (i / flatItems.length) * Math.PI * 2 - Math.PI / 2);
 
-      zone.innerHTML = `
-        <div class="wash-veg-wrap" id="wash-veg-wrap">
-          <img class="wash-veg" id="wash-veg" src="${it.img}" alt="${it.name}">
-          ${picked.map((p, i) => {
-            const jx = (Math.random() - 0.5) * 3.5;
-            const jy = (Math.random() - 0.5) * 3.5;
-            const szW = p.s * (0.88 + Math.random() * 0.28);
-            const szH = szW * (0.68 + Math.random() * 0.34);
-            const rot = Math.round(Math.random() * 360);
-            const baseOp = +(0.68 + Math.random() * 0.16).toFixed(2);
-            return `<div class="mud-smudge" data-mud="${i}" data-baseop="${baseOp}" style="left:${(p.l + jx).toFixed(1)}%;top:${(p.t + jy).toFixed(1)}%;width:${szW.toFixed(1)}%;height:${szH.toFixed(1)}%;opacity:${baseOp};transform:translate(-50%,-50%) rotate(${rot}deg);">${makeMudSvg(i + Math.floor(Math.random() * 3), `${idx}-${i}`)}</div>`;
-          }).join("")}
+      const oldHint = area.querySelector(".plate-float-hint");
+      if (oldHint) oldHint.remove();
+      const tray = document.createElement("div");
+      tray.id = "cook-tray";
+      tray.innerHTML = flatItems.map((it, i) => `
+        <div class="drag-item" data-drag-idx="${i}" data-img="${it.img}">
+          <img src="${it.img}" alt="${it.name}">
+        </div>
+      `).join("");
+      area.appendChild(tray);
+
+      let placed = 0;
+      function placeTrayItem(el, itemCfg) {
+        if (el.classList.contains("used")) return;
+        el.classList.add("used");
+        const ang = angles[placed % angles.length];
+        placed++;
+        SFX.pop();
+        const imgEl = document.createElement("img");
+        imgEl.src = itemCfg.img;
+        imgEl.className = "wreath-piece";
+        imgEl.style.left = ((cx + Math.cos(ang) * meanR) / w * 100) + "%";
+        imgEl.style.top = ((cy + Math.sin(ang) * meanR) / h * 100) + "%";
+        imgEl.style.width = itemCfg.pieceWidthPct + "%";
+        zone.appendChild(imgEl);
+
+        if (placed >= flatItems.length) {
+          tray.remove();
+          SFX.ding();
+          cookState.timers.push(setTimeout(() => onDone(), 360));
+        }
+      }
+
+      tray.querySelectorAll(".drag-item").forEach((el, idx) => {
+        const itemCfg = flatItems[idx];
+        let dragging = false, moved = false, ghost = null, sx = 0, sy = 0;
+        el.addEventListener("pointerdown", e => {
+          if (el.classList.contains("used")) return;
+          e.preventDefault();
+          el.setPointerCapture(e.pointerId);
+          dragging = true; moved = false; sx = e.clientX; sy = e.clientY;
+          ghost = document.createElement("img");
+          ghost.src = itemCfg.img;
+          ghost.className = "floating-drag";
+          ghost.style.left = e.clientX + "px";
+          ghost.style.top = e.clientY + "px";
+          document.body.appendChild(ghost);
+        });
+        el.addEventListener("pointermove", e => {
+          if (!dragging || !ghost) return;
+          if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) moved = true;
+          ghost.style.left = e.clientX + "px";
+          ghost.style.top = e.clientY + "px";
+        });
+        el.addEventListener("pointerup", e => {
+          if (!dragging) return;
+          dragging = false;
+          if (ghost) { ghost.remove(); ghost = null; }
+          const r = zone.getBoundingClientRect();
+          const hit = e.clientX >= r.left - 25 && e.clientX <= r.right + 25 && e.clientY >= r.top - 25 && e.clientY <= r.bottom + 25;
+          if (hit || !moved) placeTrayItem(el, itemCfg);
+        });
+      });
+    },
+
+    // ------------------------------------------------------------------
+    // 4. 通用特殊食材点撒组件（星星连点 3 下、雪花轻点 1 下撒初雪霜等）
+    // ------------------------------------------------------------------
+    tapSpecial(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "plate");
+      const area = document.getElementById("cook-play-area");
+      if (!stepCfg.keepStage) {
+        area.innerHTML = "";
+      }
+      const tapsNeeded = stepCfg.taps || 1;
+      const dropPerTap = stepCfg.dropPerTap || 2;
+      let taps = 0;
+
+      const orb = document.createElement("div");
+      orb.className = "special-tap-orb";
+      orb.id = stepCfg.orbId || "special-orb";
+      orb.innerHTML = `<img src="${stepCfg.orbImg}" alt="${stepCfg.orbAlt || ""}">`;
+      area.appendChild(orb);
+
+      orb.onclick = () => {
+        if (!cookState || taps >= tapsNeeded) return;
+        taps++;
+        const or = orb.getBoundingClientRect();
+        const fx = or.left + or.width / 2;
+        const fy = or.top + or.height / 2;
+
+        // 确定落点目标（火鸡肚子 / 盘子中央）
+        const targetEl = document.getElementById("belly-ring") || (ctx.circle && ctx.circle.zone) || area;
+        const tr = targetEl.getBoundingClientRect();
+        const tx = tr.left + tr.width / 2;
+        const ty = tr.top + tr.height / 2;
+
+        if (tapsNeeded === 1) SFX.win();
+        else SFX.ding();
+
+        for (let k = 0; k < dropPerTap; k++) {
+          setTimeout(() => {
+            spawnSparkleDrop(
+              stepCfg.orbImg,
+              fx + (Math.random() - 0.5) * 44,
+              fy + (Math.random() - 0.5) * 16,
+              tx,
+              ty
+            );
+          }, k * 65);
+        }
+
+        if (taps >= tapsNeeded) {
+          orb.style.pointerEvents = "none";
+          orb.style.opacity = "0";
+          setTimeout(() => orb.remove(), 220);
+          if (stepCfg.toastDone) {
+            window.HONGLIBA && window.HONGLIBA.toast(stepCfg.toastDone);
+          }
+          if (stepCfg.transformToImg && ctx.circle && ctx.circle.zone && ctx.circle.zone.isConnected) {
+            spawnSteamBurst(tx, ty, 10);
+            ctx.circle.zone.innerHTML = `<img class="base-plate" src="${stepCfg.transformToImg}" alt="" style="animation:piece-pop .45s ease;">`;
+          }
+          cookState.timers.push(setTimeout(() => onDone(), stepCfg.finishDelayMs || 650));
+        }
+      };
+    },
+
+    // ------------------------------------------------------------------
+    // 5. 通用刷酱/涂抹组件
+    // ------------------------------------------------------------------
+    brush(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "plate");
+      const durationSec = stepCfg.durationSec || 8.0;
+      const perfectPct = stepCfg.perfectPct || 90;
+      const okPct = stepCfg.okPct || 60;
+      const finishPct = stepCfg.finishPct || 96;
+      const brushColor = stepCfg.color || "rgba(218, 128, 28, 0.34)";
+
+      const area = document.getElementById("cook-play-area");
+      area.innerHTML = `
+        <div class="turkey-board-wrap" id="sauce-wrap">
+          <img class="turkey-img" src="${stepCfg.targetImg}" alt="">
+          <canvas class="sauce-canvas" id="sauce-cv"></canvas>
+        </div>
+        <div class="meter-box" style="bottom:calc(env(safe-area-inset-bottom) + 5vw);">
+          <div class="meter-row">
+            <span>刷酱覆盖：<b id="sauce-pct">0%</b></span>
+            <span>剩余：<b id="sauce-sec">${durationSec.toFixed(1)}</b> 秒</span>
+          </div>
+          <div class="meter-track"><div class="meter-fill" id="sauce-fill"></div></div>
         </div>
       `;
 
-      activeSpots = Array.from(zone.querySelectorAll(".mud-smudge")).map(el => ({
-        el,
-        dirt: 1,
-        baseOp: Number(el.dataset.baseop || 0.68),
-      }));
-    }
-
-    function scrubAt(clientX, clientY, moveDist) {
-      if (transitioning || !cookState) return;
-      const now = performance.now();
-      let touchedDirty = false;
-      let dirtyLeft = 0;
-
-      activeSpots.forEach(sp => {
-        if (sp.dirt <= 0) return;
-        const r = sp.el.getBoundingClientRect();
-        const cx = r.left + r.width / 2;
-        const cy = r.top + r.height / 2;
-        const hitR = Math.max(28, Math.max(r.width, r.height) * 0.95);
-        if (Math.hypot(clientX - cx, clientY - cy) <= hitR) {
-          touchedDirty = true;
-          const delta = moveDist > 0 ? Math.min(0.28, moveDist / 105) : 0.16;
-          sp.dirt = Math.max(0, sp.dirt - delta);
-          sp.el.style.opacity = (sp.dirt * sp.baseOp).toFixed(3);
-          if (sp.dirt < 0.35) {
-            sp.el.style.filter = `blur(${((1 - sp.dirt / 0.35) * 1.4).toFixed(1)}px)`;
-          }
-          if (sp.dirt <= 0) {
-            sp.el.style.opacity = "0";
-          }
-        }
-        if (sp.dirt > 0) dirtyLeft++;
-      });
-
-      if (touchedDirty) {
-        if (now - lastBubbleT > 48) {
-          lastBubbleT = now;
-          spawnSoapBubble(clientX, clientY);
-          if (Math.random() < 0.55) spawnSoapBubble(clientX + (Math.random() - 0.5) * 16, clientY + (Math.random() - 0.5) * 12);
-        }
-        if (now - lastSoundT > 140) {
-          lastSoundT = now;
-          SFX.splash();
-        }
-      } else if (now - lastBubbleT > 110 && moveDist > 6) {
-        lastBubbleT = now;
-        spawnSoapBubble(clientX, clientY);
-      }
-
-      if (dirtyLeft === 0 && !transitioning) {
-        transitioning = true;
-        scrubbing = false;
-        const wrap = document.getElementById("wash-veg-wrap");
-        if (wrap) {
-          wrap.classList.add("clean");
-          spawnShineGlints(wrap);
-        }
-        SFX.ding();
-        const doneItem = items[idx];
-
-        // 菜先闪一下光，再平滑滑到左边木沥水板
-        cookState.timers.push(setTimeout(() => {
-          if (!cookState) return;
-          zone.classList.add("sliding-out");
-        }, 360));
-
-        cookState.timers.push(setTimeout(() => {
-          if (!cookState) return;
-          const img = document.createElement("img");
-          img.src = doneItem.img;
-          img.alt = doneItem.name;
-          drain.appendChild(img);
-          idx++;
-          loadVeg();
-        }, 900));
-      }
-    }
-
-    zone.addEventListener("pointerdown", e => {
-      if (transitioning) return;
-      e.preventDefault();
-      zone.setPointerCapture(e.pointerId);
-      scrubbing = true;
-      lastPtr = { x: e.clientX, y: e.clientY };
-      scrubAt(e.clientX, e.clientY, 0);
-    });
-    zone.addEventListener("pointermove", e => {
-      if (!scrubbing) return;
-      const dist = lastPtr ? Math.hypot(e.clientX - lastPtr.x, e.clientY - lastPtr.y) : 0;
-      lastPtr = { x: e.clientX, y: e.clientY };
-      scrubAt(e.clientX, e.clientY, dist);
-    });
-    zone.addEventListener("pointerup", () => { scrubbing = false; lastPtr = null; });
-    zone.addEventListener("pointercancel", () => { scrubbing = false; lastPtr = null; });
-
-    loadVeg();
-    cookState.raf = requestAnimationFrame(tickWater);
-  }
-
-  // ===== 通用工位步骤：案板金色收窄切线＋真实厨刀（不扣星上限1星，不变炭） =====
-  function startCutStep(tasks, opts, onDone) {
-    clearCookTimers();
-    setScene("board");
-    const area = document.getElementById("cook-play-area");
-    const stepTitle = (opts && opts.title) || "第二步 · 案板切菜";
-    let bowlIndex = (opts && opts.startBowlIndex) || 1;
-
-    area.innerHTML = `
-      <div class="cook-stage-frame" id="cook-stage-frame">
-        <div class="cut-counter-float" id="cut-counter"></div>
-        <div class="board-basket-peek" id="cut-basket"></div>
-        ${opts && opts.initialBowl1Img ? `<img class="board-bowl-peek board-bowl-1" src="${opts.initialBowl1Img}" alt="">` : ""}
-        <div class="cut-stage" id="cut-stage">
-          <img class="cut-veg-img" id="cut-veg-img" src="" alt="">
-          <canvas class="cut-canvas" id="cut-cv"></canvas>
-          <div class="cut-feedback" id="cut-fb"></div>
-        </div>
-        <img class="board-knife" id="cut-knife" src="img/kitchen/tool-knife.png?v=2" alt="厨刀">
-      </div>
-    `;
-    syncCookStageFrame();
-
-    const frame = document.getElementById("cook-stage-frame");
-    const stage = document.getElementById("cut-stage");
-    const vegImg = document.getElementById("cut-veg-img");
-    const cv = document.getElementById("cut-cv");
-    const ctx = cv.getContext("2d");
-    const fbEl = document.getElementById("cut-fb");
-    const counterEl = document.getElementById("cut-counter");
-    const basketEl = document.getElementById("cut-basket");
-    const knifeEl = document.getElementById("cut-knife");
-
-    const SHRINK_DUR = 1500; // 发光范围 1.5 秒收窄到与切线同宽
-    const PEAK_GRACE = 180;  // 最窄瞬间闪亮一下，提示最佳下刀时机
-    const PAUSE_MS = 500;    // 每刀之间停 0.5 秒
-
-    let taskIdx = 0;
-    let cutIdx = 0;
-    let mistakes = 0;
-    let starDeducted = false;
-    let phase = "idle"; // idle | active | pause | done
-    let cutStartT = 0;
-    let curLine = null;
-    let slicing = false;
-    let judgedThisStroke = false;
-    let swipePts = [];
-    let glintTrail = []; // 很淡的银白刀光轨迹
-    let bowlEls = {};
-
-    function updateCutCounter(task) {
-      if (!counterEl || !task) return;
-      const kindLabel = task.mode === "slice" ? "片" : "块";
-      const curNum = Math.min(cutIdx + 1, task.cuts || 4);
-      counterEl.textContent = `切${task.name}${kindLabel} ${curNum} / ${task.cuts || 4} 刀`;
-    }
-
-    function syncCutCanvas() {
-      const r = stage.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cw = Math.max(220, Math.round(r.width));
-      const ch = Math.max(120, Math.round(r.height));
-      if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) {
-        cv.width = Math.round(cw * dpr);
-        cv.height = Math.round(ch * dpr);
-      }
-      return { cw, ch, dpr };
-    }
-
-    function showFeedback(text, kind = "ok") {
-      if (!fbEl) return;
-      fbEl.textContent = text;
-      fbEl.style.color = kind === "perfect" ? "#ffe680" : (kind === "bad" ? "#ffd2c2" : "#fff7dc");
-      clearTimeout(fbEl._t);
-      fbEl._t = setTimeout(() => { if (fbEl) fbEl.textContent = ""; }, 780);
-    }
-
-    function recordMistake(msg) {
-      mistakes++;
-      SFX.bad();
-      showFeedback(msg, "bad");
-      vegImg.classList.remove("shake");
-      void vegImg.offsetWidth;
-      vegImg.classList.add("shake");
-      if (mistakes === 3 && !starDeducted) {
-        starDeducted = true;
-        cookState.stars = Math.max(1, cookState.stars - 1);
-        updateCookHud();
-        window.HONGLIBA && window.HONGLIBA.toast("失误累计 3 次，扣 1 颗星");
-      }
-    }
-
-    function placeKnifeRest() {
-      if (!knifeEl) return;
-      knifeEl.classList.remove("active", "chopping");
-      knifeEl.style.left = "";
-      knifeEl.style.top = "";
-    }
-
-    function moveKnifeToPointer(clientX, clientY) {
-      if (!knifeEl || !frame) return;
-      const fr = frame.getBoundingClientRect();
-      if (!fr.width || !fr.height) return;
-      const lx = ((clientX - fr.left) / fr.width) * 100;
-      const ly = ((clientY - fr.top) / fr.height) * 100;
-      knifeEl.style.left = lx.toFixed(2) + "%";
-      knifeEl.style.top = ly.toFixed(2) + "%";
-    }
-
-    function updateBowlFill(task, doneCuts) {
-      const key = "bowl-" + taskIdx;
-      const bowlCls = bowlIndex <= 1 ? "board-bowl-1" : "board-bowl-2";
-      let el = bowlEls[key];
-      if (!el) {
-        el = document.createElement("img");
-        el.src = task.cutImg;
-        el.alt = task.name;
-        el.className = `board-bowl-peek ${bowlCls}`;
-        frame.appendChild(el);
-        bowlEls[key] = el;
-      }
-      const ratio = Math.min(1, doneCuts / (task.cuts || 4));
-      const sc = 0.56 + ratio * 0.44;
-      el.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(2)})`;
-    }
-
-    function makeCutLine(task, idx) {
-      const { cw, ch } = syncCutCanvas();
-      const angles = [-12, 10, -8, 13, -10];
-      const deg = angles[idx % angles.length];
-      const rad = (deg * Math.PI) / 180;
-      const isCarrot = task.name === "胡萝卜";
-      const cx = cw * (isCarrot ? 0.39 : 0.44) + ((idx % 2 === 0 ? -1 : 1) * cw * 0.025);
-      const cy = ch * (isCarrot ? 0.60 : 0.52);
-      const len = Math.min(cw * 0.34, ch * 0.72);
-      const ux = Math.sin(rad);
-      const uy = Math.cos(rad);
-      const half = len * 0.5;
-      return {
-        ax: cx - ux * half,
-        ay: cy - uy * half,
-        bx: cx + ux * half,
-        by: cy + uy * half,
-        cx, cy, ux, uy, len,
-        maxHalfW: Math.max(38, Math.min(64, cw * 0.17)),
-      };
-    }
-
-    // 线段相交判定（手指划过切线即可，不要求描线）
-    function segCross(a, b, c, d) {
-      const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
-      return (ccw(a, c, d) !== ccw(b, c, d)) && (ccw(a, b, c) !== ccw(a, b, d));
-    }
-
-    function checkSwipeCrossed(pts, ln) {
-      if (!ln || pts.length < 2) return false;
-      let totalLen = 0;
-      for (let i = 1; i < pts.length; i++) {
-        totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-      }
-      if (totalLen < 20) return false;
-
-      // 切线两端适度外扩，便于手机手指利落划过
-      const pad = 22;
-      const extA = { x: ln.ax - ln.ux * pad, y: ln.ay - ln.uy * pad };
-      const extB = { x: ln.bx + ln.ux * pad, y: ln.by + ln.uy * pad };
-
-      for (let i = 1; i < pts.length; i++) {
-        if (segCross(pts[i - 1], pts[i], extA, extB)) return true;
-      }
-
-      // 顺着切线方向直接划过菜身同样生效
-      let nearCount = 0;
-      let minT = Infinity, maxT = -Infinity;
-      for (const p of pts) {
-        const vx = p.x - ln.ax, vy = p.y - ln.ay;
-        const proj = vx * ln.ux + vy * ln.uy;
-        const perp = Math.abs(vx * (-ln.uy) + vy * ln.ux);
-        if (perp <= 30 && proj >= -20 && proj <= ln.len + 20) {
-          nearCount++;
-          if (proj < minT) minT = proj;
-          if (proj > maxT) maxT = proj;
-        }
-      }
-      return nearCount >= 2 && (maxT - minT) >= 26;
-    }
-
-    function spawnNextCut() {
-      if (!cookState || phase === "done") return;
-      const task = tasks[taskIdx];
-      if (!task) return;
-      vegImg.src = task.wholeImg;
-      vegImg.alt = task.name;
-      vegImg.classList.remove("cut-pop", "shake");
-      curLine = makeCutLine(task, cutIdx);
-      cutStartT = performance.now();
-      phase = "active";
-      updateCutCounter(task);
-    }
-
-    function loadTask() {
-      if (!cookState) return;
-      if (taskIdx >= tasks.length) {
-        phase = "done";
-        placeKnifeRest();
-        if (cookState.raf) { cancelAnimationFrame(cookState.raf); cookState.raf = null; }
-        cookState.timers.push(setTimeout(() => onDone(), 420));
-        return;
-      }
-      const task = tasks[taskIdx];
-      task.cuts = task.cuts || CUT_COUNTS[task.mode || "chunk"] || 4;
-      cutIdx = 0;
-      basketEl.innerHTML = tasks.slice(taskIdx + 1)
-        .map(t => `<img src="${t.wholeImg}" alt="${t.name}">`).join("");
-      vegImg.src = task.wholeImg;
-      vegImg.alt = task.name;
-      updateCutCounter(task);
-      phase = "pause";
-      curLine = null;
-      cookState.timers.push(setTimeout(() => spawnNextCut(), 320));
-    }
-
-    function handleCutAttempt(now) {
-      if (phase !== "active" || !curLine || !cookState) return;
-      const elapsed = now - cutStartT;
-      const ratio = elapsed / SHRINK_DUR;
-      const task = tasks[taskIdx];
-
-      // 太早划
-      if (ratio < 0.36) {
-        phase = "pause";
-        curLine = null;
-        recordMistake("太早啦");
-        cookState.timers.push(setTimeout(() => placeKnifeRest(), 150));
-        cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
-        return;
-      }
-
-      // 完美或还行：换上汐汐画的切开原图，无白线，播咔嚓声，刀落回右边
-      phase = "pause";
-      curLine = null;
-      const isPerfect = ratio >= 0.72;
-      SFX.chop();
-      if (isPerfect) tone(1180, 0.11, "sine", 0.055, 0.03);
-      showFeedback(isPerfect ? "完美！" : "还行", isPerfect ? "perfect" : "ok");
-
-      if (knifeEl) {
-        knifeEl.classList.add("chopping");
-        cookState.timers.push(setTimeout(() => placeKnifeRest(), 140));
-      }
-
-      // 立刻切换为汐汐画的对应切开素材
-      vegImg.src = task.cutImg;
-      vegImg.classList.remove("cut-pop");
-      void vegImg.offsetWidth;
-      vegImg.classList.add("cut-pop");
-
-      cutIdx++;
-      updateBowlFill(task, cutIdx);
-
-      if (cutIdx >= task.cuts) {
-        SFX.ding();
-        bowlIndex++;
-        cookState.timers.push(setTimeout(() => {
-          taskIdx++;
-          loadTask();
-        }, PAUSE_MS + 120));
-      } else {
-        cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
-      }
-    }
-
-    function renderCutFrame(now) {
-      if (!cookState || phase === "done" || !document.getElementById("cut-cv")) return;
-      const { cw, ch, dpr } = syncCutCanvas();
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cw, ch);
-
-      // 1) 柔和珍珠白微带粉半透明光带（无细线描边，边缘模糊发散）＋深金棕色中心切线＋收窄到最窄瞬间闪亮
-      if (phase === "active" && curLine) {
-        const elapsed = now - cutStartT;
-        if (elapsed > SHRINK_DUR + PEAK_GRACE) {
-          phase = "pause";
-          curLine = null;
-          recordMistake("错过了");
-          cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
-        } else {
-          const progress = Math.min(1, elapsed / SHRINK_DUR);
-          const halfW = Math.max(2.2, curLine.maxHalfW * (1 - progress));
-          const halfL = curLine.len * 0.5;
-          const angle = Math.atan2(curLine.uy, curLine.ux);
-          // 收窄到与切线同宽瞬间的闪亮脉冲（0..1）
-          let peakFlash = 0;
-          if (elapsed >= SHRINK_DUR * 0.86) {
-            const fp = Math.min(1, (elapsed - SHRINK_DUR * 0.86) / (SHRINK_DUR * 0.14 + PEAK_GRACE));
-            peakFlash = Math.sin(fp * Math.PI);
-          }
-
-          ctx.save();
-          ctx.translate(curLine.cx, curLine.cy);
-          ctx.rotate(angle);
-
-          // 外层发散柔和光晕（无任何描边，靠多层径向渐变自然模糊羽化）
-          ctx.save();
-          ctx.scale(halfL * 1.18, Math.max(12, halfW * 1.52));
-          const outerG = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-          outerG.addColorStop(0, `rgba(255, 246, 250, ${(0.62 + peakFlash * 0.30).toFixed(3)})`);
-          outerG.addColorStop(0.45, `rgba(255, 222, 236, ${(0.44 + peakFlash * 0.24).toFixed(3)})`);
-          outerG.addColorStop(0.78, `rgba(255, 208, 228, ${(0.18 + peakFlash * 0.12).toFixed(3)})`);
-          outerG.addColorStop(1, "rgba(255, 208, 228, 0)");
-          ctx.fillStyle = outerG;
-          ctx.beginPath();
-          ctx.arc(0, 0, 1, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          // 主体收窄光带（珍珠白微带粉，边缘柔软发散，在土豆和胡萝卜上都清晰可见）
-          ctx.save();
-          ctx.scale(halfL * 1.02, Math.max(4.5, halfW));
-          const coreG = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-          coreG.addColorStop(0, `rgba(255, 253, 254, ${(0.84 + peakFlash * 0.16).toFixed(3)})`);
-          coreG.addColorStop(0.58, `rgba(255, 234, 243, ${(0.68 + peakFlash * 0.18).toFixed(3)})`);
-          coreG.addColorStop(0.86, `rgba(255, 218, 234, ${(0.28 + peakFlash * 0.14).toFixed(3)})`);
-          coreG.addColorStop(1, "rgba(255, 218, 234, 0)");
-          ctx.fillStyle = coreG;
-          ctx.beginPath();
-          ctx.arc(0, 0, 1, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          // 中心深金棕色细切线
-          ctx.lineCap = "round";
-          ctx.strokeStyle = "#6e441f";
-          ctx.lineWidth = 2.0;
-          ctx.shadowColor = "rgba(255, 244, 248, 0.85)";
-          ctx.shadowBlur = 5;
-          ctx.beginPath();
-          ctx.moveTo(-halfL * 0.90, 0);
-          ctx.lineTo(halfL * 0.90, 0);
-          ctx.stroke();
-
-          // 收窄到最窄瞬间：沿切线闪亮一下，提示最佳下刀时机
-          if (peakFlash > 0.05) {
-            ctx.strokeStyle = `rgba(255, 250, 252, ${(peakFlash * 0.95).toFixed(3)})`;
-            ctx.lineWidth = 2.4 + peakFlash * 2.6;
-            ctx.shadowColor = "rgba(255, 230, 242, 0.98)";
-            ctx.shadowBlur = 16;
-            ctx.beginPath();
-            ctx.moveTo(-halfL * 0.96, 0);
-            ctx.lineTo(halfL * 0.96, 0);
-            ctx.stroke();
-
-            // 切线中心一闪小小的珍珠星芒
-            const sr = 6 + peakFlash * 9;
-            ctx.fillStyle = `rgba(255, 252, 254, ${(peakFlash * 0.95).toFixed(3)})`;
-            ctx.beginPath();
-            ctx.moveTo(0, -sr);
-            ctx.quadraticCurveTo(0, 0, sr * 0.72, 0);
-            ctx.quadraticCurveTo(0, 0, 0, sr);
-            ctx.quadraticCurveTo(0, 0, -sr * 0.72, 0);
-            ctx.quadraticCurveTo(0, 0, 0, -sr);
-            ctx.fill();
-          }
-
-          ctx.restore();
-        }
-      }
-
-      // 2) 随真实厨刀滑过菜身留下的很淡银白刀光
-      glintTrail = glintTrail.filter(p => now - p.t < 210);
-      if (glintTrail.length > 1) {
-        ctx.save();
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        for (let i = 1; i < glintTrail.length; i++) {
-          const p0 = glintTrail[i - 1], p1 = glintTrail[i];
-          const age = (now - p1.t) / 210;
-          const a = Math.max(0, (1 - age) * 0.34);
-          ctx.strokeStyle = `rgba(240, 248, 255, ${a.toFixed(3)})`;
-          ctx.lineWidth = Math.max(1.2, (1 - age) * 3.4);
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      cookState.raf = requestAnimationFrame(renderCutFrame);
-    }
-
-    function getPt(e) {
-      const r = cv.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() };
-    }
-
-    cv.addEventListener("pointerdown", e => {
-      if (!cookState || phase === "done") return;
-      e.preventDefault();
-      cv.setPointerCapture(e.pointerId);
-      slicing = true;
-      judgedThisStroke = false;
-      const pt = getPt(e);
-      swipePts = [pt];
-      glintTrail = [pt];
-      knifeEl.classList.remove("chopping");
-      knifeEl.classList.add("active");
-      moveKnifeToPointer(e.clientX, e.clientY);
-    });
-
-    cv.addEventListener("pointermove", e => {
-      if (!slicing || !cookState) return;
-      const pt = getPt(e);
-      swipePts.push(pt);
-      glintTrail.push(pt);
-      moveKnifeToPointer(e.clientX, e.clientY);
-      if (phase === "active" && !judgedThisStroke && checkSwipeCrossed(swipePts, curLine)) {
-        judgedThisStroke = true;
-        handleCutAttempt(performance.now());
-      }
-    });
-
-    function endStroke(e) {
-      if (!slicing) return;
-      if (e && phase === "active" && !judgedThisStroke) {
-        const pt = getPt(e);
-        swipePts.push(pt);
-        if (checkSwipeCrossed(swipePts, curLine)) {
-          judgedThisStroke = true;
-          handleCutAttempt(performance.now());
-        }
-      }
-      slicing = false;
-      if (!judgedThisStroke) placeKnifeRest();
-    }
-    cv.addEventListener("pointerup", endStroke);
-    cv.addEventListener("pointercancel", () => { slicing = false; placeKnifeRest(); });
-
-    loadTask();
-    cookState.raf = requestAnimationFrame(renderCutFrame);
-  }
-
-  // ---------- 菜谱1：会飞星星的烤火鸡 ----------
-  function startTurkeyStep1() {
-    startWashStep(
-      [
-        { name: "土豆",   img: "img/kitchen/veg-potato.png?v=2" },
-        { name: "胡萝卜", img: "img/kitchen/veg-carrot.png?v=2" },
-      ],
-      "第一步 · 水槽洗菜",
-      () => startTurkeyStep2()
-    );
-  }
-
-  function startTurkeyStep2() {
-    startCutStep(
-      [
-        { name: "土豆",   wholeImg: "img/kitchen/veg-potato.png?v=2", cutImg: "img/kitchen/cut-potato.png?v=2", mode: "chunk", cuts: CUT_COUNTS.chunk },
-        { name: "胡萝卜", wholeImg: "img/kitchen/veg-carrot.png?v=2", cutImg: "img/kitchen/cut-carrot.png?v=2", mode: "chunk", cuts: CUT_COUNTS.chunk },
-      ],
-      { title: "第二步 · 案板切块", startBowlIndex: 1 },
-      () => startTurkeyStep3()
-    );
-  }
-
-  function startTurkeyStep3() {
-    clearCookTimers();
-    setScene("plate");
-    setBanner("第三步 · 给火鸡塞料", "从台面两只花瓣小碗里把土豆块、胡萝卜块拖进火鸡肚子");
-    const area = document.getElementById("cook-play-area");
-
-    const bowls = {
-      potato: { name: "土豆",   img: "img/kitchen/cut-potato.png?v=2", left: 4, total: 4 },
-      carrot: { name: "胡萝卜", img: "img/kitchen/cut-carrot.png?v=2", left: 4, total: 4 },
-    };
-    const pileScaleMap = [0, 0.46, 0.64, 0.82, 1.0];
-    const pileShiftMap = [22, 16, 10, 5, 0];
-
-    area.innerHTML = `
-      <div class="cook-stage-frame" id="cook-stage-frame">
-        <div class="stuff-bowl bowl-potato" data-bowl="potato">
-          <img class="stuff-bowl-pile" id="pile-potato" src="${bowls.potato.img}" alt="切好的土豆块">
-        </div>
-        <div class="stuff-bowl bowl-carrot" data-bowl="carrot">
-          <img class="stuff-bowl-pile" id="pile-carrot" src="${bowls.carrot.img}" alt="切好的胡萝卜块">
-        </div>
-        <div class="stuff-turkey-wrap" id="turkey-wrap">
-          <img class="turkey-img" src="img/kitchen/dish-turkey-raw.png?v=2" alt="">
-          <div class="turkey-belly-ring" id="belly-ring"></div>
-        </div>
-      </div>
-    `;
-    syncCookStageFrame();
-
-    function spawnStarSprinkle() {
-      let starTaps = 0;
-      setBanner("第三步 · 撒入星光", "轻点上方浮着的星星，点一下撒一颗，连点 3 下藏进火鸡肚子！（0/3）");
-      const orb = document.createElement("div");
-      orb.className = "special-tap-orb";
-      orb.id = "star-orb";
-      orb.innerHTML = `<img src="img/kitchen/sp-star.png" alt="星星">`;
-      area.appendChild(orb);
-
-      orb.onclick = () => {
-        if (starTaps >= 3 || !cookState) return;
-        starTaps++;
-        SFX.ding();
-        const or = orb.getBoundingClientRect();
-        const br = document.getElementById("belly-ring").getBoundingClientRect();
-        const fx = or.left + or.width / 2, fy = or.top + or.height / 2;
-        const tx = br.left + br.width / 2, ty = br.top + br.height / 2;
-        spawnSparkleDrop("img/kitchen/sp-star.png", fx, fy, tx, ty);
-        spawnSparkleDrop("img/kitchen/sp-star.png", fx + 12, fy - 6, tx, ty);
-        setBanner("第三步 · 撒入星光", `已经撒进去了 ${starTaps}/3 颗小星星！`);
-        if (starTaps >= 3) {
-          orb.style.pointerEvents = "none";
-          orb.style.opacity = "0";
-          window.HONGLIBA && window.HONGLIBA.toast("三颗星光都藏进火鸡肚子啦！");
-          cookState.timers.push(setTimeout(() => startTurkeyStep4(), 650));
-        }
-      };
-    }
-
-    function updateBowlVisual(key) {
-      const b = bowls[key];
-      const bowlEl = area.querySelector(`.stuff-bowl[data-bowl="${key}"]`);
-      const pileEl = document.getElementById(`pile-${key}`);
-      if (!pileEl || !bowlEl) return;
-      if (b.left <= 0) {
-        pileEl.style.opacity = "0";
-        pileEl.style.transform = "translateY(22%) scale(0.2)";
-        bowlEl.classList.add("empty");
-      } else {
-        const sc = pileScaleMap[b.left] ?? 1;
-        const dy = pileShiftMap[b.left] ?? 0;
-        pileEl.style.opacity = "1";
-        pileEl.style.transform = `translateY(${dy}%) scale(${sc})`;
-      }
-      const doneCnt = (bowls.potato.total - bowls.potato.left) + (bowls.carrot.total - bowls.carrot.left);
-      const totalCnt = bowls.potato.total + bowls.carrot.total;
-      setBanner("第三步 · 给火鸡塞料", `已塞进 ${doneCnt}/${totalCnt} 份（土豆余 ${bowls.potato.left} · 胡萝卜余 ${bowls.carrot.left}）`);
-    }
-
-    function launchIntoBelly(key, fromX, fromY) {
-      const b = bowls[key];
-      if (!b || b.left <= 0) return;
-      b.left--;
-      updateBowlVisual(key);
-
-      const ring = document.getElementById("belly-ring");
-      const r = ring.getBoundingClientRect();
-      const tx = r.left + r.width / 2;
-      const ty = r.top + r.height / 2;
-
-      const fly = document.createElement("img");
-      fly.src = b.img;
-      fly.className = "stuff-fly-piece flying";
-      fly.style.left = fromX + "px";
-      fly.style.top = fromY + "px";
-      fly.style.transform = "translate(-50%, -50%) scale(0.92)";
-      document.body.appendChild(fly);
-
-      requestAnimationFrame(() => {
-        fly.style.left = tx + "px";
-        fly.style.top = ty + "px";
-        fly.style.transform = `translate(-50%, -50%) scale(0.32) rotate(${(Math.random() - 0.5) * 80}deg)`;
-        fly.style.opacity = "0";
-      });
-      setTimeout(() => fly.remove(), 380);
-
-      SFX.pop();
-      cookState.timers.push(setTimeout(() => {
-        if (!cookState) return;
-        spawnSteamBurst(tx, ty, 3);
-      }, 220));
-
-      if (bowls.potato.left <= 0 && bowls.carrot.left <= 0) {
-        cookState.timers.push(setTimeout(() => spawnStarSprinkle(), 460));
-      }
-    }
-
-    area.querySelectorAll(".stuff-bowl").forEach(bowlEl => {
-      const key = bowlEl.dataset.bowl;
-      let dragging = false, ghost = null, sx = 0, sy = 0;
-
-      bowlEl.addEventListener("pointerdown", e => {
-        if (bowls[key].left <= 0) return;
-        e.preventDefault();
-        bowlEl.setPointerCapture(e.pointerId);
-        dragging = true;
-        sx = e.clientX;
-        sy = e.clientY;
-        ghost = document.createElement("img");
-        ghost.src = bowls[key].img;
-        ghost.className = "stuff-fly-piece";
-        ghost.style.left = e.clientX + "px";
-        ghost.style.top = e.clientY + "px";
-        document.body.appendChild(ghost);
-      });
-
-      bowlEl.addEventListener("pointermove", e => {
-        if (!dragging || !ghost) return;
-        ghost.style.left = e.clientX + "px";
-        ghost.style.top = e.clientY + "px";
-      });
-
-      function finishDrag(e) {
-        if (!dragging) return;
-        dragging = false;
-        if (ghost) { ghost.remove(); ghost = null; }
-        if (!e || bowls[key].left <= 0) return;
-
-        const wrap = document.getElementById("turkey-wrap");
-        const wr = wrap ? wrap.getBoundingClientRect() : null;
-        const dy = e.clientY - sy;
-        const dist = Math.hypot(e.clientX - sx, dy);
-        const overTurkey = wr && e.clientX >= wr.left - 25 && e.clientX <= wr.right + 25 && e.clientY >= wr.top - 25 && e.clientY <= wr.bottom + 25;
-
-        // 拖进火鸡区域，或从碗里朝火鸡方向向下拖出一段即飞入肚子
-        if (overTurkey || (dy >= 28 && dist >= 32)) {
-          launchIntoBelly(key, e.clientX, e.clientY);
-        } else {
-          window.HONGLIBA && window.HONGLIBA.toast("从碗里往火鸡肚子里拖哦～");
-        }
-      }
-
-      bowlEl.addEventListener("pointerup", finishDrag);
-      bowlEl.addEventListener("pointercancel", () => {
-        dragging = false;
-        if (ghost) { ghost.remove(); ghost = null; }
-      });
-    });
-  }
-
-  function startTurkeyStep4() {
-    setScene("plate");
-    setBanner("第三步 · 给火鸡刷酱（限时8秒）", "用手指在火鸡上来回涂抹，刷得越匀越油亮！");
-    const area = document.getElementById("cook-play-area");
-    area.innerHTML = `
-      <div class="turkey-board-wrap" id="sauce-wrap">
-        <img class="turkey-img" src="img/kitchen/dish-turkey-raw.png" alt="">
-        <canvas class="sauce-canvas" id="sauce-cv"></canvas>
-      </div>
-      <div class="meter-box" style="bottom:calc(env(safe-area-inset-bottom) + 5vw);">
-        <div class="meter-row">
-          <span>刷酱覆盖：<b id="sauce-pct">0%</b></span>
-          <span>剩余：<b id="sauce-sec">8.0</b> 秒</span>
-        </div>
-        <div class="meter-track"><div class="meter-fill" id="sauce-fill"></div></div>
-      </div>
-    `;
-
-    const wrap = document.getElementById("sauce-wrap");
-    const cv = document.getElementById("sauce-cv");
-    const ctx = cv.getContext("2d");
-    const rect = wrap.getBoundingClientRect();
-    cv.width = Math.max(200, Math.round(rect.width));
-    cv.height = Math.max(150, Math.round(rect.height));
-
-    // 用 20×14 椭圆火鸡网格精准统计覆盖率
-    const GW = 20, GH = 14;
-    const totalCells = [], hitSet = new Set();
-    for (let gy = 0; gy < GH; gy++) {
-      for (let gx = 0; gx < GW; gx++) {
-        const nx = (gx + 0.5) / GW - 0.5;
-        const ny = (gy + 0.5) / GH - 0.48;
-        if ((nx * nx) / (0.36 * 0.36) + (ny * ny) / (0.34 * 0.34) <= 1) {
-          totalCells.push(gy * GW + gx);
-        }
-      }
-    }
-
-    let painting = false, started = false, finished = false;
-    let timeLeft = 8.0, lastT = 0;
-
-    function paintAt(clientX, clientY) {
-      if (finished) return;
-      if (!started) {
-        started = true;
-        lastT = performance.now();
-        tick();
-      }
-      const r = cv.getBoundingClientRect();
-      const x = (clientX - r.left) * (cv.width / r.width);
-      const y = (clientY - r.top) * (cv.height / r.height);
-      const rad = cv.width * 0.085;
-      const g = ctx.createRadialGradient(x, y, rad * 0.1, x, y, rad);
-      g.addColorStop(0, "rgba(218, 128, 28, 0.34)");
-      g.addColorStop(1, "rgba(218, 128, 28, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, rad, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 标记覆盖网格
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          const gx = Math.floor((x / cv.width) * GW) + dx;
-          const gy = Math.floor((y / cv.height) * GH) + dy;
-          if (gx >= 0 && gx < GW && gy >= 0 && gy < GH) {
-            const key = gy * GW + gx;
-            if (totalCells.includes(key)) hitSet.add(key);
+      const wrap = document.getElementById("sauce-wrap");
+      const cv = document.getElementById("sauce-cv");
+      const bctx = cv.getContext("2d");
+      const rect = wrap.getBoundingClientRect();
+      cv.width = Math.max(200, Math.round(rect.width));
+      cv.height = Math.max(150, Math.round(rect.height));
+
+      const GW = 20, GH = 14;
+      const totalCells = [], hitSet = new Set();
+      for (let gy = 0; gy < GH; gy++) {
+        for (let gx = 0; gx < GW; gx++) {
+          const nx = (gx + 0.5) / GW - 0.5;
+          const ny = (gy + 0.5) / GH - 0.48;
+          if ((nx * nx) / (0.36 * 0.36) + (ny * ny) / (0.34 * 0.34) <= 1) {
+            totalCells.push(gy * GW + gx);
           }
         }
       }
-      const pctVal = Math.min(100, Math.round(hitSet.size / totalCells.length * 100));
-      document.getElementById("sauce-pct").textContent = pctVal + "%";
-      document.getElementById("sauce-fill").style.width = pctVal + "%";
-      if (pctVal >= 96) finishSauce(pctVal);
-    }
 
-    function finishSauce(pctVal) {
-      if (finished) return;
-      finished = true;
-      if (cookState.raf) cancelAnimationFrame(cookState.raf);
-      let msg = "刷得油亮亮的，满分！";
-      if (pctVal < 60) {
-        cookState.stars = Math.max(1, cookState.stars - 1);
-        msg = "有一块干巴巴的，扣 1 颗星";
-      } else if (pctVal < 90) {
-        cookState.stars = Math.max(1, cookState.stars - 1);
-        msg = `覆盖了 ${pctVal}%，差一点就满星啦`;
-      }
-      updateCookHud();
-      window.HONGLIBA && window.HONGLIBA.toast(msg);
-      SFX.ding();
-      cookState.timers.push(setTimeout(() => startTurkeyStep5(), 900));
-    }
+      let painting = false, started = false, finished = false;
+      let timeLeft = durationSec, lastT = 0;
 
-    function tick() {
-      if (finished || !cookState) return;
-      const now = performance.now();
-      timeLeft = Math.max(0, timeLeft - (now - lastT) / 1000);
-      lastT = now;
-      const secEl = document.getElementById("sauce-sec");
-      if (secEl) secEl.textContent = timeLeft.toFixed(1);
-      if (timeLeft <= 0) {
-        const pctVal = Math.min(100, Math.round(hitSet.size / totalCells.length * 100));
-        finishSauce(pctVal);
-        return;
-      }
-      cookState.raf = requestAnimationFrame(tick);
-    }
-
-    cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); painting = true; paintAt(e.clientX, e.clientY); });
-    cv.addEventListener("pointermove", e => { if (painting) paintAt(e.clientX, e.clientY); });
-    cv.addEventListener("pointerup", () => { painting = false; });
-  }
-
-  function startTurkeyStep5() {
-    clearCookTimers();
-    setScene("oven");
-
-    const rig = document.getElementById("oven-rig");
-    const door = document.getElementById("oven-door-3d");
-    const turkey = document.getElementById("oven-turkey");
-    rig.classList.add("show");
-    turkey.className = "";
-    turkey.src = "img/kitchen/dish-turkey-raw.png?v=2";
-    turkey.style.filter = "brightness(1.06) saturate(0.85)";
-    door.classList.add("open");
-
-    const area = document.getElementById("cook-play-area");
-    area.innerHTML = `
-      <div class="oven-hud">
-        <div class="oven-status-line" id="oven-status-line">正在放进烤箱…</div>
-        <div class="oven-ribbon-stage">
-          <img class="oven-ribbon-bg" src="img/kitchen/ui-oven-banner.png" alt="">
-          <div class="oven-lace-zone" id="oven-lace-zone">
-            <img src="img/kitchen/ui-oven-lace.png" alt="">
-          </div>
-          <img class="oven-rose-pin" id="oven-rose-pin" src="img/kitchen/ui-oven-rose.png" alt="">
-        </div>
-        <button class="oven-blue-btn" id="oven-action-btn" disabled>翻面</button>
-      </div>
-    `;
-
-    let side = 1; // 1 = 翻面, 2 = 出炉
-    let prog = 0; // 0..100 (10秒走完)
-    let running = false;
-    let lastT = 0;
-
-    function updateTurkeyVisual(p) {
-      const pin = document.getElementById("oven-rose-pin");
-      const lace = document.getElementById("oven-lace-zone");
-      const st = document.getElementById("oven-status-line");
-      const clamped = Math.max(0, Math.min(100, p));
-      // 粉玫瑰金针从珍珠横幅左端(26.5%)匀速移到右端(85.5%)
-      if (pin) pin.style.left = (26.5 + clamped * 0.59).toFixed(2) + "%";
-
-      const inGold = p >= 55 && p <= 65;
-      if (lace) lace.classList.toggle("lit", inGold);
-      if (st) {
-        st.textContent = inGold ? "完美金黄！" : (side === 1 ? "第 1 面烘烤中…" : "第 2 面烘烤中…");
-        st.classList.toggle("perfect", inGold);
-      }
-
-      if (p < 35) {
-        turkey.style.filter = "brightness(1.05) saturate(0.85)";
-      } else if (p < 45) {
-        turkey.style.filter = "sepia(0.25) saturate(1.25) brightness(1.02)";
-      } else if (p <= 75) {
-        turkey.style.filter = "sepia(0.55) saturate(1.9) hue-rotate(-10deg) brightness(0.96)";
-      } else if (p < 90) {
-        turkey.style.filter = "sepia(0.75) saturate(1.5) brightness(0.62) contrast(1.15)";
-      } else {
-        turkey.style.filter = "grayscale(0.85) brightness(0.28) contrast(1.4)";
-      }
-    }
-
-    function startSide(s) {
-      side = s;
-      prog = 0;
-      running = true;
-      lastT = performance.now();
-      const btn = document.getElementById("oven-action-btn");
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = s === 1 ? "翻面" : "出炉";
-      }
-      updateTurkeyVisual(0);
-      tickOven();
-    }
-
-    function tickOven() {
-      if (!running || !cookState) return;
-      const now = performance.now();
-      prog += ((now - lastT) / 1000) * 10; // 10秒走100
-      lastT = now;
-      updateTurkeyVisual(prog);
-      if (prog >= 90) {
-        running = false;
-        if (cookState.isPractice) {
+      function finishSauce(pctVal) {
+        if (finished) return;
+        finished = true;
+        if (cookState.raf) cancelAnimationFrame(cookState.raf);
+        let msg = "刷得油亮亮的，满分！";
+        if (pctVal < okPct) {
           cookState.stars = Math.max(1, cookState.stars - 1);
-          updateCookHud();
-          window.HONGLIBA && window.HONGLIBA.toast("差点烤成火鸡炭！练习模式帮你抢救下来啦");
-          handleOvenAdvance();
-        } else {
-          door.classList.add("open");
-          turkey.src = "img/kitchen/dish-turkey-coal.png?v=2";
-          turkey.style.filter = "none";
-          const r = rig.getBoundingClientRect();
-          spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.4, 8);
-          cookState.timers.push(setTimeout(() => finishCook(true), 850));
+          msg = stepCfg.dryMsg || "有一块干巴巴的，扣 1 颗星";
+        } else if (pctVal < perfectPct) {
+          cookState.stars = Math.max(1, cookState.stars - 1);
+          msg = `覆盖了 ${pctVal}%，差一点就满星啦`;
         }
-        return;
-      }
-      cookState.raf = requestAnimationFrame(tickOven);
-    }
-
-    function handleOvenAdvance() {
-      const btn = document.getElementById("oven-action-btn");
-      if (btn) btn.disabled = true;
-      door.classList.add("open");
-      const r = rig.getBoundingClientRect();
-      spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.45, 7);
-      if (side === 1) {
-        SFX.ding();
-        cookState.timers.push(setTimeout(() => {
-          turkey.classList.add("flipped");
-        }, 280));
-        cookState.timers.push(setTimeout(() => {
-          door.classList.remove("open");
-          startSide(2);
-        }, 850));
-      } else {
-        SFX.win();
-        turkey.src = "img/kitchen/dish-turkey-done.png?v=2";
-        turkey.style.filter = "none";
-        turkey.classList.add("out");
-        spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.35, 14);
-        cookState.timers.push(setTimeout(() => finishCook(false), 1100));
-      }
-    }
-
-    document.getElementById("oven-action-btn").onclick = () => {
-      if (!running) return;
-      if (prog < 45) {
-        SFX.pop();
-        window.HONGLIBA && window.HONGLIBA.toast("还没上色呢");
-        return;
-      }
-      running = false;
-      if (cookState.raf) cancelAnimationFrame(cookState.raf);
-      if (prog >= 55 && prog <= 65) {
-        window.HONGLIBA && window.HONGLIBA.toast(side === 1 ? "第一面完美金黄！" : "第二面完美金黄！出炉！");
-      } else {
-        cookState.stars = Math.max(1, cookState.stars - 1);
         updateCookHud();
-        window.HONGLIBA && window.HONGLIBA.toast(prog < 55 ? "稍微早了一点点，扣1星" : "边上微焦了一点，扣1星");
-      }
-      handleOvenAdvance();
-    };
-
-    // 开场关门开烤
-    cookState.timers.push(setTimeout(() => {
-      door.classList.remove("open");
-      SFX.pop();
-      startSide(1);
-    }, 700));
-  }
-
-  // ---------- 菜谱2：挂在篱笆上的花环沙拉 ----------
-  function startWreathStep1() {
-    startWashStep(
-      [
-        { name: "西兰花", img: "img/crops/broccoli-7.png" },
-        { name: "小番茄", img: "img/crops/tomato-7.png" },
-      ],
-      "第一步 · 水槽洗菜",
-      () => startWreathStep2a()
-    );
-  }
-
-  function startWreathStep2a() {
-    setScene("board");
-    setBanner("第二步 · 案板掰西兰花", "点一下大西兰花，掰够 8 朵小花放进右边第一只花瓣小碗！");
-    const area = document.getElementById("cook-play-area");
-    let count = 0;
-    area.innerHTML = `
-      <div class="board-basket-peek"><img src="img/kitchen/veg-tomato.png?v=2" alt="小番茄"></div>
-      <img class="broc-source" id="broc-src" src="img/kitchen/veg-broccoli.png?v=2" alt="西兰花">
-      <div class="broc-counter" id="broc-cnt">0 / 8 朵</div>
-    `;
-    const srcEl = document.getElementById("broc-src");
-    srcEl.onclick = e => {
-      if (count >= 8) return;
-      count++;
-      SFX.snap();
-      document.getElementById("broc-cnt").textContent = `${count} / 8 朵`;
-      // 飞出一小朵西兰花落进右边第一只小碗
-      const bit = document.createElement("img");
-      bit.src = "img/kitchen/bit-broccoli.png";
-      bit.className = "fly-star";
-      bit.style.left = e.clientX + "px";
-      bit.style.top = e.clientY + "px";
-      bit.style.filter = "drop-shadow(0 3px 6px rgba(20,10,2,.3))";
-      document.body.appendChild(bit);
-      requestAnimationFrame(() => {
-        bit.style.left = (window.innerWidth * 0.585) + "px";
-        bit.style.top = (window.innerHeight * 0.43) + "px";
-        bit.style.transform = `scale(.75) rotate(${(Math.random() - 0.5) * 90}deg)`;
-        bit.style.opacity = "0";
-      });
-      setTimeout(() => bit.remove(), 750);
-      if (count >= 8) {
+        window.HONGLIBA && window.HONGLIBA.toast(msg);
         SFX.ding();
-        const bowlImg = document.createElement("img");
-        bowlImg.src = "img/kitchen/cut-broccoli.png?v=2";
-        bowlImg.className = "board-bowl-peek board-bowl-1";
-        area.appendChild(bowlImg);
-        cookState.timers.push(setTimeout(() => startWreathStep2b(), 540));
+        cookState.timers.push(setTimeout(() => onDone(), 900));
       }
-    };
-  }
 
-  function startWreathStep2b() {
-    startCutStep(
-      [
-        { name: "小番茄", wholeImg: "img/kitchen/veg-tomato.png?v=2", cutImg: "img/kitchen/cut-tomato.png?v=2", mode: "chunk", cuts: CUT_COUNTS.chunk },
-      ],
-      { title: "第二步 · 案板切小番茄", initialBowl1Img: "img/kitchen/cut-broccoli.png?v=2", startBowlIndex: 2 },
-      () => startWreathStep3()
-    );
-  }
-
-  function startWreathStep3() {
-    setScene("plate");
-    setBanner("第三步 · 在白盘子上画花环", "用手指一笔画一个闭合的圆圈（三次没合上会变沙拉炭哦）");
-    const area = document.getElementById("cook-play-area");
-    area.innerHTML = `
-      <div class="wreath-plate-zone" id="wreath-zone">
-        <img class="base-plate" src="img/kitchen/tool-plate.png" alt="">
-        <canvas class="wreath-canvas" id="wreath-cv"></canvas>
-      </div>
-    `;
-    const zone = document.getElementById("wreath-zone");
-    const cv = document.getElementById("wreath-cv");
-    const ctx = cv.getContext("2d");
-    const rect = zone.getBoundingClientRect();
-    cv.width = Math.round(rect.width);
-    cv.height = Math.round(rect.height);
-
-    let drawing = false, pts = [], failCount = 0;
-
-    function getPt(e) {
-      const r = cv.getBoundingClientRect();
-      return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
-    }
-
-    cv.addEventListener("pointerdown", e => {
-      e.preventDefault();
-      cv.setPointerCapture(e.pointerId);
-      drawing = true;
-      pts = [getPt(e)];
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.strokeStyle = "rgba(74, 152, 62, 0.85)";
-      ctx.lineWidth = 6;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-    });
-
-    cv.addEventListener("pointermove", e => {
-      if (!drawing) return;
-      const p = getPt(e);
-      pts.push(p);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-    });
-
-    cv.addEventListener("pointerup", () => {
-      if (!drawing) return;
-      drawing = false;
-      if (pts.length < 14) {
-        window.HONGLIBA && window.HONGLIBA.toast("画大一点的圈哦！");
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        return;
+      function tick() {
+        if (finished || !cookState) return;
+        const now = performance.now();
+        timeLeft = Math.max(0, timeLeft - (now - lastT) / 1000);
+        lastT = now;
+        const secEl = document.getElementById("sauce-sec");
+        if (secEl) secEl.textContent = timeLeft.toFixed(1);
+        if (timeLeft <= 0) {
+          finishSauce(Math.min(100, Math.round(hitSet.size / totalCells.length * 100)));
+          return;
+        }
+        cookState.raf = requestAnimationFrame(tick);
       }
-      const p0 = pts[0], p1 = pts[pts.length - 1];
-      const closeDist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-      // 计算重心和半径波动
-      const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
-      const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
-      const radii = pts.map(p => Math.hypot(p.x - cx, p.y - cy));
-      const meanR = radii.reduce((s, v) => s + v, 0) / radii.length;
-      const stdR = Math.sqrt(radii.reduce((s, v) => s + (v - meanR) ** 2, 0) / radii.length);
-      const cvR = meanR > 1 ? stdR / meanR : 1;
 
-      const isClosed = closeDist < Math.max(cv.width * 0.24, meanR * 0.85) && meanR > cv.width * 0.14;
-      if (!isClosed) {
-        failCount++;
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        if (failCount >= 3) {
+      function paintAt(clientX, clientY) {
+        if (finished) return;
+        if (!started) {
+          started = true;
+          lastT = performance.now();
+          tick();
+        }
+        const r = cv.getBoundingClientRect();
+        const x = (clientX - r.left) * (cv.width / r.width);
+        const y = (clientY - r.top) * (cv.height / r.height);
+        const rad = cv.width * 0.085;
+        const g = bctx.createRadialGradient(x, y, rad * 0.1, x, y, rad);
+        g.addColorStop(0, brushColor);
+        g.addColorStop(1, "rgba(218, 128, 28, 0)");
+        bctx.fillStyle = g;
+        bctx.beginPath();
+        bctx.arc(x, y, rad, 0, Math.PI * 2);
+        bctx.fill();
+
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const gx = Math.floor((x / cv.width) * GW) + dx;
+            const gy = Math.floor((y / cv.height) * GH) + dy;
+            if (gx >= 0 && gx < GW && gy >= 0 && gy < GH) {
+              const key = gy * GW + gx;
+              if (totalCells.includes(key)) hitSet.add(key);
+            }
+          }
+        }
+        const pctVal = Math.min(100, Math.round(hitSet.size / totalCells.length * 100));
+        document.getElementById("sauce-pct").textContent = pctVal + "%";
+        document.getElementById("sauce-fill").style.width = pctVal + "%";
+        if (pctVal >= finishPct) finishSauce(pctVal);
+      }
+
+      cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); painting = true; paintAt(e.clientX, e.clientY); });
+      cv.addEventListener("pointermove", e => { if (painting) paintAt(e.clientX, e.clientY); });
+      cv.addEventListener("pointerup", () => { painting = false; });
+    },
+
+    // ------------------------------------------------------------------
+    // 6. 通用烤箱进度条组件（珍珠缎面横幅＋配置化蕾丝目标区＋粉玫瑰金针＋雾蓝按钮）
+    // ------------------------------------------------------------------
+    oven(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "oven");
+
+      const durationSec = stepCfg.durationSec || 10;
+      const [pMin, pMax] = stepCfg.perfectRange || [55, 65];
+      const [oMin, oMax] = stepCfg.okRange || [45, 75];
+      const coalAt = stepCfg.coalAt || 90;
+      const sides = stepCfg.sides && stepCfg.sides.length
+        ? stepCfg.sides
+        : [{ bakingText: "烘烤中…", btnText: "出炉", perfectToast: "完美金黄！出炉！" }];
+
+      // 轨道有效区间：横幅内 26.5% -> 85.5%（跨度 59.0%），蕾丝目标区按配置动态定位，绝不拉伸变形
+      const laceLeftPct = (26.5 + (pMin / 100) * 59.0).toFixed(2);
+      const laceWidthPct = (((pMax - pMin) / 100) * 59.0).toFixed(2);
+
+      const rig = document.getElementById("oven-rig");
+      const door = document.getElementById("oven-door-3d");
+      const dishEl = document.getElementById("oven-turkey");
+      rig.classList.add("show");
+      dishEl.className = "";
+      dishEl.src = stepCfg.rawImg;
+      dishEl.style.filter = "brightness(1.06) saturate(0.85)";
+      door.classList.add("open");
+
+      const area = document.getElementById("cook-play-area");
+      area.innerHTML = `
+        <div class="oven-hud">
+          <div class="oven-status-line" id="oven-status-line">正在放进烤箱…</div>
+          <div class="oven-ribbon-stage">
+            <img class="oven-ribbon-bg" src="img/kitchen/ui-oven-banner.png" alt="">
+            <div class="oven-lace-zone" id="oven-lace-zone" style="left:${laceLeftPct}%;width:${laceWidthPct}%;">
+              <img src="img/kitchen/ui-oven-lace.png" alt="">
+            </div>
+            <img class="oven-rose-pin" id="oven-rose-pin" src="img/kitchen/ui-oven-rose.png" alt="">
+          </div>
+          <button class="oven-blue-btn" id="oven-action-btn" disabled>${sides[0].btnText}</button>
+        </div>
+      `;
+
+      let sideIdx = 0;
+      let prog = 0;
+      let running = false;
+      let lastT = 0;
+
+      function updateOvenVisual(p) {
+        const pin = document.getElementById("oven-rose-pin");
+        const lace = document.getElementById("oven-lace-zone");
+        const st = document.getElementById("oven-status-line");
+        const clamped = Math.max(0, Math.min(100, p));
+        if (pin) pin.style.left = (26.5 + clamped * 0.59).toFixed(2) + "%";
+
+        const inGold = p >= pMin && p <= pMax;
+        if (lace) lace.classList.toggle("lit", inGold);
+        if (st) {
+          st.textContent = inGold ? (stepCfg.perfectText || "完美金黄！") : (sides[sideIdx].bakingText || "烘烤中…");
+          st.classList.toggle("perfect", inGold);
+        }
+
+        if (p < oMin * 0.78) {
+          dishEl.style.filter = "brightness(1.05) saturate(0.85)";
+        } else if (p < oMin) {
+          dishEl.style.filter = "sepia(0.25) saturate(1.25) brightness(1.02)";
+        } else if (p <= oMax) {
+          dishEl.style.filter = "sepia(0.55) saturate(1.9) hue-rotate(-10deg) brightness(0.96)";
+        } else if (p < coalAt) {
+          dishEl.style.filter = "sepia(0.75) saturate(1.5) brightness(0.62) contrast(1.15)";
+        } else {
+          dishEl.style.filter = "grayscale(0.85) brightness(0.28) contrast(1.4)";
+        }
+      }
+
+      function startSide(idx) {
+        sideIdx = idx;
+        prog = 0;
+        running = true;
+        lastT = performance.now();
+        const btn = document.getElementById("oven-action-btn");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = sides[sideIdx].btnText;
+        }
+        updateOvenVisual(0);
+        tickOven();
+      }
+
+      function handleOvenAdvance() {
+        const btn = document.getElementById("oven-action-btn");
+        if (btn) btn.disabled = true;
+        door.classList.add("open");
+        const r = rig.getBoundingClientRect();
+        spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.45, 7);
+
+        if (sideIdx < sides.length - 1) {
+          SFX.ding();
+          cookState.timers.push(setTimeout(() => { dishEl.classList.toggle("flipped"); }, 280));
+          cookState.timers.push(setTimeout(() => {
+            door.classList.remove("open");
+            startSide(sideIdx + 1);
+          }, 850));
+        } else {
+          SFX.win();
+          dishEl.src = stepCfg.doneImg;
+          dishEl.style.filter = "none";
+          dishEl.classList.add("out");
+          spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.35, 14);
+          cookState.timers.push(setTimeout(() => onDone(), 1100));
+        }
+      }
+
+      function tickOven() {
+        if (!running || !cookState) return;
+        const now = performance.now();
+        prog += ((now - lastT) / 1000) * (100 / durationSec);
+        lastT = now;
+        updateOvenVisual(prog);
+        if (prog >= coalAt) {
+          running = false;
           if (cookState.isPractice) {
             cookState.stars = Math.max(1, cookState.stars - 1);
             updateCookHud();
-            window.HONGLIBA && window.HONGLIBA.toast("三次没合上！练习模式帮你收成圆圈啦");
-            const fallback = Array.from({ length: 8 }, (_, i) => {
-              const a = (i / 8) * Math.PI * 2;
-              return { x: cv.width * 0.5 + Math.cos(a) * cv.width * 0.3, y: cv.height * 0.5 + Math.sin(a) * cv.height * 0.3 };
-            });
-            startWreathStep4(fallback, cv.width * 0.5, cv.height * 0.5, cv.width * 0.3);
+            window.HONGLIBA && window.HONGLIBA.toast(stepCfg.practiceRescueMsg || "差点烤糊！练习模式帮你抢救下来啦");
+            handleOvenAdvance();
           } else {
-            finishCook(true);
+            door.classList.add("open");
+            dishEl.src = stepCfg.coalImg;
+            dishEl.style.filter = "none";
+            const r = rig.getBoundingClientRect();
+            spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.4, 8);
+            cookState.timers.push(setTimeout(() => finishCook(true), 850));
           }
           return;
         }
-        SFX.pop();
-        window.HONGLIBA && window.HONGLIBA.toast(`圈没合上，再画一次（还剩 ${3 - failCount} 次）`);
-        return;
+        cookState.raf = requestAnimationFrame(tickOven);
       }
 
-      // 闭合成功！判定圆度
-      if (cvR > 0.22) {
-        cookState.stars = Math.max(1, cookState.stars - 1);
-        updateCookHud();
-        window.HONGLIBA && window.HONGLIBA.toast("有点歪歪的，西兰花就照着你画的摆啦～");
-      } else {
-        window.HONGLIBA && window.HONGLIBA.toast("画得好圆！满分花环底座！");
-      }
-      SFX.ding();
-
-      // 沿用户轨迹均匀采样 8 个点放西兰花！
-      const ringPts = [];
-      for (let i = 0; i < 8; i++) {
-        const idx = Math.floor((i / 8) * pts.length);
-        ringPts.push(pts[idx]);
-      }
-      startWreathStep4(ringPts, cx, cy, meanR);
-    });
-  }
-
-  function startWreathStep4(ringPts, cx, cy, meanR) {
-    setBanner("第四步 · 点上 6 颗小番茄", "在西兰花环上均匀点 6 下，放上切好的红彤彤小番茄！");
-    const zone = document.getElementById("wreath-zone");
-    const cv = document.getElementById("wreath-cv");
-    const w = cv.width, h = cv.height;
-    cv.remove();
-
-    // 摆上 8 朵西兰花
-    ringPts.forEach((p, i) => {
-      const b = document.createElement("img");
-      b.src = "img/kitchen/bit-broccoli.png";
-      b.className = "wreath-piece";
-      b.style.left = (p.x / w * 100) + "%";
-      b.style.top = (p.y / h * 100) + "%";
-      b.style.width = "23%";
-      b.style.transform = `translate(-50%,-50%) rotate(${i * 45}deg)`;
-      zone.appendChild(b);
-    });
-
-    const tomAngles = [];
-    const onTap = e => {
-      const r = zone.getBoundingClientRect();
-      const x = (e.clientX - r.left) * (w / r.width);
-      const y = (e.clientY - r.top) * (h / r.height);
-      const dist = Math.hypot(x - cx, y - cy);
-      if (dist < meanR * 0.45 || dist > meanR * 1.55) {
-        window.HONGLIBA && window.HONGLIBA.toast("点在西兰花环上哦！");
-        return;
-      }
-      SFX.pop();
-      const ang = Math.atan2(y - cy, x - cx);
-      tomAngles.push(ang);
-      const t = document.createElement("img");
-      t.src = "img/kitchen/bit-tomato.png";
-      t.className = "wreath-piece";
-      t.style.left = (x / w * 100) + "%";
-      t.style.top = (y / h * 100) + "%";
-      t.style.width = "13%";
-      zone.appendChild(t);
-      setBanner("第四步 · 点上 6 颗小番茄", `已放 ${tomAngles.length}/6 颗小番茄`);
-
-      if (tomAngles.length >= 6) {
-        zone.removeEventListener("pointerdown", onTap);
-        // 算相邻角度间距是否均匀
-        const sorted = tomAngles.slice().sort((a, b) => a - b);
-        const gaps = [];
-        for (let i = 0; i < sorted.length; i++) {
-          const g = i < sorted.length - 1 ? sorted[i + 1] - sorted[i] : (sorted[0] + Math.PI * 2 - sorted[i]);
-          gaps.push(g);
+      document.getElementById("oven-action-btn").onclick = () => {
+        if (!running) return;
+        if (prog < oMin) {
+          SFX.pop();
+          window.HONGLIBA && window.HONGLIBA.toast(stepCfg.earlyMsg || "还没上色呢");
+          return;
         }
-        const ideal = (Math.PI * 2) / 6;
-        const maxDev = Math.max(...gaps.map(g => Math.abs(g - ideal)));
-        if (maxDev > ideal * 0.85) {
+        running = false;
+        if (cookState.raf) cancelAnimationFrame(cookState.raf);
+        if (prog >= pMin && prog <= pMax) {
+          window.HONGLIBA && window.HONGLIBA.toast(sides[sideIdx].perfectToast || "完美金黄！");
+        } else {
           cookState.stars = Math.max(1, cookState.stars - 1);
           updateCookHud();
-          window.HONGLIBA && window.HONGLIBA.toast("小番茄有点挤在一块儿了，扣1星");
-        } else {
-          window.HONGLIBA && window.HONGLIBA.toast("红果子点得真匀称！");
+          window.HONGLIBA && window.HONGLIBA.toast(prog < pMin ? "稍微早了一点点，扣1星" : "边上微焦了一点，扣1星");
         }
-        SFX.ding();
-        cookState.timers.push(setTimeout(() => startWreathStep5(zone, cx, cy, meanR, w, h), 650));
-      }
-    };
-    zone.addEventListener("pointerdown", onTap);
-  }
-
-  function startWreathStep5(zone, cx, cy, meanR, w, h) {
-    setBanner("第五步 · 挂上 3 只虾铃铛", "把下方 3 盘甜虾依次拖到（或轻点挂到）花环上！");
-    const area = document.getElementById("cook-play-area");
-    const tray = document.createElement("div");
-    tray.id = "cook-tray";
-    tray.innerHTML = [0, 1, 2].map(i => `
-      <div class="drag-item" data-shrimp="${i}" data-img="img/kitchen/meat-shrimp.png">
-        <img src="img/kitchen/meat-shrimp.png" alt="虾">
-      </div>
-    `).join("");
-    area.appendChild(tray);
-
-    let hung = 0;
-    const spots = [
-      { a: -Math.PI * 0.2 },
-      { a: Math.PI * 0.5 },
-      { a: Math.PI * 1.15 },
-    ];
-
-    function spawnSnowFinish() {
-      setBanner("第五步 · 撒一层初雪霜", "轻点上方的大雪花，给花环撒上亮晶晶的初雪霜、系红蝴蝶结！");
-      const orb = document.createElement("div");
-      orb.className = "special-tap-orb";
-      orb.id = "snow-orb";
-      orb.innerHTML = `<img src="img/kitchen/sp-snowflake.png" alt="雪花">`;
-      area.appendChild(orb);
-
-      orb.onclick = () => {
-        if (!cookState) return;
-        orb.style.pointerEvents = "none";
-        orb.remove();
-        SFX.win();
-        const r = zone.getBoundingClientRect();
-        const zx = r.left + r.width / 2, zy = r.top + r.height / 2;
-        for (let k = 0; k < 6; k++) {
-          setTimeout(() => {
-            spawnSparkleDrop("img/kitchen/sp-snowflake.png", zx + (Math.random() - 0.5) * 60, r.top - 30, zx, zy);
-          }, k * 70);
-        }
-        spawnSteamBurst(zx, zy, 10);
-        // 华丽变身完整红格蝴蝶结花环！
-        zone.innerHTML = `<img class="base-plate" src="img/kitchen/dish-wreath-done.png" alt="" style="animation:piece-pop .45s ease;">`;
-        cookState.timers.push(setTimeout(() => finishCook(false), 1150));
+        handleOvenAdvance();
       };
-    }
 
-    function hangShrimp(el) {
-      if (el.classList.contains("used")) return;
-      el.classList.add("used");
-      const sp = spots[hung++];
-      SFX.pop();
-      const s = document.createElement("img");
-      s.src = "img/kitchen/meat-shrimp.png";
-      s.className = "wreath-piece";
-      s.style.left = ((cx + Math.cos(sp.a) * meanR) / w * 100) + "%";
-      s.style.top = ((cy + Math.sin(sp.a) * meanR) / h * 100) + "%";
-      s.style.width = "19%";
-      zone.appendChild(s);
-      setBanner("第五步 · 挂上 3 只虾铃铛", `已挂 ${hung}/3 只虾铃铛！`);
+      cookState.timers.push(setTimeout(() => {
+        door.classList.remove("open");
+        SFX.pop();
+        startSide(0);
+      }, 700));
+    },
 
-      if (hung >= 3) {
-        tray.remove();
-        SFX.ding();
-        cookState.timers.push(setTimeout(() => spawnSnowFinish(), 360));
+    // ------------------------------------------------------------------
+    // 7. 通用画圈组件（半透明金线画闭合圈，闭合闪亮并沿轨迹摆食材）
+    // ------------------------------------------------------------------
+    drawCircle(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "plate");
+      const pieceCount = stepCfg.pieceCount || 8;
+      const pieceWidthPct = stepCfg.pieceWidthPct || 23;
+      const maxFails = stepCfg.maxFails || 3;
+      const roundThresh = stepCfg.roundnessThreshold || 0.22;
+      const closeRatio = stepCfg.closeDistRatio || 0.24;
+      const strokeColor = stepCfg.strokeColor || "rgba(222, 182, 92, 0.88)";
+
+      const area = document.getElementById("cook-play-area");
+      area.innerHTML = `
+        ${stepCfg.hintText ? `<div class="plate-float-hint" id="plate-hint">${stepCfg.hintText}</div>` : ""}
+        <div class="wreath-plate-zone" id="wreath-zone">
+          <img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/tool-plate.png"}" alt="">
+          <canvas class="wreath-canvas" id="wreath-cv"></canvas>
+        </div>
+      `;
+      const zone = document.getElementById("wreath-zone");
+      const cv = document.getElementById("wreath-cv");
+      const cctx = cv.getContext("2d");
+      const rect = zone.getBoundingClientRect();
+      cv.width = Math.max(200, Math.round(rect.width));
+      cv.height = Math.max(200, Math.round(rect.height));
+
+      let drawing = false, pts = [], failCount = 0;
+
+      function getPt(e) {
+        const r = cv.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
       }
-    }
 
-    tray.querySelectorAll(".drag-item").forEach(el => {
-      let dragging = false, moved = false, ghost = null, sx = 0, sy = 0;
-      el.addEventListener("pointerdown", e => {
-        if (el.classList.contains("used")) return;
+      function placeRingPieces(ringPts, cx, cy, meanR) {
+        const w = cv.width, h = cv.height;
+        cv.remove();
+        const hintEl = document.getElementById("plate-hint");
+        if (hintEl) hintEl.remove();
+
+        if (stepCfg.pieceImg) {
+          ringPts.forEach((p, i) => {
+            const b = document.createElement("img");
+            b.src = stepCfg.pieceImg;
+            b.className = "wreath-piece";
+            b.style.left = (p.x / w * 100) + "%";
+            b.style.top = (p.y / h * 100) + "%";
+            b.style.width = pieceWidthPct + "%";
+            b.style.transform = `translate(-50%,-50%) rotate(${Math.round(i * (360 / pieceCount))}deg)`;
+            zone.appendChild(b);
+          });
+        }
+        ctx.circle = { zone, cx, cy, meanR, w, h, ringPts };
+        onDone();
+      }
+
+      cv.addEventListener("pointerdown", e => {
         e.preventDefault();
-        el.setPointerCapture(e.pointerId);
-        dragging = true; moved = false; sx = e.clientX; sy = e.clientY;
-        ghost = document.createElement("img");
-        ghost.src = el.dataset.img;
-        ghost.className = "floating-drag";
-        ghost.style.left = e.clientX + "px";
-        ghost.style.top = e.clientY + "px";
-        document.body.appendChild(ghost);
+        cv.setPointerCapture(e.pointerId);
+        drawing = true;
+        pts = [getPt(e)];
+        cctx.clearRect(0, 0, cv.width, cv.height);
+        cctx.strokeStyle = strokeColor;
+        cctx.lineWidth = 5;
+        cctx.lineCap = "round";
+        cctx.lineJoin = "round";
+        cctx.shadowColor = "rgba(255, 232, 150, 0.72)";
+        cctx.shadowBlur = 8;
+        cctx.beginPath();
+        cctx.moveTo(pts[0].x, pts[0].y);
       });
-      el.addEventListener("pointermove", e => {
-        if (!dragging || !ghost) return;
-        if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) moved = true;
-        ghost.style.left = e.clientX + "px";
-        ghost.style.top = e.clientY + "px";
+
+      cv.addEventListener("pointermove", e => {
+        if (!drawing) return;
+        const p = getPt(e);
+        pts.push(p);
+        cctx.lineTo(p.x, p.y);
+        cctx.stroke();
       });
-      el.addEventListener("pointerup", e => {
-        if (!dragging) return;
-        dragging = false;
-        if (ghost) { ghost.remove(); ghost = null; }
+
+      cv.addEventListener("pointerup", () => {
+        if (!drawing) return;
+        drawing = false;
+        if (pts.length < 14) {
+          window.HONGLIBA && window.HONGLIBA.toast("画大一点的圈哦！");
+          cctx.clearRect(0, 0, cv.width, cv.height);
+          return;
+        }
+        const p0 = pts[0], p1 = pts[pts.length - 1];
+        const closeDist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+        const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+        const radii = pts.map(p => Math.hypot(p.x - cx, p.y - cy));
+        const meanR = radii.reduce((s, v) => s + v, 0) / radii.length;
+        const stdR = Math.sqrt(radii.reduce((s, v) => s + (v - meanR) ** 2, 0) / radii.length);
+        const cvR = meanR > 1 ? stdR / meanR : 1;
+
+        const isClosed = closeDist < Math.max(cv.width * closeRatio, meanR * 0.85) && meanR > cv.width * 0.14;
+        if (!isClosed) {
+          failCount++;
+          cctx.clearRect(0, 0, cv.width, cv.height);
+          if (failCount >= maxFails) {
+            if (cookState.isPractice || !stepCfg.coalOnFail) {
+              cookState.stars = Math.max(1, cookState.stars - 1);
+              updateCookHud();
+              window.HONGLIBA && window.HONGLIBA.toast(stepCfg.practiceRescueMsg || "三次没合上！练习模式帮你收成圆圈啦");
+              const fallback = Array.from({ length: pieceCount }, (_, i) => {
+                const a = (i / pieceCount) * Math.PI * 2;
+                return { x: cv.width * 0.5 + Math.cos(a) * cv.width * 0.3, y: cv.height * 0.5 + Math.sin(a) * cv.height * 0.3 };
+              });
+              placeRingPieces(fallback, cv.width * 0.5, cv.height * 0.5, cv.width * 0.3);
+            } else {
+              finishCook(true);
+            }
+            return;
+          }
+          SFX.pop();
+          window.HONGLIBA && window.HONGLIBA.toast(`圈没合上，再画一次（还剩 ${maxFails - failCount} 次）`);
+          return;
+        }
+
+        // 闭合瞬间金线闪亮一下
+        cctx.save();
+        cctx.strokeStyle = "rgba(255, 246, 198, 0.96)";
+        cctx.lineWidth = 7;
+        cctx.shadowColor = "rgba(255, 232, 130, 0.98)";
+        cctx.shadowBlur = 16;
+        cctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? cctx.moveTo(p.x, p.y) : cctx.lineTo(p.x, p.y));
+        cctx.closePath();
+        cctx.stroke();
+        cctx.restore();
+
+        if (cvR > roundThresh) {
+          cookState.stars = Math.max(1, cookState.stars - 1);
+          updateCookHud();
+          window.HONGLIBA && window.HONGLIBA.toast(stepCfg.skewToast || "有点歪歪的，照着你画的摆啦～");
+        } else {
+          window.HONGLIBA && window.HONGLIBA.toast(stepCfg.goodToast || "画得好圆！满分底座！");
+        }
+        SFX.ding();
+
+        const ringPts = [];
+        for (let i = 0; i < pieceCount; i++) {
+          ringPts.push(pts[Math.floor((i / pieceCount) * pts.length)]);
+        }
+        cookState.timers.push(setTimeout(() => placeRingPieces(ringPts, cx, cy, meanR), 240));
+      });
+    },
+
+    // ------------------------------------------------------------------
+    // 8. 通用环上/盘上点放装饰组件（如点 6 颗小番茄并检验角度均匀度）
+    // ------------------------------------------------------------------
+    tapPlace(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "plate");
+      const count = stepCfg.count || 6;
+      const pieceWidthPct = stepCfg.pieceWidthPct || 13;
+      const evenThresh = stepCfg.evennessThreshold || 0.85;
+      const area = document.getElementById("cook-play-area");
+
+      const info = ctx.circle;
+      const zone = (info && info.zone && info.zone.isConnected) ? info.zone : document.getElementById("wreath-zone");
+      if (!zone) { onDone(); return; }
+      const { cx, cy, meanR, w, h } = info;
+
+      const hint = document.createElement("div");
+      hint.className = "plate-float-hint";
+      hint.id = "plate-hint";
+      hint.textContent = `${stepCfg.hintLabel || "点放食材"} 0 / ${count}`;
+      area.appendChild(hint);
+
+      const angles = [];
+      const onTap = e => {
         const r = zone.getBoundingClientRect();
-        const hit = e.clientX >= r.left - 25 && e.clientX <= r.right + 25 && e.clientY >= r.top - 25 && e.clientY <= r.bottom + 25;
-        if (hit || !moved) hangShrimp(el);
-      });
-    });
-  }
+        const x = (e.clientX - r.left) * (w / r.width);
+        const y = (e.clientY - r.top) * (h / r.height);
+        const dist = Math.hypot(x - cx, y - cy);
+        if (dist < meanR * 0.45 || dist > meanR * 1.55) {
+          window.HONGLIBA && window.HONGLIBA.toast(stepCfg.outsideToast || "点在圆环上哦！");
+          return;
+        }
+        SFX.pop();
+        angles.push(Math.atan2(y - cy, x - cx));
+        const piece = document.createElement("img");
+        piece.src = stepCfg.pieceImg;
+        piece.className = "wreath-piece";
+        piece.style.left = (x / w * 100) + "%";
+        piece.style.top = (y / h * 100) + "%";
+        piece.style.width = pieceWidthPct + "%";
+        zone.appendChild(piece);
+        hint.textContent = `${stepCfg.hintLabel || "点放食材"} ${angles.length} / ${count}`;
+
+        if (angles.length >= count) {
+          zone.removeEventListener("pointerdown", onTap);
+          const sorted = angles.slice().sort((a, b) => a - b);
+          const gaps = [];
+          for (let i = 0; i < sorted.length; i++) {
+            gaps.push(i < sorted.length - 1 ? sorted[i + 1] - sorted[i] : (sorted[0] + Math.PI * 2 - sorted[i]));
+          }
+          const ideal = (Math.PI * 2) / count;
+          const maxDev = Math.max(...gaps.map(g => Math.abs(g - ideal)));
+          if (maxDev > ideal * evenThresh) {
+            cookState.stars = Math.max(1, cookState.stars - 1);
+            updateCookHud();
+            window.HONGLIBA && window.HONGLIBA.toast(stepCfg.badToast || "摆得有点挤啦，扣1星");
+          } else {
+            window.HONGLIBA && window.HONGLIBA.toast(stepCfg.goodToast || "点得真匀称！");
+          }
+          SFX.ding();
+          cookState.timers.push(setTimeout(() => {
+            if (hint.isConnected) hint.remove();
+            onDone();
+          }, 600));
+        }
+      };
+      zone.addEventListener("pointerdown", onTap);
+    },
+  };
 
   // ===== 露台桌菜“吃掉” & 红篱笆花环点击弹窗 =====
   function setupGardenInteractions() {
