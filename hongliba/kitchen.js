@@ -426,14 +426,15 @@
     if (activePearlId) openPearlDetail(activePearlId, true);
   }
 
-  // ===== 手绘活页手账弹窗（菜单 / 菜篮 / 集市：统一 6 格 2×3 大卡槽）＋ 独立贝母详情浮层 =====
+  // ===== 贝母珠宝盒手账弹窗（Recipes / Pantry / Market：统一 6 格 2×3 浮雕卡槽）＋ 独立贝母详情浮层 =====
   const BOOK6_SLOTS = [
-    [14.3, 14.0, 34.0, 23.0], [51.3, 14.0, 33.6, 23.0],
-    [14.3, 38.8, 34.0, 23.6], [51.3, 38.8, 33.6, 23.6],
-    [14.3, 64.2, 34.0, 23.3], [51.3, 64.2, 33.6, 23.3],
+    [7.7, 17.5, 40.2, 21.3], [49.8, 17.5, 40.3, 21.3],
+    [7.7, 40.3, 40.2, 21.3], [49.8, 40.3, 40.3, 21.3],
+    [7.7, 63.1, 40.2, 21.3], [49.8, 63.1, 40.3, 21.3],
   ];
-  const PG5_CFG = { top: 89.6, h: 4.5, w: 6.9, prev: 21.1, next: 72.1, pages: [30.0, 38.5, 46.8, 55.1, 63.6] };
-  const PG4_CFG = { top: 89.5, h: 4.6, w: 6.8, prev: 29.0, next: 68.8, pages: [37.4, 45.3, 53.2, 61.1] };
+  const PG5_CFG = { top: 88.6, h: 5.7, w: 8.3, prev: 19.3, next: 72.4, pages: [29.2, 38.0, 46.7, 55.2, 63.4] };
+  const LACE_MAT_URL = "img/kitchen/ui-lace-mat-white.png";
+  const BRASS_SNAIL_URL = "img/kitchen/ui-snail-brass.png";
 
   function openModal(type) {
     if (type === "cookbook" || type === "menu") {
@@ -742,7 +743,8 @@
           return `
             <div class="menu-slot" data-open-coal="${rec.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
               <div class="menu-slot-pic">
-                <img src="${rec.imgCoal}" alt="${rec.coalName}">
+                <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
+                <img class="slot-item-fg" src="${rec.imgCoal}" alt="${rec.coalName}">
               </div>
               <div class="menu-slot-name">${rec.coalName}×${coalCnt}</div>
             </div>
@@ -753,7 +755,8 @@
           <div class="menu-slot" data-open-pearl="${rec.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
             ${entry.bestStars > 0 ? `<div class="menu-slot-stars">${starsHtml(entry.bestStars)}</div>` : ""}
             <div class="menu-slot-pic">
-              <img src="${rec.imgDone}" alt="${rec.name}" style="${unlocked ? "" : "filter:saturate(.82) opacity(.9);"}">
+              <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
+              <img class="slot-item-fg" src="${rec.imgDone}" alt="${rec.name}" style="${unlocked ? "" : "filter:saturate(.85) opacity(.92) drop-shadow(0 4px 8px rgba(74,50,32,.22));"}">
             </div>
             <div class="menu-slot-name">${rec.name}</div>
           </div>
@@ -815,7 +818,7 @@
       return;
     }
 
-    // 2) 菜篮页（手绘 6 格 2×3；右侧 4 枚布书签切“全部 / 蔬菜 / 肉类 / 特殊”）
+    // 2) 菜篮页 Pantry（贝母 6 格 2×3；右侧 4 枚贝母侧签切“全部 / 蔬菜 / 肉类 / 特殊”）
     if (type === "basket") {
       const weekId = getWeekId();
       const stage = (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || 1;
@@ -838,20 +841,20 @@
         if (!name) return "";
         const it = ITEMS[name];
         const qty = basket[name] || 0;
-        const cls = `${qty === 0 ? "dim" : ""} ${it.laceMat ? "has-lace" : ""}`;
-        const picInner = it.laceMat
-          ? `<img class="grid6-lace-bg" src="${it.laceMat}" alt=""><img class="grid6-item-fg" src="${it.icon}" alt="${itemLabel(name)}">`
-          : `<img src="${it.icon}" alt="${itemLabel(name)}"${it.scale ? ` style="transform:scale(${it.scale});"` : ""}>`;
+        const scStyle = it.scale ? ` style="transform:scale(${it.scale});"` : "";
         return `
-          <div class="grid6-slot ${cls}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
-            <div class="grid6-pic">${picInner}</div>
+          <div class="grid6-slot ${qty === 0 ? "dim" : ""}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+            <div class="grid6-pic">
+              <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
+              <img class="slot-item-fg" src="${it.icon}" alt="${itemLabel(name)}"${scStyle}>
+            </div>
             <div class="grid6-cap">${itemLabel(name)}×${qty}</div>
           </div>
         `;
       }).join("");
 
       const miniStrip = canHarvest
-        ? `<div></div><button class="book-pill green" id="btn-harvest">周日收菜 +${harvestYield}</button>`
+        ? `<button class="book-pill green" id="btn-harvest">周日收菜 +${harvestYield}</button>`
         : "";
 
       shell.innerHTML = renderBookChrome("basket", {
@@ -916,7 +919,7 @@
       return;
     }
 
-    // 3) 集市页（手绘 6 格 2×3；卖菜只写菜名×几，买肉只写菜名和价格，无圆圈；余额落在左下角留白）
+    // 3) 集市页 Market（贝母 6 格 2×3；立体黄铜小蜗牛余额落在 Market 标牌正下方）
     if (type === "market") {
       const openNow = isSunday() || IS_DEMO;
       const list = marketTab === "sell" ? VEG_SELL_ORDER : MEAT_BUY_ORDER;
@@ -933,15 +936,15 @@
         const isSell = marketTab === "sell";
         const capHtml = isSell
           ? `${itemLabel(name)}×${qty}`
-          : `<span>${itemLabel(name)}</span><span class="grid6-mprice"><img src="img/kitchen/ui-coin.png" alt="">${it.buy}</span>`;
-        const cls = `${isSell && qty === 0 ? "dim" : ""} ${it.laceMat ? "has-lace" : ""}`;
-        const picInner = it.laceMat
-          ? `<img class="grid6-lace-bg" src="${it.laceMat}" alt=""><img class="grid6-item-fg" src="${it.icon}" alt="${itemLabel(name)}">`
-          : `<img src="${it.icon}" alt="${itemLabel(name)}"${it.scale ? ` style="transform:scale(${it.scale});"` : ""}>`;
+          : `<span>${itemLabel(name)}</span><span class="grid6-mprice"><img src="${BRASS_SNAIL_URL}" alt="">${it.buy}</span>`;
+        const scStyle = it.scale ? ` style="transform:scale(${it.scale});"` : "";
 
         return `
-          <div class="grid6-slot ${cls}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
-            <div class="grid6-pic">${picInner}</div>
+          <div class="grid6-slot ${isSell && qty === 0 ? "dim" : ""}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+            <div class="grid6-pic">
+              <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
+              <img class="slot-item-fg" src="${it.icon}" alt="${itemLabel(name)}"${scStyle}>
+            </div>
             <div class="grid6-cap">${capHtml}</div>
           </div>
         `;
@@ -949,7 +952,7 @@
 
       const cornerCoinHtml = `
         <div class="book-corner-coin" aria-label="小蜗牛币余额">
-          <img src="img/kitchen/ui-coin.png" alt="">
+          <img src="${BRASS_SNAIL_URL}" alt="">
           <span>${coins}</span>
         </div>
       `;
@@ -963,7 +966,7 @@
         extraHtml: cornerCoinHtml,
         page: marketPage,
         totalPages,
-        pgCfg: PG4_CFG,
+        pgCfg: PG5_CFG,
       });
 
       bindBookCommon(shell, v => {
