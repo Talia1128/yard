@@ -114,6 +114,8 @@
   // ===== 状态管理（支持 ?demo=1 沙盒体验模式，不污染真实仓库） =====
   const params = new URLSearchParams(location.search);
   const IS_DEMO = params.get("demo") === "1";
+  // 临时调试开关：放开做菜/练习入口限制，方便逐步骤看 UI（不扣真实食材、不写仓库）
+  const DEV_UNLOCK_COOK = true;
 
   const DEMO_DATA = {
     coins: 60,
@@ -566,7 +568,7 @@
     const basket = d.basket || {};
     const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0, coal: [] };
     const today = window.HONGLIBA ? window.HONGLIBA.todayKey() : "2026-12-14";
-    const practiceLeft = IS_DEMO || d.practiceUsed !== today;
+    const practiceLeft = IS_DEMO || DEV_UNLOCK_COOK || d.practiceUsed !== today;
 
     // 首次解锁日期与谁做的
     let firstDate = entry.firstDate || "";
@@ -607,6 +609,7 @@
         </div>
       `;
     }).join("");
+    if (DEV_UNLOCK_COOK) canCook = true;
 
     const card = document.getElementById("pearl-card");
     const mask = document.getElementById("pearl-mask");
@@ -689,12 +692,14 @@
           return;
         }
         SFX.pop();
-        const ok = await saveData(data => {
-          Object.entries(rec.need).forEach(([k, v]) => {
-            data.basket[k] = Math.max(0, (data.basket[k] || 0) - v);
-          });
-        }, `红篱笆厨房：开做《${rec.name}》，扣食材`);
-        if (!ok) return;
+        if (!DEV_UNLOCK_COOK) {
+          const ok = await saveData(data => {
+            Object.entries(rec.need).forEach(([k, v]) => {
+              data.basket[k] = Math.max(0, (data.basket[k] || 0) - v);
+            });
+          }, `红篱笆厨房：开做《${rec.name}》，扣食材`);
+          if (!ok) return;
+        }
         closeModal();
         startCook(rec, false);
       };
@@ -1103,31 +1108,33 @@
     if (isCoal) SFX.coal();
     else SFX.win();
 
-    // 记录进仓库（练习模式只记 cookLog + practiceUsed，不进图鉴不上桌）
-    await saveData(data => {
-      if (isPractice) {
-        if (!IS_DEMO) data.practiceUsed = today;
-        data.cookLog.push({ date: today, by: "汐汐", dish: recipe.name, stars: finalStars, coal: false, practice: true });
-        return;
-      }
-      data.cookLog.push({ date: today, by: "汐汐", dish: recipe.name, stars: finalStars, coal: isCoal, practice: false });
-      const cb = data.cookbook[recipe.id] || (data.cookbook[recipe.id] = { bestStars: 0, count: 0, coal: [] });
-      if (isCoal) {
-        cb.coal.push({ date: today, by: "汐汐" });
-        if (recipe.id === "turkey") {
-          data.tableDish = { name: recipe.coalName, img: recipe.imgCoal, stars: 0, isCoal: true, by: "汐汐", date: today, note: "烤过头啦，火鸡炭委屈巴巴看着你呢。" };
+    // 记录进仓库（临时放开做菜看 UI 时不写仓库，免污染真实数据）
+    if (!DEV_UNLOCK_COOK) {
+      await saveData(data => {
+        if (isPractice) {
+          if (!IS_DEMO) data.practiceUsed = today;
+          data.cookLog.push({ date: today, by: "汐汐", dish: recipe.name, stars: finalStars, coal: false, practice: true });
+          return;
         }
-      } else {
-        if (!cb.firstDate) { cb.firstDate = today; cb.firstBy = "汐汐"; }
-        cb.count = (cb.count || 0) + 1;
-        cb.bestStars = Math.max(cb.bestStars || 0, finalStars);
-        if (recipe.id === "wreath") {
-          data.doorWreath = { active: true, stars: finalStars, date: today, until: "2027-01-01" };
+        data.cookLog.push({ date: today, by: "汐汐", dish: recipe.name, stars: finalStars, coal: isCoal, practice: false });
+        const cb = data.cookbook[recipe.id] || (data.cookbook[recipe.id] = { bestStars: 0, count: 0, coal: [] });
+        if (isCoal) {
+          cb.coal.push({ date: today, by: "汐汐" });
+          if (recipe.id === "turkey") {
+            data.tableDish = { name: recipe.coalName, img: recipe.imgCoal, stars: 0, isCoal: true, by: "汐汐", date: today, note: "烤过头啦，火鸡炭委屈巴巴看着你呢。" };
+          }
         } else {
-          data.tableDish = { name: recipe.name, img: recipe.imgDone, stars: finalStars, isCoal: false, by: "汐汐", date: today, note: "刚出炉的圣诞烤火鸡，肚子里的星星已经飞去小金桂啦！" };
+          if (!cb.firstDate) { cb.firstDate = today; cb.firstBy = "汐汐"; }
+          cb.count = (cb.count || 0) + 1;
+          cb.bestStars = Math.max(cb.bestStars || 0, finalStars);
+          if (recipe.id === "wreath") {
+            data.doorWreath = { active: true, stars: finalStars, date: today, until: "2027-01-01" };
+          } else {
+            data.tableDish = { name: recipe.name, img: recipe.imgDone, stars: finalStars, isCoal: false, by: "汐汐", date: today, note: "刚出炉的圣诞烤火鸡，肚子里的星星已经飞去小金桂啦！" };
+          }
         }
-      }
-    }, `红篱笆厨房：${isPractice ? "练习" : "完成"}《${recipe.name}》${isCoal ? "（变炭）" : `（${finalStars}星）`}`);
+      }, `红篱笆厨房：${isPractice ? "练习" : "完成"}《${recipe.name}》${isCoal ? "（变炭）" : `（${finalStars}星）`}`);
+    }
 
     // 如果是烤火鸡成功，调用给桑尼预留的飞星口子
     if (!isCoal && recipe.id === "turkey") {
