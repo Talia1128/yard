@@ -338,9 +338,9 @@
   filter: drop-shadow(0 18px 38px rgba(42, 28, 20, .44));
   user-select: none;
 }
-.book-canvas.page-menu   { background-image: url(img/kitchen/ui-pearl-book-menu.webp?v=2); }
-.book-canvas.page-basket { background-image: url(img/kitchen/ui-pearl-book-basket.webp?v=2); }
-.book-canvas.page-market { background-image: url(img/kitchen/ui-pearl-book-market.webp?v=2); }
+.book-canvas.page-menu   { background-image: url(img/kitchen/ui-pearl-book-menu.webp?v=3); }
+.book-canvas.page-basket { background-image: url(img/kitchen/ui-pearl-book-basket.webp?v=3); }
+.book-canvas.page-market { background-image: url(img/kitchen/ui-pearl-book-market.webp?v=3); }
 
 /* 顶上三大贝母标牌透明热区（Recipes｜Pantry｜Market） */
 .book-top-hit {
@@ -495,14 +495,14 @@
   pointer-events: none;
 }
 
-/* 非蔬菜类（菜单菜肴、买肉、特殊食材）：拉大展示 */
+/* 非蔬菜类（菜单菜肴、买肉、特殊食材）：适度舒展，四边留出白蕾丝呼吸感 */
 .menu-slot-pic,
 .grid6-pic {
   position: absolute;
-  left: 2.0%;
-  right: 2.0%;
-  top: 1.4%;
-  height: 77.2%;
+  left: 4.5%;
+  right: 4.5%;
+  top: 4.2%;
+  height: 72.5%;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -511,14 +511,14 @@
 .slot-item-fg {
   position: relative;
   z-index: 1;
-  width: 95%;
-  height: 95%;
+  width: 83%;
+  height: 83%;
   object-fit: contain;
   filter: drop-shadow(0 4px 8px rgba(74, 50, 32, .24));
 }
 .menu-slot .slot-item-fg {
-  width: 96%;
-  height: 96%;
+  width: 84%;
+  height: 84%;
 }
 
 /* 蔬菜类保持克制不拉大 */
