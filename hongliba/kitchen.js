@@ -26,19 +26,19 @@
 
   // 全部物品图标、展示名与 5/6 倍数价目表（内部键名保持兼容 garden.json）
   const ITEMS = {
-    "土豆":   { display: "土豆",     icon: "img/crops/potato-7.png",           cat: "veg",  sell: 5,  keepHint: 2, scale: 0.78 },
-    "胡萝卜": { display: "胡萝卜",   icon: "img/crops/carrot-7.png",           cat: "veg",  sell: 5,  keepHint: 2 },
-    "西兰花": { display: "西兰花",   icon: "img/crops/broccoli-7.png",         cat: "veg",  sell: 6,  keepHint: 3, scale: 0.85 },
-    "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.png",           cat: "veg",  sell: 6,  keepHint: 2 },
+    "土豆":   { display: "土豆",     icon: "img/crops/potato-7.png?v=2",       cat: "veg",  sell: 5,  keepHint: 2 },
+    "胡萝卜": { display: "胡萝卜",   icon: "img/crops/carrot-7.png?v=2",       cat: "veg",  sell: 5,  keepHint: 2 },
+    "西兰花": { display: "西兰花",   icon: "img/crops/broccoli-7.png?v=2",     cat: "veg",  sell: 6,  keepHint: 3 },
+    "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.png?v=2",       cat: "veg",  sell: 6,  keepHint: 2 },
     "草莓":   { display: "奶油草莓", icon: "img/crops/strawberry-6.png",       cat: "veg",  sell: 6,  keepHint: 0 },
     "南瓜":   { display: "贝贝南瓜", icon: "img/crops/pumpkin-6.png",          cat: "veg",  sell: 6,  keepHint: 0 },
-    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png?v=2",  cat: "meat", buy: 12, laceMat: "img/kitchen/ui-lace-mat-white.png" },
-    "鱼":     { display: "海鲷鱼",   icon: "img/kitchen/meat-fish.png?v=2",    cat: "meat", buy: 12 },
-    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png?v=2", cat: "meat", buy: 15 },
-    "蟹":     { display: "鲜青蟹",   icon: "img/kitchen/meat-crab.png?v=2",    cat: "meat", buy: 18 },
-    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=2",   cat: "meat", buy: 20 },
-    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=2",    cat: "meat", buy: 20 },
-    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=4",  cat: "meat", buy: 24, laceMat: "img/kitchen/ui-lace-mat.png" },
+    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png?v=3",  cat: "meat", buy: 12 },
+    "鱼":     { display: "海鲷鱼",   icon: "img/kitchen/meat-fish.png?v=3",    cat: "meat", buy: 12 },
+    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png?v=3", cat: "meat", buy: 15 },
+    "蟹":     { display: "鲜青蟹",   icon: "img/kitchen/meat-crab.png?v=3",    cat: "meat", buy: 18 },
+    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=3",   cat: "meat", buy: 20 },
+    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=3",    cat: "meat", buy: 20 },
+    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=5",  cat: "meat", buy: 24 },
     "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png?v=2",      cat: "sp" },
     "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png?v=2", cat: "sp" },
     "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png?v=2", cat: "sp" },
@@ -432,9 +432,9 @@
     [7.7, 40.3, 40.2, 21.3], [49.8, 40.3, 40.3, 21.3],
     [7.7, 63.1, 40.2, 21.3], [49.8, 63.1, 40.3, 21.3],
   ];
-  const PG5_CFG = { top: 88.6, h: 5.7, w: 8.3, prev: 19.3, next: 72.4, pages: [29.2, 38.0, 46.7, 55.2, 63.4] };
-  const LACE_MAT_URL = "img/kitchen/ui-lace-mat-white.png";
-  const BRASS_SNAIL_URL = "img/kitchen/ui-snail-brass.png";
+  const PG5_CFG = { top: 88.2, h: 5.4, w: 7.4, prev: 19.3, next: 71.9, pages: [29.1, 37.8, 46.1, 54.3, 62.7] };
+  const LACE_MAT_URL = "img/kitchen/ui-lace-mat-white.png?v=2";
+  const BRASS_SNAIL_URL = "img/kitchen/ui-snail-brass.png?v=2";
 
   function openModal(type) {
     if (type === "cookbook" || type === "menu") {
@@ -742,8 +742,8 @@
           const coalCnt = (entry.coal || []).length;
           return `
             <div class="menu-slot" data-open-coal="${rec.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+              <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
               <div class="menu-slot-pic">
-                <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
                 <img class="slot-item-fg" src="${rec.imgCoal}" alt="${rec.coalName}">
               </div>
               <div class="menu-slot-name">${rec.coalName}×${coalCnt}</div>
@@ -753,9 +753,9 @@
         const unlocked = entry.count > 0;
         return `
           <div class="menu-slot" data-open-pearl="${rec.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+            <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
             ${entry.bestStars > 0 ? `<div class="menu-slot-stars">${starsHtml(entry.bestStars)}</div>` : ""}
             <div class="menu-slot-pic">
-              <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
               <img class="slot-item-fg" src="${rec.imgDone}" alt="${rec.name}" style="${unlocked ? "" : "filter:saturate(.85) opacity(.92) drop-shadow(0 4px 8px rgba(74,50,32,.22));"}">
             </div>
             <div class="menu-slot-name">${rec.name}</div>
@@ -842,10 +842,11 @@
         const it = ITEMS[name];
         const qty = basket[name] || 0;
         const scStyle = it.scale ? ` style="transform:scale(${it.scale});"` : "";
+        const vegCls = it.cat === "veg" ? "is-veg" : "";
         return `
-          <div class="grid6-slot ${qty === 0 ? "dim" : ""}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+          <div class="grid6-slot ${vegCls} ${qty === 0 ? "dim" : ""}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+            <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
             <div class="grid6-pic">
-              <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
               <img class="slot-item-fg" src="${it.icon}" alt="${itemLabel(name)}"${scStyle}>
             </div>
             <div class="grid6-cap">${itemLabel(name)}×${qty}</div>
@@ -938,11 +939,12 @@
           ? `${itemLabel(name)}×${qty}`
           : `<span>${itemLabel(name)}</span><span class="grid6-mprice"><img src="${BRASS_SNAIL_URL}" alt="">${it.buy}</span>`;
         const scStyle = it.scale ? ` style="transform:scale(${it.scale});"` : "";
+        const vegCls = it.cat === "veg" ? "is-veg" : "";
 
         return `
-          <div class="grid6-slot ${isSell && qty === 0 ? "dim" : ""}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+          <div class="grid6-slot ${vegCls} ${isSell && qty === 0 ? "dim" : ""}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+            <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
             <div class="grid6-pic">
-              <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
               <img class="slot-item-fg" src="${it.icon}" alt="${itemLabel(name)}"${scStyle}>
             </div>
             <div class="grid6-cap">${capHtml}</div>
