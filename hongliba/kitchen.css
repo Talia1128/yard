@@ -479,17 +479,17 @@
 .menu-slot.empty { pointer-events: none; }
 .menu-slot-pic {
   position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 9%;
-  height: 68%;
+  left: 4%;
+  right: 4%;
+  top: 5%;
+  height: 73%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .menu-slot-pic img {
-  width: 90%;
-  height: 90%;
+  width: 98%;
+  height: 98%;
   object-fit: contain;
   filter: drop-shadow(0 3px 6px rgba(96, 62, 24, .22));
 }
@@ -531,17 +531,17 @@
 .grid12-slot.dim .grid12-pic img { opacity: .52; }
 .grid12-pic {
   position: absolute;
-  left: 9%;
-  right: 9%;
-  top: 7%;
-  height: 68%;
+  left: 3%;
+  right: 3%;
+  top: 3%;
+  height: 75%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .grid12-pic img {
-  width: 92%;
-  height: 92%;
+  width: 99%;
+  height: 99%;
   object-fit: contain;
   filter: drop-shadow(0 2px 5px rgba(96, 62, 24, .18));
 }
@@ -624,7 +624,7 @@
   width: min(100vw, calc(96vh * 0.75), 480px);
   aspect-ratio: 3 / 4;
   container-type: inline-size;
-  background: url(img/kitchen/ui-detail-pearl.webp) center / 100% 100% no-repeat;
+  background: url(img/kitchen/ui-detail-pearl.webp?v=2) center / 100% 100% no-repeat;
   filter: drop-shadow(0 18px 36px rgba(42, 28, 18, .44));
   animation: pearl-pop .26s cubic-bezier(.25, 1.25, .4, 1);
   user-select: none;
@@ -637,18 +637,18 @@
 /* 左边圆蕾丝垫：菜肴成品大图 */
 .pearl-dish-box {
   position: absolute;
-  left: 6.8%;
-  top: 20.5%;
-  width: 46.5%;
-  height: 37.8%;
+  left: 6.0%;
+  top: 19.8%;
+  width: 47.8%;
+  height: 38.8%;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
 }
 .pearl-dish-box img {
-  width: 82%;
-  height: 82%;
+  width: 92%;
+  height: 92%;
   object-fit: contain;
   filter: drop-shadow(0 7px 14px rgba(82, 56, 34, .26));
 }
@@ -731,24 +731,6 @@
   object-fit: contain;
 }
 
-/* 蓝蝴蝶结细英文标：Ingredients */
-.pearl-ing-label {
-  position: absolute;
-  left: 11.4%;
-  top: 61.5%;
-  width: 16.5%;
-  height: 3.2%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-size: 2.55cqw;
-  letter-spacing: .04em;
-  color: #7c604c;
-  pointer-events: none;
-}
-
 /* 五个波浪小瓷碟（只放食材图片！） */
 .pearl-plate {
   position: absolute;
@@ -767,8 +749,8 @@
 .pearl-plate.p5 { left: 77.0%; }
 .pearl-plate.empty { pointer-events: none; }
 .pearl-plate img {
-  width: 66%;
-  height: 66%;
+  width: 68%;
+  height: 68%;
   object-fit: contain;
   filter: drop-shadow(0 3px 5px rgba(84, 58, 34, .22));
   transition: transform .13s ease, opacity .15s ease;
@@ -789,38 +771,28 @@
   line-height: 1.25;
 }
 
-/* 底部两枚丝缎英文按钮：Start Cooking / Practice */
+/* 底部两枚手写英文按钮透明热区（英文已手绘在底图上，仅做透明点按区与不可用薄雾） */
 .pearl-btn {
   position: absolute;
   top: 80.1%;
   height: 8.1%;
   border: none;
+  border-radius: 999px;
   background: transparent;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: Georgia, "Times New Roman", serif;
-  letter-spacing: .06em;
-  transition: transform .12s ease, opacity .15s ease;
+  transition: background .15s ease, transform .12s ease;
 }
-.pearl-btn:active { transform: scale(.96); }
+.pearl-btn:active { transform: scale(.97); }
 .pearl-btn.btn-cook {
   left: 10.6%;
   width: 43.8%;
-  font-size: 4.1cqw;
-  color: #fffdf9;
-  text-shadow: 0 1px 4px rgba(52, 82, 114, .48);
 }
 .pearl-btn.btn-prac {
   left: 56.4%;
   width: 31.2%;
-  font-size: 3.7cqw;
-  color: #7c604c;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .75);
 }
 .pearl-btn.disabled {
-  opacity: .46;
+  background: rgba(250, 244, 238, .44);
 }
 
 /* ----- 轻柔奶油小弹窗（离开确认、结算、露台吃菜） ----- */

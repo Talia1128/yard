@@ -39,11 +39,11 @@
     "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png",     cat: "meat", buy: 20 },
     "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png",      cat: "meat", buy: 20 },
     "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png",    cat: "meat", buy: 24 },
-    "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png",        cat: "sp" },
-    "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png",   cat: "sp" },
-    "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png",   cat: "sp" },
-    "蜂蜜":   { display: "槐花蜜",   icon: "img/kitchen/sp-honey.png",       cat: "sp" },
-    "香草":   { display: "迷迭香",   icon: "img/kitchen/sp-herbs.png",       cat: "sp" },
+    "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png?v=2",      cat: "sp" },
+    "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png?v=2", cat: "sp" },
+    "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png?v=2", cat: "sp" },
+    "蜂蜜":   { display: "槐花蜜",   icon: "img/kitchen/sp-honey.png?v=2",     cat: "sp" },
+    "香草":   { display: "迷迭香",   icon: "img/kitchen/sp-herbs.png?v=2",     cat: "sp" },
   };
   const itemLabel = k => (ITEMS[k] && ITEMS[k].display) || k;
 
@@ -638,11 +638,10 @@
       <div class="pearl-line l-pan"><span>${panText}</span>${coalBadgeHtml}</div>
       <div class="pearl-line l-heart"><span>${rec.favorite || "都爱吃"}</span></div>
 
-      <div class="pearl-ing-label">Ingredients</div>
       ${platesHtml}
 
-      <button class="pearl-btn btn-cook ${canCook ? "" : "disabled"}" id="pearl-btn-cook">Start Cooking</button>
-      <button class="pearl-btn btn-prac ${practiceLeft ? "" : "disabled"}" id="pearl-btn-prac">${practiceLeft ? "Practice" : "Done Today"}</button>
+      <button class="pearl-btn btn-cook ${canCook ? "" : "disabled"}" id="pearl-btn-cook" aria-label="Start Cooking"></button>
+      <button class="pearl-btn btn-prac ${practiceLeft ? "" : "disabled"}" id="pearl-btn-prac" aria-label="Practice"></button>
     `;
 
     // 仅在首次打开时播轻柔弹出动画
