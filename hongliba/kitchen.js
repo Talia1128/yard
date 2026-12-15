@@ -26,7 +26,7 @@
 
   // 全部物品图标、展示名与 5/6 倍数价目表（内部键名保持兼容 garden.json）
   const ITEMS = {
-    "土豆":   { display: "小土豆",   icon: "img/crops/potato-7.png",         cat: "veg",  sell: 5,  keepHint: 2 },
+    "土豆":   { display: "土豆",     icon: "img/crops/potato-7.png",         cat: "veg",  sell: 5,  keepHint: 2 },
     "胡萝卜": { display: "胡萝卜",   icon: "img/crops/carrot-7.png",         cat: "veg",  sell: 5,  keepHint: 2 },
     "西兰花": { display: "西兰花",   icon: "img/crops/broccoli-7.png",       cat: "veg",  sell: 6,  keepHint: 3 },
     "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.png",         cat: "veg",  sell: 6,  keepHint: 2 },
@@ -515,7 +515,7 @@
   }
 
   function renderBookChrome(pageType, opts) {
-    const { sideTabs = [], miniStrip = "", slotsHtml = "", page = 1, totalPages = 1, pgCfg = PG5_CFG } = opts;
+    const { sideTabs = [], miniStrip = "", slotsHtml = "", extraHtml = "", page = 1, totalPages = 1, pgCfg = PG5_CFG } = opts;
     const sideHtml = [0, 1, 2, 3].map(i => {
       const t = sideTabs[i];
       if (!t) return "";
@@ -542,6 +542,7 @@
         ${sideHtml}
         ${miniStrip ? `<div class="book-mini-strip">${miniStrip}</div>` : ""}
         ${slotsHtml}
+        ${extraHtml}
         ${pgHtml}
       </div>
     `;
@@ -829,9 +830,8 @@
         const qty = basket[name] || 0;
         return `
           <div class="grid12-slot ${qty === 0 ? "dim" : ""}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
-            <span class="grid12-qty ${qty === 0 ? "zero" : ""}">×${qty}</span>
             <div class="grid12-pic"><img src="${it.icon}" alt="${itemLabel(name)}"></div>
-            <div class="grid12-name">${itemLabel(name)}</div>
+            <div class="grid12-cap">${itemLabel(name)}×${qty}</div>
           </div>
         `;
       }).join("");
@@ -902,7 +902,7 @@
       return;
     }
 
-    // 3) 集市页（手绘 12 格 3×4；卖菜 / 买肉；非周日灰掉显示“周日开张”，?demo=1 可直接交易）
+    // 3) 集市页（手绘 12 格 3×4；卖菜只写菜名×几，买肉只写菜名和价格，无圆圈；余额落在左下角留白）
     if (type === "market") {
       const openNow = isSunday() || IS_DEMO;
       const list = marketTab === "sell" ? VEG_SELL_ORDER : MEAT_BUY_ORDER;
@@ -917,30 +917,23 @@
         const it = ITEMS[name];
         const qty = basket[name] || 0;
         const isSell = marketTab === "sell";
-        const price = isSell ? it.sell : it.buy;
-        const canAct = openNow && (isSell ? qty > 0 : coins >= price);
-        const keepTag = isSell && it.keepHint > 0 ? `<span class="grid12-keep">留${it.keepHint}</span>` : "";
-        const priceInner = openNow
-          ? `${isSell ? "+" : ""}<img src="img/kitchen/ui-coin.png" alt="">${price}`
-          : "周日开张";
+        const capHtml = isSell
+          ? `${itemLabel(name)}×${qty}`
+          : `<span>${itemLabel(name)}</span><span class="grid12-mprice"><img src="img/kitchen/ui-coin.png" alt="">${it.buy}</span>`;
 
         return `
-          <div class="grid12-slot ${!canAct && openNow && isSell ? "dim" : ""}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
-            ${keepTag}
-            <span class="grid12-qty ${qty === 0 ? "zero" : ""}">×${qty}</span>
+          <div class="grid12-slot ${isSell && qty === 0 ? "dim" : ""}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
             <div class="grid12-pic"><img src="${it.icon}" alt="${itemLabel(name)}"></div>
-            <div class="grid12-name">${itemLabel(name)}</div>
-            <div class="grid12-price ${canAct ? "" : "off"}">${priceInner}</div>
+            <div class="grid12-cap">${capHtml}</div>
           </div>
         `;
       }).join("");
 
-      const miniStrip = `
-        <div class="book-mini-pills">
-          <button class="book-pill ${marketTab === "sell" ? "active" : ""}" data-mtab="sell">卖菜换币</button>
-          <button class="book-pill ${marketTab === "buy" ? "active" : ""}" data-mtab="buy">买肉海鲜</button>
+      const cornerCoinHtml = `
+        <div class="book-corner-coin" aria-label="小蜗牛币余额">
+          <img src="img/kitchen/ui-coin.png" alt="">
+          <span>${coins}</span>
         </div>
-        <div class="book-coin-tag"><img src="img/kitchen/ui-coin.png" alt=""><span>${coins}</span></div>
       `;
 
       shell.innerHTML = renderBookChrome("market", {
@@ -948,8 +941,8 @@
           { key: "sell", label: "卖菜", active: marketTab === "sell" },
           { key: "buy", label: "买肉", active: marketTab === "buy" },
         ],
-        miniStrip,
         slotsHtml,
+        extraHtml: cornerCoinHtml,
         page: marketPage,
         totalPages,
         pgCfg: PG4_CFG,
@@ -968,7 +961,6 @@
         SFX.pop();
         renderModalContent("market");
       };
-      shell.querySelectorAll("[data-mtab]").forEach(el => { el.onclick = () => switchMarketTab(el.dataset.mtab); });
       shell.querySelectorAll("[data-stab]").forEach(el => { el.onclick = () => switchMarketTab(el.dataset.stab); });
 
       shell.querySelectorAll("[data-mitem]").forEach(el => {
