@@ -816,7 +816,7 @@
   width: 31.2%;
 }
 .pearl-btn.disabled {
-  background: rgba(250, 244, 238, .44);
+  background: transparent;
 }
 
 /* ----- 轻柔奶油小弹窗（离开确认、结算、露台吃菜） ----- */
