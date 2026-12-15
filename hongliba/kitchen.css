@@ -1322,161 +1322,201 @@
 }
 .demo-pill.show { display: block; }
 
-/* ===== 水槽洗菜：水流、泥点、白泡泡、沥水板 ===== */
-.water-stream {
+/* ===== 与场景 CG 精确对齐的物理坐标层 ===== */
+.cook-stage-frame {
   position: absolute;
-  left: 65.5%;
-  top: 46.5%;
-  width: 3.4vw;
-  max-width: 16px;
-  height: 15%;
-  transform: translateX(-50%);
-  background: linear-gradient(180deg, rgba(210, 245, 255, .92), rgba(145, 220, 250, .55) 70%, rgba(255, 255, 255, .85));
-  border-radius: 999px;
-  filter: blur(.5px);
   pointer-events: none;
-  animation: water-flow .35s linear infinite;
+  overflow: visible;
 }
-@keyframes water-flow {
-  0% { opacity: .82; transform: translateX(-50%) scaleX(.92); }
-  50% { opacity: 1; transform: translateX(-50%) scaleX(1.08); }
-  100% { opacity: .82; transform: translateX(-50%) scaleX(.92); }
+.cook-stage-frame > * {
+  pointer-events: auto;
+}
+
+/* ===== 水槽洗菜：流动半透明细水流、不规则浅棕泥渍、白泡泡、闪光滑向沥水板 ===== */
+.water-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
 }
 .wash-zone {
   position: absolute;
-  left: 55%;
-  top: 59%;
-  width: 48vw;
-  height: 38vw;
-  max-width: 225px;
-  max-height: 180px;
+  left: 61%;
+  top: 60.5%;
+  width: 44%;
+  height: 22%;
   transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   justify-content: center;
   touch-action: none;
+  z-index: 4;
+  transition: left .52s cubic-bezier(.25, .86, .35, 1), top .52s cubic-bezier(.25, .86, .35, 1), transform .52s cubic-bezier(.25, .86, .35, 1), opacity .35s ease;
+}
+.wash-zone.is-carrot {
+  left: 69%;
+  top: 59%;
+}
+.wash-zone.sliding-out {
+  left: 9.5%;
+  top: 57.5%;
+  transform: translate(-50%, -50%) scale(.44);
+  pointer-events: none;
+}
+.wash-veg-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 86%;
+  max-height: 86%;
+  pointer-events: none;
 }
 .wash-veg {
-  width: 78%;
-  height: 78%;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 16vh;
   object-fit: contain;
   pointer-events: none;
-  transition: filter .25s ease, transform .2s ease;
-  filter: drop-shadow(0 6px 10px rgba(20, 12, 5, .36)) brightness(.92) sepia(.18);
+  transition: filter .26s ease, transform .26s ease;
+  filter: drop-shadow(0 6px 10px rgba(20, 12, 5, .34)) brightness(.95) sepia(.08);
 }
-.wash-veg.clean {
-  filter: drop-shadow(0 0 12px rgba(255, 250, 210, .9)) brightness(1.06);
-  transform: scale(1.04);
+.wash-veg-wrap.clean .wash-veg {
+  filter: drop-shadow(0 0 18px rgba(255, 252, 224, .98)) brightness(1.18) saturate(1.06);
+  transform: scale(1.05);
 }
-.mud-spot {
+.wash-shine-glint {
   position: absolute;
-  width: 7.5vw;
-  height: 6vw;
-  max-width: 34px;
-  max-height: 28px;
-  border-radius: 48% 52% 45% 55%;
-  background: radial-gradient(circle at 38% 35%, #8a5b32, #4d2f16 80%);
-  opacity: .92;
   pointer-events: none;
-  transition: transform .22s ease, opacity .22s ease;
-  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .35);
+  z-index: 7;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%) scale(.3);
+  animation: wash-glint .46s ease-out forwards;
 }
-.mud-spot.gone {
-  transform: scale(.15);
-  opacity: 0;
+@keyframes wash-glint {
+  0% { transform: translate(-50%, -50%) scale(.2) rotate(0deg); opacity: 0; }
+  35% { transform: translate(-50%, -50%) scale(1.18) rotate(25deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(.5) rotate(60deg); opacity: 0; }
+}
+.mud-smudge {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  transition: opacity .12s ease-out, filter .14s ease-out;
+  z-index: 3;
+}
+.mud-smudge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 .soap-bubble {
   position: fixed;
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .95), rgba(180, 238, 255, .45) 68%, rgba(255, 255, 255, .75));
-  border: 1px solid rgba(255, 255, 255, .85);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .96), rgba(242, 250, 255, .58) 64%, rgba(255, 255, 255, .84));
+  border: 1px solid rgba(255, 255, 255, .9);
   pointer-events: none;
   z-index: 42;
-  animation: bubble-pop .75s ease-out forwards;
+  animation: bubble-pop .72s ease-out forwards;
 }
 @keyframes bubble-pop {
-  0% { transform: translate(-50%, -50%) scale(.4); opacity: .95; }
-  100% { transform: translate(-50%, -155%) scale(1.35); opacity: 0; }
+  0% { transform: translate(-50%, -50%) scale(.35); opacity: .92; }
+  100% { transform: translate(-50%, -150%) scale(1.25); opacity: 0; }
 }
 .drain-slot {
   position: absolute;
-  left: 11%;
-  top: 58%;
-  width: 22vw;
-  max-width: 96px;
+  left: 9.2%;
+  top: 57.5%;
+  width: 19%;
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.4vw;
+  gap: 1.2vw;
   pointer-events: none;
+  z-index: 3;
 }
 .drain-slot img {
-  width: 15vw;
-  max-width: 66px;
+  width: 82%;
+  height: auto;
   object-fit: contain;
   filter: drop-shadow(0 3px 6px rgba(25, 10, 2, .35));
-  animation: piece-pop .32s ease;
 }
 
-/* ===== 案板切菜：竹篮、花瓣碗、居中木砧板、窄虚线刀光 ===== */
+/* ===== 案板切菜：竹篮、花瓣碗、居中木砧板、金色收窄切线与真实厨刀 ===== */
 .board-basket-peek {
   position: absolute;
-  left: 33%;
-  top: 41%;
-  width: 24vw;
-  max-width: 108px;
+  left: 32%;
+  top: 42.5%;
+  width: 28%;
   transform: translate(-50%, -50%);
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 1vw;
   pointer-events: none;
+  z-index: 3;
 }
 .board-basket-peek img {
-  width: 11vw;
-  max-width: 48px;
+  width: 44%;
+  height: auto;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(30, 12, 2, .35));
 }
 .board-bowl-peek {
   position: absolute;
-  width: 13vw;
-  max-width: 58px;
+  width: 12.2%;
+  height: auto;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  filter: drop-shadow(0 2px 4px rgba(30, 12, 2, .35));
-  animation: piece-pop .32s ease;
+  filter: drop-shadow(0 2px 4px rgba(30, 12, 2, .34));
+  transition: transform .26s cubic-bezier(.3, 1.4, .5, 1), opacity .22s ease;
+  z-index: 3;
 }
-.board-bowl-1 { left: 58.5%; top: 43%; }
-.board-bowl-2 { left: 76.5%; top: 45%; }
+.board-bowl-1 { left: 59.0%; top: 43.2%; }
+.board-bowl-2 { left: 76.2%; top: 45.2%; }
 
 .cut-stage {
   position: absolute;
   left: 50%;
-  top: 58.5%;
-  width: 78vw;
-  height: 52vw;
-  max-width: 360px;
-  max-height: 240px;
+  top: 58.2%;
+  width: 84%;
+  height: 20%;
   transform: translate(-50%, -50%);
   touch-action: none;
+  z-index: 5;
 }
 .cut-veg-img {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 56%;
-  height: 76%;
+  left: 44%;
+  top: 52%;
+  width: auto;
+  height: auto;
+  max-width: 48%;
+  max-height: 76%;
   transform: translate(-50%, -50%);
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 7px 14px rgba(30, 12, 2, .35));
-  transition: transform .12s ease;
+  filter: drop-shadow(0 7px 14px rgba(30, 12, 2, .34));
+  transition: transform .16s ease, opacity .18s ease;
+}
+.cut-veg-img.cut-pop {
+  animation: cut-split-pop .24s cubic-bezier(.28, 1.35, .45, 1);
+}
+@keyframes cut-split-pop {
+  0% { transform: translate(-50%, -50%) scale(.88); }
+  55% { transform: translate(-50%, -50%) scale(1.09); }
+  100% { transform: translate(-50%, -50%) scale(1); }
 }
 .cut-veg-img.shake {
-  animation: veg-shake .28s ease;
+  animation: veg-shake .26s ease;
 }
 @keyframes veg-shake {
   0%, 100% { transform: translate(-50%, -50%) rotate(0); }
@@ -1489,27 +1529,111 @@
   width: 100%;
   height: 100%;
   touch-action: none;
+  z-index: 6;
 }
-.cut-knife-fx {
-  position: fixed;
-  width: 18vw;
-  max-width: 82px;
+.board-knife {
+  position: absolute;
+  left: 79%;
+  top: 58%;
+  width: 29%;
+  height: auto;
   pointer-events: none;
-  z-index: 44;
-  transform: translate(-50%, -50%) rotate(-32deg);
-  transition: transform .16s ease, opacity .2s ease;
+  z-index: 9;
+  transform: translate(-50%, -50%) rotate(4deg);
+  filter: drop-shadow(0 6px 10px rgba(30, 12, 2, .38));
+  transition: left .28s cubic-bezier(.25, .9, .3, 1), top .28s cubic-bezier(.25, .9, .3, 1), transform .24s ease;
+}
+.board-knife.active {
+  transition: transform .08s ease;
+  transform: translate(-34%, -60%) rotate(-44deg);
+  filter: drop-shadow(0 10px 14px rgba(30, 12, 2, .42));
+}
+.board-knife.chopping {
+  transition: transform .06s ease;
+  transform: translate(-34%, -52%) rotate(-52deg);
 }
 .cut-feedback {
   position: absolute;
-  left: 50%;
-  top: 6%;
+  left: 44%;
+  top: -2%;
   transform: translateX(-50%);
   font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 4.5vw;
+  font-size: 5vw;
   color: #fff6cf;
-  text-shadow: 0 2px 6px rgba(45, 16, 2, .88);
+  text-shadow: 0 2px 8px rgba(45, 16, 2, .88);
   pointer-events: none;
   white-space: nowrap;
+  z-index: 10;
+}
+
+/* ===== 第三步塞料：两只花瓣小碗整堆原图拖拽 ===== */
+.stuff-bowl {
+  position: absolute;
+  width: 18%;
+  height: 9.5%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  z-index: 8;
+}
+.stuff-bowl.bowl-potato { left: 59.0%; top: 43.2%; }
+.stuff-bowl.bowl-carrot { left: 76.2%; top: 45.2%; }
+.stuff-bowl.empty { pointer-events: none; }
+.stuff-bowl-pile {
+  width: 72%;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(35, 16, 4, .35));
+  transition: transform .26s cubic-bezier(.3, 1.3, .45, 1), opacity .24s ease;
+}
+.stuff-bowl:not(.empty) .stuff-bowl-pile {
+  animation: bowl-pile-glow 2.1s ease-in-out infinite;
+}
+@keyframes bowl-pile-glow {
+  0%, 100% { filter: drop-shadow(0 3px 6px rgba(35, 16, 4, .36)); }
+  50% { filter: drop-shadow(0 3px 8px rgba(35, 16, 4, .34)) drop-shadow(0 0 8px rgba(255, 232, 145, .58)); }
+}
+.stuff-fly-piece {
+  position: fixed;
+  z-index: 44;
+  width: 13.5vw;
+  max-width: 62px;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 6px 10px rgba(30, 12, 2, .38));
+}
+.stuff-fly-piece.flying {
+  transition: left .36s cubic-bezier(.22, .82, .36, 1), top .36s cubic-bezier(.18, .72, .32, 1), transform .36s ease, opacity .36s ease;
+}
+.stuff-turkey-wrap {
+  position: absolute;
+  left: 50%;
+  top: 61.5%;
+  width: 78%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+.stuff-turkey-wrap img.turkey-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(35, 16, 4, .36));
+}
+.stuff-turkey-wrap .turkey-belly-ring {
+  left: 71%;
+  top: 58%;
+  width: 30%;
+  height: 44%;
 }
 
 /* ===== 特殊食材点撒交互（星星／雪花） ===== */
