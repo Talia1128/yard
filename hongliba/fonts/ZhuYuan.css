@@ -322,3 +322,5 @@
   font-display: swap;
   unicode-range: U+4E24,U+4E60,U+4E8C,U+4E9B,U+4EF6,U+4EF7,U+4EFB,U+505A,U+5143,U+5171,U+5177,U+51C6,U+5341,U+5355,U+539F,U+53D8,U+5404,U+540D,U+5411,U+573A,U+5929,U+6301,U+6307,U+63A5,U+6536,U+6539,U+6548,U+65BD,U+65E0,U+6708,U+6743,U+6761,U+679C,U+6807,U+6837,U+6B21,U+6B63,U+6B64,U+6BD4,U+6C14,U+6CA1,U+73AF,U+770B,U+7740,U+7ACB,U+7C7B,U+7F51,U+7F8E,U+8BA4,U+8C03,U+8D77,U+8FD8,U+9053,U+91CC,U+95E8,U+9662;
 }
+
+@font-face{font-family:"ZhuYuan";src:url("zhuyuan/extra_shang.woff2?v=4") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+8D4F;}

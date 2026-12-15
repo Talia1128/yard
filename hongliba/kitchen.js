@@ -38,7 +38,7 @@
     "蟹":     { display: "鲜青蟹",   icon: "img/kitchen/meat-crab.png?v=2",    cat: "meat", buy: 18 },
     "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=2",   cat: "meat", buy: 20 },
     "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=2",    cat: "meat", buy: 20 },
-    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=2",  cat: "meat", buy: 24 },
+    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=3",  cat: "meat", buy: 24, laceFull: true },
     "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png?v=2",      cat: "sp" },
     "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png?v=2", cat: "sp" },
     "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png?v=2", cat: "sp" },
@@ -426,35 +426,17 @@
     if (activePearlId) openPearlDetail(activePearlId, true);
   }
 
-  // ===== 手绘活页手账弹窗（菜单 / 菜篮 / 集市）＋ 独立贝母详情浮层 =====
-  const MENU_SLOTS = [
+  // ===== 手绘活页手账弹窗（菜单 / 菜篮 / 集市：统一 6 格 2×3 大卡槽）＋ 独立贝母详情浮层 =====
+  const BOOK6_SLOTS = [
     [14.3, 14.0, 34.0, 23.0], [51.3, 14.0, 33.6, 23.0],
     [14.3, 38.8, 34.0, 23.6], [51.3, 38.8, 33.6, 23.6],
     [14.3, 64.2, 34.0, 23.3], [51.3, 64.2, 33.6, 23.3],
   ];
-  const BASKET_SLOTS = (() => {
-    const cols = [[14.2, 23.1], [38.8, 22.9], [63.3, 22.8]];
-    const rows = [[14.1, 17.5], [32.8, 17.3], [51.4, 17.1], [69.8, 17.1]];
-    const out = [];
-    rows.forEach(([t, h]) => cols.forEach(([l, w]) => out.push([l, t, w, h])));
-    return out;
-  })();
-  const MARKET_SLOTS = (() => {
-    const cols = [[13.3, 23.6], [38.5, 23.5], [63.8, 23.4]];
-    const rows = [[14.0, 17.2], [32.3, 17.0], [50.3, 16.9], [68.3, 16.9]];
-    const out = [];
-    rows.forEach(([t, h]) => cols.forEach(([l, w]) => out.push([l, t, w, h])));
-    return out;
-  })();
   const PG5_CFG = { top: 89.6, h: 4.5, w: 6.9, prev: 21.1, next: 72.1, pages: [30.0, 38.5, 46.8, 55.1, 63.6] };
-  const PG4_CFG = { top: 89.2, h: 4.7, w: 6.9, prev: 28.4, next: 68.1, pages: [36.8, 45.0, 53.0, 60.6] };
+  const PG4_CFG = { top: 89.5, h: 4.6, w: 6.8, prev: 29.0, next: 68.8, pages: [37.4, 45.3, 53.2, 61.1] };
 
   function openModal(type) {
-    if (type === "cookbook") {
-      currentModal = "menu";
-      menuFilter = "done";
-      menuPage = 1;
-    } else if (type === "menu") {
+    if (type === "cookbook" || type === "menu") {
       currentModal = "menu";
       menuFilter = "all";
       menuPage = 1;
@@ -736,21 +718,36 @@
     const d = getData();
     const basket = d.basket || {};
 
-    // 1) 菜单页（手绘 6 格 2×3；右侧布书签切“全部 / 图鉴”；点菜弹出独立贝母详情卡）
+    // 1) 菜单页（手绘 6 格 2×3；右侧布书签切“赏味 / 炭碳”；点菜弹出独立贝母详情卡）
     if (type === "menu") {
-      const list = menuFilter === "done"
-        ? RECIPES.filter(r => ((d.cookbook && d.cookbook[r.id] && d.cookbook[r.id].count) || 0) > 0)
+      const isCoalTab = menuFilter === "coal";
+      const list = isCoalTab
+        ? RECIPES.filter(r => {
+            const c = d.cookbook && d.cookbook[r.id] && d.cookbook[r.id].coal;
+            return Array.isArray(c) && c.length > 0;
+          })
         : RECIPES;
       const totalPages = Math.max(1, Math.ceil(list.length / 6));
       if (menuPage > totalPages) menuPage = totalPages;
       const pageItems = list.slice((menuPage - 1) * 6, menuPage * 6);
 
-      const slotsHtml = MENU_SLOTS.map(([l, t, w, h], idx) => {
+      const slotsHtml = BOOK6_SLOTS.map(([l, t, w, h], idx) => {
         const rec = pageItems[idx];
         if (!rec) {
           return `<div class="menu-slot empty" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;"></div>`;
         }
-        const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0 };
+        const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0, coal: [] };
+        if (isCoalTab) {
+          const coalCnt = (entry.coal || []).length;
+          return `
+            <div class="menu-slot" data-open-coal="${rec.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+              <div class="menu-slot-pic">
+                <img src="${rec.imgCoal}" alt="${rec.coalName}">
+              </div>
+              <div class="menu-slot-name">${rec.coalName}×${coalCnt}</div>
+            </div>
+          `;
+        }
         const unlocked = entry.count > 0;
         return `
           <div class="menu-slot" data-open-pearl="${rec.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
@@ -763,14 +760,14 @@
         `;
       }).join("");
 
-      const miniStrip = list.length === 0
-        ? `<div class="book-mini-pills"><span class="book-pill">还没有已解锁的菜，点绿色书签回全部菜单～</span></div>`
+      const miniStrip = isCoalTab && list.length === 0
+        ? `<div class="book-mini-pills"><span class="book-pill">还没烤出炭碳呢，手艺真稳～</span></div>`
         : "";
 
       shell.innerHTML = renderBookChrome("menu", {
         sideTabs: [
-          { key: "all", label: "全部", active: menuFilter === "all" },
-          { key: "done", label: "图鉴", active: menuFilter === "done" },
+          { key: "all", label: "赏味", active: !isCoalTab },
+          { key: "coal", label: "炭碳", active: isCoalTab },
         ],
         miniStrip,
         slotsHtml,
@@ -801,10 +798,24 @@
           openPearlDetail(el.dataset.openPearl, false);
         };
       });
+
+      shell.querySelectorAll("[data-open-coal]").forEach(el => {
+        el.onclick = () => {
+          const rec = RECIPES.find(r => r.id === el.dataset.openCoal);
+          if (!rec) return;
+          const coalList = (d.cookbook && d.cookbook[rec.id] && d.cookbook[rec.id].coal) || [];
+          const last = coalList[coalList.length - 1];
+          SFX.pop();
+          if (last) {
+            window.HONGLIBA && window.HONGLIBA.toast(`${rec.coalName} ×${coalList.length}（最近一次：${last.by} · ${last.date}）`);
+          }
+          openPearlDetail(rec.id, false);
+        };
+      });
       return;
     }
 
-    // 2) 菜篮页（手绘 12 格 3×4；右侧 4 枚布书签切“全部 / 蔬菜 / 肉类 / 特殊”）
+    // 2) 菜篮页（手绘 6 格 2×3；右侧 4 枚布书签切“全部 / 蔬菜 / 肉类 / 特殊”）
     if (type === "basket") {
       const weekId = getWeekId();
       const stage = (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || 1;
@@ -818,19 +829,20 @@
       else if (basketTab === "sp") list = SP_ORDER;
       else list = [...VEG_SELL_ORDER, ...MEAT_BUY_ORDER, ...SP_ORDER];
 
-      const totalPages = Math.max(1, Math.ceil(list.length / 12));
+      const totalPages = Math.max(1, Math.ceil(list.length / 6));
       if (basketPage > totalPages) basketPage = totalPages;
-      const pageItems = list.slice((basketPage - 1) * 12, basketPage * 12);
+      const pageItems = list.slice((basketPage - 1) * 6, basketPage * 6);
 
-      const slotsHtml = BASKET_SLOTS.map(([l, t, w, h], idx) => {
+      const slotsHtml = BOOK6_SLOTS.map(([l, t, w, h], idx) => {
         const name = pageItems[idx];
         if (!name) return "";
         const it = ITEMS[name];
         const qty = basket[name] || 0;
+        const cls = `${qty === 0 ? "dim" : ""} ${it.laceFull ? "is-lace" : ""}`;
         return `
-          <div class="grid12-slot ${qty === 0 ? "dim" : ""}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
-            <div class="grid12-pic"><img src="${it.icon}" alt="${itemLabel(name)}"></div>
-            <div class="grid12-cap">${itemLabel(name)}×${qty}</div>
+          <div class="grid6-slot ${cls}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+            <div class="grid6-pic"><img src="${it.icon}" alt="${itemLabel(name)}"></div>
+            <div class="grid6-cap">${itemLabel(name)}×${qty}</div>
           </div>
         `;
       }).join("");
@@ -901,16 +913,16 @@
       return;
     }
 
-    // 3) 集市页（手绘 12 格 3×4；卖菜只写菜名×几，买肉只写菜名和价格，无圆圈；余额落在左下角留白）
+    // 3) 集市页（手绘 6 格 2×3；卖菜只写菜名×几，买肉只写菜名和价格，无圆圈；余额落在左下角留白）
     if (type === "market") {
       const openNow = isSunday() || IS_DEMO;
       const list = marketTab === "sell" ? VEG_SELL_ORDER : MEAT_BUY_ORDER;
-      const totalPages = Math.max(1, Math.ceil(list.length / 12));
+      const totalPages = Math.max(1, Math.ceil(list.length / 6));
       if (marketPage > totalPages) marketPage = totalPages;
-      const pageItems = list.slice((marketPage - 1) * 12, marketPage * 12);
+      const pageItems = list.slice((marketPage - 1) * 6, marketPage * 6);
       const coins = d.coins || 0;
 
-      const slotsHtml = MARKET_SLOTS.map(([l, t, w, h], idx) => {
+      const slotsHtml = BOOK6_SLOTS.map(([l, t, w, h], idx) => {
         const name = pageItems[idx];
         if (!name) return "";
         const it = ITEMS[name];
@@ -918,12 +930,13 @@
         const isSell = marketTab === "sell";
         const capHtml = isSell
           ? `${itemLabel(name)}×${qty}`
-          : `<span>${itemLabel(name)}</span><span class="grid12-mprice"><img src="img/kitchen/ui-coin.png" alt="">${it.buy}</span>`;
+          : `<span>${itemLabel(name)}</span><span class="grid6-mprice"><img src="img/kitchen/ui-coin.png" alt="">${it.buy}</span>`;
+        const cls = `${isSell && qty === 0 ? "dim" : ""} ${it.laceFull ? "is-lace" : ""}`;
 
         return `
-          <div class="grid12-slot ${isSell ? (qty === 0 ? "dim" : "") : "is-meat"}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
-            <div class="grid12-pic"><img src="${it.icon}" alt="${itemLabel(name)}"></div>
-            <div class="grid12-cap">${capHtml}</div>
+          <div class="grid6-slot ${cls}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+            <div class="grid6-pic"><img src="${it.icon}" alt="${itemLabel(name)}"></div>
+            <div class="grid6-cap">${capHtml}</div>
           </div>
         `;
       }).join("");

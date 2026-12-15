@@ -339,8 +339,8 @@
   user-select: none;
 }
 .book-canvas.page-menu   { background-image: url(img/kitchen/ui-book-menu.webp); }
-.book-canvas.page-basket { background-image: url(img/kitchen/ui-book-basket.webp); }
-.book-canvas.page-market { background-image: url(img/kitchen/ui-book-market.webp); }
+.book-canvas.page-basket { background-image: url(img/kitchen/ui-book-basket.webp?v=2); }
+.book-canvas.page-market { background-image: url(img/kitchen/ui-book-market.webp?v=2); }
 
 /* 顶上三大手绘页签透明热区（菜单｜菜篮｜集市） */
 .book-top-hit {
@@ -441,10 +441,10 @@
 /* 集市左下角小蜗牛币余额（无白底无边框，直接落在装订圈内侧留白，与右下香草呼应） */
 .book-corner-coin {
   position: absolute;
-  left: 13.0%;
-  top: 89.0%;
+  left: 13.8%;
+  top: 89.4%;
   width: 14.8%;
-  height: 5.0%;
+  height: 4.8%;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -520,69 +520,74 @@
 }
 .menu-slot-stars img { width: 3cqw; height: 3cqw; }
 
-/* ----- 菜篮＆集市页：12 格（3×4）精准定位卡槽（无圆圈无药丸，文字落在 79% 分割线下方） ----- */
-.grid12-slot {
+/* ----- 菜篮＆集市页：6 格（2×3）大卡槽（无圆圈无药丸，文字落在 79% 分割线下方） ----- */
+.grid6-slot {
   position: absolute;
   cursor: pointer;
   z-index: 4;
   transition: transform .12s ease;
 }
-.grid12-slot:active { transform: scale(.95); }
-.grid12-slot.dim .grid12-pic img { opacity: .52; }
-.grid12-pic {
+.grid6-slot:active { transform: scale(.96); }
+.grid6-slot.dim .grid6-pic img { opacity: .52; }
+.grid6-pic {
   position: absolute;
-  left: 9%;
-  right: 9%;
-  top: 7%;
-  height: 68%;
+  left: 7%;
+  right: 7%;
+  top: 5%;
+  height: 72%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.grid12-pic img {
+.grid6-pic img {
   width: 92%;
   height: 92%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 5px rgba(96, 62, 24, .18));
+  filter: drop-shadow(0 3px 6px rgba(96, 62, 24, .18));
 }
-.grid12-slot.is-meat .grid12-pic {
-  left: 4%;
-  right: 4%;
-  top: 4%;
-  height: 74%;
+/* 蕾丝方垫款素材：铺满内框方格 */
+.grid6-slot.is-lace .grid6-pic {
+  left: 5%;
+  right: 5%;
+  top: 4.4%;
+  height: 73.4%;
+  border-radius: 2cqw;
+  overflow: hidden;
 }
-.grid12-slot.is-meat .grid12-pic img {
-  width: 98%;
-  height: 98%;
+.grid6-slot.is-lace .grid6-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
 }
-.grid12-cap {
+.grid6-cap {
   position: absolute;
   left: 5%;
   right: 5%;
-  top: 78.6%;
-  height: 17.5%;
+  top: 79.0%;
+  height: 16.8%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .8cqw;
+  gap: 1.1cqw;
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
   font-weight: 400;
-  font-size: 2.45cqw;
+  font-size: 2.95cqw;
   color: #5b3e24;
-  letter-spacing: .01em;
+  letter-spacing: .02em;
   white-space: nowrap;
   line-height: 1;
 }
-.grid12-mprice {
+.grid6-mprice {
   display: inline-flex;
   align-items: center;
-  gap: .35cqw;
+  gap: .45cqw;
   color: #8c5a1e;
   font-variant-numeric: tabular-nums;
 }
-.grid12-mprice img {
-  width: 2.65cqw;
-  height: 2.65cqw;
+.grid6-mprice img {
+  width: 3.3cqw;
+  height: 3.3cqw;
   object-fit: contain;
 }
 
