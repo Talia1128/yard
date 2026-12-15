@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=24">
+<link rel="stylesheet" href="kitchen.css?v=26">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -143,14 +143,15 @@
     <div class="k-dock-btn" id="k-dock-basket"><img src="img/kitchen/ui-basket.png" alt=""><span>菜篮</span><span class="k-badge" id="k-basket-badge"></span></div>
     <div class="k-dock-btn" id="k-dock-market"><img src="img/kitchen/ui-coins.png" alt=""><span>集市</span></div>
   </div>
+  <div id="oven-floor-ext">
+    <div class="oven-floor-strip flip"></div>
+    <div class="oven-floor-strip normal"></div>
+    <div class="oven-floor-strip flip"></div>
+  </div>
   <!-- 做菜小游戏覆盖层 -->
   <div id="cook-layer">
-    <div class="k-pill" id="cook-exit">← 退出</div>
+    <div id="cook-exit">← 退出</div>
     <div id="cook-stars-hud"></div>
-    <div id="cook-banner">
-      <div id="cook-step-title"></div>
-      <div id="cook-step-hint"></div>
-    </div>
     <div id="cook-play-area"></div>
   </div>
 </div>
@@ -522,6 +523,6 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=20"></script>
+<script src="kitchen.js?v=22"></script>
 </body>
 </html>

@@ -312,23 +312,42 @@
     const spec = BG_SPECS[currentScene] || BG_SPECS.overview;
     const st = document.getElementById("kitchen-stage");
     const view = document.getElementById("kitchen-view");
+    const floorExt = document.getElementById("oven-floor-ext");
     if (!st || !view) return;
     const sw = window.innerWidth, sh = window.innerHeight;
     const top = window.HONGLIBA ? window.HONGLIBA.safeTop() : 0;
     const avail = sh - top;
     const scale = Math.max(sw / spec.w, avail / spec.h);
     const w = spec.w * scale, h = spec.h * scale;
+    const isOvenCook = currentScene === "oven" && !!cookState;
+    const ovenShift = isOvenCook ? Math.round(h * 0.125) : 0;
     Object.assign(st.style, {
       width: w + "px",
       height: h + "px",
       left: (sw - w) / 2 + "px",
-      top: top + "px",
+      top: (top - ovenShift) + "px",
     });
     st.style.setProperty("--kw", w + "px");
     view.style.setProperty("--top", top + "px");
     const f = document.getElementById("kitchen-fade");
     f.style.top = top + "px";
     f.style.height = (h * 0.035) + "px";
+    if (floorExt) {
+      floorExt.classList.toggle("show", isOvenCook);
+      if (isOvenCook) {
+        const stageBottom = top - ovenShift + h;
+        const needH = Math.max(0, sh - stageBottom + 4);
+        const stripH = Math.max(24, Math.floor(h * 0.060));
+        Object.assign(floorExt.style, {
+          left: (sw - w) / 2 + "px",
+          width: w + "px",
+          top: (stageBottom - 1) + "px",
+          height: needH + "px",
+        });
+        floorExt.style.setProperty("--strip-h", stripH + "px");
+        floorExt.style.setProperty("--bg-h", h + "px");
+      }
+    }
     syncCookStageFrame();
   }
 
@@ -341,10 +360,7 @@
   }
 
   function closeKitchen() {
-    if (cookState) {
-      confirmExitCook(() => { stopCook(); closeKitchen(); });
-      return;
-    }
+    if (cookState) stopCook();
     inKitchen = false;
     document.getElementById("kitchen-view").classList.remove("open");
     if (window.HONGLIBA && window.HONGLIBA.repaint) window.HONGLIBA.repaint();
@@ -1058,9 +1074,8 @@
     hud.innerHTML = starsHtml(cookState.stars);
   }
 
-  function setBanner(title, hint) {
-    document.getElementById("cook-step-title").textContent = title;
-    document.getElementById("cook-step-hint").textContent = hint;
+  function setBanner() {
+    // 顶部步骤介绍横条已移除
   }
 
   function startCook(recipe, isPractice) {
@@ -1092,22 +1107,9 @@
     document.getElementById("cook-play-area").innerHTML = "";
     document.getElementById("oven-rig").classList.remove("show");
     document.getElementById("oven-dim").classList.remove("show");
+    const floorExt = document.getElementById("oven-floor-ext");
+    if (floorExt) floorExt.classList.remove("show");
     setScene("overview");
-  }
-
-  function confirmExitCook(onConfirm) {
-    currentModal = "confirm";
-    renderDialog("现在离开吗？", `
-      <div class="result-center">
-        <div class="result-note">${cookState && cookState.isPractice ? "练习模式随时可以退出，明天还能再来练哦。" : "现在走，锅里的东西就不要了哦（食材不会退回篮子）。"}</div>
-        <div class="recipe-actions">
-          <button class="k-btn secondary" id="exit-stay">继续做菜</button>
-          <button class="k-btn danger" id="exit-leave">还是走吧</button>
-        </div>
-      </div>
-    `);
-    document.getElementById("exit-stay").onclick = () => closeModal();
-    document.getElementById("exit-leave").onclick = () => { closeModal(); onConfirm(); };
   }
 
   async function finishCook(isCoal, extraMsg = "") {
@@ -1153,34 +1155,40 @@
       try { window.onTurkeyServed && window.onTurkeyServed(finalStars); } catch (_) {}
     }
 
-    // 弹出结算卡片
-    const resTitle = isCoal ? `糟了，变成${recipe.coalName}啦！` : (isPractice ? "练习完成！" : "大餐出炉啦！");
+    // 使用汐汐上传的贝母结算卡（1122×1402 原图无损，全页苹方细体，“回厨房”写在玫瑰花条纹下面）
+    const resTitle = isCoal ? `变成${recipe.coalName}啦` : (isPractice ? "练习完成" : "大餐出炉");
     const imgSrc = isCoal ? recipe.imgCoal : recipe.imgDone;
-    const noteText = isPractice
-      ? `这次练习的手感能拿到 ${finalStars} 颗星！${extraMsg ? " " + extraMsg : ""}（练习不扣食材、不进图鉴）`
+    const noteHtml = isPractice
+      ? `<span>这次练习的手感能拿到 ${finalStars} 颗星！${extraMsg ? " " + extraMsg : ""}</span><span>练习不扣食材、不进图鉴</span>`
       : isCoal
-        ? `已经收进图鉴的“炭宝宝”角落了，下次一定行！`
+        ? `<span>糊了……这盘炭也记进本子里了</span>`
         : recipe.id === "wreath"
-          ? `已经稳稳挂到红篱笆上啦，一直挂到元旦！回田里看看吧。`
-          : `星星飞向小金桂啦！烤火鸡已经摆上露台小桌，回田里点它就能吃掉～`;
+          ? `<span>已经稳稳挂到红篱笆上啦</span><span>一直挂到元旦，回田里看看吧</span>`
+          : `<span>星星飞向小金桂啦</span><span>烤火鸡已摆上露台小桌</span>`;
+    const actionText = !isPractice && !isCoal ? "回田里看看" : "回厨房";
 
     currentModal = "result";
-    renderDialog(resTitle, `
-      <div class="result-center">
-        <img class="result-hero" src="${imgSrc}" alt="">
-        ${isCoal ? "" : `<div style="margin:1.6vw 0;">${starsHtml(finalStars)}</div>`}
-        <div class="result-note">${noteText}</div>
-        <div class="recipe-actions">
-          <button class="k-btn" id="res-ok">${!isPractice && !isCoal ? "回田里看看" : "回厨房"}</button>
-        </div>
+    const shell = document.getElementById("k-modal-shell");
+    shell.innerHTML = `
+      <div class="result-pearl-card">
+        <button class="result-pearl-close" id="res-x" aria-label="关闭"></button>
+        <div class="result-pearl-title">${resTitle}</div>
+        <div class="result-pearl-hero"><img src="${imgSrc}" alt="${recipe.name}"></div>
+        ${isCoal ? "" : `<div class="result-pearl-stars">${starsHtml(finalStars)}</div>`}
+        <div class="result-pearl-note">${noteHtml}</div>
+        <button class="result-pearl-action" id="res-ok">${actionText}</button>
       </div>
-    `);
-    document.getElementById("res-ok").onclick = () => {
-      const goGarden = !isPractice && !isCoal;
+    `;
+    document.getElementById("k-modal-mask").classList.add("show");
+
+    const finishExit = (goGarden) => {
+      SFX.pop();
       closeModal();
       stopCook();
       if (goGarden) closeKitchen();
     };
+    document.getElementById("res-ok").onclick = () => finishExit(!isPractice && !isCoal);
+    document.getElementById("res-x").onclick = () => finishExit(false);
   }
 
   // ===== 通用工位步骤：水槽搓洗（半透明流动细水流＋不规则棕色污渍＋白泡泡渐淡＋闪光滑向沥水板，不扣星不变炭） =====
@@ -1566,6 +1574,7 @@
 
     area.innerHTML = `
       <div class="cook-stage-frame" id="cook-stage-frame">
+        <div class="cut-counter-float" id="cut-counter"></div>
         <div class="board-basket-peek" id="cut-basket"></div>
         ${opts && opts.initialBowl1Img ? `<img class="board-bowl-peek board-bowl-1" src="${opts.initialBowl1Img}" alt="">` : ""}
         <div class="cut-stage" id="cut-stage">
@@ -1584,11 +1593,12 @@
     const cv = document.getElementById("cut-cv");
     const ctx = cv.getContext("2d");
     const fbEl = document.getElementById("cut-fb");
+    const counterEl = document.getElementById("cut-counter");
     const basketEl = document.getElementById("cut-basket");
     const knifeEl = document.getElementById("cut-knife");
 
     const SHRINK_DUR = 1500; // 发光范围 1.5 秒收窄到与切线同宽
-    const PEAK_GRACE = 160;  // 最窄瞬间柔和缓冲，然后消失
+    const PEAK_GRACE = 180;  // 最窄瞬间闪亮一下，提示最佳下刀时机
     const PAUSE_MS = 500;    // 每刀之间停 0.5 秒
 
     let taskIdx = 0;
@@ -1603,6 +1613,13 @@
     let swipePts = [];
     let glintTrail = []; // 很淡的银白刀光轨迹
     let bowlEls = {};
+
+    function updateCutCounter(task) {
+      if (!counterEl || !task) return;
+      const kindLabel = task.mode === "slice" ? "片" : "块";
+      const curNum = Math.min(cutIdx + 1, task.cuts || 4);
+      counterEl.textContent = `切${task.name}${kindLabel} ${curNum} / ${task.cuts || 4} 刀`;
+    }
 
     function syncCutCanvas() {
       const r = stage.getBoundingClientRect();
@@ -1691,7 +1708,7 @@
         bx: cx + ux * half,
         by: cy + uy * half,
         cx, cy, ux, uy, len,
-        maxHalfW: Math.max(36, Math.min(62, cw * 0.165)),
+        maxHalfW: Math.max(38, Math.min(64, cw * 0.17)),
       };
     }
 
@@ -1744,8 +1761,7 @@
       curLine = makeCutLine(task, cutIdx);
       cutStartT = performance.now();
       phase = "active";
-      const kindLabel = task.mode === "slice" ? "片" : "块";
-      setBanner(stepTitle, `发光收窄时划过金线切${task.name}${kindLabel}（${cutIdx + 1} / ${task.cuts} 刀）`);
+      updateCutCounter(task);
     }
 
     function loadTask() {
@@ -1764,6 +1780,7 @@
         .map(t => `<img src="${t.wholeImg}" alt="${t.name}">`).join("");
       vegImg.src = task.wholeImg;
       vegImg.alt = task.name;
+      updateCutCounter(task);
       phase = "pause";
       curLine = null;
       cookState.timers.push(setTimeout(() => spawnNextCut(), 320));
@@ -1825,7 +1842,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cw, ch);
 
-      // 1) 金色细切线＋两侧 1.5 秒收窄的半透明发光范围
+      // 1) 柔和珍珠白微带粉半透明光带（无细线描边，边缘模糊发散）＋深金棕色中心切线＋收窄到最窄瞬间闪亮
       if (phase === "active" && curLine) {
         const elapsed = now - cutStartT;
         if (elapsed > SHRINK_DUR + PEAK_GRACE) {
@@ -1835,56 +1852,82 @@
           cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
         } else {
           const progress = Math.min(1, elapsed / SHRINK_DUR);
-          const halfW = Math.max(1.5, curLine.maxHalfW * (1 - progress));
-          const inPerfect = progress >= 0.72;
+          const halfW = Math.max(2.2, curLine.maxHalfW * (1 - progress));
+          const halfL = curLine.len * 0.5;
           const angle = Math.atan2(curLine.uy, curLine.ux);
+          // 收窄到与切线同宽瞬间的闪亮脉冲（0..1）
+          let peakFlash = 0;
+          if (elapsed >= SHRINK_DUR * 0.86) {
+            const fp = Math.min(1, (elapsed - SHRINK_DUR * 0.86) / (SHRINK_DUR * 0.14 + PEAK_GRACE));
+            peakFlash = Math.sin(fp * Math.PI);
+          }
 
           ctx.save();
           ctx.translate(curLine.cx, curLine.cy);
           ctx.rotate(angle);
 
-          // 两侧半透明发光范围（椭圆柔边，随时间收窄至与切线同宽）
-          const halfL = curLine.len * 0.5;
-          const bandGrad = ctx.createLinearGradient(0, -halfW, 0, halfW);
-          const coreA = inPerfect ? 0.56 : 0.38;
-          const edgeA = inPerfect ? 0.24 : 0.10;
-          bandGrad.addColorStop(0, `rgba(255, 224, 108, ${edgeA})`);
-          bandGrad.addColorStop(0.5, `rgba(255, 214, 82, ${coreA})`);
-          bandGrad.addColorStop(1, `rgba(255, 224, 108, ${edgeA})`);
-          ctx.fillStyle = bandGrad;
+          // 外层发散柔和光晕（无任何描边，靠多层径向渐变自然模糊羽化）
+          ctx.save();
+          ctx.scale(halfL * 1.18, Math.max(12, halfW * 1.52));
+          const outerG = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+          outerG.addColorStop(0, `rgba(255, 246, 250, ${(0.62 + peakFlash * 0.30).toFixed(3)})`);
+          outerG.addColorStop(0.45, `rgba(255, 222, 236, ${(0.44 + peakFlash * 0.24).toFixed(3)})`);
+          outerG.addColorStop(0.78, `rgba(255, 208, 228, ${(0.18 + peakFlash * 0.12).toFixed(3)})`);
+          outerG.addColorStop(1, "rgba(255, 208, 228, 0)");
+          ctx.fillStyle = outerG;
           ctx.beginPath();
-          ctx.ellipse(0, 0, halfL, halfW, 0, 0, Math.PI * 2);
+          ctx.arc(0, 0, 1, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
 
-          // 收窄柔光外环（清晰提示收窄节奏，无生硬方框边）
-          if (halfW > 3.5) {
-            ctx.strokeStyle = inPerfect ? "rgba(255, 248, 200, 0.92)" : "rgba(255, 236, 152, 0.78)";
-            ctx.lineWidth = inPerfect ? 1.8 : 1.4;
-            ctx.shadowColor = "rgba(180, 112, 16, 0.45)";
-            ctx.shadowBlur = 4;
+          // 主体收窄光带（珍珠白微带粉，边缘柔软发散，在土豆和胡萝卜上都清晰可见）
+          ctx.save();
+          ctx.scale(halfL * 1.02, Math.max(4.5, halfW));
+          const coreG = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+          coreG.addColorStop(0, `rgba(255, 253, 254, ${(0.84 + peakFlash * 0.16).toFixed(3)})`);
+          coreG.addColorStop(0.58, `rgba(255, 234, 243, ${(0.68 + peakFlash * 0.18).toFixed(3)})`);
+          coreG.addColorStop(0.86, `rgba(255, 218, 234, ${(0.28 + peakFlash * 0.14).toFixed(3)})`);
+          coreG.addColorStop(1, "rgba(255, 218, 234, 0)");
+          ctx.fillStyle = coreG;
+          ctx.beginPath();
+          ctx.arc(0, 0, 1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 中心深金棕色细切线
+          ctx.lineCap = "round";
+          ctx.strokeStyle = "#6e441f";
+          ctx.lineWidth = 2.0;
+          ctx.shadowColor = "rgba(255, 244, 248, 0.85)";
+          ctx.shadowBlur = 5;
+          ctx.beginPath();
+          ctx.moveTo(-halfL * 0.90, 0);
+          ctx.lineTo(halfL * 0.90, 0);
+          ctx.stroke();
+
+          // 收窄到最窄瞬间：沿切线闪亮一下，提示最佳下刀时机
+          if (peakFlash > 0.05) {
+            ctx.strokeStyle = `rgba(255, 250, 252, ${(peakFlash * 0.95).toFixed(3)})`;
+            ctx.lineWidth = 2.4 + peakFlash * 2.6;
+            ctx.shadowColor = "rgba(255, 230, 242, 0.98)";
+            ctx.shadowBlur = 16;
             ctx.beginPath();
-            ctx.ellipse(0, 0, halfL, halfW, 0, 0, Math.PI * 2);
+            ctx.moveTo(-halfL * 0.96, 0);
+            ctx.lineTo(halfL * 0.96, 0);
             ctx.stroke();
+
+            // 切线中心一闪小小的珍珠星芒
+            const sr = 6 + peakFlash * 9;
+            ctx.fillStyle = `rgba(255, 252, 254, ${(peakFlash * 0.95).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(0, -sr);
+            ctx.quadraticCurveTo(0, 0, sr * 0.72, 0);
+            ctx.quadraticCurveTo(0, 0, 0, sr);
+            ctx.quadraticCurveTo(0, 0, -sr * 0.72, 0);
+            ctx.quadraticCurveTo(0, 0, 0, -sr);
+            ctx.fill();
           }
 
-          // 正中金色细切线（柔暗外晕＋亮金细芯，在土豆和胡萝卜上都清晰醒目）
-          ctx.lineCap = "round";
-          ctx.strokeStyle = "rgba(165, 98, 12, 0.55)";
-          ctx.lineWidth = inPerfect ? 4.8 : 4.0;
-          ctx.shadowBlur = 0;
-          ctx.beginPath();
-          ctx.moveTo(-halfL * 0.92, 0);
-          ctx.lineTo(halfL * 0.92, 0);
-          ctx.stroke();
-
-          ctx.strokeStyle = inPerfect ? "#fffbe0" : "#ffe680";
-          ctx.lineWidth = inPerfect ? 2.6 : 2.1;
-          ctx.shadowColor = inPerfect ? "rgba(255, 215, 70, 0.98)" : "rgba(255, 195, 50, 0.85)";
-          ctx.shadowBlur = inPerfect ? 12 : 7;
-          ctx.beginPath();
-          ctx.moveTo(-halfL * 0.92, 0);
-          ctx.lineTo(halfL * 0.92, 0);
-          ctx.stroke();
           ctx.restore();
         }
       }
@@ -2271,30 +2314,30 @@
   }
 
   function startTurkeyStep5() {
+    clearCookTimers();
     setScene("oven");
-    setBanner("第四步 · 盯烤箱、翻面、出炉", "看着火鸡变金黄，指针进亮框（55%~65%）立刻点按钮！");
 
     const rig = document.getElementById("oven-rig");
     const door = document.getElementById("oven-door-3d");
     const turkey = document.getElementById("oven-turkey");
     rig.classList.add("show");
     turkey.className = "";
-    turkey.src = "img/kitchen/dish-turkey-raw.png";
+    turkey.src = "img/kitchen/dish-turkey-raw.png?v=2";
     turkey.style.filter = "brightness(1.06) saturate(0.85)";
     door.classList.add("open");
 
     const area = document.getElementById("cook-play-area");
     area.innerHTML = `
-      <div class="meter-box" style="bottom:calc(env(safe-area-inset-bottom) + 4vw);">
-        <div class="meter-row">
-          <span id="oven-phase">第 1 面烘烤中…</span>
-          <span id="oven-status">还没上色</span>
+      <div class="oven-hud">
+        <div class="oven-status-line" id="oven-status-line">正在放进烤箱…</div>
+        <div class="oven-ribbon-stage">
+          <img class="oven-ribbon-bg" src="img/kitchen/ui-oven-banner.png" alt="">
+          <div class="oven-lace-zone" id="oven-lace-zone">
+            <img src="img/kitchen/ui-oven-lace.png" alt="">
+          </div>
+          <img class="oven-rose-pin" id="oven-rose-pin" src="img/kitchen/ui-oven-rose.png" alt="">
         </div>
-        <div class="oven-bar-track" style="margin-bottom:2.6vw;">
-          <div class="oven-gold-zone"></div>
-          <div class="oven-needle" id="oven-needle"></div>
-        </div>
-        <button class="k-btn" id="oven-action-btn" disabled>正在放进烤箱…</button>
+        <button class="oven-blue-btn" id="oven-action-btn" disabled>翻面</button>
       </div>
     `;
 
@@ -2304,24 +2347,30 @@
     let lastT = 0;
 
     function updateTurkeyVisual(p) {
-      const needle = document.getElementById("oven-needle");
-      const st = document.getElementById("oven-status");
-      if (needle) needle.style.left = Math.min(100, p) + "%";
+      const pin = document.getElementById("oven-rose-pin");
+      const lace = document.getElementById("oven-lace-zone");
+      const st = document.getElementById("oven-status-line");
+      const clamped = Math.max(0, Math.min(100, p));
+      // 粉玫瑰金针从珍珠横幅左端(26.5%)匀速移到右端(85.5%)
+      if (pin) pin.style.left = (26.5 + clamped * 0.59).toFixed(2) + "%";
+
+      const inGold = p >= 55 && p <= 65;
+      if (lace) lace.classList.toggle("lit", inGold);
+      if (st) {
+        st.textContent = inGold ? "完美金黄！" : (side === 1 ? "第 1 面烘烤中…" : "第 2 面烘烤中…");
+        st.classList.toggle("perfect", inGold);
+      }
+
       if (p < 35) {
         turkey.style.filter = "brightness(1.05) saturate(0.85)";
-        if (st) st.textContent = "浅白未上色";
       } else if (p < 45) {
         turkey.style.filter = "sepia(0.25) saturate(1.25) brightness(1.02)";
-        if (st) st.textContent = "淡淡浅黄";
       } else if (p <= 75) {
         turkey.style.filter = "sepia(0.55) saturate(1.9) hue-rotate(-10deg) brightness(0.96)";
-        if (st) st.textContent = p >= 55 && p <= 65 ? "✨ 完美金黄！" : "金黄边缘";
       } else if (p < 90) {
         turkey.style.filter = "sepia(0.75) saturate(1.5) brightness(0.62) contrast(1.15)";
-        if (st) st.textContent = "快焦褐了！快按！";
       } else {
         turkey.style.filter = "grayscale(0.85) brightness(0.28) contrast(1.4)";
-        if (st) st.textContent = "糊成黑炭啦！";
       }
     }
 
@@ -2331,12 +2380,11 @@
       running = true;
       lastT = performance.now();
       const btn = document.getElementById("oven-action-btn");
-      const ph = document.getElementById("oven-phase");
-      if (ph) ph.textContent = s === 1 ? "第 1 面烘烤中…" : "第 2 面烘烤中…";
       if (btn) {
         btn.disabled = false;
-        btn.textContent = s === 1 ? "🔥 翻面" : "✨ 出炉！";
+        btn.textContent = s === 1 ? "翻面" : "出炉";
       }
+      updateTurkeyVisual(0);
       tickOven();
     }
 
@@ -2355,7 +2403,7 @@
           handleOvenAdvance();
         } else {
           door.classList.add("open");
-          turkey.src = "img/kitchen/dish-turkey-coal.png";
+          turkey.src = "img/kitchen/dish-turkey-coal.png?v=2";
           turkey.style.filter = "none";
           const r = rig.getBoundingClientRect();
           spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.4, 8);
@@ -2383,7 +2431,7 @@
         }, 850));
       } else {
         SFX.win();
-        turkey.src = "img/kitchen/dish-turkey-done.png";
+        turkey.src = "img/kitchen/dish-turkey-done.png?v=2";
         turkey.style.filter = "none";
         turkey.classList.add("out");
         spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.35, 14);
@@ -2395,7 +2443,7 @@
       if (!running) return;
       if (prog < 45) {
         SFX.pop();
-        window.HONGLIBA && window.HONGLIBA.toast("还没上色呢，再烤两秒！");
+        window.HONGLIBA && window.HONGLIBA.toast("还没上色呢");
         return;
       }
       running = false;
@@ -2816,7 +2864,7 @@
     document.getElementById("k-modal-mask").onclick = e => { if (e.target.id === "k-modal-mask") closeModal(); };
     const pearlMask = document.getElementById("pearl-mask");
     if (pearlMask) pearlMask.onclick = e => { if (e.target.id === "pearl-mask") { SFX.pop(); closePearlDetail(); } };
-    document.getElementById("cook-exit").onclick = () => confirmExitCook(() => stopCook());
+    document.getElementById("cook-exit").onclick = () => { SFX.pop(); stopCook(); };
 
     addEventListener("resize", () => { if (inKitchen) fitKitchen(); });
     addEventListener("orientationchange", () => setTimeout(() => { if (inKitchen) fitKitchen(); }, 300));

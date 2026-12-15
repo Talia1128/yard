@@ -916,39 +916,25 @@
 }
 #cook-layer.show { display: block; }
 
-#cook-banner {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--top, 0px) + 14.5vw);
-  transform: translateX(-50%);
-  width: 88vw;
-  max-width: 420px;
-  background: rgba(252, 242, 218, .95);
-  border: 2.5px solid #b56d2f;
-  border-radius: 18px;
-  padding: 2.2vw 3.6vw;
-  color: #4a2a12;
-  text-align: center;
-  box-shadow: 0 5px 18px rgba(35, 15, 4, .28);
-  z-index: 16;
-}
-#cook-step-title {
-  font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 4.3vw;
-  margin-bottom: .6vw;
-}
-#cook-step-hint {
-  font-size: 3.1vw;
-  color: #774e2a;
-}
 #cook-exit {
   position: absolute;
-  left: 2.6vw;
-  top: calc(var(--top, 0px) + 3vw);
+  left: 3.2vw;
+  top: calc(var(--top, 0px) + 3.2vw);
   z-index: 17;
-  padding: 1.3vw 3.2vw;
-  font-size: 3.5vw;
+  padding: 1vw 1.6vw;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 4.1vw;
+  letter-spacing: .04em;
+  color: #fffaf2;
+  text-shadow: 0 1px 4px rgba(45, 22, 8, .88), 0 0 10px rgba(45, 22, 8, .55);
+  cursor: pointer;
 }
+#cook-exit:active { transform: scale(.94); opacity: .82; }
 #cook-stars-hud {
   position: absolute;
   right: 2.6vw;
@@ -1160,46 +1146,154 @@
   transform: rotateX(-78deg);
 }
 
-/* 烤箱温度色带条 */
-.oven-bar-track {
-  height: 4.4vw;
-  max-height: 20px;
-  border-radius: 999px;
-  border: 2px solid #8c5220;
-  background: linear-gradient(90deg,
-    #fff4dc 0%,
-    #fde09b 30%,
-    #f2b841 45%,
-    #d9841c 55%,
-    #c96c12 65%,
-    #8f4110 76%,
-    #3d2115 90%,
-    #1b1412 100%);
-  position: relative;
-  overflow: visible;
-}
-.oven-gold-zone {
+/* 烤箱步骤底沿无接缝纯石砖延展（严格只取底部 6% 纯地砖，绝不映出烤箱门或抽屉） */
+#oven-floor-ext {
   position: absolute;
-  left: 55%;
-  width: 10%;
-  top: -3px;
-  bottom: -3px;
-  border: 2.5px solid #fffbe0;
-  border-radius: 6px;
-  box-shadow: 0 0 8px rgba(255, 232, 122, .95);
+  z-index: 1;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: none;
+  background: #8f6b47;
+}
+#oven-floor-ext.show { display: flex; }
+#oven-floor-ext::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(48, 28, 12, 0) 0%, rgba(48, 28, 12, .12) 65%, rgba(36, 20, 8, .26) 100%);
   pointer-events: none;
 }
-.oven-needle {
+.oven-floor-strip {
+  width: 100%;
+  height: var(--strip-h, 52px);
+  flex: 0 0 auto;
+  background-image: url(img/kitchen/bg-stove.png);
+  background-size: 100% var(--bg-h, 860px);
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+.oven-floor-strip.flip {
+  transform: scaleY(-1);
+}
+
+/* 烤箱珍珠缎面进度条＋蕾丝目标区＋粉玫瑰金针＋雾蓝大按钮 */
+.oven-hud {
   position: absolute;
-  top: -5px;
-  bottom: -5px;
-  width: 5px;
-  border-radius: 3px;
-  background: #fff;
-  border: 1.5px solid #4a2208;
-  transform: translateX(-50%);
-  left: 0%;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, .4);
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 1.8vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 18;
+  pointer-events: none;
+}
+.oven-status-line {
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 3.6vw;
+  letter-spacing: .06em;
+  color: #5b3235;
+  text-shadow: 0 1px 4px rgba(255, 248, 242, .96), 0 0 10px rgba(255, 248, 242, .84);
+  line-height: 1.2;
+  margin-bottom: 2.2vw;
+  position: relative;
+  z-index: 4;
+}
+.oven-status-line.perfect {
+  color: #7c3f28;
+  text-shadow: 0 0 10px rgba(255, 232, 150, .95), 0 1px 3px rgba(255, 252, 240, .96);
+}
+.oven-ribbon-stage {
+  position: relative;
+  width: 112vw;
+  max-width: 490px;
+  aspect-ratio: 2172 / 724;
+  margin-top: -8.2vw;
+  margin-bottom: -7.4vw;
+  pointer-events: none;
+  z-index: 2;
+}
+.oven-ribbon-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(45, 22, 10, .34));
+}
+/* 55%～65% 蕾丝目标区间（代码遮罩露出原图一小段，绝不拉伸变形） */
+.oven-lace-zone {
+  position: absolute;
+  left: 58.95%;
+  width: 5.90%;
+  top: 34.0%;
+  height: 32.0%;
+  overflow: hidden;
+  z-index: 3;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  transition: filter .2s ease;
+}
+.oven-lace-zone img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 221%;
+  width: auto;
+  max-width: none;
+  transform: translate(-18%, -50%);
+  display: block;
+  opacity: .94;
+  filter: drop-shadow(0 1px 2px rgba(135, 92, 62, .32));
+  transition: filter .2s ease, opacity .2s ease;
+}
+.oven-lace-zone.lit img {
+  opacity: 1;
+  filter: brightness(1.22) drop-shadow(0 0 6px rgba(255, 232, 145, .96)) drop-shadow(0 0 12px rgba(255, 212, 105, .85));
+}
+/* 粉玫瑰金针指针：金针朝下扎进横幅中线，随烘烤进度从左端(0%)移到右端(100%) */
+.oven-rose-pin {
+  position: absolute;
+  top: 50%;
+  left: 26.5%;
+  width: 17.2%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  transform: translate(-50%, -78%);
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(55, 24, 18, .34));
+}
+.oven-blue-btn {
+  position: relative;
+  z-index: 4;
+  pointer-events: auto;
+  width: 44vw;
+  max-width: 192px;
+  aspect-ratio: 476 / 121;
+  border: none;
+  background: url(img/kitchen/ui-btn-blue.png) center / 100% 100% no-repeat;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 4.1vw;
+  letter-spacing: .14em;
+  padding-left: .14em;
+  color: #fffdf8;
+  text-shadow: 0 1px 3px rgba(45, 65, 92, .45);
+  cursor: pointer;
+  filter: drop-shadow(0 4px 10px rgba(36, 20, 12, .32));
+  transition: transform .12s ease, opacity .18s ease;
+}
+.oven-blue-btn:active { transform: scale(.96); }
+.oven-blue-btn:disabled {
+  opacity: .52;
+  cursor: default;
 }
 
 /* 蒸汽与星星飞出粒子 */
@@ -1552,18 +1646,153 @@
   transition: transform .06s ease;
   transform: translate(-34%, -52%) rotate(-52deg);
 }
+.cut-counter-float {
+  position: absolute;
+  left: 50%;
+  top: 34.2%;
+  transform: translate(-50%, -50%);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 3.5vw;
+  letter-spacing: .06em;
+  color: #fff6e8;
+  text-shadow: 0 1px 6px rgba(35, 16, 4, .82);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 10;
+}
 .cut-feedback {
   position: absolute;
   left: 44%;
   top: -2%;
   transform: translateX(-50%);
-  font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 5vw;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 4.6vw;
   color: #fff6cf;
   text-shadow: 0 2px 8px rgba(45, 16, 2, .88);
   pointer-events: none;
   white-space: nowrap;
   z-index: 10;
+}
+
+/* ===== 练习完成／结算 贝母卡（1122×1402 原图无损，全页苹方细体） ===== */
+.result-pearl-card {
+  position: relative;
+  width: min(92vw, calc(86vh * 0.8003), 430px);
+  aspect-ratio: 1122 / 1402;
+  container-type: inline-size;
+  background: url(img/kitchen/ui-result-pearl.png) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 18px 36px rgba(42, 28, 18, .44));
+  animation: pearl-pop .26s cubic-bezier(.25, 1.25, .4, 1);
+  user-select: none;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+}
+.result-pearl-close {
+  position: absolute;
+  left: 80.5%;
+  top: 12.8%;
+  width: 9.2%;
+  height: 7.4%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 6;
+}
+.result-pearl-title {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 13.4%;
+  height: 8.8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 6.2cqw;
+  letter-spacing: .12em;
+  color: #5c3e35;
+  white-space: nowrap;
+}
+.result-pearl-hero {
+  position: absolute;
+  left: 23%;
+  top: 30.8%;
+  width: 54%;
+  height: 31.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.result-pearl-hero img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(72, 46, 28, .28));
+}
+.result-pearl-stars {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: 63.4%;
+  height: 5.2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.result-pearl-stars .stars-row {
+  gap: 1.2cqw;
+}
+.result-pearl-stars .stars-row img {
+  width: 5.6cqw;
+  height: 5.6cqw;
+}
+.result-pearl-note {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 69.8%;
+  height: 12.2%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 3.35cqw;
+  line-height: 1.62;
+  letter-spacing: .04em;
+  color: #6d4f45;
+}
+.result-pearl-action {
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: 88.0%;
+  height: 7.4%;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 4.5cqw;
+  letter-spacing: .16em;
+  padding-left: .16em;
+  color: #5c3e35;
+  cursor: pointer;
+  transition: transform .12s ease, opacity .15s ease;
+}
+.result-pearl-action:active {
+  transform: scale(.94);
+  opacity: .72;
 }
 
 /* ===== 第三步塞料：两只花瓣小碗整堆原图拖拽 ===== */
