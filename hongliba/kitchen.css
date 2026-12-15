@@ -1306,6 +1306,17 @@
   opacity: 1;
   filter: brightness(1.22) drop-shadow(0 0 6px rgba(255, 232, 145, .96)) drop-shadow(0 0 12px rgba(255, 212, 105, .85));
 }
+.oven-lace-zone.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.oven-lace-zone.pop-in {
+  animation: lace-pop-in .32s cubic-bezier(.25, 1.35, .45, 1);
+}
+@keyframes lace-pop-in {
+  0% { opacity: 0; transform: scale(.72); }
+  100% { opacity: 1; transform: scale(1); }
+}
 /* 粉玫瑰金针指针：金针朝下扎进横幅中线，随烘烤进度从左端(0%)移到右端(100%) */
 .oven-rose-pin {
   position: absolute;

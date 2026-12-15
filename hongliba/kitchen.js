@@ -201,7 +201,8 @@
           perfectText: "烤得刚刚好！",
           practiceRescueMsg: "差点烤焦啦！练习模式帮你抢救下来了",
           sides: [
-            { bakingText: "小番茄烘烤中…", btnText: "出炉", perfectToast: "小番茄烤得香喷喷！" },
+            { bakingText: "小番茄烘烤中…", btnText: "翻面", perfectToast: "第一轮刚刚好！" },
+            { bakingText: "小番茄收汁中…", btnText: "出炉", perfectToast: "小番茄烤得香喷喷！" },
           ],
         },
         {
@@ -2344,13 +2345,13 @@
             ctx2d.fill();
             ctx2d.restore();
 
-            // 中心深金棕色虚线切线
+            // 中心细米白色虚线切线
             ctx2d.lineCap = "round";
-            ctx2d.setLineDash([7, 5]);
-            ctx2d.strokeStyle = "#663b16";
-            ctx2d.lineWidth = 2.2;
-            ctx2d.shadowColor = "rgba(255, 244, 248, 0.92)";
-            ctx2d.shadowBlur = 6;
+            ctx2d.setLineDash([5, 5]);
+            ctx2d.strokeStyle = "rgba(255, 250, 240, 0.96)";
+            ctx2d.lineWidth = 1.4;
+            ctx2d.shadowColor = "rgba(128, 86, 62, 0.42)";
+            ctx2d.shadowBlur = 3;
             ctx2d.beginPath();
             ctx2d.moveTo(-halfL * 0.90, 0);
             ctx2d.lineTo(halfL * 0.90, 0);
@@ -2867,23 +2868,32 @@
     },
 
     // ------------------------------------------------------------------
-    // 6. 通用烤箱进度条组件（珍珠缎面横幅＋配置化蕾丝目标区＋粉玫瑰金针＋雾蓝按钮）
+    // 6. 通用烤箱进度条组件（所有烤箱统一：0%→100%去程随机蕾丝1，
+    //    走到右尽头折返100%→0%时再随机跳出蕾丝2，往返不硬刷，连贯烘烤）
     // ------------------------------------------------------------------
     oven(stepCfg, ctx, onDone) {
       clearCookTimers();
       setScene(stepCfg.scene || "oven");
 
-      const durationSec = stepCfg.durationSec || 10;
-      const [pMin, pMax] = stepCfg.perfectRange || [55, 65];
-      const [oMin, oMax] = stepCfg.okRange || [45, 75];
-      const coalAt = stepCfg.coalAt || 90;
-      const sides = stepCfg.sides && stepCfg.sides.length
-        ? stepCfg.sides
-        : [{ bakingText: "烘烤中…", btnText: "出炉", perfectToast: "完美金黄！出炉！" }];
+      const passSec = stepCfg.durationSec || 3.6; // 单程耗时（去程/返程各走一次）
+      const laceSpan = stepCfg.laceWidth || 12;   // 蕾丝目标区宽度（占有效轨道 12%）
+      const okPad = stepCfg.okPad || 10;          // 蕾丝左右容差带（踩中扣1星）
+      const pass1Cfg = (stepCfg.sides && stepCfg.sides[0]) || { bakingText: "烘烤中…", btnText: "翻面", perfectToast: "第一轮完美金黄！" };
+      const pass2Cfg = (stepCfg.sides && stepCfg.sides[1]) || { bakingText: "收尾烘烤中…", btnText: "出炉", perfectToast: "完美金黄！出炉！" };
 
-      // 轨道有效区间：横幅内 26.5% -> 85.5%（跨度 59.0%），蕾丝目标区按配置动态定位，绝不拉伸变形
-      const laceLeftPct = (26.5 + (pMin / 100) * 59.0).toFixed(2);
-      const laceWidthPct = (((pMax - pMin) / 100) * 59.0).toFixed(2);
+      function pickRandomRange(avoidCenter) {
+        // 在 20% ~ (82% - laceSpan) 之间随机生成蕾丝区间，避开贴边；返程尽量与去程拉开位置
+        const minS = 20;
+        const maxS = Math.max(minS + 4, 82 - laceSpan);
+        let best = [minS, minS + laceSpan];
+        for (let attempt = 0; attempt < 16; attempt++) {
+          const st = Math.round(minS + Math.random() * (maxS - minS));
+          const c = st + laceSpan * 0.5;
+          best = [st, st + laceSpan];
+          if (avoidCenter == null || Math.abs(c - avoidCenter) >= 22) break;
+        }
+        return best;
+      }
 
       const rig = document.getElementById("oven-rig");
       const door = document.getElementById("oven-door-3d");
@@ -2892,12 +2902,8 @@
       const dishEl = document.getElementById("oven-turkey");
       const hasTray = !!stepCfg.trayImg;
       rig.classList.add("show");
-      if (contentEl) {
-        contentEl.className = hasTray ? "has-tray" : "";
-      }
-      if (trayEl) {
-        trayEl.src = hasTray ? stepCfg.trayImg : "";
-      }
+      if (contentEl) contentEl.className = hasTray ? "has-tray" : "";
+      if (trayEl) trayEl.src = hasTray ? stepCfg.trayImg : "";
       dishEl.className = "";
       dishEl.src = stepCfg.rawImg;
       dishEl.style.filter = "brightness(1.06) saturate(0.85)";
@@ -2909,140 +2915,208 @@
           <div class="oven-status-line" id="oven-status-line">正在放进烤箱…</div>
           <div class="oven-ribbon-stage">
             <img class="oven-ribbon-bg" src="img/kitchen/cook/ui-oven-banner.webp" alt="">
-            <div class="oven-lace-zone" id="oven-lace-zone" style="left:${laceLeftPct}%;width:${laceWidthPct}%;">
+            <div class="oven-lace-zone hidden" id="oven-lace-zone">
               <img src="img/kitchen/cook/ui-oven-lace.webp" alt="">
             </div>
             <img class="oven-rose-pin" id="oven-rose-pin" src="img/kitchen/cook/ui-oven-rose.webp" alt="">
           </div>
-          <button class="oven-blue-btn" id="oven-action-btn" disabled>${sides[0].btnText}</button>
+          <button class="oven-blue-btn" id="oven-action-btn" disabled>${pass1Cfg.btnText}</button>
         </div>
       `;
 
-      let sideIdx = 0;
+      let pass = 1; // 1 = 往右(0->100), 2 = 返回往左(100->0)
       let prog = 0;
       let running = false;
+      let pass1Done = false;
       let lastT = 0;
+      let curRange = [55, 55 + laceSpan];
+      let firstCenter = null;
 
-      function updateOvenVisual(p) {
+      function applyLaceRange(range, animatePop = false) {
+        curRange = range;
+        const lace = document.getElementById("oven-lace-zone");
+        if (!lace) return;
+        // 轨道有效范围：横幅内 26.5% -> 85.5%（跨度 59.0%）
+        const leftPct = (26.5 + (range[0] / 100) * 59.0).toFixed(2);
+        const widthPct = (((range[1] - range[0]) / 100) * 59.0).toFixed(2);
+        lace.style.left = leftPct + "%";
+        lace.style.width = widthPct + "%";
+        lace.classList.remove("hidden", "pop-in");
+        if (animatePop) {
+          void lace.offsetWidth;
+          lace.classList.add("pop-in");
+        }
+      }
+
+      function hideLace() {
+        const lace = document.getElementById("oven-lace-zone");
+        if (lace) {
+          lace.classList.remove("lit", "pop-in");
+          lace.classList.add("hidden");
+        }
+      }
+
+      function updateOvenVisual() {
         const pin = document.getElementById("oven-rose-pin");
         const lace = document.getElementById("oven-lace-zone");
         const st = document.getElementById("oven-status-line");
-        const clamped = Math.max(0, Math.min(100, p));
+        const clamped = Math.max(0, Math.min(100, prog));
         if (pin) pin.style.left = (26.5 + clamped * 0.59).toFixed(2) + "%";
 
-        const inGold = p >= pMin && p <= pMax;
+        const activeCheck = (pass === 1 && !pass1Done) || pass === 2;
+        const inGold = activeCheck && prog >= curRange[0] && prog <= curRange[1];
         if (lace) lace.classList.toggle("lit", inGold);
+
         if (st) {
-          st.textContent = inGold ? (stepCfg.perfectText || "完美金黄！") : (sides[sideIdx].bakingText || "烘烤中…");
-          st.classList.toggle("perfect", inGold);
+          if (pass === 1 && pass1Done) {
+            st.textContent = "等待折返…";
+            st.classList.remove("perfect");
+          } else {
+            const baseText = pass === 1 ? (pass1Cfg.bakingText || "第 1 面烘烤中…") : (pass2Cfg.bakingText || "第 2 面烘烤中…");
+            st.textContent = inGold ? (stepCfg.perfectText || "完美金黄！") : baseText;
+            st.classList.toggle("perfect", inGold);
+          }
         }
 
-        if (p < oMin * 0.78) {
-          dishEl.style.filter = "brightness(1.05) saturate(0.85)";
-        } else if (p < oMin) {
-          dishEl.style.filter = "sepia(0.25) saturate(1.25) brightness(1.02)";
-        } else if (p <= oMax) {
-          dishEl.style.filter = "sepia(0.55) saturate(1.9) hue-rotate(-10deg) brightness(0.96)";
-        } else if (p < coalAt) {
-          dishEl.style.filter = "sepia(0.75) saturate(1.5) brightness(0.62) contrast(1.15)";
+        // 整趟往返连续上色（0->50 去程，50->100 返程），折返时不跳色
+        const totalHeat = pass === 1 ? clamped * 0.5 : 50 + (100 - clamped) * 0.5;
+        if (totalHeat < 25) {
+          dishEl.style.filter = "brightness(1.05) saturate(0.88)";
+        } else if (totalHeat < 48) {
+          dishEl.style.filter = "sepia(0.24) saturate(1.22) brightness(1.01)";
+        } else if (totalHeat <= 86) {
+          dishEl.style.filter = "sepia(0.50) saturate(1.80) hue-rotate(-10deg) brightness(0.96)";
         } else {
-          dishEl.style.filter = "grayscale(0.85) brightness(0.28) contrast(1.4)";
+          dishEl.style.filter = "sepia(0.75) saturate(1.45) brightness(0.64) contrast(1.14)";
         }
       }
 
-      function startSide(idx) {
-        sideIdx = idx;
-        prog = 0;
-        running = true;
-        lastT = performance.now();
-        const btn = document.getElementById("oven-action-btn");
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = sides[sideIdx].btnText;
-        }
-        updateOvenVisual(0);
-        tickOven();
-      }
-
-      function handleOvenAdvance() {
+      function finishOvenSuccess() {
+        running = false;
+        if (cookState.raf) cancelAnimationFrame(cookState.raf);
         const btn = document.getElementById("oven-action-btn");
         if (btn) btn.disabled = true;
         door.classList.add("open");
         const r = rig.getBoundingClientRect();
-        spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.45, 7);
+        SFX.win();
+        dishEl.src = stepCfg.doneImg;
+        dishEl.style.filter = "none";
+        if (hasTray && contentEl) contentEl.classList.add("out");
+        else dishEl.classList.add("out");
+        spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.35, 14);
+        cookState.timers.push(setTimeout(() => {
+          if (!cookState) return;
+          rig.classList.remove("show");
+          door.classList.remove("open");
+          if (contentEl) contentEl.className = "";
+          dishEl.className = "";
+          dishEl.style.filter = "";
+          onDone();
+        }, 900));
+      }
 
-        if (sideIdx < sides.length - 1) {
-          SFX.ding();
-          cookState.timers.push(setTimeout(() => { dishEl.classList.toggle("flipped"); }, 280));
-          cookState.timers.push(setTimeout(() => {
-            door.classList.remove("open");
-            startSide(sideIdx + 1);
-          }, 850));
-        } else {
-          SFX.win();
-          dishEl.src = stepCfg.doneImg;
-          dishEl.style.filter = "none";
-          if (hasTray && contentEl) contentEl.classList.add("out");
-          else dishEl.classList.add("out");
-          spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.35, 14);
-          cookState.timers.push(setTimeout(() => {
-            if (!cookState) return;
-            rig.classList.remove("show");
-            door.classList.remove("open");
-            if (contentEl) contentEl.className = "";
-            dishEl.className = "";
-            dishEl.style.filter = "";
-            onDone();
-          }, 900));
+      function enterReturnPass() {
+        pass = 2;
+        prog = 100;
+        // 走到右边尽头折返这一刻，才随机跳出第二次蕾丝位置！
+        const r2 = pickRandomRange(firstCenter);
+        applyLaceRange(r2, true);
+        const btn = document.getElementById("oven-action-btn");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = pass2Cfg.btnText || "出炉";
         }
+        SFX.pop();
+        updateOvenVisual();
       }
 
       function tickOven() {
         if (!running || !cookState) return;
         const now = performance.now();
-        prog += ((now - lastT) / 1000) * (100 / durationSec);
+        const delta = ((now - lastT) / 1000) * (100 / passSec);
         lastT = now;
-        updateOvenVisual(prog);
-        if (prog >= coalAt) {
-          running = false;
-          if (cookState.isPractice) {
-            cookState.stars = Math.max(1, cookState.stars - 1);
-            updateCookHud();
-            window.HONGLIBA && window.HONGLIBA.toast(stepCfg.practiceRescueMsg || "差点烤糊！练习模式帮你抢救下来啦");
-            handleOvenAdvance();
+
+        if (pass === 1) {
+          prog += delta;
+          if (prog >= 100) {
+            prog = 100;
+            if (!pass1Done) {
+              cookState.stars = Math.max(1, cookState.stars - 1);
+              updateCookHud();
+              window.HONGLIBA && window.HONGLIBA.toast("错过了第一段蕾丝，扣 1 颗星");
+            }
+            enterReturnPass();
           } else {
-            door.classList.add("open");
-            dishEl.src = stepCfg.coalImg;
-            dishEl.style.filter = "none";
-            const r = rig.getBoundingClientRect();
-            spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.4, 8);
-            cookState.timers.push(setTimeout(() => finishCook(true), 850));
+            updateOvenVisual();
           }
-          return;
+        } else {
+          prog -= delta;
+          if (prog <= 0) {
+            prog = 0;
+            updateOvenVisual();
+            running = false;
+            if (cookState.isPractice) {
+              cookState.stars = Math.max(1, cookState.stars - 1);
+              updateCookHud();
+              window.HONGLIBA && window.HONGLIBA.toast(stepCfg.practiceRescueMsg || "差点烤糊！练习模式帮你抢救下来啦");
+              finishOvenSuccess();
+            } else {
+              door.classList.add("open");
+              dishEl.src = stepCfg.coalImg;
+              dishEl.style.filter = "none";
+              const r = rig.getBoundingClientRect();
+              spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.4, 8);
+              cookState.timers.push(setTimeout(() => finishCook(true), 850));
+            }
+            return;
+          }
+          updateOvenVisual();
         }
         cookState.raf = requestAnimationFrame(tickOven);
       }
 
       document.getElementById("oven-action-btn").onclick = () => {
         if (!running) return;
-        if (prog < oMin) {
-          SFX.pop();
-          window.HONGLIBA && window.HONGLIBA.toast(stepCfg.earlyMsg || "还没上色呢");
+        const inPerfect = prog >= curRange[0] && prog <= curRange[1];
+        const inOk = prog >= curRange[0] - okPad && prog <= curRange[1] + okPad;
+
+        if (pass === 1) {
+          if (pass1Done) return;
+          pass1Done = true;
+          const btn = document.getElementById("oven-action-btn");
+          if (btn) btn.disabled = true;
+          hideLace();
+
+          if (inPerfect) {
+            SFX.ding();
+            window.HONGLIBA && window.HONGLIBA.toast(pass1Cfg.perfectToast || "第一轮完美金黄！");
+          } else {
+            SFX.bad();
+            cookState.stars = Math.max(1, cookState.stars - 1);
+            updateCookHud();
+            window.HONGLIBA && window.HONGLIBA.toast(inOk ? "差一点点踩中蕾丝，扣 1 颗星" : "时机偏远啦，扣 1 颗星");
+          }
+          // 烤箱内食材轻翻一下，玫瑰针不停继续走到右边尽头再折返
+          if (!hasTray) dishEl.classList.toggle("flipped");
+          const r = rig.getBoundingClientRect();
+          spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.45, 5);
+          updateOvenVisual();
           return;
         }
-        running = false;
-        if (cookState.raf) cancelAnimationFrame(cookState.raf);
-        if (prog >= pMin && prog <= pMax) {
-          window.HONGLIBA && window.HONGLIBA.toast(sides[sideIdx].perfectToast || "完美金黄！");
+
+        // 返程（第 2 次）：点出炉直接结算！
+        if (inPerfect) {
+          window.HONGLIBA && window.HONGLIBA.toast(pass2Cfg.perfectToast || "完美金黄！出炉！");
         } else {
+          SFX.bad();
           cookState.stars = Math.max(1, cookState.stars - 1);
           updateCookHud();
-          window.HONGLIBA && window.HONGLIBA.toast(prog < pMin ? "稍微早了一点点，扣1星" : "边上微焦了一点，扣1星");
+          window.HONGLIBA && window.HONGLIBA.toast(inOk ? "差一点点踩中蕾丝，扣 1 颗星" : "火候偏了点，扣 1 颗星");
         }
-        handleOvenAdvance();
+        finishOvenSuccess();
       };
 
-      // 确保烤箱相关轻量图加载完成后再关门开烤，绝不提前跑时间
+      // 预加载完毕后关门开烤，生成第 1 处随机蕾丝
       Promise.all([
         preloadImage(stepCfg.rawImg),
         stepCfg.trayImg ? preloadImage(stepCfg.trayImg) : Promise.resolve(),
@@ -3052,9 +3126,24 @@
       ]).then(() => {
         if (!cookState) return;
         cookState.timers.push(setTimeout(() => {
+          if (!cookState) return;
           door.classList.remove("open");
           SFX.pop();
-          startSide(0);
+          const r1 = pickRandomRange(null);
+          firstCenter = (r1[0] + r1[1]) * 0.5;
+          applyLaceRange(r1, true);
+          pass = 1;
+          prog = 0;
+          pass1Done = false;
+          running = true;
+          lastT = performance.now();
+          const btn = document.getElementById("oven-action-btn");
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = pass1Cfg.btnText || "翻面";
+          }
+          updateOvenVisual();
+          tickOven();
         }, 650));
       });
     },
