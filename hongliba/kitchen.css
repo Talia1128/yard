@@ -338,7 +338,7 @@
   filter: drop-shadow(0 16px 34px rgba(38, 22, 8, .42));
   user-select: none;
 }
-.book-canvas.page-menu   { background-image: url(img/kitchen/ui-book-menu.webp); }
+.book-canvas.page-menu   { background-image: url(img/kitchen/ui-book-menu.webp?v=2); }
 .book-canvas.page-basket { background-image: url(img/kitchen/ui-book-basket.webp?v=2); }
 .book-canvas.page-market { background-image: url(img/kitchen/ui-book-market.webp?v=2); }
 
@@ -545,20 +545,29 @@
   object-fit: contain;
   filter: drop-shadow(0 3px 6px rgba(96, 62, 24, .18));
 }
-/* 蕾丝方垫款素材：铺满内框方格 */
-.grid6-slot.is-lace .grid6-pic {
+/* 4:3 绣花蕾丝垫铺底＋单品叠加居中 */
+.grid6-slot.has-lace .grid6-pic {
   left: 5%;
   right: 5%;
-  top: 4.4%;
-  height: 73.4%;
-  border-radius: 2cqw;
-  overflow: hidden;
+  top: 4%;
+  height: 74%;
 }
-.grid6-slot.is-lace .grid6-pic img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: none;
+.grid6-lace-bg {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+  filter: none !important;
+  pointer-events: none;
+}
+.grid6-slot.has-lace .grid6-item-fg {
+  position: relative;
+  z-index: 1;
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgba(72, 46, 20, .26));
 }
 .grid6-cap {
   position: absolute;
