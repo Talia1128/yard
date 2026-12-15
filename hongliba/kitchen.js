@@ -57,7 +57,8 @@
       code: "001",
       shortCode: "01",
       name: "会飞星星的烤火鸡",
-      story: "金黄酥脆的外皮裹着焦糖蜜香，腹中藏进绵软小土豆、胡萝卜与三颗微光星尘。出炉热气氤氲时，星光会带着圣诞夜的心愿，飞向院角的小金桂。",
+      favorite: "桑尼爱吃",
+      story: "圣诞夜刚出炉的金黄火鸡，腹中藏着小土豆、胡萝卜与一颗星星。出炉时星光会飞向小金桂。",
       need: { "火鸡": 1, "土豆": 2, "胡萝卜": 2, "星星": 1 },
       imgDone: "img/kitchen/dish-turkey-done.png",
       imgCoal: "img/kitchen/dish-turkey-coal.png",
@@ -68,7 +69,8 @@
       code: "002",
       shortCode: "02",
       name: "挂在篱笆上的花环沙拉",
-      story: "翠绿西兰花围作冬日花环，点缀油亮烤小番茄与粉嫩鲜甜虾，轻撒一层细雪芝士霜，系上红格丝绒结——挂在红篱笆上，一直甜到新年。",
+      favorite: "汐汐爱吃",
+      story: "西兰花围成冬日花环，点缀红彤彤的小番茄与鲜甜虾铃铛。做好挂在红篱笆门上，一直挂到元旦。",
       need: { "西兰花": 3, "小番茄": 2, "虾": 1 },
       imgDone: "img/kitchen/dish-wreath-done.png",
       imgCoal: "img/kitchen/dish-wreath-coal.png",
@@ -116,7 +118,9 @@
   const DEMO_DATA = {
     coins: 60,
     basket: { "土豆": 6, "胡萝卜": 6, "西兰花": 6, "小番茄": 6, "火鸡": 1, "虾": 2, "星星": 2, "月光": 1 },
-    cookbook: {},
+    cookbook: {
+      turkey: { bestStars: 2, count: 1, firstDate: "2026-12-14", firstBy: "汐汐", coal: [{ date: "2026-12-14", by: "汐汐" }] },
+    },
     tableDish: null,
     doorWreath: null,
     cookLog: [],
@@ -127,10 +131,13 @@
   let inKitchen = false;
   let currentScene = "overview";
   let currentModal = null;
-  let marketTab = "sell";
-  let basketTab = "all";
-  let journalTab = "recipes";
-  let journalDetailId = null;
+  let menuFilter = "all"; // all | done
+  let menuPage = 1;
+  let basketTab = "all";  // all | veg | meat | sp
+  let basketPage = 1;
+  let marketTab = "sell"; // sell | buy
+  let marketPage = 1;
+  let activePearlId = null;
   let cookState = null; // 正在做的菜状态机
 
   function ensureKitchenData(d) {
@@ -414,26 +421,60 @@
       }
     }
 
-    // 如果弹窗开着，刷新弹窗内容
+    // 如果弹窗或贝母详情浮层开着，刷新内容
     if (currentModal) renderModalContent(currentModal);
+    if (activePearlId) openPearlDetail(activePearlId, true);
   }
 
-  // ===== 主题弹窗管理（海蓝集市 / 蕾丝菜篮 / 活页手账食谱图鉴 / 轻柔小窗） =====
+  // ===== 手绘活页手账弹窗（菜单 / 菜篮 / 集市）＋ 独立贝母详情浮层 =====
+  const MENU_SLOTS = [
+    [14.3, 14.0, 34.0, 23.0], [51.3, 14.0, 33.6, 23.0],
+    [14.3, 38.8, 34.0, 23.6], [51.3, 38.8, 33.6, 23.6],
+    [14.3, 64.2, 34.0, 23.3], [51.3, 64.2, 33.6, 23.3],
+  ];
+  const BASKET_SLOTS = (() => {
+    const cols = [[14.2, 23.1], [38.8, 22.9], [63.3, 22.8]];
+    const rows = [[14.1, 17.5], [32.8, 17.3], [51.4, 17.1], [69.8, 17.1]];
+    const out = [];
+    rows.forEach(([t, h]) => cols.forEach(([l, w]) => out.push([l, t, w, h])));
+    return out;
+  })();
+  const MARKET_SLOTS = (() => {
+    const cols = [[13.3, 23.6], [38.5, 23.5], [63.8, 23.4]];
+    const rows = [[14.0, 17.2], [32.3, 17.0], [50.3, 16.9], [68.3, 16.9]];
+    const out = [];
+    rows.forEach(([t, h]) => cols.forEach(([l, w]) => out.push([l, t, w, h])));
+    return out;
+  })();
+  const PG5_CFG = { top: 89.6, h: 4.5, w: 6.9, prev: 21.1, next: 72.1, pages: [30.0, 38.5, 46.8, 55.1, 63.6] };
+  const PG4_CFG = { top: 89.2, h: 4.7, w: 6.9, prev: 28.4, next: 68.1, pages: [36.8, 45.0, 53.0, 60.6] };
+
   function openModal(type) {
-    if (type === "menu" || type === "cookbook") {
-      currentModal = "journal";
-      journalTab = "recipes";
-      journalDetailId = null;
+    if (type === "cookbook") {
+      currentModal = "menu";
+      menuFilter = "done";
+      menuPage = 1;
+    } else if (type === "menu") {
+      currentModal = "menu";
+      menuFilter = "all";
+      menuPage = 1;
     } else {
       currentModal = type;
     }
     renderModalContent(currentModal);
     document.getElementById("k-modal-mask").classList.add("show");
   }
+
+  function closePearlDetail() {
+    activePearlId = null;
+    const mask = document.getElementById("pearl-mask");
+    if (mask) mask.classList.remove("show");
+  }
+
   function closeModal() {
     currentModal = null;
-    journalDetailId = null;
     document.getElementById("k-modal-mask").classList.remove("show");
+    closePearlDetail();
   }
 
   function renderDialog(title, bodyHtml) {
@@ -473,103 +514,297 @@
     return now.getUTCDay() === 0;
   }
 
+  function renderBookChrome(pageType, opts) {
+    const { sideTabs = [], miniStrip = "", slotsHtml = "", page = 1, totalPages = 1, pgCfg = PG5_CFG } = opts;
+    const sideHtml = [0, 1, 2, 3].map(i => {
+      const t = sideTabs[i];
+      if (!t) return "";
+      return `<div class="book-side-tab s${i + 1} ${t.active ? "active" : ""}" data-stab="${t.key}">${t.label}</div>`;
+    }).join("");
+
+    const pgHtml = [
+      `<div class="book-pg-btn ${page <= 1 ? "disabled" : ""}" data-pg="prev" aria-label="上一页" style="left:${pgCfg.prev}%;top:${pgCfg.top}%;width:${pgCfg.w}%;height:${pgCfg.h}%;"></div>`,
+      ...pgCfg.pages.map((left, idx) => {
+        const p = idx + 1;
+        const active = p === page ? "active" : "";
+        const disabled = p > totalPages ? "disabled" : "";
+        return `<div class="book-pg-btn ${active} ${disabled}" data-pg="${p}" style="left:${left}%;top:${pgCfg.top}%;width:${pgCfg.w}%;height:${pgCfg.h}%;">${p}</div>`;
+      }),
+      `<div class="book-pg-btn ${page >= totalPages ? "disabled" : ""}" data-pg="next" aria-label="下一页" style="left:${pgCfg.next}%;top:${pgCfg.top}%;width:${pgCfg.w}%;height:${pgCfg.h}%;"></div>`,
+    ].join("");
+
+    return `
+      <div class="book-canvas page-${pageType}">
+        <button class="book-close-x" data-close aria-label="关闭">×</button>
+        <div class="book-top-hit hit-menu" data-book-tab="menu" aria-label="菜单"></div>
+        <div class="book-top-hit hit-basket" data-book-tab="basket" aria-label="菜篮"></div>
+        <div class="book-top-hit hit-market" data-book-tab="market" aria-label="集市"></div>
+        ${sideHtml}
+        ${miniStrip ? `<div class="book-mini-strip">${miniStrip}</div>` : ""}
+        ${slotsHtml}
+        ${pgHtml}
+      </div>
+    `;
+  }
+
+  function bindBookCommon(shell, onPageChange) {
+    const closeBtn = shell.querySelector("[data-close]");
+    if (closeBtn) closeBtn.onclick = () => closeModal();
+    shell.querySelectorAll("[data-book-tab]").forEach(el => {
+      el.onclick = () => {
+        const target = el.dataset.bookTab;
+        if (target === currentModal) return;
+        SFX.pop();
+        currentModal = target;
+        renderModalContent(target);
+      };
+    });
+    shell.querySelectorAll("[data-pg]").forEach(el => {
+      el.onclick = () => {
+        if (el.classList.contains("disabled")) return;
+        const v = el.dataset.pg;
+        SFX.pop();
+        onPageChange(v);
+      };
+    });
+  }
+
+  // ===== 独立贝母详情浮层（浮在打开的手账本上方，不共用任何外框） =====
+  function openPearlDetail(recId, silent = false) {
+    const rec = RECIPES.find(r => r.id === recId);
+    if (!rec) return;
+    activePearlId = rec.id;
+
+    const d = getData();
+    const basket = d.basket || {};
+    const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0, coal: [] };
+    const today = window.HONGLIBA ? window.HONGLIBA.todayKey() : "2026-12-14";
+    const practiceLeft = IS_DEMO || d.practiceUsed !== today;
+
+    // 首次解锁日期与谁做的
+    let firstDate = entry.firstDate || "";
+    let firstBy = entry.firstBy || "汐汐";
+    if (!firstDate && entry.count > 0 && Array.isArray(d.cookLog)) {
+      const firstLog = d.cookLog.find(lg => lg.dish === rec.name && !lg.practice && !lg.coal);
+      if (firstLog) {
+        firstDate = firstLog.date || "";
+        firstBy = firstLog.by || "汐汐";
+      }
+    }
+    const dateText = firstDate ? `${firstDate.replace(/-/g, ".")} · ${firstBy}` : "待解锁";
+    const panText = entry.count > 0 ? `做过 ${entry.count} 次` : "还没下过锅";
+    const coalList = Array.isArray(entry.coal) ? entry.coal : [];
+    const coalBadgeHtml = coalList.length > 0
+      ? `<button class="pearl-coal-badge" id="pearl-coal-btn" title="做糊记录"><img src="${rec.imgCoal}" alt="${rec.coalName}"><span>×${coalList.length}</span></button>`
+      : "";
+
+    // 五个波浪瓷碟（只放食材图片！）
+    const needEntries = Object.entries(rec.need);
+    let canCook = true;
+    const missingNames = [];
+    const platesHtml = [0, 1, 2, 3, 4].map(i => {
+      const pair = needEntries[i];
+      if (!pair) return `<div class="pearl-plate p${i + 1} empty"></div>`;
+      const [k, v] = pair;
+      const have = basket[k] || 0;
+      const miss = have < v;
+      if (miss) {
+        canCook = false;
+        missingNames.push(itemLabel(k));
+      }
+      const it = ITEMS[k] || {};
+      return `
+        <div class="pearl-plate p${i + 1} ${miss ? "miss" : ""}" data-ing="${k}" data-need="${v}" data-have="${have}" aria-label="${itemLabel(k)}">
+          <img src="${it.icon}" alt="${itemLabel(k)}">
+          ${miss ? `<span class="pearl-plate-miss">${have}/${v}</span>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    const card = document.getElementById("pearl-card");
+    const mask = document.getElementById("pearl-mask");
+    if (!card || !mask) return;
+
+    card.innerHTML = `
+      <div class="pearl-dish-box">
+        <img src="${rec.imgDone}" alt="${rec.name}">
+      </div>
+      <div class="pearl-title">${rec.name}</div>
+      <div class="pearl-story">${rec.story}</div>
+
+      <div class="pearl-line l-date"><span>${dateText}</span></div>
+      <div class="pearl-line l-stars">${starsHtml(entry.bestStars || 0)}</div>
+      <div class="pearl-line l-pan"><span>${panText}</span>${coalBadgeHtml}</div>
+      <div class="pearl-line l-heart"><span>${rec.favorite || "都爱吃"}</span></div>
+
+      <div class="pearl-ing-label">Ingredients</div>
+      ${platesHtml}
+
+      <button class="pearl-btn btn-cook ${canCook ? "" : "disabled"}" id="pearl-btn-cook">Start Cooking</button>
+      <button class="pearl-btn btn-prac ${practiceLeft ? "" : "disabled"}" id="pearl-btn-prac">${practiceLeft ? "Practice" : "Done Today"}</button>
+    `;
+
+    // 仅在首次打开时播轻柔弹出动画
+    if (silent) {
+      card.style.animation = "none";
+    } else {
+      card.style.animation = "";
+    }
+    mask.classList.add("show");
+
+    // 绑定炭宝宝徽章点击
+    const coalBtn = document.getElementById("pearl-coal-btn");
+    if (coalBtn) {
+      coalBtn.onclick = e => {
+        e.stopPropagation();
+        SFX.pop();
+        const last = coalList[coalList.length - 1];
+        window.HONGLIBA && window.HONGLIBA.toast(`${rec.coalName} ×${coalList.length}（最近：${last.by} · ${last.date}）`);
+      };
+    }
+
+    // 绑定 5 个波浪瓷碟点击（含第 10 节缺料跨页联动）
+    card.querySelectorAll(".pearl-plate[data-ing]").forEach(el => {
+      el.onclick = e => {
+        e.stopPropagation();
+        const k = el.dataset.ing;
+        const need = Number(el.dataset.need || 1);
+        const have = Number(el.dataset.have || 0);
+        const it = ITEMS[k] || {};
+        SFX.pop();
+        if (have >= need) {
+          window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(k)} · 菜篮里有 ${have}/${need}`);
+          return;
+        }
+        if (it.cat === "meat") {
+          closePearlDetail();
+          marketTab = "buy";
+          marketPage = 1;
+          currentModal = "market";
+          renderModalContent("market");
+          window.HONGLIBA && window.HONGLIBA.toast(`缺${itemLabel(k)}，带你去海边集市买～`);
+        } else if (it.cat === "veg") {
+          window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(k)}还在菜园里长，周日收菜～`);
+        } else {
+          const how = k === "月光" ? "零点半前开睡眠模式睡着得" : "周日菜园收菜时会冒出来～";
+          window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(k)}（缺 ${need - have}）：${how}`);
+        }
+      };
+    });
+
+    // Start Cooking
+    const cookBtn = document.getElementById("pearl-btn-cook");
+    if (cookBtn) {
+      cookBtn.onclick = async e => {
+        e.stopPropagation();
+        if (!canCook) {
+          SFX.bad();
+          window.HONGLIBA && window.HONGLIBA.toast(`还缺：${missingNames.join("、")}，点灰掉的瓷碟看看～`);
+          return;
+        }
+        SFX.pop();
+        const ok = await saveData(data => {
+          Object.entries(rec.need).forEach(([k, v]) => {
+            data.basket[k] = Math.max(0, (data.basket[k] || 0) - v);
+          });
+        }, `红篱笆厨房：开做《${rec.name}》，扣食材`);
+        if (!ok) return;
+        closeModal();
+        startCook(rec, false);
+      };
+    }
+
+    // Practice
+    const pracBtn = document.getElementById("pearl-btn-prac");
+    if (pracBtn) {
+      pracBtn.onclick = e => {
+        e.stopPropagation();
+        if (!practiceLeft) {
+          SFX.bad();
+          window.HONGLIBA && window.HONGLIBA.toast("今天已经练习过一次啦，明天再来练手感～");
+          return;
+        }
+        SFX.pop();
+        closeModal();
+        startCook(rec, true);
+      };
+    }
+  }
+
   function renderModalContent(type) {
     const shell = document.getElementById("k-modal-shell");
     const d = getData();
     const basket = d.basket || {};
 
-    // 1) 海边集市：淡蓝水彩贝壳丝带风
-    if (type === "market") {
-      let cardsHtml = "";
-      if (marketTab === "sell") {
-        VEG_SELL_ORDER.forEach(name => {
-          const it = ITEMS[name];
-          const qty = basket[name] || 0;
-          if (qty === 0 && it.keepHint === 0) return;
-          const keep = it.keepHint > 0 ? `<span class="sea-keep">留${it.keepHint}</span>` : "";
-          cardsHtml += `
-            <div class="sea-card">
-              <span class="sea-qty ${qty === 0 ? "zero" : ""}">×${qty}</span>
-              ${keep}
-              <img class="sea-pic" src="${it.icon}" alt="${itemLabel(name)}">
-              <div class="sea-name">${itemLabel(name)}</div>
-              <button class="sea-btn" data-sell="${name}" ${qty <= 0 ? "disabled" : ""}>
-                +<img src="img/kitchen/ui-coin.png" alt="">${it.sell}
-              </button>
-            </div>
-          `;
-        });
-      } else {
-        MEAT_BUY_ORDER.forEach(name => {
-          const it = ITEMS[name];
-          const qty = basket[name] || 0;
-          const canBuy = (d.coins || 0) >= it.buy;
-          cardsHtml += `
-            <div class="sea-card">
-              <span class="sea-qty ${qty === 0 ? "zero" : ""}">×${qty}</span>
-              <img class="sea-pic" src="${it.icon}" alt="${itemLabel(name)}">
-              <div class="sea-name">${itemLabel(name)}</div>
-              <button class="sea-btn" data-buy="${name}" ${!canBuy ? "disabled" : ""}>
-                <img src="img/kitchen/ui-coin.png" alt="">${it.buy}
-              </button>
-            </div>
-          `;
-        });
-      }
+    // 1) 菜单页（手绘 6 格 2×3；右侧布书签切“全部 / 图鉴”；点菜弹出独立贝母详情卡）
+    if (type === "menu") {
+      const list = menuFilter === "done"
+        ? RECIPES.filter(r => ((d.cookbook && d.cookbook[r.id] && d.cookbook[r.id].count) || 0) > 0)
+        : RECIPES;
+      const totalPages = Math.max(1, Math.ceil(list.length / 6));
+      if (menuPage > totalPages) menuPage = totalPages;
+      const pageItems = list.slice((menuPage - 1) * 6, menuPage * 6);
 
-      shell.innerHTML = `
-        <div class="sea-sheet">
-          <div class="sea-hd">
-            <div class="sea-title-tag">海边集市</div>
-            <button class="k-x" data-close aria-label="关闭">×</button>
-          </div>
-          <div class="sea-subbar">
-            <div class="sea-tabs">
-              <div class="sea-tab ${marketTab === "sell" ? "active" : ""}" data-mtab="sell">卖菜</div>
-              <div class="sea-tab ${marketTab === "buy" ? "active" : ""}" data-mtab="buy">买肉</div>
+      const slotsHtml = MENU_SLOTS.map(([l, t, w, h], idx) => {
+        const rec = pageItems[idx];
+        if (!rec) {
+          return `<div class="menu-slot empty" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;"></div>`;
+        }
+        const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0 };
+        const unlocked = entry.count > 0;
+        return `
+          <div class="menu-slot" data-open-pearl="${rec.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+            ${entry.bestStars > 0 ? `<div class="menu-slot-stars">${starsHtml(entry.bestStars)}</div>` : ""}
+            <div class="menu-slot-pic">
+              <img src="${rec.imgDone}" alt="${rec.name}" style="${unlocked ? "" : "filter:saturate(.82) opacity(.9);"}">
             </div>
-            <div class="sea-coin-pill"><img src="img/kitchen/ui-coin.png" alt=""><span>${d.coins || 0}</span></div>
+            <div class="menu-slot-name">${rec.name}</div>
           </div>
-          <div class="k-scroll-bd">
-            <div class="sea-grid">${cardsHtml}</div>
-          </div>
-        </div>
-      `;
+        `;
+      }).join("");
 
-      shell.querySelector("[data-close]").onclick = () => closeModal();
-      shell.querySelectorAll("[data-mtab]").forEach(el => {
-        el.onclick = () => { marketTab = el.dataset.mtab; SFX.pop(); renderModalContent("market"); };
+      const miniStrip = list.length === 0
+        ? `<div class="book-mini-pills"><span class="book-pill">还没有已解锁的菜，点绿色书签回全部菜单～</span></div>`
+        : "";
+
+      shell.innerHTML = renderBookChrome("menu", {
+        sideTabs: [
+          { key: "all", label: "全部", active: menuFilter === "all" },
+          { key: "done", label: "图鉴", active: menuFilter === "done" },
+        ],
+        miniStrip,
+        slotsHtml,
+        page: menuPage,
+        totalPages,
+        pgCfg: PG5_CFG,
       });
-      shell.querySelectorAll("[data-sell]").forEach(btn => {
-        btn.onclick = async () => {
-          const name = btn.dataset.sell;
-          const price = ITEMS[name].sell;
-          if ((getData().basket[name] || 0) <= 0) return;
-          SFX.coin();
-          await saveData(data => {
-            data.basket[name] = Math.max(0, (data.basket[name] || 0) - 1);
-            data.coins = (data.coins || 0) + price;
-          }, `红篱笆集市：卖出 1 份${itemLabel(name)}，得 ${price} 金币`);
-          window.HONGLIBA && window.HONGLIBA.toast(`卖出${itemLabel(name)} +${price}`);
+
+      bindBookCommon(shell, v => {
+        if (v === "prev") menuPage = Math.max(1, menuPage - 1);
+        else if (v === "next") menuPage = Math.min(totalPages, menuPage + 1);
+        else menuPage = Number(v);
+        renderModalContent("menu");
+      });
+
+      shell.querySelectorAll("[data-stab]").forEach(el => {
+        el.onclick = () => {
+          menuFilter = el.dataset.stab;
+          menuPage = 1;
+          SFX.pop();
+          renderModalContent("menu");
         };
       });
-      shell.querySelectorAll("[data-buy]").forEach(btn => {
-        btn.onclick = async () => {
-          const name = btn.dataset.buy;
-          const price = ITEMS[name].buy;
-          if ((getData().coins || 0) < price) return;
-          SFX.coin();
-          await saveData(data => {
-            data.coins = Math.max(0, (data.coins || 0) - price);
-            data.basket[name] = (data.basket[name] || 0) + 1;
-          }, `红篱笆集市：花 ${price} 金币买入 1 份${itemLabel(name)}`);
-          window.HONGLIBA && window.HONGLIBA.toast(`买到${itemLabel(name)} ×1`);
+
+      shell.querySelectorAll("[data-open-pearl]").forEach(el => {
+        el.onclick = () => {
+          SFX.pop();
+          openPearlDetail(el.dataset.openPearl, false);
         };
       });
       return;
     }
 
-    // 2) 小菜篮：奶油蕾丝小花卡片风
+    // 2) 菜篮页（手绘 12 格 3×4；右侧 4 枚布书签切“全部 / 蔬菜 / 肉类 / 特殊”）
     if (type === "basket") {
       const weekId = getWeekId();
       const stage = (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || 1;
@@ -577,51 +812,77 @@
       const canHarvest = (isSunday() || IS_DEMO) && !alreadyHarvested;
       const harvestYield = stage >= 6 ? 6 : Math.max(2, stage);
 
-      const allVeg = VEG_SELL_ORDER.filter(k => (basket[k] || 0) > 0 || ITEMS[k].keepHint > 0);
       let list = [];
-      if (basketTab === "veg") list = allVeg;
+      if (basketTab === "veg") list = VEG_SELL_ORDER;
       else if (basketTab === "meat") list = MEAT_BUY_ORDER;
       else if (basketTab === "sp") list = SP_ORDER;
-      else list = [...allVeg, ...MEAT_BUY_ORDER, ...SP_ORDER];
+      else list = [...VEG_SELL_ORDER, ...MEAT_BUY_ORDER, ...SP_ORDER];
 
-      const cardsHtml = list.map(name => {
-        const it = ITEMS[name], qty = basket[name] || 0;
+      const totalPages = Math.max(1, Math.ceil(list.length / 12));
+      if (basketPage > totalPages) basketPage = totalPages;
+      const pageItems = list.slice((basketPage - 1) * 12, basketPage * 12);
+
+      const slotsHtml = BASKET_SLOTS.map(([l, t, w, h], idx) => {
+        const name = pageItems[idx];
+        if (!name) return "";
+        const it = ITEMS[name];
+        const qty = basket[name] || 0;
         return `
-          <div class="lace-card ${qty === 0 ? "empty" : ""}">
-            <span class="lace-qty">×${qty}</span>
-            <div class="lace-name">${itemLabel(name)}</div>
-            <img src="${it.icon}" alt="${itemLabel(name)}">
+          <div class="grid12-slot ${qty === 0 ? "dim" : ""}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+            <span class="grid12-qty ${qty === 0 ? "zero" : ""}">×${qty}</span>
+            <div class="grid12-pic"><img src="${it.icon}" alt="${itemLabel(name)}"></div>
+            <div class="grid12-name">${itemLabel(name)}</div>
           </div>
         `;
       }).join("");
 
-      shell.innerHTML = `
-        <div class="lace-sheet">
-          <div class="lace-hd">
-            <div class="lace-title">小菜篮</div>
-            <button class="k-x" data-close aria-label="关闭">×</button>
-          </div>
-          <div class="lace-bar">
-            <div class="lace-filters">
-              <div class="lace-ftab ${basketTab === "all" ? "active" : ""}" data-btab="all">全部</div>
-              <div class="lace-ftab ${basketTab === "veg" ? "active" : ""}" data-btab="veg">蔬菜</div>
-              <div class="lace-ftab ${basketTab === "meat" ? "active" : ""}" data-btab="meat">肉类</div>
-              <div class="lace-ftab ${basketTab === "sp" ? "active" : ""}" data-btab="sp">特殊</div>
-            </div>
-            ${canHarvest
-              ? `<button class="lace-harvest-btn" id="btn-harvest">收菜 +${harvestYield}</button>`
-              : `<span class="lace-stage-tag">${alreadyHarvested ? "本周已收" : `生长 ${stage}/6`}</span>`}
-          </div>
-          <div class="k-scroll-bd">
-            <div class="lace-grid">${cardsHtml}</div>
-          </div>
-        </div>
-      `;
+      const miniStrip = canHarvest
+        ? `<div></div><button class="book-pill green" id="btn-harvest">周日收菜 +${harvestYield}</button>`
+        : "";
 
-      shell.querySelector("[data-close]").onclick = () => closeModal();
-      shell.querySelectorAll("[data-btab]").forEach(el => {
-        el.onclick = () => { basketTab = el.dataset.btab; SFX.pop(); renderModalContent("basket"); };
+      shell.innerHTML = renderBookChrome("basket", {
+        sideTabs: [
+          { key: "all", label: "全部", active: basketTab === "all" },
+          { key: "veg", label: "蔬菜", active: basketTab === "veg" },
+          { key: "meat", label: "肉类", active: basketTab === "meat" },
+          { key: "sp", label: "特殊", active: basketTab === "sp" },
+        ],
+        miniStrip,
+        slotsHtml,
+        page: basketPage,
+        totalPages,
+        pgCfg: PG5_CFG,
       });
+
+      bindBookCommon(shell, v => {
+        if (v === "prev") basketPage = Math.max(1, basketPage - 1);
+        else if (v === "next") basketPage = Math.min(totalPages, basketPage + 1);
+        else basketPage = Number(v);
+        renderModalContent("basket");
+      });
+
+      shell.querySelectorAll("[data-stab]").forEach(el => {
+        el.onclick = () => {
+          basketTab = el.dataset.stab;
+          basketPage = 1;
+          SFX.pop();
+          renderModalContent("basket");
+        };
+      });
+
+      shell.querySelectorAll("[data-bitem]").forEach(el => {
+        el.onclick = () => {
+          const name = el.dataset.bitem;
+          const it = ITEMS[name] || {};
+          SFX.pop();
+          let origin = "";
+          if (it.cat === "veg") origin = "红篱笆菜园种的，周日收进篮子";
+          else if (it.cat === "meat") origin = "海边集市用小蜗牛金币买的";
+          else origin = name === "月光" ? "零点半前开睡眠模式睡着得" : "周日菜园冒出的稀有食材";
+          window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(name)}：${origin}`);
+        };
+      });
+
       const hBtn = document.getElementById("btn-harvest");
       if (hBtn) {
         hBtn.onclick = async () => {
@@ -641,169 +902,111 @@
       return;
     }
 
-    // 3) 活页手账食谱图鉴（菜单＋图鉴合二为一：未点开是图鉴，点开是蛋糕风制作详情页）
-    if (type === "journal") {
-      const today = window.HONGLIBA ? window.HONGLIBA.todayKey() : "2026-12-14";
-      const practiceLeft = IS_DEMO || d.practiceUsed !== today;
+    // 3) 集市页（手绘 12 格 3×4；卖菜 / 买肉；非周日灰掉显示“周日开张”，?demo=1 可直接交易）
+    if (type === "market") {
+      const openNow = isSunday() || IS_DEMO;
+      const list = marketTab === "sell" ? VEG_SELL_ORDER : MEAT_BUY_ORDER;
+      const totalPages = Math.max(1, Math.ceil(list.length / 12));
+      if (marketPage > totalPages) marketPage = totalPages;
+      const pageItems = list.slice((marketPage - 1) * 12, marketPage * 12);
+      const coins = d.coins || 0;
 
-      let pageInner = "";
-      if (journalDetailId) {
-        // 详情页：熔盐火山蛋糕风制作 UI（无美食属性，带美食描述＋制作材料图＋前往制作）
-        const rec = RECIPES.find(r => r.id === journalDetailId) || RECIPES[0];
-        const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0 };
-        const unlocked = entry.count > 0;
-        let canCook = true;
-        const needEntries = Object.entries(rec.need);
-        const matsHtml = needEntries.map(([k, v]) => {
-          const have = basket[k] || 0;
-          if (have < v) canCook = false;
-          const it = ITEMS[k] || {};
-          return `
-            <div class="mat-card">
-              <div class="mat-icon"><img src="${it.icon}" alt="${itemLabel(k)}"></div>
-              <div class="mat-name">${itemLabel(k)}</div>
-              <div class="mat-cnt ${have < v ? "miss" : ""}">${have}/${v}</div>
-            </div>
-          `;
-        }).join("");
+      const slotsHtml = MARKET_SLOTS.map(([l, t, w, h], idx) => {
+        const name = pageItems[idx];
+        if (!name) return "";
+        const it = ITEMS[name];
+        const qty = basket[name] || 0;
+        const isSell = marketTab === "sell";
+        const price = isSell ? it.sell : it.buy;
+        const canAct = openNow && (isSell ? qty > 0 : coins >= price);
+        const keepTag = isSell && it.keepHint > 0 ? `<span class="grid12-keep">留${it.keepHint}</span>` : "";
+        const priceInner = openNow
+          ? `${isSell ? "+" : ""}<img src="img/kitchen/ui-coin.png" alt="">${price}`
+          : "周日开张";
 
-        pageInner = `
-          <div class="detail-flag">${rec.shortCode || "01"}</div>
-          <div class="detail-topbar">
-            <button class="detail-back" id="j-back">‹ 返回图鉴</button>
-          </div>
-          <div class="k-scroll-bd detail-wrap">
-            <div class="detail-hero">
-              <div class="detail-art">
-                <img src="${rec.imgDone}" alt="${rec.name}">
-              </div>
-              <div class="detail-info">
-                <div class="detail-brush-title">${rec.name}</div>
-                <div class="detail-story">${rec.story}</div>
-                <div class="detail-record">
-                  ${starsHtml(entry.bestStars || 0)}
-                  <span>${unlocked ? `已做 ${entry.count} 次` : "尚未解锁"}</span>
-                </div>
-              </div>
-            </div>
-            <div class="detail-mats-box">
-              <div class="detail-mats-tag">制作材料</div>
-              <div class="detail-mats-grid ${needEntries.length === 3 ? "cols-3" : ""}">
-                ${matsHtml}
-              </div>
-            </div>
-            <div class="detail-actions">
-              <button class="btn-stitch" data-cook="${rec.id}" data-mode="real" ${!canCook ? "disabled" : ""}>前往制作 ›</button>
-              <button class="btn-stitch soft" data-cook="${rec.id}" data-mode="practice" ${!practiceLeft ? "disabled" : ""}>
-                ${practiceLeft ? "练习手感" : "明日再练"}
-              </button>
-            </div>
+        return `
+          <div class="grid12-slot ${!canAct && openNow && isSell ? "dim" : ""}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+            ${keepTag}
+            <span class="grid12-qty ${qty === 0 ? "zero" : ""}">×${qty}</span>
+            <div class="grid12-pic"><img src="${it.icon}" alt="${itemLabel(name)}"></div>
+            <div class="grid12-name">${itemLabel(name)}</div>
+            <div class="grid12-price ${canAct ? "" : "off"}">${priceInner}</div>
           </div>
         `;
-      } else if (journalTab === "recipes") {
-        // 图鉴总览（点开任意菜进入制作详情页）
-        const cardsHtml = RECIPES.map((rec, idx) => {
-          const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0 };
-          const unlocked = entry.count > 0;
-          const isGold = entry.bestStars >= 3;
-          return `
-            <div class="book-card ${isGold ? "gold" : ""} ${idx % 2 === 0 ? "has-tape" : ""}" data-open-rec="${rec.id}">
-              <span class="book-code">${rec.code}</span>
-              <div class="book-frame">
-                <img src="${rec.imgDone}" alt="${rec.name}" style="${unlocked ? "" : "filter:saturate(.78) opacity(.86);"}">
-              </div>
-              <div class="book-name">${rec.name}</div>
-              <div>${starsHtml(entry.bestStars || 0)}</div>
-              <div class="book-sub">${unlocked ? `做过 ${entry.count} 次` : "轻点查看做法"}</div>
-            </div>
-          `;
-        }).join("");
-        pageInner = `<div class="k-scroll-bd journal-body"><div class="book-grid">${cardsHtml}</div></div>`;
-      } else if (journalTab === "coal") {
-        let coalHtml = "";
-        RECIPES.forEach(rec => {
-          const entry = (d.cookbook && d.cookbook[rec.id]) || {};
-          if (entry.coal && entry.coal.length) {
-            const last = entry.coal[entry.coal.length - 1];
-            coalHtml += `
-              <div class="coal-box">
-                <img src="${rec.imgCoal}" alt="${rec.coalName}">
-                <div>
-                  <div style="color:#5b3d22;font-size:3.5vw;margin-bottom:.6vw;">${rec.coalName} ×${entry.coal.length}</div>
-                  <div>${last.by} · ${last.date}</div>
-                </div>
-              </div>
-            `;
-          }
-        });
-        pageInner = `<div class="k-scroll-bd journal-body">${coalHtml || `<div class="j-empty">厨房干干净净，还没有炭宝宝呢～</div>`}</div>`;
-      } else {
-        const logs = (d.cookLog || []).slice(-10).reverse();
-        const logsHtml = logs.map(lg => `
-          <div class="k-log-row">
-            <span>${lg.date.slice(5)} · ${lg.dish}${lg.practice ? "（练）" : ""}</span>
-            <span>${lg.coal ? "🔥炭" : "⭐".repeat(lg.stars || 1)}</span>
-          </div>
-        `).join("");
-        pageInner = `<div class="k-scroll-bd journal-body">${logsHtml || `<div class="j-empty">还没有下厨记录，挑一道菜开火吧～</div>`}</div>`;
-      }
+      }).join("");
 
-      shell.innerHTML = `
-        <div class="journal-binder">
-          <div class="journal-top-tabs">
-            <div class="j-tab t-yellow ${journalTab === "recipes" ? "active" : ""}" data-jtab="recipes">食谱</div>
-            <div class="j-tab t-mint ${journalTab === "coal" ? "active" : ""}" data-jtab="coal">炭宝宝</div>
-            <div class="j-tab t-pink ${journalTab === "log" ? "active" : ""}" data-jtab="log">记录</div>
-          </div>
-          <button class="k-x journal-close" data-close aria-label="关闭">×</button>
-          <div class="journal-rings" aria-hidden="true"></div>
-          <div class="journal-page">
-            ${pageInner}
-            <div class="journal-ft" aria-hidden="true"></div>
-          </div>
+      const miniStrip = `
+        <div class="book-mini-pills">
+          <button class="book-pill ${marketTab === "sell" ? "active" : ""}" data-mtab="sell">卖菜换币</button>
+          <button class="book-pill ${marketTab === "buy" ? "active" : ""}" data-mtab="buy">买肉海鲜</button>
         </div>
+        <div class="book-coin-tag"><img src="img/kitchen/ui-coin.png" alt=""><span>${coins}</span></div>
       `;
 
-      shell.querySelector("[data-close]").onclick = () => closeModal();
-      shell.querySelectorAll("[data-jtab]").forEach(el => {
-        el.onclick = () => {
-          journalTab = el.dataset.jtab;
-          journalDetailId = null;
-          SFX.pop();
-          renderModalContent("journal");
-        };
+      shell.innerHTML = renderBookChrome("market", {
+        sideTabs: [
+          { key: "sell", label: "卖菜", active: marketTab === "sell" },
+          { key: "buy", label: "买肉", active: marketTab === "buy" },
+        ],
+        miniStrip,
+        slotsHtml,
+        page: marketPage,
+        totalPages,
+        pgCfg: PG4_CFG,
       });
-      shell.querySelectorAll("[data-open-rec]").forEach(card => {
-        card.onclick = () => {
-          journalDetailId = card.dataset.openRec;
-          SFX.pop();
-          renderModalContent("journal");
-        };
+
+      bindBookCommon(shell, v => {
+        if (v === "prev") marketPage = Math.max(1, marketPage - 1);
+        else if (v === "next") marketPage = Math.min(totalPages, marketPage + 1);
+        else marketPage = Number(v);
+        renderModalContent("market");
       });
-      const backBtn = document.getElementById("j-back");
-      if (backBtn) {
-        backBtn.onclick = () => {
-          journalDetailId = null;
-          SFX.pop();
-          renderModalContent("journal");
-        };
-      }
-      shell.querySelectorAll("[data-cook]").forEach(btn => {
-        btn.onclick = async () => {
-          const id = btn.dataset.cook;
-          const isPractice = btn.dataset.mode === "practice";
-          const rec = RECIPES.find(r => r.id === id);
-          if (!rec) return;
-          if (!isPractice) {
-            const ok = await saveData(data => {
-              Object.entries(rec.need).forEach(([k, v]) => {
-                data.basket[k] = Math.max(0, (data.basket[k] || 0) - v);
-              });
-            }, `红篱笆厨房：开做《${rec.name}》，扣食材`);
-            if (!ok) return;
+
+      const switchMarketTab = tab => {
+        marketTab = tab;
+        marketPage = 1;
+        SFX.pop();
+        renderModalContent("market");
+      };
+      shell.querySelectorAll("[data-mtab]").forEach(el => { el.onclick = () => switchMarketTab(el.dataset.mtab); });
+      shell.querySelectorAll("[data-stab]").forEach(el => { el.onclick = () => switchMarketTab(el.dataset.stab); });
+
+      shell.querySelectorAll("[data-mitem]").forEach(el => {
+        el.onclick = async () => {
+          const name = el.dataset.mitem;
+          const act = el.dataset.mact;
+          const it = ITEMS[name];
+          if (!openNow) {
+            SFX.pop();
+            window.HONGLIBA && window.HONGLIBA.toast("海边集市周日开张，今天先逛逛～");
+            return;
           }
-          closeModal();
-          startCook(rec, isPractice);
+          if (act === "sell") {
+            if ((getData().basket[name] || 0) <= 0) {
+              SFX.bad();
+              window.HONGLIBA && window.HONGLIBA.toast(`菜篮里没有${itemLabel(name)}啦`);
+              return;
+            }
+            SFX.coin();
+            await saveData(data => {
+              data.basket[name] = Math.max(0, (data.basket[name] || 0) - 1);
+              data.coins = (data.coins || 0) + it.sell;
+            }, `红篱笆集市：卖出 1 份${itemLabel(name)}，得 ${it.sell} 金币`);
+            window.HONGLIBA && window.HONGLIBA.toast(`卖出${itemLabel(name)} +${it.sell} 金币`);
+          } else {
+            const curCoins = getData().coins || 0;
+            if (curCoins < it.buy) {
+              SFX.bad();
+              window.HONGLIBA && window.HONGLIBA.toast(`还差 ${it.buy - curCoins} 枚小蜗牛金币，先卖点菜～`);
+              return;
+            }
+            SFX.coin();
+            await saveData(data => {
+              data.coins = Math.max(0, (data.coins || 0) - it.buy);
+              data.basket[name] = (data.basket[name] || 0) + 1;
+            }, `红篱笆集市：花 ${it.buy} 金币买入 1 份${itemLabel(name)}`);
+            window.HONGLIBA && window.HONGLIBA.toast(`买到${itemLabel(name)} ×1`);
+          }
         };
       });
     }
@@ -893,6 +1096,7 @@
           data.tableDish = { name: recipe.coalName, img: recipe.imgCoal, stars: 0, isCoal: true, by: "汐汐", date: today, note: "烤过头啦，火鸡炭委屈巴巴看着你呢。" };
         }
       } else {
+        if (!cb.firstDate) { cb.firstDate = today; cb.firstBy = "汐汐"; }
         cb.count = (cb.count || 0) + 1;
         cb.bestStars = Math.max(cb.bestStars || 0, finalStars);
         if (recipe.id === "wreath") {
@@ -2155,6 +2359,8 @@
     document.getElementById("k-dock-basket").onclick = () => { SFX.pop(); openModal("basket"); };
     document.getElementById("k-dock-market").onclick = () => { SFX.pop(); marketTab = "sell"; openModal("market"); };
     document.getElementById("k-modal-mask").onclick = e => { if (e.target.id === "k-modal-mask") closeModal(); };
+    const pearlMask = document.getElementById("pearl-mask");
+    if (pearlMask) pearlMask.onclick = e => { if (e.target.id === "pearl-mask") { SFX.pop(); closePearlDetail(); } };
     document.getElementById("cook-exit").onclick = () => confirmExitCook(() => stopCook());
 
     addEventListener("resize", () => { if (inKitchen) fitKitchen(); });

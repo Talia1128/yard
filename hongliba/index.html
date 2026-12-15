@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=3">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=10">
+<link rel="stylesheet" href="kitchen.css?v=11">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -155,9 +155,13 @@
   </div>
 </div>
 
-<!-- 共用主题弹窗（海蓝集市、蕾丝菜篮、活页手账食谱图鉴、结算） -->
+<!-- 共用手账弹窗（菜单、菜篮、集市）与轻柔小窗 -->
 <div class="k-modal-mask" id="k-modal-mask">
   <div class="k-modal-shell" id="k-modal-shell"></div>
+</div>
+<!-- 贝母详情卡独立弹层（直接浮在菜单本上方，不共用外框） -->
+<div class="pearl-mask" id="pearl-mask">
+  <div class="pearl-card" id="pearl-card"></div>
 </div>
 <div class="demo-pill" id="demo-pill">体验模式（不改动真实仓库）</div>
 <script>
@@ -518,6 +522,6 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=7"></script>
+<script src="kitchen.js?v=8"></script>
 </body>
 </html>
