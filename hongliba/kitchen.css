@@ -531,19 +531,29 @@
 .grid12-slot.dim .grid12-pic img { opacity: .52; }
 .grid12-pic {
   position: absolute;
-  left: 3%;
-  right: 3%;
-  top: 3%;
-  height: 75%;
+  left: 9%;
+  right: 9%;
+  top: 7%;
+  height: 68%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .grid12-pic img {
-  width: 99%;
-  height: 99%;
+  width: 92%;
+  height: 92%;
   object-fit: contain;
   filter: drop-shadow(0 2px 5px rgba(96, 62, 24, .18));
+}
+.grid12-slot.is-meat .grid12-pic {
+  left: 4%;
+  right: 4%;
+  top: 4%;
+  height: 74%;
+}
+.grid12-slot.is-meat .grid12-pic img {
+  width: 98%;
+  height: 98%;
 }
 .grid12-cap {
   position: absolute;

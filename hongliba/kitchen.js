@@ -32,13 +32,13 @@
     "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.png",         cat: "veg",  sell: 6,  keepHint: 2 },
     "草莓":   { display: "奶油草莓", icon: "img/crops/strawberry-6.png",     cat: "veg",  sell: 6,  keepHint: 0 },
     "南瓜":   { display: "贝贝南瓜", icon: "img/crops/pumpkin-6.png",        cat: "veg",  sell: 6,  keepHint: 0 },
-    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png",    cat: "meat", buy: 12 },
-    "鱼":     { display: "海鲷鱼",   icon: "img/kitchen/meat-fish.png",      cat: "meat", buy: 12 },
-    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png",   cat: "meat", buy: 15 },
-    "蟹":     { display: "鲜青蟹",   icon: "img/kitchen/meat-crab.png",      cat: "meat", buy: 18 },
-    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png",     cat: "meat", buy: 20 },
-    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png",      cat: "meat", buy: 20 },
-    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png",    cat: "meat", buy: 24 },
+    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png?v=2",  cat: "meat", buy: 12 },
+    "鱼":     { display: "海鲷鱼",   icon: "img/kitchen/meat-fish.png?v=2",    cat: "meat", buy: 12 },
+    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png?v=2", cat: "meat", buy: 15 },
+    "蟹":     { display: "鲜青蟹",   icon: "img/kitchen/meat-crab.png?v=2",    cat: "meat", buy: 18 },
+    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=2",   cat: "meat", buy: 20 },
+    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=2",    cat: "meat", buy: 20 },
+    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=2",  cat: "meat", buy: 24 },
     "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png?v=2",      cat: "sp" },
     "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png?v=2", cat: "sp" },
     "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png?v=2", cat: "sp" },
@@ -921,7 +921,7 @@
           : `<span>${itemLabel(name)}</span><span class="grid12-mprice"><img src="img/kitchen/ui-coin.png" alt="">${it.buy}</span>`;
 
         return `
-          <div class="grid12-slot ${isSell && qty === 0 ? "dim" : ""}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+          <div class="grid12-slot ${isSell ? (qty === 0 ? "dim" : "") : "is-meat"}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
             <div class="grid12-pic"><img src="${it.icon}" alt="${itemLabel(name)}"></div>
             <div class="grid12-cap">${capHtml}</div>
           </div>
