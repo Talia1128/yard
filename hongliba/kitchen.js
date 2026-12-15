@@ -27,7 +27,7 @@
   // 全部物品图标、展示名与 5/6 倍数价目表（内部键名保持兼容 garden.json）
   const ITEMS = {
     "土豆":   { display: "土豆",     icon: "img/crops/potato-7.png?v=2",       cat: "veg",  sell: 5,  keepHint: 2 },
-    "胡萝卜": { display: "胡萝卜",   icon: "img/crops/carrot-7.png?v=2",       cat: "veg",  sell: 5,  keepHint: 2 },
+    "胡萝卜": { display: "胡萝卜",   icon: "img/crops/carrot-7.png?v=2",       cat: "veg",  sell: 5,  keepHint: 2, scale: 1.15 },
     "西兰花": { display: "西兰花",   icon: "img/crops/broccoli-7.png?v=2",     cat: "veg",  sell: 6,  keepHint: 3 },
     "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.png?v=2",       cat: "veg",  sell: 6,  keepHint: 2 },
     "草莓":   { display: "奶油草莓", icon: "img/crops/strawberry-6.png",       cat: "veg",  sell: 6,  keepHint: 0 },
@@ -502,7 +502,8 @@
     const sideHtml = [0, 1, 2, 3].map(i => {
       const t = sideTabs[i];
       if (!t) return "";
-      return `<div class="book-side-tab s${i + 1} ${t.active ? "active" : ""}" data-stab="${t.key}">${t.label}</div>`;
+      const chars = Array.from(t.label).map(ch => `<span>${ch}</span>`).join("");
+      return `<div class="book-side-tab s${i + 1} ${t.active ? "active" : ""}" data-stab="${t.key}">${chars}</div>`;
     }).join("");
 
     const pgHtml = [
@@ -516,12 +517,14 @@
       `<div class="book-pg-btn ${page >= totalPages ? "disabled" : ""}" data-pg="next" aria-label="下一页" style="left:${pgCfg.next}%;top:${pgCfg.top}%;width:${pgCfg.w}%;height:${pgCfg.h}%;"></div>`,
     ].join("");
 
+    const plaqueImg = tab => `<img src="img/kitchen/plaque-${tab}-${pageType === tab ? "on" : "off"}.png" alt="">`;
+
     return `
       <div class="book-canvas page-${pageType}">
         <button class="book-close-x" data-close aria-label="关闭">×</button>
-        <div class="book-top-hit hit-menu" data-book-tab="menu" aria-label="菜单"></div>
-        <div class="book-top-hit hit-basket" data-book-tab="basket" aria-label="菜篮"></div>
-        <div class="book-top-hit hit-market" data-book-tab="market" aria-label="集市"></div>
+        <div class="book-top-hit hit-menu" data-book-tab="menu" aria-label="菜单">${plaqueImg("menu")}</div>
+        <div class="book-top-hit hit-basket" data-book-tab="basket" aria-label="菜篮">${plaqueImg("basket")}</div>
+        <div class="book-top-hit hit-market" data-book-tab="market" aria-label="集市">${plaqueImg("market")}</div>
         ${sideHtml}
         ${miniStrip ? `<div class="book-mini-strip">${miniStrip}</div>` : ""}
         ${slotsHtml}
@@ -751,12 +754,16 @@
           `;
         }
         const unlocked = entry.count > 0;
+        const dishStyles = [];
+        if (rec.id === "turkey") dishStyles.push("transform:scale(1.08);");
+        if (!unlocked) dishStyles.push("filter:saturate(.85) opacity(.92) drop-shadow(0 4px 8px rgba(74,50,32,.22));");
+        const dishStyleAttr = dishStyles.length ? ` style="${dishStyles.join("")}"` : "";
         return `
           <div class="menu-slot" data-open-pearl="${rec.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
             <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
             ${entry.bestStars > 0 ? `<div class="menu-slot-stars">${starsHtml(entry.bestStars)}</div>` : ""}
             <div class="menu-slot-pic">
-              <img class="slot-item-fg" src="${rec.imgDone}" alt="${rec.name}" style="${unlocked ? "" : "filter:saturate(.85) opacity(.92) drop-shadow(0 4px 8px rgba(74,50,32,.22));"}">
+              <img class="slot-item-fg" src="${rec.imgDone}" alt="${rec.name}"${dishStyleAttr}>
             </div>
             <div class="menu-slot-name">${rec.name}</div>
           </div>
@@ -842,9 +849,9 @@
         const it = ITEMS[name];
         const qty = basket[name] || 0;
         const scStyle = it.scale ? ` style="transform:scale(${it.scale});"` : "";
-        const vegCls = it.cat === "veg" ? "is-veg" : "";
+        const catCls = it.cat ? `is-${it.cat}` : "";
         return `
-          <div class="grid6-slot ${vegCls} ${qty === 0 ? "dim" : ""}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+          <div class="grid6-slot ${catCls} ${qty === 0 ? "dim" : ""}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
             <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
             <div class="grid6-pic">
               <img class="slot-item-fg" src="${it.icon}" alt="${itemLabel(name)}"${scStyle}>
@@ -939,10 +946,10 @@
           ? `${itemLabel(name)}×${qty}`
           : `<span>${itemLabel(name)}</span><span class="grid6-mprice"><img src="${BRASS_SNAIL_URL}" alt="">${it.buy}</span>`;
         const scStyle = it.scale ? ` style="transform:scale(${it.scale});"` : "";
-        const vegCls = it.cat === "veg" ? "is-veg" : "";
+        const catCls = it.cat ? `is-${it.cat}` : "";
 
         return `
-          <div class="grid6-slot ${vegCls} ${isSell && qty === 0 ? "dim" : ""}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+          <div class="grid6-slot ${catCls} ${isSell && qty === 0 ? "dim" : ""}" data-mact="${isSell ? "sell" : "buy"}" data-mitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
             <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
             <div class="grid6-pic">
               <img class="slot-item-fg" src="${it.icon}" alt="${itemLabel(name)}"${scStyle}>

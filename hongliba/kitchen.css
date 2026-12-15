@@ -326,46 +326,56 @@
 .stars-row { display: inline-flex; gap: .6cqw; align-items: center; }
 .stars-row img { width: 3.6cqw; height: 3.6cqw; object-fit: contain; }
 
-/* ----- 贝母珠宝盒手账本画布（900×1206 原始满屏比例） ----- */
+/* ----- 贝母珠宝盒手账本画布（原图 1086×1448 无损原始尺寸，不缩放不压糊） ----- */
 .book-canvas {
   position: relative;
-  width: min(100vw, calc(96vh * 0.746), 480px);
-  aspect-ratio: 900 / 1206;
+  width: min(100vw, calc(96vh * 0.75), 480px);
+  aspect-ratio: 1086 / 1448;
   container-type: inline-size;
+  background-image: url(img/kitchen/ui-pearl-book-base.png);
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
   filter: drop-shadow(0 18px 38px rgba(42, 28, 20, .44));
   user-select: none;
 }
-.book-canvas.page-menu   { background-image: url(img/kitchen/ui-pearl-book-menu.webp?v=3); }
-.book-canvas.page-basket { background-image: url(img/kitchen/ui-pearl-book-basket.webp?v=3); }
-.book-canvas.page-market { background-image: url(img/kitchen/ui-pearl-book-market.webp?v=3); }
 
-/* 顶上三大贝母标牌透明热区（Recipes｜Pantry｜Market） */
+/* 顶上三大贝母标牌（直接使用原分辨率透明标牌 PNG 叠在空白顶栏） */
 .book-top-hit {
   position: absolute;
-  top: 7.8%;
-  height: 5.8%;
+  top: 7.6%;
+  height: 5.0%;
   cursor: pointer;
   z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.book-top-hit.hit-menu   { left: 14.5%; width: 23.0%; }
-.book-top-hit.hit-basket { left: 41.0%; width: 23.0%; }
-.book-top-hit.hit-market { left: 67.5%; width: 23.0%; }
+.book-top-hit img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.book-top-hit.hit-menu   { left: 15.2%; width: 22.2%; }
+.book-top-hit.hit-basket { left: 38.9%; width: 22.2%; }
+.book-top-hit.hit-market { left: 62.6%; width: 22.2%; }
 
-/* 右上角轻巧珍珠关闭钮 */
+/* 右上角纯细叉（无圆圈无边框无底色） */
 .book-close-x {
   position: absolute;
-  top: 1.4%;
-  right: 1.6%;
+  top: 1.5%;
+  right: 1.9%;
   width: 7.4cqw;
   height: 7.4cqw;
-  border-radius: 50%;
-  border: 1.5px solid #d4bc94;
-  background: rgba(254, 249, 245, .92);
-  color: #7a6354;
-  font-size: 4.8cqw;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #7c6252;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-size: 6.0cqw;
   font-weight: 300;
   line-height: 1;
   display: flex;
@@ -373,36 +383,44 @@
   justify-content: center;
   cursor: pointer;
   z-index: 8;
-  box-shadow: 0 2px 8px rgba(64, 46, 32, .20);
+  padding: 0;
 }
-.book-close-x:active { transform: scale(.92); }
+.book-close-x:active { transform: scale(.9); }
 
-/* 右侧 4 枚贝母金边侧签热区（猫啃珠圆体，不加白边） */
+/* 右侧 4 枚贝母金边侧签（严格居中于标签内框，菜单同款细苹方） */
 .book-side-tab {
   position: absolute;
-  left: 92.6%;
-  width: 6.9%;
-  height: 10.6%;
+  left: 91.9%;
+  width: 6.2%;
+  height: 10.1%;
   cursor: pointer;
   z-index: 6;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  writing-mode: vertical-rl;
-  font-family: var(--sign-font), "PingFang SC", sans-serif;
-  font-size: 3.1cqw;
-  letter-spacing: .08em;
+  gap: 0.45cqw;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 400;
+  font-size: 2.95cqw;
+  line-height: 1.1;
   color: #655043;
   text-shadow: none;
   transition: transform .14s ease;
 }
+.book-side-tab span {
+  display: block;
+  text-align: center;
+  line-height: 1.1;
+}
 .book-side-tab.s1 { top: 20.6%; }
-.book-side-tab.s2 { top: 33.3%; }
-.book-side-tab.s3 { top: 46.0%; }
+.book-side-tab.s2 { top: 33.2%; }
+.book-side-tab.s3 { top: 45.9%; }
 .book-side-tab.s4 { top: 58.6%; }
 .book-side-tab.active {
-  transform: translateX(0.55cqw);
+  transform: translateX(0.4cqw);
   color: #3f2f25;
+  font-weight: 500;
 }
 
 /* 顶部提示窄条（仅用于菜篮周日收菜或炭碳空页提示） */
@@ -442,7 +460,7 @@
 .book-corner-coin {
   position: absolute;
   left: 74.5%;
-  top: 13.1%;
+  top: 13.0%;
   width: 20.2%;
   height: 4.1%;
   display: flex;
@@ -495,13 +513,33 @@
   pointer-events: none;
 }
 
-/* 非蔬菜类（菜单菜肴、买肉、特殊食材）：适度舒展，四边留出白蕾丝呼吸感 */
-.menu-slot-pic,
+/* 菜单成品菜（烤火鸡、花环沙拉等）：拉大饱满展示 */
+.menu-slot-pic {
+  position: absolute;
+  left: 1.0%;
+  right: 1.0%;
+  top: 0.8%;
+  height: 77.8%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.menu-slot .slot-item-fg {
+  position: relative;
+  z-index: 1;
+  width: 98%;
+  height: 98%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(74, 50, 32, .24));
+}
+
+/* 特殊食材默认大小 */
 .grid6-pic {
   position: absolute;
   left: 4.5%;
   right: 4.5%;
-  top: 4.2%;
+  top: 4.0%;
   height: 72.5%;
   z-index: 1;
   display: flex;
@@ -511,17 +549,13 @@
 .slot-item-fg {
   position: relative;
   z-index: 1;
-  width: 83%;
-  height: 83%;
+  width: 82%;
+  height: 82%;
   object-fit: contain;
   filter: drop-shadow(0 4px 8px rgba(74, 50, 32, .24));
 }
-.menu-slot .slot-item-fg {
-  width: 84%;
-  height: 84%;
-}
 
-/* 蔬菜类保持克制不拉大 */
+/* 蔬菜类保持舒适克制 */
 .grid6-slot.is-veg .grid6-pic {
   left: 4.5%;
   right: 4.5%;
@@ -531,6 +565,18 @@
 .grid6-slot.is-veg .slot-item-fg {
   width: 78%;
   height: 78%;
+}
+
+/* 买肉 / 肉类：收小留足白蕾丝边，与蔬菜体量协调不挤框 */
+.grid6-slot.is-meat .grid6-pic {
+  left: 9.5%;
+  right: 9.5%;
+  top: 7.5%;
+  height: 65.5%;
+}
+.grid6-slot.is-meat .slot-item-fg {
+  width: 72%;
+  height: 72%;
 }
 
 .menu-slot-name,
@@ -605,7 +651,7 @@
 }
 
 /* ============================================================
-   独立贝母详情浮层（直接浮在菜单本上方，不共用任何外框，原始满宽！）
+   独立贝母详情浮层（原图 1086×1448 无损原始尺寸，不缩放不压糊）
    ============================================================ */
 .pearl-mask {
   position: fixed;
@@ -624,9 +670,9 @@
 .pearl-card {
   position: relative;
   width: min(100vw, calc(96vh * 0.75), 480px);
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1086 / 1448;
   container-type: inline-size;
-  background: url(img/kitchen/ui-detail-pearl.webp?v=2) center / 100% 100% no-repeat;
+  background: url(img/kitchen/ui-detail-pearl.png) center / 100% 100% no-repeat;
   filter: drop-shadow(0 18px 36px rgba(42, 28, 18, .44));
   animation: pearl-pop .26s cubic-bezier(.25, 1.25, .4, 1);
   user-select: none;
@@ -636,21 +682,21 @@
   100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 
-/* 左边圆蕾丝垫：菜肴成品大图 */
+/* 左边圆蕾丝垫：菜肴成品大图（拉大饱满） */
 .pearl-dish-box {
   position: absolute;
-  left: 6.0%;
-  top: 19.8%;
-  width: 47.8%;
-  height: 38.8%;
+  left: 5.5%;
+  top: 19.2%;
+  width: 48.8%;
+  height: 39.8%;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
 }
 .pearl-dish-box img {
-  width: 92%;
-  height: 92%;
+  width: 97%;
+  height: 97%;
   object-fit: contain;
   filter: drop-shadow(0 7px 14px rgba(82, 56, 34, .26));
 }
