@@ -53,8 +53,8 @@
 
   // 通用食材洗菜/切菜素材注册表（做菜环节全部用轻量高清 WebP，秒加载不卡倒计时）
   const WASH_ASSETS = {
-    "土豆":   { dirty: "img/kitchen/cook/wash-potato-dirty.webp",     clean: "img/kitchen/cook/wash-potato-clean.webp",     whole: "img/kitchen/cook/veg-potato.webp",   cut: "img/kitchen/cook/cut-potato.webp" },
-    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp",     clean: "img/kitchen/cook/wash-carrot-clean.webp",     whole: "img/kitchen/cook/veg-carrot.webp",   cut: "img/kitchen/cook/cut-carrot.webp" },
+    "土豆":   { dirty: "img/kitchen/cook/wash-potato-dirty.webp",     clean: "img/kitchen/cook/wash-potato-clean.webp",     whole: "img/kitchen/cook/veg-potato.webp",   cut: "img/kitchen/cook/cut-potato.webp",   bit: "img/kitchen/cook/bit-potato.webp" },
+    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp",     clean: "img/kitchen/cook/wash-carrot-clean.webp",     whole: "img/kitchen/cook/veg-carrot.webp",   cut: "img/kitchen/cook/cut-carrot.webp",   bit: "img/kitchen/cook/bit-carrot.webp" },
     "西兰花": { dirty: "img/kitchen/cook/wash-broccoli-dirty.webp",   clean: "img/kitchen/cook/wash-broccoli-clean.webp",   whole: "img/kitchen/cook/veg-broccoli.webp", cut: "img/kitchen/cook/cut-broccoli.webp", bit: "img/kitchen/cook/bit-broccoli.webp" },
     "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp",     clean: "img/kitchen/cook/wash-tomato-clean.webp",     whole: "img/kitchen/cook/veg-tomato.webp",   cut: "img/kitchen/cook/cut-tomato.webp",   bit: "img/kitchen/cook/bit-tomato.webp" },
     "草莓":   { dirty: "img/kitchen/cook/wash-strawberry-dirty.webp", clean: "img/kitchen/cook/wash-strawberry-clean.webp" },
@@ -107,8 +107,8 @@
           targetRing: { left: 71, top: 58, width: 30, height: 44 },
           hintToast: "从碗里往火鸡肚子里拖哦～",
           sources: [
-            { id: "potato", name: "土豆", img: "img/kitchen/cook/cut-potato.webp", count: 4, slot: 1 },
-            { id: "carrot", name: "胡萝卜", img: "img/kitchen/cook/cut-carrot.webp", count: 4, slot: 2 },
+            { id: "potato", name: "土豆", img: "img/kitchen/cook/cut-potato.webp", flyImg: "img/kitchen/cook/bit-potato.webp", count: 4, slot: 1 },
+            { id: "carrot", name: "胡萝卜", img: "img/kitchen/cook/cut-carrot.webp", flyImg: "img/kitchen/cook/bit-carrot.webp", count: 4, slot: 2 },
           ],
         },
         {
@@ -140,7 +140,7 @@
           rawImg: "img/kitchen/cook/dish-turkey-raw.webp",
           doneImg: "img/kitchen/cook/dish-turkey-done.webp",
           coalImg: "img/kitchen/cook/dish-turkey-coal.webp",
-          durationSec: 5.5,
+          durationSec: 3.6,
           perfectRange: [55, 65],
           okRange: [45, 75],
           coalAt: 90,
@@ -184,7 +184,23 @@
           maxMistakes: 3,
           tasks: [
             { id: "broccoli", name: "西兰花", mode: "pluck", cuts: 8, unit: "朵", bowlIndex: 1 },
-            { id: "tomato", name: "小番茄", mode: "chunk", cuts: CUT_COUNTS.chunk, bowlIndex: 2 },
+          ],
+        },
+        {
+          type: "oven",
+          scene: "oven",
+          rawImg: "img/kitchen/cook/wash-tomato-clean.webp",
+          doneImg: "img/kitchen/cook/wash-tomato-clean.webp",
+          coalImg: "img/kitchen/cook/dish-wreath-coal.webp",
+          durationSec: 3.6,
+          perfectRange: [55, 65],
+          okRange: [45, 75],
+          coalAt: 90,
+          earlyMsg: "还没烤香呢",
+          perfectText: "烤得刚刚好！",
+          practiceRescueMsg: "差点烤焦啦！练习模式帮你抢救下来了",
+          sides: [
+            { bakingText: "小番茄烘烤中…", btnText: "出炉", perfectToast: "小番茄烤得香喷喷！" },
           ],
         },
         {
@@ -193,7 +209,7 @@
           plateImg: "img/kitchen/cook/tool-plate.webp",
           pieceImg: "img/kitchen/cook/bit-broccoli.webp",
           pieceCount: 8,
-          pieceWidthPct: 23,
+          pieceWidthPct: 26,
           maxFails: 3,
           coalOnFail: true,
           roundnessThreshold: 0.22,
@@ -210,7 +226,7 @@
           keepStage: true,
           pieceImg: "img/kitchen/cook/bit-tomato.webp",
           count: 6,
-          pieceWidthPct: 13,
+          pieceWidthPct: 16,
           evennessThreshold: 0.85,
           hintLabel: "点上小番茄",
           outsideToast: "点在西兰花环上哦！",
@@ -1277,7 +1293,7 @@
         const a = resolveVegAsset(t);
         [a.cleanImg, a.wholeImg, a.cutImg, a.bitImg].forEach(u => u && urls.add(u));
       });
-      (st.sources || []).forEach(src => src.img && urls.add(src.img));
+      (st.sources || []).forEach(src => { if (src.img) urls.add(src.img); if (src.flyImg) urls.add(src.flyImg); });
       [st.targetImg, st.orbImg, st.rawImg, st.doneImg, st.coalImg, st.plateImg, st.pieceImg, st.transformToImg].forEach(u => u && urls.add(u));
     });
     return Array.from(urls);
@@ -2013,7 +2029,7 @@
         const isCarrot = task.name === "胡萝卜";
         const cx = cw * (isCarrot ? 0.39 : 0.44) + ((idx % 2 === 0 ? -1 : 1) * cw * 0.025);
         const cy = ch * (isCarrot ? 0.60 : 0.52);
-        const len = Math.min(cw * 0.34, ch * 0.72);
+        const len = Math.min(cw * 0.28, ch * 0.58);
         const ux = Math.sin(rad);
         const uy = Math.cos(rad);
         const half = len * 0.5;
@@ -2431,6 +2447,7 @@
           id: s.id || `src-${idx}`,
           name: s.name || "",
           img: s.img,
+          flyImg: s.flyImg || s.img,
           total: s.count || 4,
           left: s.count || 4,
           slot: s.slot || (idx + 1),
@@ -2490,7 +2507,7 @@
           const ty = r.top + r.height / 2;
 
           const fly = document.createElement("img");
-          fly.src = b.img;
+          fly.src = b.flyImg;
           fly.className = "stuff-fly-piece flying";
           fly.style.left = fromX + "px";
           fly.style.top = fromY + "px";
@@ -2525,7 +2542,7 @@
             bowlEl.setPointerCapture(e.pointerId);
             dragging = true; sx = e.clientX; sy = e.clientY;
             ghost = document.createElement("img");
-            ghost.src = srcMap[key].img;
+            ghost.src = srcMap[key].flyImg;
             ghost.className = "floating-drag";
             ghost.style.left = e.clientX + "px";
             ghost.style.top = e.clientY + "px";
@@ -2728,8 +2745,8 @@
         </div>
         <div class="brush-ring-timer" id="brush-ring-timer">
           <svg viewBox="0 0 64 64">
-            <circle cx="32" cy="32" r="${RING_R}" fill="none" stroke="rgba(218, 186, 152, 0.35)" stroke-width="4.2"/>
-            <circle id="brush-ring-arc" cx="32" cy="32" r="${RING_R}" fill="none" stroke="#c88d7c" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/>
+            <circle cx="32" cy="32" r="${RING_R}" fill="none" stroke="rgba(168, 122, 66, 0.22)" stroke-width="4.5"/>
+            <circle id="brush-ring-arc" cx="32" cy="32" r="${RING_R}" fill="none" stroke="#b67438" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/>
           </svg>
           <span class="brush-ring-sec" id="sauce-sec">${Math.ceil(durationSec)}s</span>
         </div>
@@ -2938,7 +2955,14 @@
           dishEl.style.filter = "none";
           dishEl.classList.add("out");
           spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.35, 14);
-          cookState.timers.push(setTimeout(() => onDone(), 1100));
+          cookState.timers.push(setTimeout(() => {
+            if (!cookState) return;
+            rig.classList.remove("show");
+            door.classList.remove("open");
+            dishEl.className = "";
+            dishEl.style.filter = "";
+            onDone();
+          }, 900));
         }
       }
 
@@ -3019,11 +3043,14 @@
       const area = document.getElementById("cook-play-area");
       area.innerHTML = `
         ${stepCfg.hintText ? `<div class="plate-float-hint" id="plate-hint">${stepCfg.hintText}</div>` : ""}
-        <div class="wreath-plate-zone" id="wreath-zone">
-          <img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/cook/tool-plate.webp"}" alt="">
-          <canvas class="wreath-canvas" id="wreath-cv"></canvas>
+        <div class="cook-stage-frame" id="cook-stage-frame">
+          <div class="wreath-plate-zone" id="wreath-zone">
+            <img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/cook/tool-plate.webp"}" alt="">
+            <canvas class="wreath-canvas" id="wreath-cv"></canvas>
+          </div>
         </div>
       `;
+      syncCookStageFrame();
       const zone = document.getElementById("wreath-zone");
       const cv = document.getElementById("wreath-cv");
       const cctx = cv.getContext("2d");

@@ -936,18 +936,18 @@
 }
 #cook-exit:active { transform: scale(.94); opacity: .76; }
 
-/* 刷酱右下角小小珍珠缎带环形倒计时（无底部进度条，不显示覆盖率数字） */
+/* 刷酱右下角小小米黄色环形倒计时（无底部进度条，不显示覆盖率数字） */
 .brush-ring-timer {
   position: absolute;
   right: 4.8vw;
   bottom: calc(env(safe-area-inset-bottom) + 5.2vw);
-  width: 15.5vw;
-  height: 15.5vw;
-  max-width: 70px;
-  max-height: 70px;
+  width: 11.4vw;
+  height: 11.4vw;
+  max-width: 50px;
+  max-height: 50px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 250, 248, .94), rgba(246, 234, 232, .88));
-  box-shadow: 0 4px 12px rgba(55, 28, 16, .28), inset 0 0 0 1.5px rgba(212, 178, 138, .72);
+  background: radial-gradient(circle at 35% 30%, #faf0d8, #eedbb3);
+  box-shadow: 0 3px 10px rgba(55, 28, 12, .30), inset 0 0 0 1.4px rgba(188, 144, 82, .68);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -965,9 +965,9 @@
   position: relative;
   z-index: 2;
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  font-weight: 300;
-  font-size: 3.5vw;
-  color: #5b3235;
+  font-weight: 400;
+  font-size: 3.0vw;
+  color: #5c3818;
   letter-spacing: .02em;
 }
 
@@ -1342,16 +1342,15 @@
   filter: drop-shadow(0 0 12px rgba(255, 215, 70, .95));
 }
 
-/* ===== 花环沙拉交互区 ===== */
+/* ===== 花环沙拉交互区（放进 cook-stage-frame 精确贴合桌面空位，绝不挡竹篮和花瓣碗） ===== */
 .wreath-plate-zone {
   position: absolute;
   left: 50%;
-  top: 56%;
-  width: 78vw;
-  height: 78vw;
-  max-width: 350px;
-  max-height: 350px;
+  top: 59.8%;
+  width: 46%;
+  aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
+  z-index: 6;
 }
 .wreath-plate-zone img.base-plate {
   position: absolute;
@@ -1642,12 +1641,12 @@
   top: 52%;
   width: auto;
   height: auto;
-  max-width: 48%;
-  max-height: 76%;
+  max-width: 36%;
+  max-height: 60%;
   transform: translate(-50%, -50%);
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 7px 14px rgba(30, 12, 2, .34));
+  filter: drop-shadow(0 6px 12px rgba(30, 12, 2, .34));
   transition: transform .16s ease, opacity .18s ease;
 }
 .cut-veg-img.pluckable {
@@ -1691,13 +1690,13 @@
 }
 .board-knife {
   position: absolute;
-  left: 79%;
-  top: 58%;
-  width: 29%;
+  left: 78%;
+  top: 57%;
+  width: 24%;
   height: auto;
   pointer-events: none;
   z-index: 9;
-  transform: translate(-50%, -50%) rotate(4deg);
+  transform: translate(-50%, -50%) rotate(16deg);
   filter: drop-shadow(0 6px 10px rgba(30, 12, 2, .38));
   transition: left .28s cubic-bezier(.25, .9, .3, 1), top .28s cubic-bezier(.25, .9, .3, 1), transform .24s ease, opacity .2s ease;
 }
@@ -1706,12 +1705,12 @@
 }
 .board-knife.active {
   transition: transform .08s ease;
-  transform: translate(-34%, -60%) rotate(-44deg);
+  transform: translate(-38%, -56%) rotate(-58deg);
   filter: drop-shadow(0 10px 14px rgba(30, 12, 2, .42));
 }
 .board-knife.chopping {
   transition: transform .06s ease;
-  transform: translate(-34%, -52%) rotate(-52deg);
+  transform: translate(-38%, -48%) rotate(-68deg);
 }
 .cut-counter-float {
   position: absolute;
