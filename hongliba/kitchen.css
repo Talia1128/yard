@@ -1690,27 +1690,29 @@
 }
 .board-knife {
   position: absolute;
-  left: 78%;
-  top: 57%;
-  width: 24%;
+  left: 79%;
+  top: 58%;
+  width: 27%;
   height: auto;
   pointer-events: none;
   z-index: 9;
-  transform: translate(-50%, -50%) rotate(16deg);
+  transform: translate(-50%, -50%) rotate(4deg);
   filter: drop-shadow(0 6px 10px rgba(30, 12, 2, .38));
-  transition: left .28s cubic-bezier(.25, .9, .3, 1), top .28s cubic-bezier(.25, .9, .3, 1), transform .24s ease, opacity .2s ease;
+  transition: left .26s cubic-bezier(.25, .9, .3, 1), top .26s cubic-bezier(.25, .9, .3, 1), transform .22s ease, opacity .2s ease;
 }
 .board-knife.hidden {
   opacity: 0;
 }
 .board-knife.active {
-  transition: transform .08s ease;
-  transform: translate(-38%, -56%) rotate(-58deg);
+  width: 24%;
+  transition: transform .07s ease;
+  transform: translate(-46%, -42%) rotate(8deg);
   filter: drop-shadow(0 10px 14px rgba(30, 12, 2, .42));
 }
 .board-knife.chopping {
+  width: 24%;
   transition: transform .06s ease;
-  transform: translate(-38%, -48%) rotate(-68deg);
+  transform: translate(-46%, -38%) rotate(13deg) scale(.94);
 }
 .cut-counter-float {
   position: absolute;

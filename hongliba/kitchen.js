@@ -183,7 +183,7 @@
           pauseMs: 500,
           maxMistakes: 3,
           tasks: [
-            { id: "broccoli", name: "西兰花", mode: "pluck", cuts: 8, unit: "朵", bowlIndex: 1 },
+            { id: "broccoli", name: "西兰花", mode: "chunk", cutLabel: "", cuts: CUT_COUNTS.chunk, bowlIndex: 1 },
           ],
         },
         {
@@ -1276,7 +1276,8 @@
   function collectRecipeUrls(recipe) {
     const urls = new Set([
       "img/kitchen/cook/wash-basket.webp",
-      "img/kitchen/cook/tool-knife.webp",
+      "img/kitchen/cook/tool-knife-rest.webp",
+      "img/kitchen/cook/tool-knife-cut.webp",
       "img/kitchen/cook/ui-oven-banner.webp",
       "img/kitchen/cook/ui-oven-lace.webp",
       "img/kitchen/cook/ui-oven-rose.webp",
@@ -1867,7 +1868,7 @@
             <canvas class="cut-canvas disabled" id="cut-cv"></canvas>
             <div class="cut-feedback" id="cut-fb"></div>
           </div>
-          <img class="board-knife" id="cut-knife" src="img/kitchen/cook/tool-knife.webp" alt="厨刀">
+          <img class="board-knife" id="cut-knife" src="img/kitchen/cook/tool-knife-rest.webp" alt="厨刀">
         </div>
       `;
       syncCookStageFrame();
@@ -1931,8 +1932,12 @@
         }
       }
 
+      const KNIFE_REST_URL = "img/kitchen/cook/tool-knife-rest.webp";
+      const KNIFE_CUT_URL = "img/kitchen/cook/tool-knife-cut.webp";
+
       function placeKnifeRest() {
         if (!knifeEl) return;
+        if (!knifeEl.src.endsWith(KNIFE_REST_URL)) knifeEl.src = KNIFE_REST_URL;
         knifeEl.classList.remove("active", "chopping");
         knifeEl.style.left = "";
         knifeEl.style.top = "";
@@ -1976,7 +1981,7 @@
         if (activeTask.mode === "pluck") {
           counterEl.textContent = `掰${activeTask.name} ${cutIdx} / ${activeTask.cuts} ${activeTask.unit || "朵"}`;
         } else {
-          const kindLabel = activeTask.mode === "slice" ? "片" : "块";
+          const kindLabel = activeTask.cutLabel !== undefined ? activeTask.cutLabel : (activeTask.mode === "slice" ? "片" : "块");
           const curNum = Math.min(cutIdx + 1, activeTask.cuts);
           counterEl.textContent = `切${activeTask.name}${kindLabel} ${curNum} / ${activeTask.cuts} 刀`;
         }
@@ -2406,6 +2411,7 @@
         swipePts = [p];
         glintTrail.push({ x: p.x, y: p.y, t: performance.now() });
         if (knifeEl) {
+          if (!knifeEl.src.endsWith(KNIFE_CUT_URL)) knifeEl.src = KNIFE_CUT_URL;
           knifeEl.classList.add("active");
           moveKnifeToPointer(e.clientX, e.clientY);
         }
