@@ -3,13 +3,13 @@
   "use strict";
 
   const BG_SPECS = {
-    overview: { src: "img/kitchen/bg-overview.png", w: 852, h: 1846, label: "海边厨房总图", tip: "" },
-    board:    { src: "img/kitchen/bg-board.png",    w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
-    plate:    { src: "img/kitchen/bg-plate.png",    w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
-    sink:     { src: "img/kitchen/bg-sink.png",     w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
-    stove:    { src: "img/kitchen/bg-stove.png",    w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
-    oven:     { src: "img/kitchen/bg-stove.png",    w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
-    brick:    { src: "img/kitchen/bg-brick.jpeg",   w: 852, h: 1846, label: "砖砌烤炉", tip: "海边柴火砖窑：留着以后做窑烤披萨和海边烧烤" },
+    overview: { src: "img/kitchen/bg-overview.png",      w: 852, h: 1846, label: "海边厨房总图", tip: "" },
+    board:    { src: "img/kitchen/cook/bg-board.webp",   w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
+    plate:    { src: "img/kitchen/cook/bg-plate.webp",   w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
+    sink:     { src: "img/kitchen/cook/bg-sink.webp",    w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
+    stove:    { src: "img/kitchen/cook/bg-stove.webp",   w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
+    oven:     { src: "img/kitchen/cook/bg-stove.webp",   w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
+    brick:    { src: "img/kitchen/bg-brick.jpeg",        w: 852, h: 1846, label: "砖砌烤炉", tip: "海边柴火砖窑：留着以后做窑烤披萨和海边烧烤" },
   };
 
   // 总图热区（按 852×1846 像素量取）
@@ -51,14 +51,14 @@
   const MEAT_BUY_ORDER = ["火鸡", "虾", "鱼", "鸡", "蟹", "牛排", "羊排"];
   const SP_ORDER = ["星星", "月光", "雪花", "蜂蜜", "香草"];
 
-  // 通用食材洗菜/切菜素材注册表（新增菜谱只需在这里补齐素材路径，无需改组件代码）
+  // 通用食材洗菜/切菜素材注册表（做菜环节全部用轻量高清 WebP，秒加载不卡倒计时）
   const WASH_ASSETS = {
-    "土豆":   { dirty: "img/kitchen/wash-potato-dirty.png",     clean: "img/kitchen/wash-potato-clean.png",     whole: "img/kitchen/veg-potato.png?v=2",   cut: "img/kitchen/cut-potato.png?v=2" },
-    "胡萝卜": { dirty: "img/kitchen/wash-carrot-dirty.png",     clean: "img/kitchen/wash-carrot-clean.png",     whole: "img/kitchen/veg-carrot.png?v=2",   cut: "img/kitchen/cut-carrot.png?v=2" },
-    "西兰花": { dirty: "img/kitchen/wash-broccoli-dirty.png",   clean: "img/kitchen/wash-broccoli-clean.png",   whole: "img/kitchen/veg-broccoli.png?v=2", cut: "img/kitchen/cut-broccoli.png?v=2", bit: "img/kitchen/bit-broccoli.png" },
-    "小番茄": { dirty: "img/kitchen/wash-tomato-dirty.png",     clean: "img/kitchen/wash-tomato-clean.png",     whole: "img/kitchen/veg-tomato.png?v=2",   cut: "img/kitchen/cut-tomato.png?v=2",   bit: "img/kitchen/bit-tomato.png" },
-    "草莓":   { dirty: "img/kitchen/wash-strawberry-dirty.png", clean: "img/kitchen/wash-strawberry-clean.png" },
-    "南瓜":   { dirty: "img/kitchen/wash-pumpkin-dirty.png",    clean: "img/kitchen/wash-pumpkin-clean.png" },
+    "土豆":   { dirty: "img/kitchen/cook/wash-potato-dirty.webp",     clean: "img/kitchen/cook/wash-potato-clean.webp",     whole: "img/kitchen/cook/veg-potato.webp",   cut: "img/kitchen/cook/cut-potato.webp" },
+    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp",     clean: "img/kitchen/cook/wash-carrot-clean.webp",     whole: "img/kitchen/cook/veg-carrot.webp",   cut: "img/kitchen/cook/cut-carrot.webp" },
+    "西兰花": { dirty: "img/kitchen/cook/wash-broccoli-dirty.webp",   clean: "img/kitchen/cook/wash-broccoli-clean.webp",   whole: "img/kitchen/cook/veg-broccoli.webp", cut: "img/kitchen/cook/cut-broccoli.webp", bit: "img/kitchen/cook/bit-broccoli.webp" },
+    "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp",     clean: "img/kitchen/cook/wash-tomato-clean.webp",     whole: "img/kitchen/cook/veg-tomato.webp",   cut: "img/kitchen/cook/cut-tomato.webp",   bit: "img/kitchen/cook/bit-tomato.webp" },
+    "草莓":   { dirty: "img/kitchen/cook/wash-strawberry-dirty.webp", clean: "img/kitchen/cook/wash-strawberry-clean.webp" },
+    "南瓜":   { dirty: "img/kitchen/cook/wash-pumpkin-dirty.webp",    clean: "img/kitchen/cook/wash-pumpkin-clean.webp" },
   };
 
   // 通用切菜刀数规矩（12.14 汐汐定：片状一律 5 刀，块状一律 4 刀）
@@ -103,12 +103,12 @@
           type: "dragDrop",
           scene: "plate",
           layout: "bowls",
-          targetImg: "img/kitchen/dish-turkey-raw.png?v=2",
+          targetImg: "img/kitchen/cook/dish-turkey-raw.webp",
           targetRing: { left: 71, top: 58, width: 30, height: 44 },
           hintToast: "从碗里往火鸡肚子里拖哦～",
           sources: [
-            { id: "potato", name: "土豆", img: "img/kitchen/cut-potato.png?v=2", count: 4, slot: 1 },
-            { id: "carrot", name: "胡萝卜", img: "img/kitchen/cut-carrot.png?v=2", count: 4, slot: 2 },
+            { id: "potato", name: "土豆", img: "img/kitchen/cook/cut-potato.webp", count: 4, slot: 1 },
+            { id: "carrot", name: "胡萝卜", img: "img/kitchen/cook/cut-carrot.webp", count: 4, slot: 2 },
           ],
         },
         {
@@ -116,7 +116,7 @@
           scene: "plate",
           keepStage: true,
           orbId: "star-orb",
-          orbImg: "img/kitchen/sp-star.png",
+          orbImg: "img/kitchen/cook/sp-star.webp",
           orbAlt: "星星",
           taps: 3,
           dropPerTap: 2,
@@ -126,7 +126,7 @@
         {
           type: "brush",
           scene: "plate",
-          targetImg: "img/kitchen/dish-turkey-raw.png?v=2",
+          targetImg: "img/kitchen/cook/dish-turkey-raw.webp",
           durationSec: 8,
           perfectPct: 90,
           okPct: 60,
@@ -137,10 +137,10 @@
         {
           type: "oven",
           scene: "oven",
-          rawImg: "img/kitchen/dish-turkey-raw.png?v=2",
-          doneImg: "img/kitchen/dish-turkey-done.png?v=2",
-          coalImg: "img/kitchen/dish-turkey-coal.png?v=2",
-          durationSec: 10,
+          rawImg: "img/kitchen/cook/dish-turkey-raw.webp",
+          doneImg: "img/kitchen/cook/dish-turkey-done.webp",
+          coalImg: "img/kitchen/cook/dish-turkey-coal.webp",
+          durationSec: 5.5,
           perfectRange: [55, 65],
           okRange: [45, 75],
           coalAt: 90,
@@ -190,8 +190,8 @@
         {
           type: "drawCircle",
           scene: "plate",
-          plateImg: "img/kitchen/tool-plate.png",
-          pieceImg: "img/kitchen/bit-broccoli.png",
+          plateImg: "img/kitchen/cook/tool-plate.webp",
+          pieceImg: "img/kitchen/cook/bit-broccoli.webp",
           pieceCount: 8,
           pieceWidthPct: 23,
           maxFails: 3,
@@ -208,7 +208,7 @@
           type: "tapPlace",
           scene: "plate",
           keepStage: true,
-          pieceImg: "img/kitchen/bit-tomato.png",
+          pieceImg: "img/kitchen/cook/bit-tomato.webp",
           count: 6,
           pieceWidthPct: 13,
           evennessThreshold: 0.85,
@@ -223,7 +223,7 @@
           keepStage: true,
           layout: "tray",
           sources: [
-            { id: "shrimp", name: "虾", img: "img/kitchen/meat-shrimp.png?v=4", count: 3, pieceWidthPct: 19 },
+            { id: "shrimp", name: "虾", img: "img/kitchen/cook/meat-shrimp.webp", count: 3, pieceWidthPct: 19 },
           ],
           hangAngles: [-Math.PI * 0.2, Math.PI * 0.5, Math.PI * 1.15],
         },
@@ -232,11 +232,11 @@
           scene: "plate",
           keepStage: true,
           orbId: "snow-orb",
-          orbImg: "img/kitchen/sp-snowflake.png",
+          orbImg: "img/kitchen/cook/sp-snowflake.webp",
           orbAlt: "雪花",
           taps: 1,
           dropPerTap: 6,
-          transformToImg: "img/kitchen/dish-wreath-done.png?v=2",
+          transformToImg: "img/kitchen/cook/dish-wreath-done.webp",
           finishDelayMs: 1150,
         },
       ],
@@ -358,7 +358,7 @@
 
   function spawnFlyingStar(fromX, fromY) {
     const img = document.createElement("img");
-    img.src = "img/kitchen/sp-star.png";
+    img.src = "img/kitchen/cook/sp-star.webp";
     img.className = "fly-star";
     img.style.left = (fromX ?? window.innerWidth * 0.5) + "px";
     img.style.top = (fromY ?? window.innerHeight * 0.62) + "px";
@@ -482,7 +482,8 @@
     const scale = Math.max(sw / spec.w, avail / spec.h);
     const w = spec.w * scale, h = spec.h * scale;
     const isOvenCook = currentScene === "oven" && !!cookState;
-    const ovenShift = isOvenCook ? Math.round(h * 0.125) : 0;
+    // 保证无论真机顶部刘海 safeTop 多高，烤箱门底沿(93%)永远稳在屏幕 76.5% 之上，底部石砖区绝不挤进黑门
+    const ovenShift = isOvenCook ? Math.max(Math.round(h * 0.145), Math.round(top + h * 0.93 - sh * 0.765)) : 0;
     Object.assign(st.style, {
       width: w + "px",
       height: h + "px",
@@ -1231,13 +1232,55 @@
 
   // ===== 做菜小游戏引擎 =====
   function updateCookHud() {
-    if (!cookState) return;
     const hud = document.getElementById("cook-stars-hud");
+    if (!cookState || !hud) return;
     hud.innerHTML = starsHtml(cookState.stars);
   }
 
   function setBanner() {
     // 顶部步骤介绍横条已移除
+  }
+
+  // 预加载整道菜所有做菜轻量 WebP 图，避免做菜过程中边玩边等加载
+  const _preloadedImgs = new Map();
+  function preloadImage(url) {
+    if (!url) return Promise.resolve();
+    if (_preloadedImgs.has(url)) return _preloadedImgs.get(url);
+    const p = new Promise(resolve => {
+      const im = new Image();
+      im.onload = () => resolve();
+      im.onerror = () => resolve();
+      im.src = url;
+      if (im.complete && im.naturalWidth > 0) resolve();
+    });
+    _preloadedImgs.set(url, p);
+    return p;
+  }
+
+  function collectRecipeUrls(recipe) {
+    const urls = new Set([
+      "img/kitchen/cook/wash-basket.webp",
+      "img/kitchen/cook/tool-knife.webp",
+      "img/kitchen/cook/ui-oven-banner.webp",
+      "img/kitchen/cook/ui-oven-lace.webp",
+      "img/kitchen/cook/ui-oven-rose.webp",
+      "img/kitchen/cook/ui-result-pearl.webp",
+      "img/kitchen/cook/oven-door.webp",
+    ]);
+    (recipe.steps || []).forEach(st => {
+      if (st.scene && BG_SPECS[st.scene]) urls.add(BG_SPECS[st.scene].src);
+      (st.items || []).forEach(it => {
+        const a = resolveVegAsset(it);
+        [a.dirtyImg, a.cleanImg, a.wholeImg, a.cutImg, a.bitImg].forEach(u => u && urls.add(u));
+      });
+      (st.tasks || []).forEach(t => {
+        const a = resolveVegAsset(t);
+        [a.cleanImg, a.wholeImg, a.cutImg, a.bitImg].forEach(u => u && urls.add(u));
+      });
+      (st.sources || []).forEach(src => src.img && urls.add(src.img));
+      [st.targetImg, st.orbImg, st.rawImg, st.doneImg, st.coalImg, st.plateImg, st.pieceImg, st.transformToImg].forEach(u => u && urls.add(u));
+    });
+    return Array.from(urls);
   }
 
   function startCook(recipe, isPractice) {
@@ -1252,6 +1295,8 @@
     };
     document.getElementById("cook-layer").classList.add("show");
     updateCookHud();
+    // 后台立即并行预加载整道菜所有轻量 WebP 素材
+    collectRecipeUrls(recipe).forEach(preloadImage);
     runNextStep();
   }
 
@@ -1341,7 +1386,7 @@
 
     // 使用汐汐上传的贝母结算卡（1122×1402 原图无损，全页苹方细体，“回厨房”写在玫瑰花条纹下面）
     const resTitle = isCoal ? `变成${recipe.coalName}啦` : (isPractice ? "练习完成" : "大餐出炉");
-    const imgSrc = isCoal ? recipe.imgCoal : recipe.imgDone;
+    const imgSrc = (isCoal ? recipe.imgCoal : recipe.imgDone).replace(/^img\/kitchen\/(dish-[^?.]+)\.png(?:\?.*)?$/, "img/kitchen/cook/$1.webp");
     const noteHtml = isPractice
       ? `<span>这次练习的手感能拿到 ${finalStars} 颗星！${extraMsg ? " " + extraMsg : ""}</span><span>练习不扣食材、不进图鉴</span>`
       : isCoal
@@ -1425,8 +1470,8 @@
 
       const area = document.getElementById("cook-play-area");
       const layouts = {
-        1: [{ l: 50, t: 51, w: 62 }],
-        2: [{ l: 33, t: 51, w: 52 }, { l: 67, t: 51, w: 52 }],
+        1: [{ l: 50, t: 51.5, w: 60 }],
+        2: [{ l: 33.5, t: 51.5, w: 50 }, { l: 66.5, t: 51.5, w: 50 }],
         3: [{ l: 32, t: 44, w: 45 }, { l: 68, t: 44, w: 45 }, { l: 50, t: 60, w: 45 }],
       };
       const slotPos = layouts[items.length] || items.map((_, i) => ({
@@ -1439,7 +1484,7 @@
         <div class="cook-stage-frame" id="cook-stage-frame">
           <canvas class="water-fx-canvas" id="water-fx-cv"></canvas>
           <div class="wash-basket-stage" id="wash-basket-stage">
-            <img class="wash-basket-img" src="img/kitchen/wash-basket.png" alt="洗菜篮">
+            <img class="wash-basket-img" src="img/kitchen/cook/wash-basket.webp" alt="洗菜篮">
             ${items.map((it, i) => {
               const p = slotPos[i];
               return `
@@ -1515,8 +1560,11 @@
           st.ready = true;
           el.dataset.ready = "1";
         };
-        dirtyImgObj.onload = () => requestAnimationFrame(drawDirty);
+        let drew = false;
+        const safeDraw = () => { if (drew) return; drew = true; requestAnimationFrame(drawDirty); };
+        dirtyImgObj.onload = safeDraw;
         dirtyImgObj.src = it.dirtyImg;
+        if (dirtyImgObj.complete && dirtyImgObj.naturalWidth > 0) safeDraw();
         return st;
       });
 
@@ -1803,7 +1851,7 @@
             <canvas class="cut-canvas disabled" id="cut-cv"></canvas>
             <div class="cut-feedback" id="cut-fb"></div>
           </div>
-          <img class="board-knife" id="cut-knife" src="img/kitchen/tool-knife.png?v=2" alt="厨刀">
+          <img class="board-knife" id="cut-knife" src="img/kitchen/cook/tool-knife.webp" alt="厨刀">
         </div>
       `;
       syncCookStageFrame();
@@ -2011,13 +2059,22 @@
 
       function spawnNextCut() {
         if (!cookState || !activeTask || phase === "done") return;
-        vegImg.src = activeTask.wholeImg;
-        vegImg.alt = activeTask.name;
+        const targetTask = activeTask;
+        vegImg.src = targetTask.wholeImg;
+        vegImg.alt = targetTask.name;
         vegImg.classList.remove("hidden", "cut-pop", "shake");
-        curLine = makeCutLine(activeTask, cutIdx);
-        cutStartT = performance.now();
-        phase = "active";
-        updateCounterText();
+        const startTiming = () => {
+          if (!cookState || activeTask !== targetTask || phase === "done") return;
+          curLine = makeCutLine(targetTask, cutIdx);
+          cutStartT = performance.now();
+          phase = "active";
+          updateCounterText();
+        };
+        if (vegImg.complete && vegImg.naturalWidth > 0) {
+          startTiming();
+        } else {
+          vegImg.onload = () => { vegImg.onload = null; startTiming(); };
+        }
       }
 
       function beginTaskOnBoard(task) {
@@ -2227,44 +2284,46 @@
             ctx2d.translate(curLine.cx, curLine.cy);
             ctx2d.rotate(angle);
 
-            // 外层发散柔和光晕（无描边，珍珠白微带粉）
+            // 外层浓郁发散柔和光晕（无描边，珍珠白微带粉）
             ctx2d.save();
-            ctx2d.scale(halfL * 1.18, Math.max(12, halfW * 1.52));
+            ctx2d.scale(halfL * 1.24, Math.max(15, halfW * 1.62));
             const outerG = ctx2d.createRadialGradient(0, 0, 0, 0, 0, 1);
-            outerG.addColorStop(0, `rgba(255, 246, 250, ${(0.62 + peakFlash * 0.30).toFixed(3)})`);
-            outerG.addColorStop(0.45, `rgba(255, 222, 236, ${(0.44 + peakFlash * 0.24).toFixed(3)})`);
-            outerG.addColorStop(0.78, `rgba(255, 208, 228, ${(0.18 + peakFlash * 0.12).toFixed(3)})`);
-            outerG.addColorStop(1, "rgba(255, 208, 228, 0)");
+            outerG.addColorStop(0, `rgba(255, 246, 251, ${(0.82 + peakFlash * 0.18).toFixed(3)})`);
+            outerG.addColorStop(0.46, `rgba(255, 216, 234, ${(0.62 + peakFlash * 0.24).toFixed(3)})`);
+            outerG.addColorStop(0.76, `rgba(255, 198, 224, ${(0.30 + peakFlash * 0.16).toFixed(3)})`);
+            outerG.addColorStop(1, "rgba(255, 198, 224, 0)");
             ctx2d.fillStyle = outerG;
             ctx2d.beginPath();
             ctx2d.arc(0, 0, 1, 0, Math.PI * 2);
             ctx2d.fill();
             ctx2d.restore();
 
-            // 主体收窄光带
+            // 主体浓郁收窄光带（在黄色土豆和橙色胡萝卜上都清晰醒目）
             ctx2d.save();
-            ctx2d.scale(halfL * 1.02, Math.max(4.5, halfW));
+            ctx2d.scale(halfL * 1.06, Math.max(5.5, halfW * 1.08));
             const coreG = ctx2d.createRadialGradient(0, 0, 0, 0, 0, 1);
-            coreG.addColorStop(0, `rgba(255, 253, 254, ${(0.84 + peakFlash * 0.16).toFixed(3)})`);
-            coreG.addColorStop(0.58, `rgba(255, 234, 243, ${(0.68 + peakFlash * 0.18).toFixed(3)})`);
-            coreG.addColorStop(0.86, `rgba(255, 218, 234, ${(0.28 + peakFlash * 0.14).toFixed(3)})`);
-            coreG.addColorStop(1, "rgba(255, 218, 234, 0)");
+            coreG.addColorStop(0, `rgba(255, 254, 255, ${(0.96 + peakFlash * 0.04).toFixed(3)})`);
+            coreG.addColorStop(0.55, `rgba(255, 232, 243, ${(0.84 + peakFlash * 0.14).toFixed(3)})`);
+            coreG.addColorStop(0.84, `rgba(255, 212, 232, ${(0.44 + peakFlash * 0.18).toFixed(3)})`);
+            coreG.addColorStop(1, "rgba(255, 212, 232, 0)");
             ctx2d.fillStyle = coreG;
             ctx2d.beginPath();
             ctx2d.arc(0, 0, 1, 0, Math.PI * 2);
             ctx2d.fill();
             ctx2d.restore();
 
-            // 中心深金棕色细切线
+            // 中心深金棕色虚线切线
             ctx2d.lineCap = "round";
-            ctx2d.strokeStyle = "#6e441f";
-            ctx2d.lineWidth = 2.0;
-            ctx2d.shadowColor = "rgba(255, 244, 248, 0.85)";
-            ctx2d.shadowBlur = 5;
+            ctx2d.setLineDash([7, 5]);
+            ctx2d.strokeStyle = "#663b16";
+            ctx2d.lineWidth = 2.2;
+            ctx2d.shadowColor = "rgba(255, 244, 248, 0.92)";
+            ctx2d.shadowBlur = 6;
             ctx2d.beginPath();
             ctx2d.moveTo(-halfL * 0.90, 0);
             ctx2d.lineTo(halfL * 0.90, 0);
             ctx2d.stroke();
+            ctx2d.setLineDash([]);
 
             // 最窄瞬间闪亮珍珠星芒
             if (peakFlash > 0.05) {
@@ -2502,7 +2561,7 @@
       // 托盘单份挂放/摆盘模式（如花环沙拉挂 3 只虾铃铛）
       let zone = ctx.circle && ctx.circle.zone && ctx.circle.zone.isConnected ? ctx.circle.zone : document.getElementById("wreath-zone");
       if (!zone) {
-        area.innerHTML = `<div class="wreath-plate-zone" id="wreath-zone"><img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/tool-plate.png"}" alt=""></div>`;
+        area.innerHTML = `<div class="wreath-plate-zone" id="wreath-zone"><img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/cook/tool-plate.webp"}" alt=""></div>`;
         zone = document.getElementById("wreath-zone");
         const zr = zone.getBoundingClientRect();
         ctx.circle = { zone, cx: zr.width * 0.5, cy: zr.height * 0.5, meanR: zr.width * 0.3, w: zr.width, h: zr.height };
@@ -2659,18 +2718,20 @@
       const finishPct = stepCfg.finishPct || 96;
       const brushColor = stepCfg.color || "rgba(218, 128, 28, 0.34)";
 
+      const RING_R = 26;
+      const RING_C = +(2 * Math.PI * RING_R).toFixed(2);
       const area = document.getElementById("cook-play-area");
       area.innerHTML = `
         <div class="turkey-board-wrap" id="sauce-wrap">
           <img class="turkey-img" src="${stepCfg.targetImg}" alt="">
           <canvas class="sauce-canvas" id="sauce-cv"></canvas>
         </div>
-        <div class="meter-box" style="bottom:calc(env(safe-area-inset-bottom) + 5vw);">
-          <div class="meter-row">
-            <span>刷酱覆盖：<b id="sauce-pct">0%</b></span>
-            <span>剩余：<b id="sauce-sec">${durationSec.toFixed(1)}</b> 秒</span>
-          </div>
-          <div class="meter-track"><div class="meter-fill" id="sauce-fill"></div></div>
+        <div class="brush-ring-timer" id="brush-ring-timer">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="${RING_R}" fill="none" stroke="rgba(218, 186, 152, 0.35)" stroke-width="4.2"/>
+            <circle id="brush-ring-arc" cx="32" cy="32" r="${RING_R}" fill="none" stroke="#c88d7c" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/>
+          </svg>
+          <span class="brush-ring-sec" id="sauce-sec">${Math.ceil(durationSec)}s</span>
         </div>
       `;
 
@@ -2720,7 +2781,9 @@
         timeLeft = Math.max(0, timeLeft - (now - lastT) / 1000);
         lastT = now;
         const secEl = document.getElementById("sauce-sec");
-        if (secEl) secEl.textContent = timeLeft.toFixed(1);
+        if (secEl) secEl.textContent = Math.ceil(timeLeft) + "s";
+        const arcEl = document.getElementById("brush-ring-arc");
+        if (arcEl) arcEl.setAttribute("stroke-dashoffset", ((1 - timeLeft / durationSec) * RING_C).toFixed(2));
         if (timeLeft <= 0) {
           finishSauce(Math.min(100, Math.round(hitSet.size / totalCells.length * 100)));
           return;
@@ -2758,8 +2821,6 @@
           }
         }
         const pctVal = Math.min(100, Math.round(hitSet.size / totalCells.length * 100));
-        document.getElementById("sauce-pct").textContent = pctVal + "%";
-        document.getElementById("sauce-fill").style.width = pctVal + "%";
         if (pctVal >= finishPct) finishSauce(pctVal);
       }
 
@@ -2801,11 +2862,11 @@
         <div class="oven-hud">
           <div class="oven-status-line" id="oven-status-line">正在放进烤箱…</div>
           <div class="oven-ribbon-stage">
-            <img class="oven-ribbon-bg" src="img/kitchen/ui-oven-banner.png" alt="">
+            <img class="oven-ribbon-bg" src="img/kitchen/cook/ui-oven-banner.webp" alt="">
             <div class="oven-lace-zone" id="oven-lace-zone" style="left:${laceLeftPct}%;width:${laceWidthPct}%;">
-              <img src="img/kitchen/ui-oven-lace.png" alt="">
+              <img src="img/kitchen/cook/ui-oven-lace.webp" alt="">
             </div>
-            <img class="oven-rose-pin" id="oven-rose-pin" src="img/kitchen/ui-oven-rose.png" alt="">
+            <img class="oven-rose-pin" id="oven-rose-pin" src="img/kitchen/cook/ui-oven-rose.webp" alt="">
           </div>
           <button class="oven-blue-btn" id="oven-action-btn" disabled>${sides[0].btnText}</button>
         </div>
@@ -2926,11 +2987,20 @@
         handleOvenAdvance();
       };
 
-      cookState.timers.push(setTimeout(() => {
-        door.classList.remove("open");
-        SFX.pop();
-        startSide(0);
-      }, 700));
+      // 确保烤箱相关轻量图加载完成后再关门开烤，绝不提前跑时间
+      Promise.all([
+        preloadImage(stepCfg.rawImg),
+        preloadImage("img/kitchen/cook/ui-oven-banner.webp"),
+        preloadImage("img/kitchen/cook/ui-oven-lace.webp"),
+        preloadImage("img/kitchen/cook/ui-oven-rose.webp"),
+      ]).then(() => {
+        if (!cookState) return;
+        cookState.timers.push(setTimeout(() => {
+          door.classList.remove("open");
+          SFX.pop();
+          startSide(0);
+        }, 650));
+      });
     },
 
     // ------------------------------------------------------------------
@@ -2950,7 +3020,7 @@
       area.innerHTML = `
         ${stepCfg.hintText ? `<div class="plate-float-hint" id="plate-hint">${stepCfg.hintText}</div>` : ""}
         <div class="wreath-plate-zone" id="wreath-zone">
-          <img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/tool-plate.png"}" alt="">
+          <img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/cook/tool-plate.webp"}" alt="">
           <canvas class="wreath-canvas" id="wreath-cv"></canvas>
         </div>
       `;

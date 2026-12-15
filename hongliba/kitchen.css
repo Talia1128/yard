@@ -918,37 +918,58 @@
 
 #cook-exit {
   position: absolute;
-  left: 3.2vw;
-  top: calc(var(--top, 0px) + 3.2vw);
+  left: 3.0vw;
+  top: calc(var(--top, 0px) + 2.6vw);
   z-index: 17;
-  padding: 1vw 1.6vw;
+  padding: 1vw 1.4vw;
   background: transparent;
   border: none;
   border-radius: 0;
   box-shadow: none;
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  font-weight: 300;
-  font-size: 4.1vw;
+  font-weight: 400;
+  font-size: 3.3vw;
   letter-spacing: .04em;
-  color: #fffaf2;
-  text-shadow: 0 1px 4px rgba(45, 22, 8, .88), 0 0 10px rgba(45, 22, 8, .55);
+  color: #4a2722;
+  text-shadow: 0 0 8px rgba(255, 248, 238, .92), 0 1px 2px rgba(255, 248, 238, .85);
   cursor: pointer;
 }
-#cook-exit:active { transform: scale(.94); opacity: .82; }
-#cook-stars-hud {
+#cook-exit:active { transform: scale(.94); opacity: .76; }
+
+/* 刷酱右下角小小珍珠缎带环形倒计时（无底部进度条，不显示覆盖率数字） */
+.brush-ring-timer {
   position: absolute;
-  right: 2.6vw;
-  top: calc(var(--top, 0px) + 3vw);
-  z-index: 17;
+  right: 4.8vw;
+  bottom: calc(env(safe-area-inset-bottom) + 5.2vw);
+  width: 15.5vw;
+  height: 15.5vw;
+  max-width: 70px;
+  max-height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 250, 248, .94), rgba(246, 234, 232, .88));
+  box-shadow: 0 4px 12px rgba(55, 28, 16, .28), inset 0 0 0 1.5px rgba(212, 178, 138, .72);
   display: flex;
   align-items: center;
-  gap: 1vw;
-  background: rgba(252, 242, 218, .94);
-  border: 2px solid #b56d2f;
-  border-radius: 999px;
-  padding: 1.2vw 2.6vw;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 18;
 }
-#cook-stars-hud img { width: 5.2vw; height: 5.2vw; }
+.brush-ring-timer svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.brush-ring-sec {
+  position: relative;
+  z-index: 2;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 3.5vw;
+  color: #5b3235;
+  letter-spacing: .02em;
+}
 
 /* 中央操作区 & 底部食材托盘 */
 #cook-play-area {
@@ -1168,7 +1189,7 @@
   width: 100%;
   height: var(--strip-h, 52px);
   flex: 0 0 auto;
-  background-image: url(img/kitchen/bg-stove.png);
+  background-image: url(img/kitchen/cook/bg-stove.webp);
   background-size: 100% var(--bg-h, 860px);
   background-position: center bottom;
   background-repeat: no-repeat;
@@ -1177,12 +1198,12 @@
   transform: scaleY(-1);
 }
 
-/* 烤箱珍珠缎面进度条＋蕾丝目标区＋粉玫瑰金针＋雾蓝大按钮 */
+/* 烤箱珍珠缎面进度条＋蕾丝目标区＋粉玫瑰金针＋下方深色无框文案 */
 .oven-hud {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 1.8vw);
+  bottom: calc(env(safe-area-inset-bottom) + 1.4vw);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1191,27 +1212,27 @@
 }
 .oven-status-line {
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  font-weight: 300;
-  font-size: 3.6vw;
+  font-weight: 400;
+  font-size: 3.4vw;
   letter-spacing: .06em;
-  color: #5b3235;
-  text-shadow: 0 1px 4px rgba(255, 248, 242, .96), 0 0 10px rgba(255, 248, 242, .84);
+  color: #4b2620;
+  text-shadow: 0 0 8px rgba(255, 248, 238, .96), 0 1px 2px rgba(255, 248, 238, .92);
   line-height: 1.2;
-  margin-bottom: 2.2vw;
+  margin-bottom: 1.4vw;
   position: relative;
   z-index: 4;
 }
 .oven-status-line.perfect {
-  color: #7c3f28;
-  text-shadow: 0 0 10px rgba(255, 232, 150, .95), 0 1px 3px rgba(255, 252, 240, .96);
+  color: #7c351e;
+  text-shadow: 0 0 10px rgba(255, 236, 160, .98), 0 1px 3px rgba(255, 252, 240, .98);
 }
 .oven-ribbon-stage {
   position: relative;
-  width: 112vw;
-  max-width: 490px;
+  width: 108vw;
+  max-width: 470px;
   aspect-ratio: 2172 / 724;
-  margin-top: -8.2vw;
-  margin-bottom: -7.4vw;
+  margin-top: -7.8vw;
+  margin-bottom: -7.6vw;
   pointer-events: none;
   z-index: 2;
 }
@@ -1224,7 +1245,7 @@
   object-fit: contain;
   filter: drop-shadow(0 4px 10px rgba(45, 22, 10, .34));
 }
-/* 55%～65% 蕾丝目标区间（代码遮罩露出原图一小段，绝不拉伸变形） */
+/* 蕾丝目标区间（代码遮罩露出原图一小段，绝不拉伸变形） */
 .oven-lace-zone {
   position: absolute;
   left: 58.95%;
@@ -1267,32 +1288,32 @@
   pointer-events: none;
   filter: drop-shadow(0 3px 6px rgba(55, 24, 18, .34));
 }
+/* 白色珍珠横幅下方深色无框文案按钮（不加蓝框） */
 .oven-blue-btn {
   position: relative;
   z-index: 4;
   pointer-events: auto;
-  width: 44vw;
-  max-width: 192px;
-  aspect-ratio: 476 / 121;
+  min-width: 34vw;
+  padding: 1.4vw 7vw 1.6vw;
   border: none;
-  background: url(img/kitchen/ui-btn-blue.png) center / 100% 100% no-repeat;
+  border-radius: 0;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  font-weight: 300;
-  font-size: 4.1vw;
-  letter-spacing: .14em;
-  padding-left: .14em;
-  color: #fffdf8;
-  text-shadow: 0 1px 3px rgba(45, 65, 92, .45);
+  font-weight: 400;
+  font-size: 4.3vw;
+  letter-spacing: .22em;
+  padding-left: calc(7vw + .22em);
+  color: #46231d;
+  text-shadow: 0 0 9px rgba(255, 248, 236, .98), 0 1px 2px rgba(255, 248, 236, .95);
   cursor: pointer;
-  filter: drop-shadow(0 4px 10px rgba(36, 20, 12, .32));
   transition: transform .12s ease, opacity .18s ease;
 }
-.oven-blue-btn:active { transform: scale(.96); }
+.oven-blue-btn:active { transform: scale(.94); opacity: .72; }
 .oven-blue-btn:disabled {
-  opacity: .52;
+  opacity: .42;
   cursor: default;
 }
 
@@ -1437,9 +1458,9 @@
 }
 .wash-basket-stage {
   position: absolute;
-  left: 52.2%;
-  top: 60.8%;
-  width: 63.5%;
+  left: 51.2%;
+  top: 60.5%;
+  width: 61.5%;
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
   touch-action: none;
@@ -1728,7 +1749,7 @@
   width: min(92vw, calc(86vh * 0.8003), 430px);
   aspect-ratio: 1122 / 1402;
   container-type: inline-size;
-  background: url(img/kitchen/ui-result-pearl.png) center / 100% 100% no-repeat;
+  background: url(img/kitchen/cook/ui-result-pearl.webp) center / 100% 100% no-repeat;
   filter: drop-shadow(0 18px 36px rgba(42, 28, 18, .44));
   animation: pearl-pop .26s cubic-bezier(.25, 1.25, .4, 1);
   user-select: none;

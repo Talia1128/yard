@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-title" content="红篱笆">
 <title>红篱笆</title>
 <link rel="manifest" href="manifest.json">
@@ -10,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=27">
+<link rel="stylesheet" href="kitchen.css?v=28">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -128,8 +131,8 @@
     <img id="kitchen-bg" src="img/kitchen/bg-overview.png" alt="">
     <div id="oven-dim"></div>
     <div id="oven-rig">
-      <div id="oven-cavity"><img id="oven-turkey" src="img/kitchen/dish-turkey-raw.png?v=2" alt=""></div>
-      <img id="oven-door-3d" src="img/kitchen/oven-door.png" alt="">
+      <div id="oven-cavity"><img id="oven-turkey" src="img/kitchen/cook/dish-turkey-raw.webp" alt=""></div>
+      <img id="oven-door-3d" src="img/kitchen/cook/oven-door.webp" alt="">
     </div>
     <div id="k-hotspots"></div>
   </div>
@@ -151,7 +154,6 @@
   <!-- 做菜小游戏覆盖层 -->
   <div id="cook-layer">
     <div id="cook-exit">← 退出</div>
-    <div id="cook-stars-hud"></div>
     <div id="cook-play-area"></div>
   </div>
 </div>
@@ -523,6 +525,6 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=23"></script>
+<script src="kitchen.js?v=24"></script>
 </body>
 </html>
