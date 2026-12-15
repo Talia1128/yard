@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=30">
+<link rel="stylesheet" href="kitchen.css?v=31">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -131,7 +131,12 @@
     <img id="kitchen-bg" src="img/kitchen/bg-overview.png" alt="">
     <div id="oven-dim"></div>
     <div id="oven-rig">
-      <div id="oven-cavity"><img id="oven-turkey" src="img/kitchen/cook/dish-turkey-raw.webp" alt=""></div>
+      <div id="oven-cavity">
+        <div id="oven-content">
+          <img id="oven-tray" src="" alt="">
+          <img id="oven-turkey" src="img/kitchen/cook/dish-turkey-raw.webp" alt="">
+        </div>
+      </div>
       <img id="oven-door-3d" src="img/kitchen/cook/oven-door.webp" alt="">
     </div>
     <div id="k-hotspots"></div>
@@ -525,6 +530,6 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=26"></script>
+<script src="kitchen.js?v=27"></script>
 </body>
 </html>

@@ -4,8 +4,8 @@
 
   const BG_SPECS = {
     overview: { src: "img/kitchen/bg-overview.png",      w: 852, h: 1846, label: "海边厨房总图", tip: "" },
-    board:    { src: "img/kitchen/cook/bg-board.webp",   w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
-    plate:    { src: "img/kitchen/cook/bg-plate.webp",   w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
+    board:    { src: "img/kitchen/cook/bg-board.webp?v=2",   w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
+    plate:    { src: "img/kitchen/cook/bg-plate.webp?v=2",   w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
     sink:     { src: "img/kitchen/cook/bg-sink.webp",    w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
     stove:    { src: "img/kitchen/cook/bg-stove.webp",   w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
     oven:     { src: "img/kitchen/cook/bg-stove.webp",   w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
@@ -53,12 +53,12 @@
 
   // 通用食材洗菜/切菜素材注册表（做菜环节全部用轻量高清 WebP，秒加载不卡倒计时）
   const WASH_ASSETS = {
-    "土豆":   { dirty: "img/kitchen/cook/wash-potato-dirty.webp",     clean: "img/kitchen/cook/wash-potato-clean.webp",     whole: "img/kitchen/cook/veg-potato.webp",   cut: "img/kitchen/cook/cut-potato.webp",   bit: "img/kitchen/cook/bit-potato.webp" },
-    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp",     clean: "img/kitchen/cook/wash-carrot-clean.webp",     whole: "img/kitchen/cook/veg-carrot.webp",   cut: "img/kitchen/cook/cut-carrot.webp",   bit: "img/kitchen/cook/bit-carrot.webp" },
-    "西兰花": { dirty: "img/kitchen/cook/wash-broccoli-dirty.webp",   clean: "img/kitchen/cook/wash-broccoli-clean.webp",   whole: "img/kitchen/cook/veg-broccoli.webp", cut: "img/kitchen/cook/cut-broccoli.webp", bit: "img/kitchen/cook/bit-broccoli.webp" },
-    "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp",     clean: "img/kitchen/cook/wash-tomato-clean.webp",     whole: "img/kitchen/cook/veg-tomato.webp",   cut: "img/kitchen/cook/cut-tomato.webp",   bit: "img/kitchen/cook/bit-tomato.webp" },
-    "草莓":   { dirty: "img/kitchen/cook/wash-strawberry-dirty.webp", clean: "img/kitchen/cook/wash-strawberry-clean.webp" },
-    "南瓜":   { dirty: "img/kitchen/cook/wash-pumpkin-dirty.webp",    clean: "img/kitchen/cook/wash-pumpkin-clean.webp" },
+    "土豆":   { dirty: "img/kitchen/cook/wash-potato-dirty.webp",     clean: "img/kitchen/cook/wash-potato-clean.webp",     whole: "img/kitchen/cook/veg-potato.webp?v=3",   cut: "img/kitchen/cook/cut-potato.webp",   bit: "img/kitchen/cook/bit-potato.webp" },
+    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp",     clean: "img/kitchen/cook/wash-carrot-clean.webp",     whole: "img/kitchen/cook/veg-carrot.webp?v=3",   cut: "img/kitchen/cook/cut-carrot.webp",   bit: "img/kitchen/cook/bit-carrot.webp" },
+    "西兰花": { dirty: "img/kitchen/cook/wash-broccoli-dirty.webp",   clean: "img/kitchen/cook/wash-broccoli-clean.webp",   whole: "img/kitchen/cook/veg-broccoli.webp",     cut: "img/kitchen/cook/cut-broccoli.webp", bit: "img/kitchen/cook/bit-broccoli.webp" },
+    "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp",     clean: "img/kitchen/cook/wash-tomato-clean.webp",     whole: "img/kitchen/cook/veg-tomato.webp?v=3",   cut: "img/kitchen/cook/cut-tomato.webp",   bit: "img/kitchen/cook/bit-tomato.webp" },
+    "草莓":   { dirty: "img/kitchen/cook/wash-strawberry-dirty.webp", clean: "img/kitchen/cook/wash-strawberry-clean.webp", whole: "img/kitchen/cook/veg-strawberry.webp?v=2" },
+    "南瓜":   { dirty: "img/kitchen/cook/wash-pumpkin-dirty.webp",    clean: "img/kitchen/cook/wash-pumpkin-clean.webp",    whole: "img/kitchen/cook/wash-pumpkin-clean.webp" },
   };
 
   // 通用切菜刀数规矩（12.14 汐汐定：片状一律 5 刀，块状一律 4 刀）
@@ -189,6 +189,7 @@
         {
           type: "oven",
           scene: "oven",
+          trayImg: "img/kitchen/cook/tool-tray.webp",
           rawImg: "img/kitchen/cook/wash-tomato-clean.webp",
           doneImg: "img/kitchen/cook/wash-tomato-clean.webp",
           coalImg: "img/kitchen/cook/dish-wreath-coal.webp",
@@ -1283,6 +1284,7 @@
       "img/kitchen/cook/ui-oven-rose.webp",
       "img/kitchen/cook/ui-result-pearl.webp",
       "img/kitchen/cook/oven-door.webp",
+      "img/kitchen/cook/tool-tray.webp",
     ]);
     (recipe.steps || []).forEach(st => {
       if (st.scene && BG_SPECS[st.scene]) urls.add(BG_SPECS[st.scene].src);
@@ -1295,7 +1297,7 @@
         [a.cleanImg, a.wholeImg, a.cutImg, a.bitImg].forEach(u => u && urls.add(u));
       });
       (st.sources || []).forEach(src => { if (src.img) urls.add(src.img); if (src.flyImg) urls.add(src.flyImg); });
-      [st.targetImg, st.orbImg, st.rawImg, st.doneImg, st.coalImg, st.plateImg, st.pieceImg, st.transformToImg].forEach(u => u && urls.add(u));
+      [st.targetImg, st.orbImg, st.trayImg, st.rawImg, st.doneImg, st.coalImg, st.plateImg, st.pieceImg, st.transformToImg].forEach(u => u && urls.add(u));
     });
     return Array.from(urls);
   }
@@ -1861,7 +1863,10 @@
               </div>
             `).join("")}
           </div>
-          ${stepCfg.initialBowl1Img ? `<img class="board-bowl-peek board-bowl-1" src="${stepCfg.initialBowl1Img}" alt="">` : ""}
+          <div class="prep-tray-wrap" id="cut-prep-tray">
+            <img class="prep-tray-bg" src="img/kitchen/cook/tool-tray.webp" alt="备菜盘">
+            ${stepCfg.initialBowl1Img ? `<img class="board-bowl-peek board-bowl-1" src="${stepCfg.initialBowl1Img}" alt="">` : ""}
+          </div>
           <div class="cut-stage" id="cut-stage">
             <div class="board-drop-hint" id="board-drop-hint" style="display:none;"></div>
             <img class="cut-veg-img hidden" id="cut-veg-img" src="" alt="">
@@ -1951,20 +1956,22 @@
         knifeEl.style.top = (((clientY - fr.top) / fr.height) * 100).toFixed(2) + "%";
       }
 
+      const prepTrayEl = document.getElementById("cut-prep-tray");
+
       function updateBowlFill(task, doneCuts) {
         const key = "bowl-" + task.bowlIndex;
-        const bowlCls = task.bowlIndex <= 1 ? "board-bowl-1" : "board-bowl-2";
+        const bowlCls = tasks.length === 1 ? "board-bowl-center" : (task.bowlIndex <= 1 ? "board-bowl-1" : "board-bowl-2");
         let el = bowlEls[key];
         if (!el) {
           el = document.createElement("img");
           el.src = task.cutImg;
           el.alt = task.name;
           el.className = `board-bowl-peek ${bowlCls}`;
-          frame.appendChild(el);
+          (prepTrayEl || frame).appendChild(el);
           bowlEls[key] = el;
         }
         const ratio = Math.min(1, doneCuts / task.cuts);
-        const sc = 0.56 + ratio * 0.44;
+        const sc = 0.58 + ratio * 0.42;
         el.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(2)})`;
       }
 
@@ -2032,8 +2039,8 @@
         const deg = angles[idx % angles.length];
         const rad = (deg * Math.PI) / 180;
         const isCarrot = task.name === "胡萝卜";
-        const cx = cw * (isCarrot ? 0.39 : 0.44) + ((idx % 2 === 0 ? -1 : 1) * cw * 0.025);
-        const cy = ch * (isCarrot ? 0.60 : 0.52);
+        const cx = cw * (isCarrot ? 0.45 : 0.44) + ((idx % 2 === 0 ? -1 : 1) * cw * 0.022);
+        const cy = ch * (isCarrot ? 0.58 : 0.52);
         const len = Math.min(cw * 0.28, ch * 0.58);
         const ux = Math.sin(rad);
         const uy = Math.cos(rad);
@@ -2083,7 +2090,8 @@
         const targetTask = activeTask;
         vegImg.src = targetTask.wholeImg;
         vegImg.alt = targetTask.name;
-        vegImg.classList.remove("hidden", "cut-pop", "shake");
+        vegImg.classList.remove("hidden", "is-cut", "cut-pop", "shake");
+        vegImg.classList.toggle("is-tall", targetTask.name === "胡萝卜");
         const startTiming = () => {
           if (!cookState || activeTask !== targetTask || phase === "done") return;
           curLine = makeCutLine(targetTask, cutIdx);
@@ -2118,7 +2126,8 @@
 
         vegImg.src = task.wholeImg;
         vegImg.alt = task.name;
-        vegImg.classList.remove("hidden", "cut-pop", "shake", "pluckable");
+        vegImg.classList.remove("hidden", "is-cut", "cut-pop", "shake", "pluckable");
+        vegImg.classList.toggle("is-tall", task.name === "胡萝卜");
         void vegImg.offsetWidth;
         vegImg.classList.add("cut-pop");
         SFX.pop();
@@ -2261,6 +2270,8 @@
         }
 
         vegImg.src = activeTask.cutImg;
+        vegImg.classList.remove("is-tall");
+        vegImg.classList.add("is-cut");
         vegImg.classList.remove("cut-pop");
         void vegImg.offsetWidth;
         vegImg.classList.add("cut-pop");
@@ -2463,11 +2474,14 @@
 
         area.innerHTML = `
           <div class="cook-stage-frame" id="cook-stage-frame">
-            ${sources.map(s => `
-              <div class="stuff-bowl slot-${s.slot} bowl-${s.id}" data-bowl="${s.id}">
-                <img class="stuff-bowl-pile" id="pile-${s.id}" src="${s.img}" alt="${s.name}">
-              </div>
-            `).join("")}
+            <div class="prep-tray-wrap is-drag-tray" id="stuff-prep-tray">
+              <img class="prep-tray-bg" src="img/kitchen/cook/tool-tray.webp" alt="备菜盘">
+              ${sources.map(s => `
+                <div class="stuff-bowl ${sources.length === 1 ? "slot-center" : `slot-${s.slot}`} bowl-${s.id}" data-bowl="${s.id}">
+                  <img class="stuff-bowl-pile" id="pile-${s.id}" src="${s.img}" alt="${s.name}">
+                </div>
+              `).join("")}
+            </div>
             <div class="stuff-turkey-wrap" id="turkey-wrap">
               <img class="turkey-img" src="${stepCfg.targetImg}" alt="">
               <div class="turkey-belly-ring" id="belly-ring" style="${ringStyle}"></div>
@@ -2873,8 +2887,17 @@
 
       const rig = document.getElementById("oven-rig");
       const door = document.getElementById("oven-door-3d");
+      const contentEl = document.getElementById("oven-content");
+      const trayEl = document.getElementById("oven-tray");
       const dishEl = document.getElementById("oven-turkey");
+      const hasTray = !!stepCfg.trayImg;
       rig.classList.add("show");
+      if (contentEl) {
+        contentEl.className = hasTray ? "has-tray" : "";
+      }
+      if (trayEl) {
+        trayEl.src = hasTray ? stepCfg.trayImg : "";
+      }
       dishEl.className = "";
       dishEl.src = stepCfg.rawImg;
       dishEl.style.filter = "brightness(1.06) saturate(0.85)";
@@ -2959,12 +2982,14 @@
           SFX.win();
           dishEl.src = stepCfg.doneImg;
           dishEl.style.filter = "none";
-          dishEl.classList.add("out");
+          if (hasTray && contentEl) contentEl.classList.add("out");
+          else dishEl.classList.add("out");
           spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.35, 14);
           cookState.timers.push(setTimeout(() => {
             if (!cookState) return;
             rig.classList.remove("show");
             door.classList.remove("open");
+            if (contentEl) contentEl.className = "";
             dishEl.className = "";
             dishEl.style.filter = "";
             onDone();
@@ -3020,6 +3045,7 @@
       // 确保烤箱相关轻量图加载完成后再关门开烤，绝不提前跑时间
       Promise.all([
         preloadImage(stepCfg.rawImg),
+        stepCfg.trayImg ? preloadImage(stepCfg.trayImg) : Promise.resolve(),
         preloadImage("img/kitchen/cook/ui-oven-banner.webp"),
         preloadImage("img/kitchen/cook/ui-oven-lace.webp"),
         preloadImage("img/kitchen/cook/ui-oven-rose.webp"),
