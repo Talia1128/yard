@@ -850,12 +850,20 @@
   line-height: 1.25;
 }
 
-/* 波浪小瓷碟左右法式雾蓝极简翻页小箭头（第1页主料右侧 >，第2页调料左侧 <） */
-.pearl-plate-arrow {
+/* 波浪小瓷碟右上方贝母小箭头翻页组（与左侧 Ingredients 标签水平齐平，右沿对齐第 5 个瓷碟） */
+.pearl-plate-nav {
   position: absolute;
-  top: 66.2%;
-  width: 6.4%;
-  height: 11.0%;
+  right: 6.4%;
+  top: 59.9%;
+  height: 5.5%;
+  display: flex;
+  align-items: center;
+  gap: 1.5cqw;
+  z-index: 6;
+}
+.pearl-plate-arrow {
+  height: 100%;
+  aspect-ratio: 1.14 / 1;
   border: none;
   padding: 0;
   background: transparent;
@@ -863,29 +871,23 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 6;
-  color: #658aa6;
   -webkit-tap-highlight-color: transparent;
-  transition: transform .14s ease, color .14s ease;
+  transition: transform .13s ease, opacity .16s ease;
 }
-.pearl-plate-arrow.next {
-  right: 0.3%;
-  padding-left: 0.6%;
-}
-.pearl-plate-arrow.prev {
-  left: 0.3%;
-  padding-right: 0.6%;
-}
-.pearl-plate-arrow svg {
-  width: 3.5cqw;
-  height: 5.4cqw;
+.pearl-plate-arrow img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
-  filter: drop-shadow(0 1px 2px rgba(255, 255, 255, .85))
-          drop-shadow(0 1px 3px rgba(68, 98, 126, .28));
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(84, 58, 34, .22));
 }
 .pearl-plate-arrow:active {
-  transform: scale(.84);
-  color: #4b708e;
+  transform: scale(.88);
+}
+.pearl-plate-arrow.disabled {
+  opacity: .42;
+  pointer-events: none;
 }
 
 /* 底部两枚手写英文按钮透明热区（英文已手绘在底图上，仅做透明点按区与不可用薄雾） */

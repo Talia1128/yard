@@ -1031,12 +1031,19 @@
           `;
         }).join("");
 
-    // 左右法式雾蓝极简小箭头（第 1 页右侧 > 看调料，第 2 页左侧 < 回主料）
+    // 右上方并排两枚贝母小箭头（与左侧 Ingredients 齐平，第 1 页亮 >，第 2 页亮 <）
     const arrowHtml = !hasSpicePage
       ? ""
-      : activePearlPage === 0
-        ? `<button type="button" class="pearl-plate-arrow next" id="pearl-plates-next" aria-label="查看所需调料"><svg viewBox="0 0 14 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4 11 12 3 20"/></svg></button>`
-        : `<button type="button" class="pearl-plate-arrow prev" id="pearl-plates-prev" aria-label="返回主料"><svg viewBox="0 0 14 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 4 3 12 11 20"/></svg></button>`;
+      : `
+        <div class="pearl-plate-nav">
+          <button type="button" class="pearl-plate-arrow prev ${activePearlPage === 0 ? "disabled" : ""}" id="pearl-plates-prev" aria-label="返回主料">
+            <img src="img/kitchen/ui-pearl-prev.png" alt="">
+          </button>
+          <button type="button" class="pearl-plate-arrow next ${activePearlPage === 1 ? "disabled" : ""}" id="pearl-plates-next" aria-label="查看所需调料">
+            <img src="img/kitchen/ui-pearl-next.png" alt="">
+          </button>
+        </div>
+      `;
 
     const card = document.getElementById("pearl-card");
     const mask = document.getElementById("pearl-mask");
