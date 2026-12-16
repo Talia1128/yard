@@ -488,7 +488,10 @@
   }
 
   // ===== 舞台适配（同 index.html 的 fit()，顶上状态栏色按场景自动切海天蓝或奶油白） =====
-  const SKY_TOP_SCENES = new Set(["overview", "spice"]);
+  const SKY_TOP_RGB = {
+    overview: [10, 122, 236], // 海天蓝（总图右上纯天色）
+    spice:    [2, 108, 236],  // 海天蓝（调料柜正中纯天色）
+  };
   const AWNING_BAR_RGB = [244, 234, 216]; // #f4ead8 柔和奶油白（配红白绿条纹遮阳棚，不糊脏边）
   const kitchenTopColors = {};
   let _kitchenBgPreloaded = false;
@@ -505,7 +508,7 @@
   }
 
   function measureKitchenTopColor(sceneKey, img) {
-    if (!SKY_TOP_SCENES.has(sceneKey)) {
+    if (!SKY_TOP_RGB[sceneKey]) {
       applyKitchenSky(AWNING_BAR_RGB, false);
       return;
     }
@@ -525,7 +528,9 @@
       const rgb = [Math.round(r/n), Math.round(gr/n), Math.round(b/n)];
       kitchenTopColors[sceneKey] = rgb;
       if (inKitchen && currentScene === sceneKey) applyKitchenSky(rgb, true);
-    } catch (_) {}
+    } catch (_) {
+      if (inKitchen && currentScene === sceneKey) applyKitchenSky(SKY_TOP_RGB[sceneKey], true);
+    }
   }
 
   function applyKitchenSky(rgb, withFade = true) {
@@ -535,8 +540,14 @@
     document.getElementById("kitchen-view").style.background = str;
     document.documentElement.style.background = str;
     document.body.style.background = str;
-    const tm = document.getElementById("theme-color-meta");
-    if (tm) tm.setAttribute("content", hex);
+    const topbar = document.getElementById("kitchen-topbar");
+    if (topbar) topbar.style.background = str;
+    if (window.HONGLIBA && window.HONGLIBA.setThemeColor) {
+      window.HONGLIBA.setThemeColor(hex);
+    } else {
+      const tm = document.getElementById("theme-color-meta");
+      if (tm) tm.setAttribute("content", hex);
+    }
     const fadeEl = document.getElementById("kitchen-fade");
     if (fadeEl) {
       fadeEl.style.display = withFade ? "block" : "none";
@@ -653,7 +664,9 @@
     currentScene = sceneKey;
     const spec = BG_SPECS[sceneKey] || BG_SPECS.overview;
     const bg = document.getElementById("kitchen-bg");
-    if (!SKY_TOP_SCENES.has(sceneKey)) {
+    if (SKY_TOP_RGB[sceneKey]) {
+      applyKitchenSky(kitchenTopColors[sceneKey] || SKY_TOP_RGB[sceneKey], true);
+    } else {
       applyKitchenSky(AWNING_BAR_RGB, false);
     }
     bg.onload = () => measureKitchenTopColor(sceneKey, bg);

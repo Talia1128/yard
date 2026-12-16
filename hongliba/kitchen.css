@@ -109,6 +109,16 @@
   -webkit-touch-callout: none;
   transition: filter .3s ease, transform .35s ease;
 }
+#kitchen-topbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--top, 0px);
+  pointer-events: none;
+  z-index: 10;
+  background: #026cec;
+}
 #kitchen-fade {
   position: absolute;
   left: 0;

@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=36">
+<link rel="stylesheet" href="kitchen.css?v=37">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -143,6 +143,7 @@
     <div id="spice-shelf-layer"></div>
     <div id="k-hotspots"></div>
   </div>
+  <div id="kitchen-topbar"></div>
   <div id="kitchen-fade"></div>
   <div class="nav-sign" id="btn-to-garden">去菜园</div>
   <div id="kitchen-top-right"></div>
@@ -415,14 +416,25 @@ function measureEdge(img) {
   const keep = px.slice(Math.floor(px.length * .2), Math.floor(px.length * .6));   // 中间偏暗那段：纯天空
   return [0, 1, 2].map(k => Math.round(keep.reduce((s, p) => s + p[k], 0) / keep.length));
 }
+function setThemeColor(color) {
+  const old = document.getElementById("theme-color-meta");
+  if (old) old.remove();
+  const m = document.createElement("meta");
+  m.name = "theme-color";
+  m.id = "theme-color-meta";
+  m.content = color;
+  document.head.appendChild(m);
+}
 function paintSky(lvl) {
   if (!edge.day || !edge.night) return;
+  const kv = document.getElementById("kitchen-view");
+  if (kv && kv.classList.contains("open")) return;
   const c = [0, 1, 2].map(k => Math.round(edge.day[k] * (1 - lvl) + edge.night[k] * lvl));
   const rgb = `rgb(${c.join(",")})`;
+  const hex = "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
   document.documentElement.style.background = rgb; document.body.style.background = rgb;
   document.getElementById("fade").style.background = `linear-gradient(rgb(${c.join(",")}), rgba(${c.join(",")},0))`;
-  const tm = document.getElementById("theme-color-meta");
-  if (tm) tm.setAttribute("content", rgb);
+  setThemeColor(hex);
 }
 function measureAll() {
   const d = document.getElementById("day"), n = document.getElementById("night");
@@ -520,6 +532,7 @@ window.HONGLIBA = {
   getKey,
   showKeybox,
   growthStage,
+  setThemeColor,
 };
 
 Promise.all([
@@ -534,6 +547,6 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=33"></script>
+<script src="kitchen.js?v=34"></script>
 </body>
 </html>
