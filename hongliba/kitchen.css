@@ -1529,14 +1529,138 @@
 }
 .wreath-piece {
   position: absolute;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
   pointer-events: none;
   filter: drop-shadow(0 2px 4px rgba(20, 10, 2, .3));
-  animation: piece-pop .28s cubic-bezier(.3, 1.5, .5, 1);
+  animation: piece-pop .24s cubic-bezier(.3, 1.45, .5, 1);
 }
 @keyframes piece-pop {
-  0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
-  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  0% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(.45); opacity: .25; }
+  100% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1); opacity: 1; }
+}
+
+/* ===== Sara 式自由摆盘：左上竹篮堆菜＋下方长餐盘（虾＋番茄）＋盘内浅色虚线轮廓落位＋倒计时 ===== */
+.brush-ring-timer.above-tray {
+  bottom: calc(env(safe-area-inset-bottom) + 21.5vw);
+}
+.plate-basket-zone {
+  position: absolute;
+  left: 32.0%;
+  top: 42.1%;
+  width: 34.5%;
+  height: 10.6%;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  z-index: 9;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.plate-basket-zone.active-source {
+  animation: basket-veg-glow 2.0s ease-in-out infinite;
+}
+.plate-basket-zone.empty {
+  pointer-events: none;
+}
+.plate-basket-piece {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(28, 14, 4, .42));
+  transition: opacity .12s ease;
+}
+.plate-basket-piece.used {
+  display: none;
+}
+.plate-basket-piece.dragging-one {
+  opacity: .24;
+}
+
+/* 盘内浅色虚线食材轮廓落位（西兰花 / 番茄 / 虾专属剪影） */
+.plate-slot-guide {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 8;
+  opacity: 1;
+  transition: transform .16s ease, opacity .18s ease, filter .16s ease;
+  animation: plate-slot-breathe 2.2s ease-in-out infinite;
+}
+.plate-slot-guide svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2.5px rgba(52, 34, 16, .42));
+}
+.plate-slot-guide.hover {
+  z-index: 10;
+  animation: none;
+  filter: drop-shadow(0 0 8px rgba(255, 242, 168, .96));
+}
+.plate-slot-guide.hover svg path,
+.plate-slot-guide.hover svg ellipse {
+  stroke: rgba(255, 246, 178, .98);
+  fill: rgba(255, 248, 206, .34);
+}
+.plate-slot-guide.filled {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+}
+@keyframes plate-slot-breathe {
+  0%, 100% { opacity: .82; }
+  50% { opacity: 1; }
+}
+
+/* 摆盘下方贝母长条餐盘：原尺寸不变，左排 3 只虾＋右排 6 颗错落烤小番茄，全部稳落白瓷盘内 */
+#cook-tray.plate-arrange-tray {
+  padding: 0 11.2% 0 10.6%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0;
+}
+.plate-tray-group {
+  height: 82%;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  position: relative;
+}
+.plate-tray-group.group-shrimp {
+  width: 39%;
+  gap: 0;
+}
+.plate-tray-group.group-tomato {
+  width: 58%;
+  gap: 0;
+}
+.plate-tray-group.active-source .drag-item:not(.used) img {
+  animation: basket-veg-glow 2.0s ease-in-out infinite;
+}
+.plate-tray-group.group-shrimp .drag-item {
+  height: 86%;
+}
+.plate-tray-group.group-shrimp .drag-item img {
+  height: 82%;
+  width: auto;
+  max-width: 96%;
+}
+.plate-tray-group.group-tomato .drag-item {
+  height: 86%;
+}
+.plate-tray-group.group-tomato .drag-item img {
+  height: 60%;
+  width: auto;
+  max-width: 96%;
+}
+.plate-tray-group.group-tomato .drag-item:nth-child(odd) {
+  transform: translateY(-10%);
+}
+.plate-tray-group.group-tomato .drag-item:nth-child(even) {
+  transform: translateY(10%);
+}
+.plate-tray-group .drag-item.dragging-one {
+  opacity: .24;
 }
 .broc-source {
   position: absolute;

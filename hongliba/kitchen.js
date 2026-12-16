@@ -301,33 +301,51 @@
           ],
         },
         {
-          type: "tapPlace",
+          type: "plateArrange",
           scene: "plate",
-          keepStage: false,
           plateImg: "img/kitchen/cook/tool-plate.webp?v=2",
-          baseRing: {
+          durationSec: 25,
+          basketItem: {
+            id: "broccoli",
+            name: "西兰花",
             img: "img/kitchen/cook/bit-broccoli.webp?v=2",
-            count: 10,
-            widthPct: 34,
+            count: 8,
           },
-          pieceImg: "img/kitchen/cook/bit-tomato.webp?v=2",
-          count: 6,
-          pieceWidthPct: 20,
-          evennessThreshold: 0.85,
-          hintLabel: "点上小番茄",
-          outsideToast: "点在西兰花环上哦！",
-          goodToast: "红果子点得真匀称！",
-          badToast: "小番茄有点挤在一块儿了，扣1星",
-        },
-        {
-          type: "dragDrop",
-          scene: "plate",
-          keepStage: true,
-          layout: "tray",
-          sources: [
-            { id: "shrimp", name: "虾", img: "img/kitchen/cook/meat-shrimp.webp", count: 3, pieceWidthPct: 24 },
+          trayItems: [
+            { id: "shrimp", name: "虾", img: "img/kitchen/cook/meat-shrimp.webp", count: 3, groupCls: "group-shrimp" },
+            { id: "tomato", name: "小番茄", img: "img/kitchen/cook/bit-tomato.webp?v=2", count: 6, groupCls: "group-tomato" },
           ],
-          hangAngles: [-Math.PI * 0.2, Math.PI * 0.5, Math.PI * 1.15],
+          // 两层落位：先铺 8 朵自然错落的西兰花底座，再在花环上自由混摆 6 颗小番茄＋3 只虾
+          layers: [
+            {
+              lockHint: "先把左边竹篮里的西兰花铺好底座哦～",
+              slots: [
+                { type: "broccoli", x: 49,   y: 19.5, w: 38, rot: -16 },
+                { type: "broccoli", x: 73.5, y: 28.5, w: 36, rot: 34  },
+                { type: "broccoli", x: 80.5, y: 49.5, w: 39, rot: 82  },
+                { type: "broccoli", x: 73,   y: 71.5, w: 35, rot: 128 },
+                { type: "broccoli", x: 52,   y: 80.5, w: 38, rot: 168 },
+                { type: "broccoli", x: 28,   y: 72.5, w: 36, rot: -136 },
+                { type: "broccoli", x: 19,   y: 49,   w: 39, rot: -80 },
+                { type: "broccoli", x: 26.5, y: 27.5, w: 35, rot: -42 },
+              ],
+            },
+            {
+              slots: [
+                { type: "tomato", x: 34, y: 23, w: 20, rot: -18 },
+                { type: "tomato", x: 69, y: 27, w: 19, rot: 24  },
+                { type: "tomato", x: 81, y: 44, w: 21, rot: -12 },
+                { type: "tomato", x: 64, y: 76, w: 20, rot: 34  },
+                { type: "tomato", x: 43, y: 80, w: 19, rot: -26 },
+                { type: "tomato", x: 20, y: 44, w: 21, rot: 14  },
+                { type: "shrimp", x: 52, y: 20, w: 25, rot: -14 },
+                { type: "shrimp", x: 79, y: 60, w: 25, rot: 36  },
+                { type: "shrimp", x: 24, y: 66, w: 25, rot: -40 },
+              ],
+            },
+          ],
+          goodToast: "摆盘好有冬日花环的松弛感！",
+          timeoutToast: "时间到啦，帮你把剩下的摆好，扣 1 颗星～",
         },
         {
           type: "season",
@@ -1557,6 +1575,8 @@
         [a.cleanImg, a.wholeImg, a.cutImg, a.bitImg].forEach(u => u && urls.add(u));
       });
       (st.sources || []).forEach(src => { if (src.img) urls.add(src.img); if (src.flyImg) urls.add(src.flyImg); });
+      if (st.basketItem && st.basketItem.img) urls.add(st.basketItem.img);
+      (st.trayItems || []).forEach(it => { if (it.img) urls.add(it.img); });
       [st.targetImg, st.orbImg, st.trayImg, st.rawImg, st.doneImg, st.coalImg, st.plateImg, st.pieceImg, st.transformToImg, st.baseRing && st.baseRing.img].forEach(u => u && urls.add(u));
     });
     return Array.from(urls);
@@ -3483,7 +3503,7 @@
       const area = document.getElementById("cook-play-area");
 
       // 清理前一步遗留的托盘、肚子光圈、漂浮提示或星光球，原地无缝保留火鸡或花环盘
-      ["stuff-prep-tray", "belly-ring", "cook-tray", "plate-hint", "star-orb", "snow-orb", "special-orb", "season-desk-tray", "brush-ring-timer"].forEach(id => {
+      ["stuff-prep-tray", "belly-ring", "cook-tray", "plate-hint", "star-orb", "snow-orb", "special-orb", "season-desk-tray", "brush-ring-timer", "plate-basket-zone", "plate-ring-timer"].forEach(id => {
         const old = document.getElementById(id);
         if (old) old.remove();
       });
@@ -5491,22 +5511,22 @@
           const f = Math.min(1, Math.max(0, (targetD - p0.dist) / segLen));
           const cx = p0.x + dx * f;
           const cy = p0.y + dy * f;
-          const count = 6;
+          const count = 5;
           for (let k = 0; k < count; k++) {
             const sd = glitterSeed++;
             const ang = sRand(sd * 3.17) * Math.PI * 2;
-            // 类高斯分布：大部分金粉紧贴笔芯，少量向外柔散成毛茸茸闪金边
+            // 类高斯分布：大部分金粉紧贴笔芯，少量向外柔散成细腻闪金边
             const u = (sRand(sd * 7.31) + sRand(sd * 11.13)) * 0.5;
-            const spread = u * u * 13.5;
+            const spread = u * u * 9.5;
             const isStar = sRand(sd * 17.9) > 0.87;
             const cIdx = Math.floor(sRand(sd * 23.7) * goldColors.length);
             strokeGlitters.push({
               x: cx + Math.cos(ang) * spread,
               y: cy + Math.sin(ang) * spread,
-              r: isStar ? (2.8 + sRand(sd * 29.3) * 3.0) : (0.65 + sRand(sd * 31.1) * 1.4),
+              r: isStar ? (2.2 + sRand(sd * 29.3) * 2.4) : (0.55 + sRand(sd * 31.1) * 1.15),
               isStar,
               color: goldColors[cIdx],
-              baseA: isStar ? (0.68 + sRand(sd * 37.9) * 0.30) : (0.50 + (1 - spread / 14) * 0.44),
+              baseA: isStar ? (0.68 + sRand(sd * 37.9) * 0.30) : (0.50 + (1 - spread / 10) * 0.44),
               phase: sRand(sd * 41.3) * Math.PI * 2,
               speed: 0.0045 + sRand(sd * 47.7) * 0.0065,
             });
@@ -5514,7 +5534,7 @@
         }
       }
 
-      // 绘出用户亲手画的“全金闪闪发光笔触”（无立体投影、无毛刺雪花，以后所有画画关卡通用）
+      // 绘出用户亲手画的“全金闪闪发光笔触”（细一号更趁手，无立体投影、无毛刺雪花，以后所有画画关卡通用）
       function drawGoldenSparkleStroke(now, alpha = 1, bloomP = 0) {
         if (rawPts.length < 2 || alpha <= 0.02) return;
 
@@ -5539,33 +5559,33 @@
         ctx2d.lineCap = "round";
         ctx2d.globalAlpha = alpha;
 
-        // 1) 柔和暖金外光晕（毛茸茸仙女棒金雾感）
+        // 1) 柔和暖金外光晕（细一号仍保仙女棒金雾感）
         traceFreehand();
         ctx2d.strokeStyle = `rgba(252, 206, 72, ${(0.34 + bloomP * 0.22).toFixed(3)})`;
-        ctx2d.lineWidth = 17.0 + bloomP * 4.5;
+        ctx2d.lineWidth = 12.4 + bloomP * 3.8;
         ctx2d.shadowColor = "rgba(255, 212, 74, 0.78)";
-        ctx2d.shadowBlur = 16 + bloomP * 9;
+        ctx2d.shadowBlur = 12 + bloomP * 7;
         ctx2d.stroke();
 
         // 2) 饱和纯金主光带
         traceFreehand();
-        ctx2d.strokeStyle = `rgba(246, 194, 58, ${(0.76 + bloomP * 0.16).toFixed(3)})`;
-        ctx2d.lineWidth = 8.4 + bloomP * 1.4;
+        ctx2d.strokeStyle = `rgba(246, 194, 58, ${(0.78 + bloomP * 0.14).toFixed(3)})`;
+        ctx2d.lineWidth = 6.0 + bloomP * 1.2;
         ctx2d.shadowColor = "rgba(255, 212, 78, 0.82)";
-        ctx2d.shadowBlur = 7 + bloomP * 4;
+        ctx2d.shadowBlur = 5.5 + bloomP * 3.5;
         ctx2d.stroke();
 
         // 3) 亮灿浅金线芯（全金闪亮，不发死白）
         traceFreehand();
-        ctx2d.shadowBlur = 4;
+        ctx2d.shadowBlur = 3;
         ctx2d.strokeStyle = `rgba(255, 226, 114, ${(0.92 + bloomP * 0.08).toFixed(3)})`;
-        ctx2d.lineWidth = 4.2 + bloomP * 0.8;
+        ctx2d.lineWidth = 2.9 + bloomP * 0.6;
         ctx2d.stroke();
 
         traceFreehand();
         ctx2d.shadowBlur = 0;
         ctx2d.strokeStyle = "rgba(255, 240, 162, 0.72)";
-        ctx2d.lineWidth = 1.8;
+        ctx2d.lineWidth = 1.25;
         ctx2d.stroke();
 
         // 4) 沿笔触四周实时闪烁的细碎金粉与微金星
@@ -5919,8 +5939,8 @@
           drawGoldenSparkleStroke(now, 1, 0);
           const head = rawPts[rawPts.length - 1];
           if (head) {
-            drawGoldStar(head.x, head.y, 9.0, "#ffdf6e", 0.96);
-            drawGoldStar(head.x, head.y, 4.8, "#fff2b2", 0.98);
+            drawGoldStar(head.x, head.y, 7.2, "#ffdf6e", 0.96);
+            drawGoldStar(head.x, head.y, 3.8, "#fff2b2", 0.98);
           }
         } else if (state === "failFade") {
           const fa = Math.max(0, 1 - (now - failFadeT) / 480);
@@ -5930,7 +5950,7 @@
           drawGoldenSparkleStroke(now, 1, Math.sin(bloomP * Math.PI));
           ctx2d.save();
           ctx2d.strokeStyle = `rgba(255, 224, 108, ${((1 - bloomP) * 0.68).toFixed(3)})`;
-          ctx2d.lineWidth = 2.6 * (1 - bloomP * 0.45);
+          ctx2d.lineWidth = 2.4 * (1 - bloomP * 0.45);
           ctx2d.shadowColor = "rgba(255, 212, 74, 0.8)";
           ctx2d.shadowBlur = 8;
           ctx2d.beginPath();
@@ -5956,6 +5976,423 @@
       syncCanvas();
       traceRaf = requestAnimationFrame(renderTraceFrame);
       cookState.raf = traceRaf;
+    },
+
+    // ------------------------------------------------------------------
+    // 10. 通用 Sara 式自由摆盘组件（左竹篮堆食材＋下方原尺寸贝母长盘＋盘内浅色虚线食材轮廓
+    //     ＋分层自由顺序拖拽吸附落位＋首触启动环形倒计时）
+    // ------------------------------------------------------------------
+    plateArrange(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "plate");
+      const area = document.getElementById("cook-play-area");
+      const durationSec = stepCfg.durationSec || 25;
+      const basketCfg = stepCfg.basketItem || null;
+      const trayItemsCfg = Array.isArray(stepCfg.trayItems) ? stepCfg.trayItems : [];
+      const layersCfg = Array.isArray(stepCfg.layers) ? stepCfg.layers : [];
+
+      const GUIDE_SVGS = {
+        broccoli: `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M 38 58 C 19 58 13 43 22 32 C 20 19 36 11 48 18 C 57 10 75 14 77 28 C 89 32 88 50 74 56 C 70 59 64 59 60 58 L 57 83 C 56 88 44 88 43 83 Z"
+              fill="rgba(248, 253, 240, 0.24)" stroke="rgba(255, 250, 232, 0.92)" stroke-width="3.2"
+              stroke-dasharray="6 4.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+        tomato: `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M 50 14 C 74 14 88 30 88 51 C 88 73 72 88 50 88 C 28 88 12 73 12 51 C 12 30 26 14 50 14 Z"
+              fill="rgba(255, 245, 234, 0.24)" stroke="rgba(255, 246, 228, 0.95)" stroke-width="3.8"
+              stroke-dasharray="6.5 4.8" stroke-linecap="round"/>
+            <path d="M 38 35 C 29 44 29 59 38 68 M 62 35 C 71 44 71 59 62 68"
+              fill="none" stroke="rgba(255, 246, 228, 0.68)" stroke-width="2.6"
+              stroke-dasharray="4 4" stroke-linecap="round"/>
+          </svg>`,
+        shrimp: `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M 65 20 C 34 14 14 34 18 60 C 21 79 41 90 61 84 C 71 81 79 73 83 66 L 92 72 L 88 55 L 72 58 C 68 67 57 72 47 68 C 36 64 34 50 41 41 C 47 34 57 33 65 36 C 72 38 76 23 65 20 Z"
+              fill="rgba(255, 244, 232, 0.25)" stroke="rgba(255, 246, 228, 0.96)" stroke-width="3.5"
+              stroke-dasharray="6 4.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+      };
+
+      // 建立食材图文索引
+      const itemImgMap = {};
+      if (basketCfg) itemImgMap[basketCfg.id] = basketCfg.img;
+      trayItemsCfg.forEach(it => { itemImgMap[it.id] = it.img; });
+
+      // 左上竹篮里的自然错落堆叠坐标（8 朵西兰花自然堆在竹篮里，不排成机械一排）
+      const basketLayout = [
+        { l: 25, t: 48, w: 30, rot: -22 },
+        { l: 42, t: 38, w: 32, rot: 14  },
+        { l: 60, t: 40, w: 31, rot: -10 },
+        { l: 75, t: 48, w: 29, rot: 26  },
+        { l: 33, t: 58, w: 31, rot: 18  },
+        { l: 50, t: 56, w: 33, rot: -16 },
+        { l: 67, t: 58, w: 30, rot: 8   },
+        { l: 48, t: 44, w: 32, rot: 32  },
+      ];
+
+      const RING_R = 26;
+      const RING_C = +(2 * Math.PI * RING_R).toFixed(2);
+
+      area.innerHTML = `
+        <div class="cook-stage-frame" id="cook-stage-frame">
+          ${basketCfg ? `
+            <div class="plate-basket-zone" id="plate-basket-zone" data-item-type="${basketCfg.id}">
+              ${Array.from({ length: basketCfg.count || 8 }, (_, idx) => {
+                const bp = basketLayout[idx % basketLayout.length];
+                return `<img class="plate-basket-piece" data-bidx="${idx}" src="${basketCfg.img}" alt="${basketCfg.name}"
+                  style="left:${bp.l}%;top:${bp.t}%;width:${bp.w}%;transform:translate(-50%,-50%) rotate(${bp.rot}deg);">`;
+              }).join("")}
+            </div>
+          ` : ""}
+          <div class="wreath-plate-zone" id="wreath-zone">
+            <img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/cook/tool-plate.webp?v=2"}" alt="">
+          </div>
+        </div>
+        <div id="cook-tray" class="plate-arrange-tray">
+          ${trayItemsCfg.map(grp => `
+            <div class="plate-tray-group ${grp.groupCls || ""}" data-item-type="${grp.id}">
+              ${Array.from({ length: grp.count || 1 }, (_, i) => `
+                <div class="drag-item" data-item-type="${grp.id}" data-item-idx="${i}">
+                  <img src="${grp.img}" alt="${grp.name}">
+                </div>
+              `).join("")}
+            </div>
+          `).join("")}
+        </div>
+        <div class="brush-ring-timer above-tray" id="plate-ring-timer">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="${RING_R}" fill="none" stroke="rgba(168,128,74,.22)" stroke-width="4.5"/>
+            <circle id="plate-ring-arc" cx="32" cy="32" r="${RING_R}" fill="none" stroke="#b67438" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/>
+          </svg>
+          <span class="brush-ring-sec" id="plate-ring-sec">${durationSec}s</span>
+        </div>
+      `;
+      syncCookStageFrame();
+
+      const zone = document.getElementById("wreath-zone");
+      const basketEl = document.getElementById("plate-basket-zone");
+      const trayEl = document.getElementById("cook-tray");
+      const timerWrap = document.getElementById("plate-ring-timer");
+      const ringArc = document.getElementById("plate-ring-arc");
+      const ringSec = document.getElementById("plate-ring-sec");
+
+      const zr0 = zone.getBoundingClientRect();
+      const zw0 = Math.max(180, Math.round(zr0.width));
+      const zh0 = Math.max(180, Math.round(zr0.height));
+      ctx.circle = {
+        zone,
+        cx: zw0 * 0.5,
+        cy: zh0 * 0.5,
+        meanR: Math.min(zw0, zh0) * 0.31,
+        w: zw0,
+        h: zh0,
+        ringPts: [],
+      };
+
+      // 为每个槽位加极轻微自然手摆错落微偏（避免每次像机器模具一样刻板，同时绝不堆叠碰撞）
+      const layers = layersCfg.map((layer, lIdx) => ({
+        lockHint: layer.lockHint || "",
+        slots: (layer.slots || []).map((s, sIdx) => ({
+          id: `L${lIdx}-${sIdx}`,
+          type: s.type,
+          x: +(s.x + (Math.random() - 0.5) * 2.2).toFixed(1),
+          y: +(s.y + (Math.random() - 0.5) * 2.2).toFixed(1),
+          w: s.w || 24,
+          rot: Math.round((s.rot || 0) + (Math.random() - 0.5) * 12),
+          filled: false,
+          guideEl: null,
+        })),
+      }));
+
+      let curLayerIdx = 0;
+      let finished = false;
+      let timerStarted = false;
+      let remainSec = durationSec;
+      let lastTickMs = 0;
+      let tickInterval = null;
+
+      function activeLayerTypes() {
+        const layer = layers[curLayerIdx];
+        if (!layer) return new Set();
+        return new Set(layer.slots.filter(s => !s.filled).map(s => s.type));
+      }
+
+      function refreshActiveHighlights() {
+        const activeTypes = activeLayerTypes();
+        if (basketEl) {
+          const bType = basketEl.dataset.itemType;
+          const hasLeft = basketEl.querySelectorAll(".plate-basket-piece:not(.used)").length > 0;
+          basketEl.classList.toggle("active-source", hasLeft && activeTypes.has(bType));
+          basketEl.classList.toggle("empty", !hasLeft);
+        }
+        if (trayEl) {
+          trayEl.querySelectorAll(".plate-tray-group").forEach(grp => {
+            const t = grp.dataset.itemType;
+            const hasLeft = grp.querySelectorAll(".drag-item:not(.used)").length > 0;
+            grp.classList.toggle("active-source", hasLeft && activeTypes.has(t));
+          });
+        }
+      }
+
+      function renderLayerGuides(layerIdx) {
+        const layer = layers[layerIdx];
+        if (!layer) return;
+        layer.slots.forEach(slot => {
+          if (slot.filled || slot.guideEl) return;
+          const g = document.createElement("div");
+          g.className = "plate-slot-guide";
+          g.dataset.slotId = slot.id;
+          g.dataset.slotType = slot.type;
+          g.style.left = slot.x + "%";
+          g.style.top = slot.y + "%";
+          g.style.width = (slot.w * 0.94) + "%";
+          g.style.aspectRatio = "1 / 1";
+          g.style.transform = `translate(-50%, -50%) rotate(${slot.rot}deg)`;
+          g.innerHTML = GUIDE_SVGS[slot.type] || GUIDE_SVGS.tomato;
+          zone.appendChild(g);
+          slot.guideEl = g;
+        });
+        refreshActiveHighlights();
+      }
+
+      function startTimerIfNeeded() {
+        if (timerStarted || finished) return;
+        timerStarted = true;
+        lastTickMs = performance.now();
+        tickInterval = setInterval(() => {
+          if (!cookState || finished) {
+            clearInterval(tickInterval);
+            return;
+          }
+          if (cookState.suspended) {
+            lastTickMs = performance.now();
+            return;
+          }
+          const now = performance.now();
+          const dt = (now - lastTickMs) / 1000;
+          lastTickMs = now;
+          remainSec = Math.max(0, remainSec - dt);
+
+          const ratio = Math.max(0, Math.min(1, remainSec / durationSec));
+          if (ringArc) ringArc.style.strokeDashoffset = (RING_C * (1 - ratio)).toFixed(2);
+          if (ringSec) ringSec.textContent = Math.ceil(remainSec) + "s";
+          if (timerWrap) timerWrap.classList.toggle("urgent", remainSec <= 5);
+
+          if (remainSec <= 0) {
+            clearInterval(tickInterval);
+            handleTimeout();
+          }
+        }, 100);
+        cookState.timers.push(tickInterval);
+      }
+
+      function cleanupAndFinish(timedOut) {
+        if (finished || !cookState) return;
+        finished = true;
+        if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
+        document.querySelectorAll(".floating-drag").forEach(el => el.remove());
+        zone.querySelectorAll(".plate-slot-guide").forEach(el => el.remove());
+        if (basketEl) basketEl.remove();
+        if (trayEl) trayEl.remove();
+        if (timerWrap) timerWrap.remove();
+
+        const zr = zone.getBoundingClientRect();
+        ctx.circle = {
+          zone,
+          cx: Math.max(180, zr.width) * 0.5,
+          cy: Math.max(180, zr.height) * 0.5,
+          meanR: Math.min(zr.width, zr.height) * 0.31,
+          w: Math.max(180, zr.width),
+          h: Math.max(180, zr.height),
+          ringPts: [],
+        };
+
+        if (!timedOut) {
+          SFX.ding();
+          if (stepCfg.goodToast) window.HONGLIBA && window.HONGLIBA.toast(stepCfg.goodToast);
+        }
+        cookState.timers.push(setTimeout(() => onDone(), 420));
+      }
+
+      function fillSlot(slot, silent = false) {
+        if (slot.filled) return;
+        slot.filled = true;
+        if (slot.guideEl) {
+          slot.guideEl.classList.remove("hover");
+          slot.guideEl.classList.add("filled");
+          const oldG = slot.guideEl;
+          setTimeout(() => oldG.remove(), 220);
+        }
+        const piece = document.createElement("img");
+        piece.src = itemImgMap[slot.type] || "";
+        piece.className = "wreath-piece";
+        piece.style.left = slot.x + "%";
+        piece.style.top = slot.y + "%";
+        piece.style.width = slot.w + "%";
+        piece.style.setProperty("--rot", `${slot.rot}deg`);
+        zone.appendChild(piece);
+        if (!silent) SFX.pop();
+      }
+
+      function checkLayerProgress() {
+        const layer = layers[curLayerIdx];
+        if (!layer) return;
+        if (layer.slots.every(s => s.filled)) {
+          curLayerIdx++;
+          if (curLayerIdx < layers.length) {
+            SFX.ding();
+            renderLayerGuides(curLayerIdx);
+          } else {
+            cleanupAndFinish(false);
+          }
+        } else {
+          refreshActiveHighlights();
+        }
+      }
+
+      function handleTimeout() {
+        if (finished || !cookState) return;
+        cookState.stars = Math.max(1, cookState.stars - 1);
+        updateCookHud();
+        SFX.bad();
+        window.HONGLIBA && window.HONGLIBA.toast(stepCfg.timeoutToast || "时间到啦，帮你把剩下的摆好，扣 1 颗星～");
+        // 把所有还没摆完的槽位自动补齐，绝不卡死
+        for (let l = curLayerIdx; l < layers.length; l++) {
+          layers[l].slots.forEach(s => { if (!s.filled) fillSlot(s, true); });
+        }
+        if (basketEl) basketEl.querySelectorAll(".plate-basket-piece").forEach(el => el.classList.add("used"));
+        if (trayEl) trayEl.querySelectorAll(".drag-item").forEach(el => el.classList.add("used"));
+        cleanupAndFinish(true);
+      }
+
+      function findNearestOpenSlot(type, clientX, clientY) {
+        const layer = layers[curLayerIdx];
+        if (!layer) return null;
+        const zr = zone.getBoundingClientRect();
+        const catchR = Math.max(46, zr.width * 0.28);
+        let best = null, bestD = Infinity;
+        for (const slot of layer.slots) {
+          if (slot.filled || slot.type !== type) continue;
+          const sx = zr.left + (slot.x / 100) * zr.width;
+          const sy = zr.top + (slot.y / 100) * zr.height;
+          const d = Math.hypot(clientX - sx, clientY - sy);
+          if (d < catchR && d < bestD) {
+            bestD = d;
+            best = slot;
+          }
+        }
+        return best;
+      }
+
+      function clearHoverGuides() {
+        zone.querySelectorAll(".plate-slot-guide.hover").forEach(el => el.classList.remove("hover"));
+      }
+
+      function startItemDrag(e, type, sourceNode, onConsumed) {
+        if (finished || !cookState || cookState.suspended) return;
+        const activeTypes = activeLayerTypes();
+        if (!activeTypes.has(type)) {
+          SFX.bad();
+          const msg = (layers[curLayerIdx] && layers[curLayerIdx].lockHint) || "先摆当前亮起虚线的食材哦～";
+          window.HONGLIBA && window.HONGLIBA.toast(msg);
+          return;
+        }
+
+        e.preventDefault();
+        startTimerIfNeeded();
+
+        const zr = zone.getBoundingClientRect();
+        const refSlot = layers[curLayerIdx].slots.find(s => !s.filled && s.type === type);
+        const ghostPx = Math.round(zr.width * ((refSlot ? refSlot.w : 26) / 100));
+
+        const ghost = document.createElement("img");
+        ghost.src = itemImgMap[type] || "";
+        ghost.className = "floating-drag";
+        ghost.style.width = ghostPx + "px";
+        ghost.style.height = ghostPx + "px";
+        ghost.style.maxWidth = "none";
+        ghost.style.maxHeight = "none";
+        ghost.style.objectFit = "contain";
+        ghost.style.left = e.clientX + "px";
+        ghost.style.top = e.clientY + "px";
+        document.body.appendChild(ghost);
+
+        if (sourceNode) sourceNode.classList.add("dragging-one");
+
+        const pid = e.pointerId;
+        let hoveredSlot = null;
+
+        const onMove = ev => {
+          if (ev.pointerId !== pid) return;
+          ev.preventDefault();
+          ghost.style.left = ev.clientX + "px";
+          ghost.style.top = ev.clientY + "px";
+          const hit = findNearestOpenSlot(type, ev.clientX, ev.clientY);
+          if (hit !== hoveredSlot) {
+            clearHoverGuides();
+            hoveredSlot = hit;
+            if (hoveredSlot && hoveredSlot.guideEl) hoveredSlot.guideEl.classList.add("hover");
+          }
+        };
+
+        const cleanupListeners = () => {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onEnd);
+          window.removeEventListener("pointercancel", onCancel);
+          clearHoverGuides();
+          ghost.remove();
+          if (sourceNode) sourceNode.classList.remove("dragging-one");
+        };
+
+        const onEnd = ev => {
+          if (ev.pointerId !== pid) return;
+          const targetSlot = findNearestOpenSlot(type, ev.clientX, ev.clientY) || hoveredSlot;
+          cleanupListeners();
+          if (finished || !targetSlot || targetSlot.filled) return;
+          if (onConsumed) onConsumed();
+          fillSlot(targetSlot, false);
+          checkLayerProgress();
+        };
+
+        const onCancel = ev => {
+          if (ev.pointerId !== pid) return;
+          cleanupListeners();
+        };
+
+        window.addEventListener("pointermove", onMove, { passive: false });
+        window.addEventListener("pointerup", onEnd);
+        window.addEventListener("pointercancel", onCancel);
+      }
+
+      // 绑定左侧竹篮拖拽（拖任意位置自动抓起最上面一朵西兰花，手感丝滑）
+      if (basketEl && basketCfg) {
+        basketEl.addEventListener("pointerdown", e => {
+          const avail = Array.from(basketEl.querySelectorAll(".plate-basket-piece:not(.used)"));
+          if (!avail.length) return;
+          const topPiece = avail[avail.length - 1];
+          startItemDrag(e, basketCfg.id, topPiece, () => {
+            topPiece.classList.add("used");
+          });
+        });
+      }
+
+      // 绑定下方贝母长条餐盘拖拽（左排虾＋右排烤小番茄，原餐盘尺寸不变）
+      if (trayEl) {
+        trayEl.querySelectorAll(".drag-item").forEach(el => {
+          const type = el.dataset.itemType;
+          el.addEventListener("pointerdown", e => {
+            if (el.classList.contains("used")) return;
+            startItemDrag(e, type, el, () => {
+              el.classList.add("used");
+            });
+          });
+        });
+      }
+
+      // 初始只亮第 1 层（8 朵自然错落西兰花虚线）
+      renderLayerGuides(0);
     },
   };
 
