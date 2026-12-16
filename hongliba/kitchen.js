@@ -368,8 +368,9 @@
     },
   ];
 
-  // ===== 极轻 WebAudio 合成音效（零外部音频文件） =====
+  // ===== WebAudio 合成音效（提亮清脆度，稳稳浮在背景音乐之上） =====
   let actx = null;
+  const SFX_GAIN = 3.2;
   function tone(freq, dur = 0.12, type = "sine", vol = 0.08, delay = 0) {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -378,9 +379,10 @@
       if (actx.state === "suspended") actx.resume();
       const o = actx.createOscillator(), g = actx.createGain();
       o.type = type; o.frequency.value = freq;
+      const peak = Math.max(0.001, Math.min(0.48, vol * SFX_GAIN));
       const t0 = actx.currentTime + delay;
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       o.connect(g); g.connect(actx.destination);
       o.start(t0); o.stop(t0 + dur + 0.02);
@@ -399,12 +401,12 @@
     coal:   () => { tone(280, 0.18, "sawtooth", 0.05, 0); tone(195, 0.32, "sawtooth", 0.05, 0.15); },
   };
 
-  // ===== 背景音乐（Dockside Sunday 循环 BGM：记住静音偏好不抢喜马拉雅、iOS 首次触屏解锁、切后台暂停） =====
+  // ===== 背景音乐（Dockside Sunday 轻柔母带 -28 LUFS：适配 iOS 固定音量，稳让位于操作音效） =====
   const BGM = (() => {
     const STORE_KEY = "hlb_bgm_on";
-    const SRC = "audio/bgm-seaside.mp3?v=2";
-    const VOL_NORMAL = 0.56;
-    const VOL_DUCK = 0.32;
+    const SRC = "audio/bgm-seaside.mp3?v=3";
+    const VOL_NORMAL = 0.95;
+    const VOL_DUCK = 0.65;
 
     let enabled = true;
     try { enabled = localStorage.getItem(STORE_KEY) !== "0"; } catch (_) {}
