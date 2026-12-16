@@ -958,6 +958,13 @@
   background-image: url(img/kitchen/ui-sign-right.png);
   padding-right: 2.8vw;
 }
+#cook-to-kitchen.pulse-guide {
+  animation: sign-warm-pulse 1.9s ease-in-out infinite;
+}
+@keyframes sign-warm-pulse {
+  0%, 100% { filter: drop-shadow(0 3px 6px rgba(40, 18, 4, .32)) drop-shadow(0 0 4px rgba(255, 232, 148, .30)); }
+  50% { filter: drop-shadow(0 3px 8px rgba(40, 18, 4, .34)) drop-shadow(0 0 13px rgba(255, 232, 148, .96)); }
+}
 
 /* 刷酱右下角小小米黄色环形倒计时（无底部进度条，不显示覆盖率数字） */
 .brush-ring-timer {
@@ -2202,6 +2209,228 @@
 @keyframes kitchen-resume-breathe {
   0%, 100% { opacity: .62; transform: scale(.97); }
   50% { opacity: 1; transform: scale(1.03); }
+}
+
+/* ===== 调料柜底部蓝贝母 Done 确认键（仅做菜挂起挑调料且已选 ≥1 瓶时浮现） ===== */
+.spice-done-btn {
+  position: absolute;
+  left: 50%;
+  top: 93.4%;
+  width: 34.5%;
+  aspect-ratio: 1549 / 557;
+  transform: translate(-50%, -50%) scale(.88);
+  border: none;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 9;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 14px rgba(24, 34, 16, .40));
+  transition: opacity .22s ease, transform .24s cubic-bezier(.25, 1.35, .45, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.spice-done-btn.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+.spice-done-btn:active {
+  transform: translate(-50%, -50%) scale(.93);
+}
+.spice-done-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* ===== 通用撒调料 / 刷酱步骤（摆在火鸡/盘子右上方空木桌上） ===== */
+.season-desk-tray {
+  position: absolute;
+  left: 50.2%;
+  top: 42.4%;
+  width: 45.2%;
+  min-height: 11.5%;
+  transform: translate(0, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px 7px;
+  padding: 0 1%;
+  z-index: 14;
+  pointer-events: none;
+}
+.season-desk-tray.dense {
+  top: 43.2%;
+  gap: 5px 6px;
+}
+.season-desk-tray.ultra-dense {
+  top: 43.4%;
+  gap: 3px 4px;
+}
+.season-empty-hint {
+  position: absolute;
+  left: 72.8%;
+  top: 42.5%;
+  transform: translate(-50%, -50%);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 3.15vw;
+  line-height: 1.55;
+  letter-spacing: .05em;
+  text-align: center;
+  color: #fff6e8;
+  text-shadow: 0 1px 6px rgba(32, 14, 4, .88);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 15;
+}
+.season-desk-bottle {
+  position: relative;
+  height: 14.4vw;
+  max-height: 64px;
+  min-width: 8.6vw;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  transition: transform .18s cubic-bezier(.25, 1.35, .45, 1), opacity .18s ease;
+}
+.season-desk-bottle::before {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -2px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(34, 16, 4, .46), rgba(34, 16, 4, 0) 74%);
+  pointer-events: none;
+  z-index: 0;
+}
+.season-desk-tray.dense .season-desk-bottle {
+  height: 11.0vw;
+  max-height: 49px;
+  min-width: 6.6vw;
+}
+.season-desk-tray.ultra-dense .season-desk-bottle {
+  height: 9.0vw;
+  max-height: 40px;
+  min-width: 5.4vw;
+}
+.season-desk-bottle.is-wide {
+  height: 9.6vw;
+  max-height: 43px;
+}
+.season-desk-tray.dense .season-desk-bottle.is-wide {
+  height: 7.5vw;
+  max-height: 34px;
+}
+.season-desk-tray.ultra-dense .season-desk-bottle.is-wide {
+  height: 6.4vw;
+  max-height: 29px;
+}
+.season-desk-bottle.is-jar {
+  height: 11.8vw;
+  max-height: 53px;
+}
+.season-desk-tray.dense .season-desk-bottle.is-jar {
+  height: 9.2vw;
+  max-height: 41px;
+}
+.season-desk-tray.ultra-dense .season-desk-bottle.is-jar {
+  height: 7.6vw;
+  max-height: 34px;
+}
+.season-desk-bottle img {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: auto;
+  max-width: 18vw;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(34, 16, 4, .42));
+}
+.season-desk-bottle.active {
+  transform: translateY(-5px) scale(1.08);
+  z-index: 4;
+}
+.season-desk-bottle.active img {
+  filter: drop-shadow(0 0 6px rgba(255, 246, 192, .98))
+          drop-shadow(0 0 13px rgba(255, 206, 88, .85))
+          drop-shadow(0 4px 7px rgba(34, 16, 4, .36));
+}
+.season-desk-bottle.dragging {
+  opacity: .28;
+  transform: scale(.9);
+}
+.season-desk-bottle.done::after {
+  content: "✓";
+  position: absolute;
+  right: -2px;
+  top: -3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8d8, #e6b648);
+  color: #563210;
+  font-size: 9.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(42, 20, 4, .38);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 食材表面双层调味画布：底层半透明薄釉油光（封顶不透明绝不糊底图），上层清晰颗粒短丝 */
+.season-glaze-cv,
+.season-particle-cv,
+.season-hit-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.season-glaze-cv {
+  z-index: 7;
+  opacity: .56;
+}
+.season-particle-cv {
+  z-index: 8;
+  opacity: .96;
+}
+.season-hit-cv {
+  z-index: 10;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.season-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 44;
+}
+.season-float-item {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 45;
+  pointer-events: none;
+  will-change: transform, left, top;
+  filter: drop-shadow(0 8px 14px rgba(32, 14, 4, .40));
 }
 
 
