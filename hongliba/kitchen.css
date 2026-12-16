@@ -579,6 +579,18 @@
   height: 72%;
 }
 
+/* 调料瓶：共用完全同尺寸白蕾丝垫，瓶身端正居中留出蕾丝花边 */
+.grid6-slot.is-spice .grid6-pic {
+  left: 5.5%;
+  right: 5.5%;
+  top: 5.0%;
+  height: 71.0%;
+}
+.grid6-slot.is-spice .slot-item-fg {
+  width: 78%;
+  height: 78%;
+}
+
 .menu-slot-name,
 .grid6-cap {
   position: absolute;

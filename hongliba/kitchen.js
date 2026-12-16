@@ -44,12 +44,29 @@
     "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png?v=3", cat: "sp" },
     "蜂蜜":   { display: "槐花蜜",   icon: "img/kitchen/sp-honey.png?v=3",     cat: "sp" },
     "香草":   { display: "迷迭香",   icon: "img/kitchen/sp-herbs.png?v=3",     cat: "sp" },
+    "橄榄油":       { display: "橄榄油",       icon: "img/kitchen/spice-olive-oil.png",     cat: "spice", noQty: true },
+    "黄油":         { display: "黄油",         icon: "img/kitchen/spice-butter.png",        cat: "spice", noQty: true, scale: 0.9 },
+    "海盐":         { display: "海盐",         icon: "img/kitchen/spice-sea-salt.png",      cat: "spice", noQty: true },
+    "黑胡椒":       { display: "黑胡椒",       icon: "img/kitchen/spice-black-pepper.png",  cat: "spice", noQty: true },
+    "烧烤酱":       { display: "烧烤酱",       icon: "img/kitchen/spice-bbq-sauce.png",     cat: "spice", noQty: true },
+    "帕玛森芝士雪": { display: "帕玛森芝士雪", icon: "img/kitchen/spice-parmesan.png",      cat: "spice", noQty: true },
+    "细糖霜":       { display: "细糖霜",       icon: "img/kitchen/spice-icing-sugar.png",   cat: "spice", noQty: true },
+    "酱油":         { display: "酱油",         icon: "img/kitchen/spice-soy-sauce.png",     cat: "spice", noQty: true },
+    "香醋":         { display: "香醋",         icon: "img/kitchen/spice-vinegar.png",       cat: "spice", noQty: true },
+    "辣椒粉":       { display: "辣椒粉",       icon: "img/kitchen/spice-chili-powder.png",  cat: "spice", noQty: true },
+    "豆瓣酱":       { display: "豆瓣酱",       icon: "img/kitchen/spice-doubanjiang.png",   cat: "spice", noQty: true },
+    "料酒":         { display: "料酒",         icon: "img/kitchen/spice-cooking-wine.png",  cat: "spice", noQty: true },
   };
   const itemLabel = k => (ITEMS[k] && ITEMS[k].display) || k;
 
   const VEG_SELL_ORDER = ["土豆", "胡萝卜", "西兰花", "小番茄", "草莓", "南瓜"];
   const MEAT_BUY_ORDER = ["火鸡", "虾", "鱼", "鸡", "蟹", "牛排", "羊排"];
   const SP_ORDER = ["星星", "月光", "雪花", "蜂蜜", "香草"];
+  const SPICE_ORDER = [
+    "橄榄油", "黄油", "海盐", "黑胡椒",
+    "烧烤酱", "帕玛森芝士雪", "细糖霜", "酱油",
+    "香醋", "辣椒粉", "豆瓣酱", "料酒",
+  ];
 
   // 通用食材洗菜/切菜素材注册表（做菜环节全部用轻量高清 WebP，秒加载不卡倒计时）
   const WASH_ASSETS = {
@@ -210,7 +227,7 @@
         {
           type: "drawCircle",
           scene: "plate",
-          plateImg: "img/kitchen/cook/tool-plate.webp",
+          plateImg: "img/kitchen/cook/tool-plate.webp?v=2",
           pieceImg: "img/kitchen/cook/bit-broccoli.webp",
           pieceCount: 8,
           pieceWidthPct: 26,
@@ -1041,7 +1058,7 @@
       return;
     }
 
-    // 2) 菜篮页 Pantry（贝母 6 格 2×3；右侧 4 枚贝母侧签切“全部 / 蔬菜 / 肉类 / 特殊”）
+    // 2) 菜篮页 Pantry（贝母 6 格 2×3；右侧 4 枚贝母侧签切“全部 / 蔬菜 / 肉类 / 调料”）
     if (type === "basket") {
       const weekId = getWeekId();
       const stage = (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || 1;
@@ -1052,8 +1069,8 @@
       let list = [];
       if (basketTab === "veg") list = VEG_SELL_ORDER;
       else if (basketTab === "meat") list = MEAT_BUY_ORDER;
-      else if (basketTab === "sp") list = SP_ORDER;
-      else list = [...VEG_SELL_ORDER, ...MEAT_BUY_ORDER, ...SP_ORDER];
+      else if (basketTab === "sp") list = [...SP_ORDER, ...SPICE_ORDER];
+      else list = [...VEG_SELL_ORDER, ...MEAT_BUY_ORDER, ...SP_ORDER, ...SPICE_ORDER];
 
       const totalPages = Math.max(1, Math.ceil(list.length / 6));
       if (basketPage > totalPages) basketPage = totalPages;
@@ -1064,15 +1081,18 @@
         if (!name) return "";
         const it = ITEMS[name];
         const qty = basket[name] || 0;
+        const isSpice = !!it.noQty;
         const scStyle = it.scale ? ` style="transform:scale(${it.scale});"` : "";
         const catCls = it.cat ? `is-${it.cat}` : "";
+        const dimCls = !isSpice && qty === 0 ? "dim" : "";
+        const capText = isSpice ? itemLabel(name) : `${itemLabel(name)}×${qty}`;
         return `
-          <div class="grid6-slot ${catCls} ${qty === 0 ? "dim" : ""}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+          <div class="grid6-slot ${catCls} ${dimCls}" data-bitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
             <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
             <div class="grid6-pic">
               <img class="slot-item-fg" src="${it.icon}" alt="${itemLabel(name)}"${scStyle}>
             </div>
-            <div class="grid6-cap">${itemLabel(name)}×${qty}</div>
+            <div class="grid6-cap">${capText}</div>
           </div>
         `;
       }).join("");
@@ -1086,7 +1106,7 @@
           { key: "all", label: "全部", active: basketTab === "all" },
           { key: "veg", label: "蔬菜", active: basketTab === "veg" },
           { key: "meat", label: "肉类", active: basketTab === "meat" },
-          { key: "sp", label: "特殊", active: basketTab === "sp" },
+          { key: "sp", label: "调料", active: basketTab === "sp" },
         ],
         miniStrip,
         slotsHtml,
@@ -1116,6 +1136,7 @@
           const name = el.dataset.bitem;
           const it = ITEMS[name] || {};
           SFX.pop();
+          if (it.noQty) return;
           let origin = "";
           if (it.cat === "veg") origin = "红篱笆菜园种的，周日收进篮子";
           else if (it.cat === "meat") origin = "海边集市用小蜗牛金币买的";
