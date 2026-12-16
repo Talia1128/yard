@@ -10,9 +10,10 @@
     stove:    { src: "img/kitchen/cook/bg-stove.webp",   w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
     oven:     { src: "img/kitchen/cook/bg-stove.webp",   w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
     brick:    { src: "img/kitchen/bg-brick.jpeg",        w: 852, h: 1846, label: "砖砌烤炉", tip: "海边柴火砖窑：留着以后做窑烤披萨和海边烧烤" },
+    spice:    { src: "img/kitchen/cook/bg-spice.webp",   w: 852, h: 1720, label: "调料柜", tip: "" },
   };
 
-  // 总图热区（按 852×1846 像素量取）
+  // 总图热区（按 852×1846 像素量取；spice 置于 menu 前，确保黑板左下小角不冲突）
   const OVERVIEW_SPOTS = [
     { id: "stove",  name: "炉灶",     x: 130, y: 825, w: 190, h: 95,  cls: "" },
     { id: "board",  name: "案板",     x: 325, y: 845, w: 130, h: 75,  cls: "" },
@@ -20,6 +21,7 @@
     { id: "plate",  name: "摆盘",     x: 545, y: 838, w: 68,  h: 65,  cls: "" },
     { id: "oven",   name: "烤箱",     x: 242, y: 920, w: 120, h: 142, cls: "" },
     { id: "brick",  name: "砖灶",     x: 368, y: 918, w: 128, h: 140, cls: "" },
+    { id: "spice",  name: "调料柜",   x: 642, y: 788, w: 202, h: 280, cls: "spot-spice" },
     { id: "market", name: "海边集市", x: 675, y: 660, w: 155, h: 118, cls: "spot-market" },
     { id: "menu",   name: "今日菜单", x: 572, y: 968, w: 108, h: 130, cls: "spot-menu" },
   ];
@@ -66,6 +68,24 @@
     "橄榄油", "黄油", "海盐", "黑胡椒",
     "烧烤酱", "帕玛森芝士雪", "细糖霜", "酱油",
     "香醋", "辣椒粉", "豆瓣酱", "料酒",
+  ];
+
+  // 调料柜 3 层 × 4 瓶贴板排版（按 bg-spice 852×1720 实测层板木面坐标）
+  const SPICE_SHELF_ROWS = [61.3, 73.1, 84.9];
+  const SPICE_SHELF_COLS = [21.8, 41.7, 61.6, 81.5];
+  const SPICE_SHELF_ITEMS = [
+    { name: "橄榄油",       slug: "olive-oil",    row: 0, col: 0, h: 8.9 },
+    { name: "黄油",         slug: "butter",       row: 0, col: 1, h: 4.9 },
+    { name: "海盐",         slug: "sea-salt",     row: 0, col: 2, h: 6.3 },
+    { name: "黑胡椒",       slug: "black-pepper", row: 0, col: 3, h: 8.6 },
+    { name: "烧烤酱",       slug: "bbq-sauce",    row: 1, col: 0, h: 8.2 },
+    { name: "帕玛森芝士雪", slug: "parmesan",     row: 1, col: 1, h: 7.9 },
+    { name: "细糖霜",       slug: "icing-sugar",  row: 1, col: 2, h: 8.6 },
+    { name: "酱油",         slug: "soy-sauce",    row: 1, col: 3, h: 8.2 },
+    { name: "香醋",         slug: "vinegar",      row: 2, col: 0, h: 7.9 },
+    { name: "辣椒粉",       slug: "chili-powder", row: 2, col: 1, h: 8.0 },
+    { name: "豆瓣酱",       slug: "doubanjiang",  row: 2, col: 2, h: 7.5 },
+    { name: "料酒",         slug: "cooking-wine", row: 2, col: 3, h: 8.4 },
   ];
 
   // 通用食材洗菜/切菜素材注册表（做菜环节全部用轻量高清 WebP，秒加载不卡倒计时）
@@ -341,6 +361,7 @@
   let marketPage = 1;
   let activePearlId = null;
   let cookState = null; // 正在做的菜状态机
+  let pickedSpices = new Set(); // 调料柜当前选中的调料
 
   function ensureKitchenData(d) {
     if (!d) return DEMO_DATA;
@@ -475,9 +496,9 @@
       const nw = img.naturalWidth || 120;
       c.width = 120; c.height = 1;
       const g = c.getContext("2d");
-      // overview 左上是绿树叶，取右半边纯蓝天区域采样更融合
-      const sx = sceneKey === "overview" ? Math.round(nw * 0.55) : 0;
-      const sw = sceneKey === "overview" ? Math.round(nw * 0.40) : nw;
+      // overview 左上是绿树叶取右半，spice 两侧有树叶取正中纯蓝天采样
+      const sx = sceneKey === "overview" ? Math.round(nw * 0.55) : (sceneKey === "spice" ? Math.round(nw * 0.24) : 0);
+      const sw = sceneKey === "overview" ? Math.round(nw * 0.40) : (sceneKey === "spice" ? Math.round(nw * 0.36) : nw);
       g.drawImage(img, sx, 2, sw, 1, 0, 0, 120, 1);
       const d = g.getImageData(0, 0, 120, 1).data;
       let r = 0, gr = 0, b = 0, n = 0;
@@ -551,6 +572,41 @@
     syncCookStageFrame();
   }
 
+  // ===== 调料柜 3 层 × 4 瓶渲染（不显示任何文字、提示与详情页，点击仅切换微光选中与轻响） =====
+  function renderSpiceShelf() {
+    const layer = document.getElementById("spice-shelf-layer");
+    if (!layer) return;
+    if (!layer.dataset.built) {
+      layer.innerHTML = SPICE_SHELF_ITEMS.map(item => {
+        const left = SPICE_SHELF_COLS[item.col];
+        const top = SPICE_SHELF_ROWS[item.row];
+        return `
+          <div class="shelf-bottle" data-spice="${item.name}" style="left:${left}%;top:${top}%;height:${item.h}%;">
+            <img src="img/kitchen/cook/spice-${item.slug}.webp" alt="">
+          </div>
+        `;
+      }).join("");
+      layer.querySelectorAll(".shelf-bottle").forEach(el => {
+        el.onclick = () => {
+          const name = el.dataset.spice;
+          if (!name) return;
+          if (pickedSpices.has(name)) {
+            pickedSpices.delete(name);
+            el.classList.remove("selected");
+          } else {
+            pickedSpices.add(name);
+            el.classList.add("selected");
+          }
+          SFX.pop();
+        };
+      });
+      layer.dataset.built = "1";
+    }
+    layer.querySelectorAll(".shelf-bottle").forEach(el => {
+      el.classList.toggle("selected", pickedSpices.has(el.dataset.spice));
+    });
+  }
+
   // ===== 切换田 / 厨房 & 切换工位近景 =====
   function openKitchen(scene = "overview") {
     inKitchen = true;
@@ -577,7 +633,13 @@
     fitKitchen();
 
     const isOverview = sceneKey === "overview";
+    const isSpice = sceneKey === "spice";
     document.getElementById("k-hotspots").style.display = isOverview && !cookState ? "block" : "none";
+    const spiceLayer = document.getElementById("spice-shelf-layer");
+    if (spiceLayer) {
+      spiceLayer.classList.toggle("show", isSpice);
+      if (isSpice) renderSpiceShelf();
+    }
     const backSign = document.getElementById("btn-to-garden");
     backSign.textContent = isOverview ? "去菜园" : "回厨房";
     backSign.style.display = cookState ? "none" : "flex";
