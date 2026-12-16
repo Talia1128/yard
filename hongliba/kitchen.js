@@ -238,7 +238,7 @@
           rawImg: "img/kitchen/cook/dish-turkey-raw.webp",
           doneImg: "img/kitchen/cook/dish-turkey-done.webp",
           coalImg: "img/kitchen/cook/dish-turkey-coal.webp",
-          durationSec: 2.3,
+          durationSec: 1.5,
           laceWidth: 8,
           perfectRange: [55, 65],
           okRange: [45, 75],
@@ -292,7 +292,7 @@
           rawImg: "img/kitchen/cook/wash-tomato-clean.webp",
           doneImg: "img/kitchen/cook/wash-tomato-clean.webp",
           coalImg: "img/kitchen/cook/dish-wreath-coal.webp",
-          durationSec: 2.3,
+          durationSec: 1.5,
           laceWidth: 8,
           perfectRange: [55, 65],
           okRange: [45, 75],
@@ -310,8 +310,8 @@
           scene: "plate",
           plateImg: "img/kitchen/cook/tool-plate.webp?v=2",
           pieceImg: "img/kitchen/cook/bit-broccoli.webp",
-          pieceCount: 8,
-          pieceWidthPct: 26,
+          pieceCount: 10,
+          pieceWidthPct: 34,
           maxFails: 3,
           coalOnFail: true,
           roundnessThreshold: 0.22,
@@ -328,7 +328,7 @@
           keepStage: true,
           pieceImg: "img/kitchen/cook/bit-tomato.webp",
           count: 6,
-          pieceWidthPct: 16,
+          pieceWidthPct: 20,
           evennessThreshold: 0.85,
           hintLabel: "点上小番茄",
           outsideToast: "点在西兰花环上哦！",
@@ -341,7 +341,7 @@
           keepStage: true,
           layout: "tray",
           sources: [
-            { id: "shrimp", name: "虾", img: "img/kitchen/cook/meat-shrimp.webp", count: 3, pieceWidthPct: 19 },
+            { id: "shrimp", name: "虾", img: "img/kitchen/cook/meat-shrimp.webp", count: 3, pieceWidthPct: 24 },
           ],
           hangAngles: [-Math.PI * 0.2, Math.PI * 0.5, Math.PI * 1.15],
         },
@@ -4262,27 +4262,27 @@
             floatItem.style.top = cy.toFixed(1) + "px";
             floatItem.style.transform = `translate(-50%, -50%) rotate(${tiltDeg.toFixed(1)}deg)`;
 
-            if (nearFoodArea && tiltDeg < -90 && now - lastSprinkleAt > 36) {
+            if (nearFoodArea && tiltDeg < -90 && now - lastSprinkleAt > 22) {
               lastSprinkleAt = now;
-              const emitN = spec.pType === "dust" ? 3 : 2;
+              const emitN = spec.pType === "shred" ? 7 : (spec.pType === "dust" ? 4 : 3);
               for (let k = 0; k < emitN; k++) {
                 const palette = spec.colors || ["#fff"];
                 const col = palette[Math.floor(Math.random() * palette.length)];
-                const spreadAngle = Math.PI * 0.5 + (Math.random() - 0.5) * 0.72;
-                const fallSpd = spec.pType === "dust" ? (85 + Math.random() * 45) : (135 + Math.random() * 65);
+                const spreadAngle = Math.PI * 0.5 + (Math.random() - 0.5) * (spec.pType === "shred" ? 1.05 : 0.78);
+                const fallSpd = spec.pType === "dust" ? (85 + Math.random() * 45) : (140 + Math.random() * 65);
                 const sz = spec.pType === "shred"
-                  ? (1.55 + Math.random() * 0.85)
+                  ? (1.45 + Math.random() * 0.85)
                   : spec.pType === "crystal"
-                    ? (1.55 + Math.random() * 1.05)
-                    : (1.20 + Math.random() * 0.95);
+                    ? (1.60 + Math.random() * 1.05)
+                    : (1.25 + Math.random() * 0.95);
                 airParticles.push({
                   spiceName: activeSpice,
                   pType: spec.pType,
-                  x: capX + (Math.random() - 0.5) * 11,
-                  y: capY + (Math.random() - 0.5) * 5,
-                  vx: Math.cos(spreadAngle) * (fallSpd * 0.44) + smoothVx * 1.4,
+                  x: capX + (Math.random() - 0.5) * 18,
+                  y: capY + (Math.random() - 0.5) * 6,
+                  vx: Math.cos(spreadAngle) * (fallSpd * 0.52) + smoothVx * 1.4,
                   vy: Math.sin(spreadAngle) * fallSpd,
-                  targetY: pointerY + (Math.random() - 0.5) * 24,
+                  targetY: pointerY + (Math.random() - 0.5) * 34,
                   size: sz,
                   rot: Math.random() * Math.PI * 2,
                   vRot: (Math.random() - 0.5) * 7,
@@ -4292,7 +4292,7 @@
                 });
               }
               if (overFood) {
-                recordSpiceApplication(activeSpice, 0.052);
+                recordSpiceApplication(activeSpice, spec.pType === "shred" ? 0.028 : 0.038);
               }
             }
           } else if (spec.kind === "brush") {
@@ -4337,7 +4337,7 @@
           fxCtx.restore();
         }
 
-        // 3) 更新空中扇形飘落的粉粒/短丝，落到菜面上即永久留在 partCv 上（严格留在真实食材轮廓内）
+        // 3) 更新空中扇形飘落的粉粒/短丝，落到菜面上即永久留在 partCv 上
         const rect = targetWrap.getBoundingClientRect();
         for (let i = airParticles.length - 1; i >= 0; i--) {
           const pt = airParticles[i];
@@ -4353,9 +4353,9 @@
           if (pt.y >= pt.targetY) {
             const lx = (pt.x - rect.left) * (wrapW / Math.max(1, rect.width));
             const ly = (pt.y - rect.top) * (wrapH / Math.max(1, rect.height));
-            if (isInsideFood(lx, ly, true)) {
+            if (isInsideFood(lx, ly, !isWreath)) {
               drawSpiceParticle(pctx, pt.pType, lx, ly, pt.size, pt.rot, pt.color, pt.curve);
-              recordSpiceApplication(pt.spiceName, 0.010);
+              recordSpiceApplication(pt.spiceName, pt.pType === "shred" ? 0.0028 : 0.006);
             }
             airParticles.splice(i, 1);
             continue;
