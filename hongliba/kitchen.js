@@ -5,7 +5,7 @@
   const BG_SPECS = {
     overview: { src: "img/kitchen/bg-overview.png",     w: 852, h: 1846, label: "海边厨房总图", tip: "" },
     board:    { src: "img/kitchen/bg-board.png?v=2",    w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
-    plate:    { src: "img/kitchen/bg-plate.png?v=2",    w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
+    plate:    { src: "img/kitchen/bg-plate.jpeg",       w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
     sink:     { src: "img/kitchen/bg-sink.png",         w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
     stove:    { src: "img/kitchen/bg-stove.png",        w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
     oven:     { src: "img/kitchen/bg-stove.png",        w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
@@ -1677,6 +1677,7 @@
       "img/kitchen/cook/ui-oven-rose.webp",
       "img/kitchen/cook/ui-result-pearl.webp?v=2",
       "img/kitchen/cook/ui-plating-card.webp",
+      "img/kitchen/cook/tool-white-basket.webp",
       "img/kitchen/cook/oven-door.webp",
       "img/kitchen/cook/tool-tray.webp",
       "img/kitchen/ui-btn-done.png",
@@ -6141,16 +6142,16 @@
         totalNeeded += it.count || 1;
       });
 
-      // 左上竹篮里的自然错落堆叠坐标（8 朵西兰花自然堆在竹篮里）
+      // 左侧竖放白色洗菜网篮内的自然错落堆叠坐标（8 朵西兰花稳落网篮内）
       const basketLayout = [
-        { l: 25, t: 48, w: 30, rot: -22 },
-        { l: 42, t: 38, w: 32, rot: 14  },
-        { l: 60, t: 40, w: 31, rot: -10 },
-        { l: 75, t: 48, w: 29, rot: 26  },
-        { l: 33, t: 58, w: 31, rot: 18  },
-        { l: 50, t: 56, w: 33, rot: -16 },
-        { l: 67, t: 58, w: 30, rot: 8   },
-        { l: 48, t: 44, w: 32, rot: 32  },
+        { l: 49, t: 28, w: 50, rot: -16 },
+        { l: 38, t: 39, w: 48, rot: 22  },
+        { l: 61, t: 40, w: 48, rot: -24 },
+        { l: 46, t: 50, w: 52, rot: 12  },
+        { l: 37, t: 60, w: 48, rot: -14 },
+        { l: 61, t: 61, w: 50, rot: 28  },
+        { l: 49, t: 70, w: 50, rot: -8  },
+        { l: 50, t: 47, w: 52, rot: 36  },
       ];
 
       const RING_R = 26;
@@ -6162,10 +6163,10 @@
             <div class="plate-ref-dish">
               ${refDishImg ? `<img src="${refDishImg}" alt="${refDishName}">` : ""}
             </div>
-            <div class="plate-ref-name">${refDishName}</div>
           </div>
           ${basketCfg ? `
             <div class="plate-basket-zone" id="plate-basket-zone" data-item-type="${basketCfg.id}">
+              <img class="plate-basket-bg" src="img/kitchen/cook/tool-white-basket.webp" alt="">
               ${Array.from({ length: basketCfg.count || 8 }, (_, idx) => {
                 const bp = basketLayout[idx % basketLayout.length];
                 return `<img class="plate-basket-piece" data-bidx="${idx}" src="${basketCfg.img}" alt="${basketCfg.name}"
@@ -6173,7 +6174,7 @@
               }).join("")}
             </div>
           ` : ""}
-          <div class="wreath-plate-zone" id="wreath-zone">
+          <div class="wreath-plate-zone plate-side-layout" id="wreath-zone">
             <img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/cook/tool-plate.webp?v=2"}" alt="">
           </div>
         </div>
@@ -6370,6 +6371,7 @@
         if (trayEl) trayEl.remove();
         if (doneBtn) doneBtn.remove();
         if (timerWrap) timerWrap.remove();
+        zone.classList.remove("plate-side-layout");
 
         const zr = zone.getBoundingClientRect();
         ctx.circle = {

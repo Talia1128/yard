@@ -1500,16 +1500,23 @@
   filter: drop-shadow(0 0 12px rgba(255, 215, 70, .95));
 }
 
-/* ===== 花环沙拉交互区（放进 cook-stage-frame 精确贴合桌面空位，绝不挡竹篮和花瓣碗） ===== */
+/* ===== 花环沙拉交互区（放进 cook-stage-frame 精确贴合无篮木桌，放大瓷盘方便摆盘与撒料） ===== */
 .wreath-plate-zone {
   position: absolute;
   left: 50%;
   top: 59.8%;
-  width: 46%;
+  width: 55.5%;
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
   z-index: 6;
   isolation: isolate;
+  transition: left .32s ease, top .32s ease, width .32s ease;
+}
+/* 摆盘阶段：瓷盘靠右让出左侧竖放白网篮，交卷后自动平滑居中 */
+.wreath-plate-zone.plate-side-layout {
+  left: 62.8%;
+  top: 60.2%;
+  width: 55.5%;
 }
 .wreath-plate-zone img.base-plate {
   position: absolute;
@@ -1548,73 +1555,63 @@
   100% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1); opacity: 1; }
 }
 
-/* ===== 自由摆盘：正前方餐单参考卡＋左竹篮堆菜＋下方长餐盘＋单次微调＋好了交卷＋倒计时 ===== */
+/* ===== 自由摆盘：正前方大图餐单参考卡（无字）＋左侧竖放白网篮＋大瓷盘＋下方长餐盘＋单次微调＋好了交卷 ===== */
 .brush-ring-timer.above-tray {
   bottom: calc(env(safe-area-inset-bottom) + 21.5vw);
 }
-/* 正前方西餐厅餐单内页参考卡（1122×1402 朦胧柔边贝母卡，中央白蕾丝叠放当前成品菜） */
+/* 正前方西餐厅餐单参考卡（拉大贴合红框，纯视觉成品图不放任何文字） */
 .plate-ref-card {
   position: absolute;
   left: 50%;
-  top: 22.8%;
-  width: 45%;
+  top: 27.6%;
+  width: 59.5%;
   aspect-ratio: 1122 / 1402;
   transform: translate(-50%, -50%);
   z-index: 7;
   pointer-events: none;
-  container-type: inline-size;
   background: url(img/kitchen/cook/ui-plating-card.webp) center / 100% 100% no-repeat;
   filter: drop-shadow(0 8px 18px rgba(48, 28, 16, .28));
   animation: pearl-pop .26s cubic-bezier(.25, 1.25, .4, 1);
 }
+/* 成品菜大小严丝合缝贴合中央白蕾丝圆垫 */
 .plate-ref-dish {
   position: absolute;
-  left: 20%;
-  top: 32.5%;
-  width: 60%;
-  height: 41.5%;
+  left: 15.8%;
+  top: 26.8%;
+  width: 68.4%;
+  height: 54.8%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .plate-ref-dish img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 4px 10px rgba(68, 42, 22, .26));
 }
-.plate-ref-name {
-  position: absolute;
-  left: 9%;
-  right: 9%;
-  top: 88.0%;
-  text-align: center;
-  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  font-weight: 300;
-  font-size: 5.5cqw;
-  letter-spacing: .05em;
-  color: #66493e;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
+/* 瓷盘左侧竖放白色洗菜网篮（560×840） */
 .plate-basket-zone {
   position: absolute;
-  left: 32.0%;
-  top: 42.1%;
-  width: 34.5%;
-  height: 10.6%;
-  transform: translate(-50%, -50%) rotate(-10deg);
-  z-index: 9;
+  left: 17.5%;
+  top: 60.2%;
+  width: 27.5%;
+  aspect-ratio: 560 / 840;
+  transform: translate(-50%, -50%);
+  z-index: 8;
   touch-action: none;
   cursor: grab;
   -webkit-tap-highlight-color: transparent;
 }
-.plate-basket-zone.active-source {
-  animation: basket-veg-glow 2.0s ease-in-out infinite;
+.plate-basket-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(32, 16, 4, .42));
 }
 .plate-basket-zone.empty {
   pointer-events: none;
@@ -1623,6 +1620,7 @@
   position: absolute;
   transform: translate(-50%, -50%);
   pointer-events: none;
+  z-index: 2;
   filter: drop-shadow(0 2px 4px rgba(28, 14, 4, .42));
   transition: opacity .12s ease;
 }
@@ -2665,7 +2663,7 @@
 .season-desk-tray {
   position: absolute;
   left: 48.2%;
-  top: 43.6%;
+  top: 39.2%;
   width: 48.2%;
   min-height: 12.5%;
   transform: translate(0, -50%);
