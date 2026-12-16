@@ -83,7 +83,7 @@
   position: fixed;
   inset: 0;
   z-index: 18;
-  background: #bcd6e8;
+  background: #659fa3;
   transform: translateX(100%);
   transition: transform .36s cubic-bezier(.25, .9, .3, 1);
   overflow: hidden;
@@ -96,7 +96,7 @@
 #kitchen-stage {
   position: absolute;
   overflow: hidden;
-  background: #bcd6e8;
+  background: #659fa3;
 }
 #kitchen-bg {
   position: absolute;
@@ -117,7 +117,7 @@
   height: var(--top, 0px);
   pointer-events: none;
   z-index: 10;
-  background: #bcd6e8;
+  background: #659fa3;
 }
 #kitchen-fade {
   display: none;

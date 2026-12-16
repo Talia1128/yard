@@ -7,20 +7,20 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-title" content="红篱笆">
-<meta name="theme-color" id="theme-color-meta" content="#bcd6e8">
+<meta name="theme-color" id="theme-color-meta" content="#659fa3">
 <title>红篱笆</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=39">
+<link rel="stylesheet" href="kitchen.css?v=40">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html { margin:0; padding:0; width:100%; height:100%; background:#bcd6e8; overflow:hidden; }
-  body { margin:0; padding:0; width:100%; min-height:100%; min-height:100lvh; background:#bcd6e8; overflow:hidden; touch-action:none;
+  html { margin:0; padding:0; width:100%; height:100%; background:#659fa3; overflow:hidden; }
+  body { margin:0; padding:0; width:100%; min-height:100%; min-height:100lvh; background:#659fa3; overflow:hidden; touch-action:none;
     font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif; -webkit-user-select:none; user-select:none; }
   #viewport { position:fixed; inset:0; overflow:hidden; }
   /* 舞台：垄、木签、小人都用百分比摆在舞台上，跟着场景一起移动缩放；以后的木牌和工具栏贴着屏幕边，不跟舞台走 */
@@ -416,7 +416,7 @@ function measureEdge(img) {
   const keep = px.slice(Math.floor(px.length * .2), Math.floor(px.length * .6));   // 中间偏暗那段：纯天空
   return [0, 1, 2].map(k => Math.round(keep.reduce((s, p) => s + p[k], 0) / keep.length));
 }
-const UNIFIED_BAR_COLOR = "#bcd6e8";
+const UNIFIED_BAR_COLOR = "#659fa3";
 function paintSky() {
   document.documentElement.style.background = UNIFIED_BAR_COLOR;
   document.body.style.background = UNIFIED_BAR_COLOR;
@@ -531,6 +531,6 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=36"></script>
+<script src="kitchen.js?v=37"></script>
 </body>
 </html>

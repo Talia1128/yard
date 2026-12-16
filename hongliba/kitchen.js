@@ -487,8 +487,8 @@
     setTimeout(() => sp.remove(), 720);
   }
 
-  // ===== 舞台适配（菜园/厨房总图/全部近景统一法式浅雾蓝 #bcd6e8，不盖顶部朦胧渐隐雾） =====
-  const UNIFIED_TOP_COLOR = "#bcd6e8";
+  // ===== 舞台适配（菜园/厨房总图/全部近景统一法式浅雾蓝 #659fa3，不盖顶部朦胧渐隐雾） =====
+  const UNIFIED_TOP_COLOR = "#659fa3";
   let _kitchenBgPreloaded = false;
 
   function preloadKitchenSceneBgs() {
