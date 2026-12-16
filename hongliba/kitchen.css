@@ -850,20 +850,22 @@
   line-height: 1.25;
 }
 
-/* 波浪小瓷碟右上方贝母小箭头翻页组（与左侧 Ingredients 标签水平齐平，右沿对齐第 5 个瓷碟） */
+/* 波浪小瓷碟右上方贝母小箭头翻页组（显式 left/width/height，避免 iOS Safari 算错 aspect-ratio 宽度跑偏到左侧） */
 .pearl-plate-nav {
   position: absolute;
-  right: 6.4%;
-  top: 59.9%;
-  height: 5.5%;
+  left: 74.4%;
+  top: 59.8%;
+  width: 19.2%;
+  height: 5.6%;
   display: flex;
   align-items: center;
-  gap: 1.5cqw;
+  justify-content: space-between;
   z-index: 6;
 }
 .pearl-plate-arrow {
+  width: 45.5%;
   height: 100%;
-  aspect-ratio: 1.14 / 1;
+  flex: 0 0 45.5%;
   border: none;
   padding: 0;
   background: transparent;
@@ -1054,6 +1056,19 @@
   font-size: 3.0vw;
   color: #5c3818;
   letter-spacing: .02em;
+}
+.brush-ring-timer.urgent {
+  background: radial-gradient(circle at 35% 30%, #ffeae3, #f6c9be);
+  box-shadow: 0 3px 12px rgba(176, 56, 36, .34), inset 0 0 0 1.6px rgba(206, 86, 62, .78);
+  animation: timer-urgent-beat .55s ease-in-out infinite;
+}
+.brush-ring-timer.urgent .brush-ring-sec {
+  color: #a62f1c;
+  font-weight: 500;
+}
+@keyframes timer-urgent-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
 }
 
 /* 中央操作区 & 底部食材托盘 */
@@ -1478,6 +1493,7 @@
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
   z-index: 6;
+  isolation: isolate;
 }
 .wreath-plate-zone img.base-plate {
   position: absolute;
@@ -2098,6 +2114,7 @@
   justify-content: center;
   z-index: 5;
   pointer-events: none;
+  isolation: isolate;
 }
 .stuff-turkey-wrap img.turkey-img {
   width: 100%;
@@ -2461,7 +2478,7 @@
   z-index: 3;
 }
 
-/* 食材表面双层调味画布：底层半透明薄釉油光（封顶不透明绝不糊底图），上层清晰颗粒短丝 */
+/* 食材表面双层调味画布：底层正片叠底通透薄釉（100% 保留鸡皮与菜叶原生纹理，绝不发雾成泥块），上层清晰颗粒短丝 */
 .season-glaze-cv,
 .season-particle-cv,
 .season-hit-cv {
@@ -2473,7 +2490,8 @@
 }
 .season-glaze-cv {
   z-index: 7;
-  opacity: .56;
+  mix-blend-mode: multiply;
+  opacity: .76;
 }
 .season-particle-cv {
   z-index: 8;
