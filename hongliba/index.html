@@ -7,20 +7,20 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-title" content="红篱笆">
-<meta name="theme-color" id="theme-color-meta" content="#1d82cf">
+<meta name="theme-color" id="theme-color-meta" content="#a6c2d4">
 <title>红篱笆</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=37">
+<link rel="stylesheet" href="kitchen.css?v=38">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html { margin:0; padding:0; width:100%; height:100%; background:#1d82cf; overflow:hidden; }
-  body { margin:0; padding:0; width:100%; min-height:100%; min-height:100lvh; background:#1d82cf; overflow:hidden; touch-action:none;
+  html { margin:0; padding:0; width:100%; height:100%; background:#a6c2d4; overflow:hidden; }
+  body { margin:0; padding:0; width:100%; min-height:100%; min-height:100lvh; background:#a6c2d4; overflow:hidden; touch-action:none;
     font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif; -webkit-user-select:none; user-select:none; }
   #viewport { position:fixed; inset:0; overflow:hidden; }
   /* 舞台：垄、木签、小人都用百分比摆在舞台上，跟着场景一起移动缩放；以后的木牌和工具栏贴着屏幕边，不跟舞台走 */
@@ -31,8 +31,8 @@
     font-family:var(--sign-font),"PingFang SC",sans-serif; font-weight:400; color:#4a2a12; letter-spacing:.05em; 
     font-size:calc(var(--w, 440px) * .032); cursor:pointer; }
   .night .stake { color:#2c1a0e; }
-  /* 状态栏那一条只能是纯色：取图片顶边的天色，再往下轻轻化开一点，接缝看不出来 */
-  #fade { position:absolute; left:0; right:0; top:0; height:3%; pointer-events:none; }
+  /* 顶部统一纯色法式浅雾蓝，不盖朦胧渐隐雾 */
+  #fade { display:none; }
 
   /* 顶上三块牌子：贴着状态栏下沿；底下工具栏：贴着屏幕底边。尺寸都按屏幕宽度算 */
   .hud { position:absolute; top:calc(var(--top, 0px) + 1.5vw); background:center/100% 100% no-repeat;
@@ -416,25 +416,10 @@ function measureEdge(img) {
   const keep = px.slice(Math.floor(px.length * .2), Math.floor(px.length * .6));   // 中间偏暗那段：纯天空
   return [0, 1, 2].map(k => Math.round(keep.reduce((s, p) => s + p[k], 0) / keep.length));
 }
-function setThemeColor(color) {
-  const old = document.getElementById("theme-color-meta");
-  if (old) old.remove();
-  const m = document.createElement("meta");
-  m.name = "theme-color";
-  m.id = "theme-color-meta";
-  m.content = color;
-  document.head.appendChild(m);
-}
-function paintSky(lvl) {
-  if (!edge.day || !edge.night) return;
-  const kv = document.getElementById("kitchen-view");
-  if (kv && kv.classList.contains("open")) return;
-  const c = [0, 1, 2].map(k => Math.round(edge.day[k] * (1 - lvl) + edge.night[k] * lvl));
-  const rgb = `rgb(${c.join(",")})`;
-  const hex = "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
-  document.documentElement.style.background = rgb; document.body.style.background = rgb;
-  document.getElementById("fade").style.background = `linear-gradient(rgb(${c.join(",")}), rgba(${c.join(",")},0))`;
-  setThemeColor(hex);
+const UNIFIED_BAR_COLOR = "#a6c2d4";
+function paintSky() {
+  document.documentElement.style.background = UNIFIED_BAR_COLOR;
+  document.body.style.background = UNIFIED_BAR_COLOR;
 }
 function measureAll() {
   const d = document.getElementById("day"), n = document.getElementById("night");
@@ -532,7 +517,6 @@ window.HONGLIBA = {
   getKey,
   showKeybox,
   growthStage,
-  setThemeColor,
 };
 
 Promise.all([
@@ -547,6 +531,6 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=34"></script>
+<script src="kitchen.js?v=35"></script>
 </body>
 </html>

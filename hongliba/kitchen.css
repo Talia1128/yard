@@ -83,7 +83,7 @@
   position: fixed;
   inset: 0;
   z-index: 18;
-  background: #1b81d0;
+  background: #a6c2d4;
   transform: translateX(100%);
   transition: transform .36s cubic-bezier(.25, .9, .3, 1);
   overflow: hidden;
@@ -96,7 +96,7 @@
 #kitchen-stage {
   position: absolute;
   overflow: hidden;
-  background: #1b81d0;
+  background: #a6c2d4;
 }
 #kitchen-bg {
   position: absolute;
@@ -117,16 +117,10 @@
   height: var(--top, 0px);
   pointer-events: none;
   z-index: 10;
-  background: #026cec;
+  background: #a6c2d4;
 }
 #kitchen-fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3.5%;
-  pointer-events: none;
-  z-index: 4;
+  display: none;
 }
 
 /* 顶部厨房小栏：金币＋返回总图 */

@@ -487,13 +487,8 @@
     setTimeout(() => sp.remove(), 720);
   }
 
-  // ===== 舞台适配（同 index.html 的 fit()，顶上状态栏色按场景自动切海天蓝或奶油白） =====
-  const SKY_TOP_RGB = {
-    overview: [10, 122, 236], // 海天蓝（总图右上纯天色）
-    spice:    [2, 108, 236],  // 海天蓝（调料柜正中纯天色）
-  };
-  const AWNING_BAR_RGB = [244, 234, 216]; // #f4ead8 柔和奶油白（配红白绿条纹遮阳棚，不糊脏边）
-  const kitchenTopColors = {};
+  // ===== 舞台适配（菜园/厨房总图/全部近景统一法式浅雾蓝 #a6c2d4，不盖顶部朦胧渐隐雾） =====
+  const UNIFIED_TOP_COLOR = "#a6c2d4";
   let _kitchenBgPreloaded = false;
 
   function preloadKitchenSceneBgs() {
@@ -507,52 +502,15 @@
     }, 350);
   }
 
-  function measureKitchenTopColor(sceneKey, img) {
-    if (!SKY_TOP_RGB[sceneKey]) {
-      applyKitchenSky(AWNING_BAR_RGB, false);
-      return;
-    }
-    if (kitchenTopColors[sceneKey]) { applyKitchenSky(kitchenTopColors[sceneKey], true); return; }
-    try {
-      const c = document.createElement("canvas");
-      const nw = img.naturalWidth || 120;
-      c.width = 120; c.height = 1;
-      const g = c.getContext("2d");
-      // overview 左上是绿树叶取右半，spice 两侧有树叶取正中纯蓝天采样
-      const sx = sceneKey === "overview" ? Math.round(nw * 0.55) : Math.round(nw * 0.24);
-      const sw = sceneKey === "overview" ? Math.round(nw * 0.40) : Math.round(nw * 0.36);
-      g.drawImage(img, sx, 2, sw, 1, 0, 0, 120, 1);
-      const d = g.getImageData(0, 0, 120, 1).data;
-      let r = 0, gr = 0, b = 0, n = 0;
-      for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i+1]; b += d[i+2]; n++; }
-      const rgb = [Math.round(r/n), Math.round(gr/n), Math.round(b/n)];
-      kitchenTopColors[sceneKey] = rgb;
-      if (inKitchen && currentScene === sceneKey) applyKitchenSky(rgb, true);
-    } catch (_) {
-      if (inKitchen && currentScene === sceneKey) applyKitchenSky(SKY_TOP_RGB[sceneKey], true);
-    }
-  }
-
-  function applyKitchenSky(rgb, withFade = true) {
-    if (!inKitchen) return;
-    const str = `rgb(${rgb.join(",")})`;
-    const hex = "#" + rgb.map(v => v.toString(16).padStart(2, "0")).join("");
-    document.getElementById("kitchen-view").style.background = str;
-    document.documentElement.style.background = str;
-    document.body.style.background = str;
-    const topbar = document.getElementById("kitchen-topbar");
-    if (topbar) topbar.style.background = str;
-    if (window.HONGLIBA && window.HONGLIBA.setThemeColor) {
-      window.HONGLIBA.setThemeColor(hex);
-    } else {
-      const tm = document.getElementById("theme-color-meta");
-      if (tm) tm.setAttribute("content", hex);
-    }
+  function applyUnifiedTopBar() {
+    document.documentElement.style.background = UNIFIED_TOP_COLOR;
+    document.body.style.background = UNIFIED_TOP_COLOR;
+    const kv = document.getElementById("kitchen-view");
+    if (kv) kv.style.background = UNIFIED_TOP_COLOR;
+    const tb = document.getElementById("kitchen-topbar");
+    if (tb) tb.style.background = UNIFIED_TOP_COLOR;
     const fadeEl = document.getElementById("kitchen-fade");
-    if (fadeEl) {
-      fadeEl.style.display = withFade ? "block" : "none";
-      fadeEl.style.background = withFade ? `linear-gradient(${str}, rgba(${rgb.join(",")},0))` : "none";
-    }
+    if (fadeEl) fadeEl.style.display = "none";
   }
 
   function syncCookStageFrame() {
@@ -587,9 +545,6 @@
     });
     st.style.setProperty("--kw", w + "px");
     view.style.setProperty("--top", top + "px");
-    const f = document.getElementById("kitchen-fade");
-    f.style.top = top + "px";
-    f.style.height = (h * 0.035) + "px";
     if (floorExt) {
       floorExt.classList.toggle("show", isOvenCook);
       if (isOvenCook) {
@@ -648,6 +603,7 @@
   function openKitchen(scene = "overview") {
     inKitchen = true;
     document.getElementById("kitchen-view").classList.add("open");
+    applyUnifiedTopBar();
     setScene(scene);
     syncUI();
     preloadKitchenSceneBgs();
@@ -664,14 +620,8 @@
     currentScene = sceneKey;
     const spec = BG_SPECS[sceneKey] || BG_SPECS.overview;
     const bg = document.getElementById("kitchen-bg");
-    if (SKY_TOP_RGB[sceneKey]) {
-      applyKitchenSky(kitchenTopColors[sceneKey] || SKY_TOP_RGB[sceneKey], true);
-    } else {
-      applyKitchenSky(AWNING_BAR_RGB, false);
-    }
-    bg.onload = () => measureKitchenTopColor(sceneKey, bg);
     if (!bg.src.endsWith(spec.src)) bg.src = spec.src;
-    else if (bg.complete) measureKitchenTopColor(sceneKey, bg);
+    applyUnifiedTopBar();
 
     fitKitchen();
 
