@@ -1342,12 +1342,12 @@
   transform: scaleY(-1);
 }
 
-/* 烤箱珍珠缎面进度条＋蕾丝目标区＋粉玫瑰金针＋下方深色无框文案 */
+/* 烤箱珍珠缎面进度条＋可直接戳的蕾丝目标区＋粉玫瑰金针 */
 .oven-hud {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 1.4vw);
+  bottom: calc(env(safe-area-inset-bottom) + 6.2vw);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1362,7 +1362,7 @@
   color: #4b2620;
   text-shadow: 0 0 8px rgba(255, 248, 238, .96), 0 1px 2px rgba(255, 248, 238, .92);
   line-height: 1.2;
-  margin-bottom: 1.4vw;
+  margin-bottom: 1.6vw;
   position: relative;
   z-index: 4;
 }
@@ -1398,9 +1398,10 @@
   height: 32.0%;
   overflow: hidden;
   z-index: 3;
+  pointer-events: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-  transition: filter .2s ease;
+  transition: filter .18s ease, transform .12s ease;
 }
 .oven-lace-zone img {
   position: absolute;
@@ -1413,11 +1414,15 @@
   display: block;
   opacity: .94;
   filter: drop-shadow(0 1px 2px rgba(135, 92, 62, .32));
-  transition: filter .2s ease, opacity .2s ease;
+  transition: filter .16s ease, opacity .16s ease;
 }
 .oven-lace-zone.lit img {
   opacity: 1;
-  filter: brightness(1.22) drop-shadow(0 0 6px rgba(255, 232, 145, .96)) drop-shadow(0 0 12px rgba(255, 212, 105, .85));
+  filter: brightness(1.24) drop-shadow(0 0 6px rgba(255, 232, 145, .96)) drop-shadow(0 0 13px rgba(255, 212, 105, .90));
+}
+.oven-lace-zone.poked {
+  transform: scale(1.18);
+  filter: brightness(1.35) drop-shadow(0 0 12px rgba(255, 240, 175, .98));
 }
 .oven-lace-zone.hidden {
   opacity: 0;
@@ -1429,6 +1434,27 @@
 @keyframes lace-pop-in {
   0% { opacity: 0; transform: scale(.72); }
   100% { opacity: 1; transform: scale(1); }
+}
+/* 覆盖在蕾丝上的隐形舒适指腹热区（不撑大视觉蕾丝，手机一戳就中、零延迟） */
+.oven-lace-hit {
+  position: absolute;
+  top: 50%;
+  left: 71.3%;
+  width: 19%;
+  height: 74%;
+  transform: translate(-50%, -50%);
+  border: none;
+  padding: 0;
+  background: transparent;
+  z-index: 6;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.oven-lace-hit.hidden {
+  display: none;
+  pointer-events: none;
 }
 /* 粉玫瑰金针指针：金针朝下扎进横幅中线，随烘烤进度从左端(0%)移到右端(100%) */
 .oven-rose-pin {
@@ -1442,34 +1468,6 @@
   z-index: 5;
   pointer-events: none;
   filter: drop-shadow(0 3px 6px rgba(55, 24, 18, .34));
-}
-/* 白色珍珠横幅下方深色无框文案按钮（不加蓝框） */
-.oven-blue-btn {
-  position: relative;
-  z-index: 4;
-  pointer-events: auto;
-  min-width: 34vw;
-  padding: 1.4vw 7vw 1.6vw;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  font-weight: 400;
-  font-size: 4.3vw;
-  letter-spacing: .22em;
-  padding-left: calc(7vw + .22em);
-  color: #46231d;
-  text-shadow: 0 0 9px rgba(255, 248, 236, .98), 0 1px 2px rgba(255, 248, 236, .95);
-  cursor: pointer;
-  transition: transform .12s ease, opacity .18s ease;
-}
-.oven-blue-btn:active { transform: scale(.94); opacity: .72; }
-.oven-blue-btn:disabled {
-  opacity: .42;
-  cursor: default;
 }
 
 /* 蒸汽与星星飞出粒子 */

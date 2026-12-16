@@ -4641,24 +4641,20 @@
       clearCookTimers();
       setScene(stepCfg.scene || "oven");
 
-      const passSec = stepCfg.durationSec || 2.3; // 单程耗时（去程/返程各走一次）
+      const passSec = stepCfg.durationSec || 1.5; // 单程耗时（去程/返程各走一次）
       const laceSpan = stepCfg.laceWidth || 8;    // 蕾丝目标区宽度（占有效轨道 8%）
-      const okPad = stepCfg.okPad || 8;           // 蕾丝左右容差带（踩中扣1星）
-      const pass1Cfg = (stepCfg.sides && stepCfg.sides[0]) || { bakingText: "烘烤中…", btnText: "翻面", perfectToast: "第一轮完美金黄！" };
-      const pass2Cfg = (stepCfg.sides && stepCfg.sides[1]) || { bakingText: "收尾烘烤中…", btnText: "出炉", perfectToast: "完美金黄！出炉！" };
+      const pinGrace = 1.8;                       // 玫瑰金针贴边容差，亮金即算踩中
+      const okPad = stepCfg.okPad || 8;           // 蕾丝左右容差带（偏离扣1星）
+      const firstStart = typeof stepCfg.firstLaceStart === "number" ? stepCfg.firstLaceStart : 72;
+      const pass1Cfg = (stepCfg.sides && stepCfg.sides[0]) || { bakingText: "第 1 面烘烤中…", btnText: "翻面", perfectToast: "第一轮完美金黄！" };
+      const pass2Cfg = (stepCfg.sides && stepCfg.sides[1]) || { bakingText: "第 2 面烘烤中…", btnText: "出炉", perfectToast: "完美金黄！出炉！" };
 
-      function pickRandomRange(avoidCenter) {
-        // 在 24% ~ (76% - laceSpan) 之间随机生成蕾丝区间，折返留出充足反应缓冲；返程与去程拉开位置
-        const minS = 24;
-        const maxS = Math.max(minS + 4, 76 - laceSpan);
-        let best = [minS, minS + laceSpan];
-        for (let attempt = 0; attempt < 16; attempt++) {
-          const st = Math.round(minS + Math.random() * (maxS - minS));
-          const c = st + laceSpan * 0.5;
-          best = [st, st + laceSpan];
-          if (avoidCenter == null || Math.abs(c - avoidCenter) >= 20) break;
-        }
-        return best;
+      function pickReturnRange() {
+        // 返程（100->0）折返瞬间在左中段 18% ~ (58% - laceSpan) 随机出现，与第一次偏右固定位拉开距离
+        const minS = 18;
+        const maxS = Math.max(minS + 6, 58 - laceSpan);
+        const st = Math.round(minS + Math.random() * (maxS - minS));
+        return [st, st + laceSpan];
       }
 
       const rig = document.getElementById("oven-rig");
@@ -4684,9 +4680,9 @@
             <div class="oven-lace-zone hidden" id="oven-lace-zone">
               <img src="img/kitchen/cook/ui-oven-lace.webp" alt="">
             </div>
+            <button type="button" class="oven-lace-hit hidden" id="oven-lace-hit" aria-label="戳蕾丝"></button>
             <img class="oven-rose-pin" id="oven-rose-pin" src="img/kitchen/cook/ui-oven-rose.webp" alt="">
           </div>
-          <button class="oven-blue-btn" id="oven-action-btn" disabled>${pass1Cfg.btnText}</button>
         </div>
       `;
 
@@ -4695,50 +4691,64 @@
       let running = false;
       let pass1Done = false;
       let lastT = 0;
-      let curRange = [55, 55 + laceSpan];
-      let firstCenter = null;
+      let curRange = [firstStart, firstStart + laceSpan];
+
+      const laceEl = document.getElementById("oven-lace-zone");
+      const laceHitEl = document.getElementById("oven-lace-hit");
 
       function applyLaceRange(range, animatePop = false) {
         curRange = range;
-        const lace = document.getElementById("oven-lace-zone");
-        if (!lace) return;
         // 轨道有效范围：横幅内 26.5% -> 85.5%（跨度 59.0%）
-        const leftPct = (26.5 + (range[0] / 100) * 59.0).toFixed(2);
-        const widthPct = (((range[1] - range[0]) / 100) * 59.0).toFixed(2);
-        lace.style.left = leftPct + "%";
-        lace.style.width = widthPct + "%";
-        lace.classList.remove("hidden", "pop-in");
-        if (animatePop) {
-          void lace.offsetWidth;
-          lace.classList.add("pop-in");
+        const leftPct = 26.5 + (range[0] / 100) * 59.0;
+        const widthPct = ((range[1] - range[0]) / 100) * 59.0;
+        const centerPct = leftPct + widthPct * 0.5;
+        if (laceEl) {
+          laceEl.style.left = leftPct.toFixed(2) + "%";
+          laceEl.style.width = widthPct.toFixed(2) + "%";
+          laceEl.classList.remove("hidden", "pop-in", "poked");
+          if (animatePop) {
+            void laceEl.offsetWidth;
+            laceEl.classList.add("pop-in");
+          }
+        }
+        if (laceHitEl) {
+          laceHitEl.style.left = centerPct.toFixed(2) + "%";
+          laceHitEl.classList.remove("hidden");
         }
       }
 
       function hideLace() {
-        const lace = document.getElementById("oven-lace-zone");
-        if (lace) {
-          lace.classList.remove("lit", "pop-in");
-          lace.classList.add("hidden");
+        if (laceEl) {
+          laceEl.classList.remove("lit", "pop-in", "poked");
+          laceEl.classList.add("hidden");
         }
+        if (laceHitEl) {
+          laceHitEl.classList.add("hidden");
+        }
+      }
+
+      function isInPerfectZone() {
+        return prog >= curRange[0] - pinGrace && prog <= curRange[1] + pinGrace;
       }
 
       function updateOvenVisual() {
         const pin = document.getElementById("oven-rose-pin");
-        const lace = document.getElementById("oven-lace-zone");
         const st = document.getElementById("oven-status-line");
         const clamped = Math.max(0, Math.min(100, prog));
         if (pin) pin.style.left = (26.5 + clamped * 0.59).toFixed(2) + "%";
 
         const activeCheck = (pass === 1 && !pass1Done) || pass === 2;
-        const inGold = activeCheck && prog >= curRange[0] && prog <= curRange[1];
-        if (lace) lace.classList.toggle("lit", inGold);
+        const inGold = activeCheck && isInPerfectZone();
+        if (laceEl) laceEl.classList.toggle("lit", inGold);
 
         if (st) {
           if (pass === 1 && pass1Done) {
             st.textContent = "等待折返…";
             st.classList.remove("perfect");
           } else {
-            const baseText = pass === 1 ? (pass1Cfg.bakingText || "第 1 面烘烤中…") : (pass2Cfg.bakingText || "第 2 面烘烤中…");
+            const baseText = pass === 1
+              ? `${pass1Cfg.bakingText || "第 1 面烘烤中…"} 戳蕾丝${pass1Cfg.btnText || "翻面"}`
+              : `${pass2Cfg.bakingText || "第 2 面烘烤中…"} 戳蕾丝${pass2Cfg.btnText || "出炉"}`;
             st.textContent = inGold ? (stepCfg.perfectText || "完美金黄！") : baseText;
             st.classList.toggle("perfect", inGold);
           }
@@ -4760,8 +4770,7 @@
       function finishOvenSuccess() {
         running = false;
         if (cookState.raf) cancelAnimationFrame(cookState.raf);
-        const btn = document.getElementById("oven-action-btn");
-        if (btn) btn.disabled = true;
+        hideLace();
         door.classList.add("open");
         const r = rig.getBoundingClientRect();
         SFX.win();
@@ -4784,14 +4793,9 @@
       function enterReturnPass() {
         pass = 2;
         prog = 100;
-        // 走到右边尽头折返这一刻，才随机跳出第二次蕾丝位置！
-        const r2 = pickRandomRange(firstCenter);
+        // 走到右边尽头折返这一刻，才在左中段随机跳出第二次蕾丝位置
+        const r2 = pickReturnRange();
         applyLaceRange(r2, true);
-        const btn = document.getElementById("oven-action-btn");
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = pass2Cfg.btnText || "出炉";
-        }
         SFX.pop();
         updateOvenVisual();
       }
@@ -4826,6 +4830,7 @@
             prog = 0;
             updateOvenVisual();
             running = false;
+            hideLace();
             if (cookState.isPractice) {
               cookState.stars = Math.max(1, cookState.stars - 1);
               updateCookHud();
@@ -4846,17 +4851,20 @@
         cookState.raf = requestAnimationFrame(tickOven);
       }
 
-      document.getElementById("oven-action-btn").onclick = () => {
-        if (!running) return;
-        const inPerfect = prog >= curRange[0] && prog <= curRange[1];
+      function handleLacePoke(e) {
+        if (e) e.preventDefault();
+        if (!running || !cookState || cookState.suspended) return;
+        const inPerfect = isInPerfectZone();
         const inOk = prog >= curRange[0] - okPad && prog <= curRange[1] + okPad;
 
         if (pass === 1) {
           if (pass1Done) return;
           pass1Done = true;
-          const btn = document.getElementById("oven-action-btn");
-          if (btn) btn.disabled = true;
-          hideLace();
+          if (laceEl) laceEl.classList.add("poked");
+          if (laceHitEl) laceHitEl.classList.add("hidden");
+          cookState.timers.push(setTimeout(() => {
+            if (pass === 1) hideLace();
+          }, 120));
 
           if (inPerfect) {
             SFX.ding();
@@ -4875,7 +4883,7 @@
           return;
         }
 
-        // 返程（第 2 次）：点出炉直接结算！
+        // 返程（第 2 次）：直接戳蕾丝出炉结算！
         if (inPerfect) {
           window.HONGLIBA && window.HONGLIBA.toast(pass2Cfg.perfectToast || "完美金黄！出炉！");
         } else {
@@ -4885,9 +4893,13 @@
           window.HONGLIBA && window.HONGLIBA.toast(inOk ? "差一点点踩中蕾丝，扣 1 颗星" : "火候偏了点，扣 1 颗星");
         }
         finishOvenSuccess();
-      };
+      }
 
-      // 预加载完毕后关门开烤，生成第 1 处随机蕾丝
+      if (laceHitEl) {
+        laceHitEl.addEventListener("pointerdown", handleLacePoke);
+      }
+
+      // 预加载完毕后关门开烤，第 1 次蕾丝固定在轨道偏右位置
       Promise.all([
         preloadImage(stepCfg.rawImg),
         stepCfg.trayImg ? preloadImage(stepCfg.trayImg) : Promise.resolve(),
@@ -4900,19 +4912,12 @@
           if (!cookState) return;
           door.classList.remove("open");
           SFX.pop();
-          const r1 = pickRandomRange(null);
-          firstCenter = (r1[0] + r1[1]) * 0.5;
-          applyLaceRange(r1, true);
+          applyLaceRange([firstStart, firstStart + laceSpan], true);
           pass = 1;
           prog = 0;
           pass1Done = false;
           running = true;
           lastT = performance.now();
-          const btn = document.getElementById("oven-action-btn");
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = pass1Cfg.btnText || "翻面";
-          }
           updateOvenVisual();
           tickOven();
         }, 650));
