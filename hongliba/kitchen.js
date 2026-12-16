@@ -115,7 +115,7 @@
       glazeInner: "rgba(236, 205, 118, 0.15)", glazeMid: "rgba(242, 216, 138, 0.06)", sheenColor: "rgba(255, 254, 240, 0.18)",
     },
     "海盐": {
-      slug: "sea-salt", kind: "sprinkle", deskCls: "is-jar", aspect: 1.04, floatH: 66, cap: [0.50, 0.12],
+      slug: "sea-salt", kind: "sprinkle", deskCls: "is-salt", aspect: 1.04, floatH: 66, cap: [0.50, 0.12],
       pType: "crystal", colors: ["rgba(255,255,255,0.90)", "rgba(240,248,255,0.84)", "rgba(225,238,252,0.80)"],
     },
     "黑胡椒": {
@@ -229,7 +229,7 @@
           keepStage: false,
           targetType: "turkey",
           targetImg: "img/kitchen/cook/dish-turkey-raw.webp",
-          durationSec: 15,
+          durationSec: 10,
           requiredSpices: ["黄油", "烧烤酱", "海盐", "黑胡椒"],
         },
         {
@@ -350,7 +350,7 @@
           scene: "plate",
           keepStage: true,
           targetType: "wreath",
-          durationSec: 12,
+          durationSec: 10,
           requiredSpices: ["橄榄油", "香醋", "帕玛森芝士雪"],
         },
         {
@@ -3837,8 +3837,8 @@
           }
         }
         if (hitCount > 0) {
-          // 约刷满 180px 有效行程即可完成该味酱料/黄油
-          const strokeProgress = Math.max(0.035, Math.min(0.14, (dist + 6) / 185));
+          // 约刷满 155px 有效行程即可完成该味酱料/黄油（配合 10s 倒计时手感利落）
+          const strokeProgress = Math.max(0.04, Math.min(0.16, (dist + 6) / 155));
           recordSpiceApplication(activeSpice, strokeProgress);
         }
       }
@@ -4034,7 +4034,7 @@
               if (overFood) {
                 // 菜面上只晕开一层薄薄的油润亮泽
                 paintGlazeDab(localX, localY, Math.max(14, wrapW * 0.056), spec, 0.34);
-                recordSpiceApplication(activeSpice, dt * 0.98);
+                recordSpiceApplication(activeSpice, dt * 1.18);
 
                 // 落到火鸡或沙拉上的瞬间跳出两三颗极小的半透明飞溅珠
                 if (now - lastSplashAt > 62) {
@@ -4106,7 +4106,7 @@
                 });
               }
               if (overFood) {
-                recordSpiceApplication(activeSpice, 0.036);
+                recordSpiceApplication(activeSpice, 0.044);
               }
             }
           } else if (spec.kind === "brush") {
