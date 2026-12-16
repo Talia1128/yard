@@ -2267,9 +2267,9 @@
   inset: 0;
   z-index: 19;
   background: radial-gradient(circle at 50% 49%,
-    rgba(250, 243, 229, .82) 0%,
-    rgba(243, 232, 213, .76) 62%,
-    rgba(232, 218, 194, .80) 100%);
+    rgba(248, 240, 224, .86) 0%,
+    rgba(242, 232, 212, .82) 64%,
+    rgba(232, 220, 197, .85) 100%);
   -webkit-backdrop-filter: blur(2.5px);
   backdrop-filter: blur(2.5px);
   touch-action: none;
