@@ -5448,7 +5448,7 @@
         g.restore();
       }
 
-      // 将静态“无色透明立体水痕底图”离屏预渲染（高帧率且质感细腻）
+      // 将静态底图离屏预渲染：沿用之前画圆那款温润半透淡金光痕（干净柔和、无灰边铁丝感）
       let waterBaseCv = null;
       function buildWaterBaseCanvas(cw, ch, dpr) {
         const off = document.createElement("canvas");
@@ -5458,109 +5458,58 @@
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const pts = geom.pts;
-        const traceOrganic = (ox, oy) => {
+        const traceContour = () => {
           g.beginPath();
           for (let i = 0; i < pts.length; i++) {
             const p = pts[i];
-            if (i === 0) g.moveTo(p.wx + ox, p.wy + oy);
-            else g.lineTo(p.wx + ox, p.wy + oy);
+            if (i === 0) g.moveTo(p.x, p.y);
+            else g.lineTo(p.x, p.y);
           }
           g.closePath();
         };
 
-        // 1) 内部极细无色水脉（略浅于外圈一笔画轮廓，一眼分清主次）
+        // 1) 内部极浅淡金细脉（衬托雪花结构，明显淡于外圈一笔画轨迹，绝不喧宾夺主）
         g.save();
         g.lineCap = "round";
         g.lineJoin = "round";
-        const drawInnerPaths = (ox, oy) => {
-          g.beginPath();
-          for (const arm of geom.innerArms) {
-            for (const s of arm.segs) {
-              g.moveTo(s.x0 + ox, s.y0 + oy);
-              g.lineTo(s.x1 + ox, s.y1 + oy);
-            }
+        g.beginPath();
+        for (const arm of geom.innerArms) {
+          for (const s of arm.segs) {
+            g.moveTo(s.x0, s.y0);
+            g.lineTo(s.x1, s.y1);
           }
-        };
-        drawInnerPaths(0.9, 1.3);
-        g.strokeStyle = "rgba(122, 116, 106, 0.18)";
-        g.lineWidth = 2.6;
+        }
+        g.strokeStyle = "rgba(222, 182, 92, 0.34)";
+        g.lineWidth = 1.9;
+        g.shadowColor = "rgba(255, 232, 150, 0.42)";
+        g.shadowBlur = 4;
         g.stroke();
 
-        drawInnerPaths(0, 0);
-        g.strokeStyle = "rgba(142, 152, 162, 0.34)";
-        g.lineWidth = 2.3;
-        g.stroke();
-
-        drawInnerPaths(0, 0);
-        g.strokeStyle = "rgba(238, 243, 247, 0.42)";
-        g.lineWidth = 1.4;
-        g.stroke();
-
-        drawInnerPaths(-0.55, -0.6);
-        g.strokeStyle = "rgba(255, 255, 255, 0.78)";
-        g.lineWidth = 0.75;
-        g.stroke();
-
-        // 中心小水珠核
-        drawWaterBead(g, geom.cx, geom.cy, 2.7, 0.82);
+        // 中心一颗极淡温润小金点
+        g.fillStyle = "rgba(235, 202, 118, 0.55)";
+        g.beginPath();
+        g.arc(geom.cx, geom.cy, 2.2, 0, Math.PI * 2);
+        g.fill();
         g.restore();
 
-        // 2) 外圈可描画的立体无色水痕（介于左图纤细与右图饱满水珠之间，清透高级）
+        // 2) 外圈一笔画底图：复刻之前画圆的柔光半透暖金笔触（rgba(222, 182, 92, 0.88) + 暖金柔晕）
         g.save();
         g.lineJoin = "round";
         g.lineCap = "round";
-
-        // 纸面柔和折射底影
-        traceOrganic(1.1, 1.8);
-        g.strokeStyle = "rgba(116, 110, 100, 0.22)";
-        g.lineWidth = 5.4;
-        g.shadowColor = "rgba(112, 106, 96, 0.20)";
-        g.shadowBlur = 3.4;
+        traceContour();
+        g.strokeStyle = "rgba(222, 182, 92, 0.84)";
+        g.lineWidth = 4.8;
+        g.shadowColor = "rgba(255, 232, 150, 0.72)";
+        g.shadowBlur = 8;
         g.stroke();
+
+        // 线芯叠一缕极轻奶油高光，让整圈淡金光痕像融化的蜜水般通透顺滑
+        traceContour();
         g.shadowBlur = 0;
-
-        // 透明水膜外折射灰银边（极清透，无蓝紫染色）
-        traceOrganic(0, 0);
-        g.strokeStyle = "rgba(136, 146, 156, 0.44)";
-        g.lineWidth = 4.9;
+        g.strokeStyle = "rgba(255, 248, 220, 0.46)";
+        g.lineWidth = 1.6;
         g.stroke();
-
-        // 清透湿润水体（透出底下米色底纸）
-        traceOrganic(0, 0);
-        g.strokeStyle = "rgba(238, 243, 247, 0.42)";
-        g.lineWidth = 3.3;
-        g.stroke();
-
-        // 右下边缘微暗水柱折射弧
-        traceOrganic(0.65, 0.75);
-        g.strokeStyle = "rgba(164, 176, 186, 0.32)";
-        g.lineWidth = 1.5;
-        g.stroke();
-
-        // 左上侧清透纯白高光丝（让整条水痕鼓起湿亮）
-        traceOrganic(-0.9, -1.0);
-        g.strokeStyle = "rgba(255, 255, 255, 0.92)";
-        g.lineWidth = 1.3;
-        g.stroke();
-
-        // 沿水痕点缀少量更亮的曲面高光断丝
-        g.strokeStyle = "rgba(255, 255, 255, 0.96)";
-        g.lineWidth = 1.45;
-        for (let i = 0; i < pts.length; i += 15) {
-          g.beginPath();
-          for (let s = 0; s < 5; s++) {
-            const p = pts[(i + s) % pts.length];
-            if (s === 0) g.moveTo(p.wx - 1.05, p.wy - 1.15);
-            else g.lineTo(p.wx - 1.05, p.wy - 1.15);
-          }
-          g.stroke();
-        }
         g.restore();
-
-        // 3) 6 个主晶尖与 12 个侧冰翼尖端聚起的立体小水珠
-        for (const tb of geom.tipBeads) {
-          drawWaterBead(g, tb.x, tb.y, tb.kind === "main" ? 3.7 : 2.55, 0.96);
-        }
 
         waterBaseCv = off;
       }
@@ -5575,6 +5524,7 @@
       let lastAdvanceT = 0;
       let maxStallMs = 0;
       let offTrackDist = 0;
+      let stallMoveDist = 0;
       let lastPt = null;
       let activePointerId = null;
       let bloomStartT = 0;
@@ -5690,8 +5640,8 @@
           ctx2d.beginPath();
           for (let s = 0; s <= total; s++) {
             const p = pts[idxAt(s)];
-            if (s === 0) ctx2d.moveTo(p.wx + ox, p.wy + oy);
-            else ctx2d.lineTo(p.wx + ox, p.wy + oy);
+            if (s === 0) ctx2d.moveTo(p.x + ox, p.y + oy);
+            else ctx2d.lineTo(p.x + ox, p.y + oy);
           }
           if (closed) ctx2d.closePath();
         };
@@ -5710,16 +5660,16 @@
         ctx2d.stroke();
         ctx2d.shadowBlur = 0;
 
-        // 2) 结冰冷硬冰蓝灰外棱边（对比米色底极清晰）
+        // 2) 结冰冷硬冰蓝灰外棱边（盖住底图暖金线，对比米色底极清晰）
         tracePath(0, 0);
-        ctx2d.strokeStyle = "rgba(134, 166, 192, 0.76)";
-        ctx2d.lineWidth = 6.2;
+        ctx2d.strokeStyle = "rgba(134, 166, 192, 0.80)";
+        ctx2d.lineWidth = 6.4;
         ctx2d.stroke();
 
         // 3) 乳白半透霜冰主体（水冻成雾白冰的质感）
         tracePath(0, 0);
-        ctx2d.strokeStyle = "rgba(236, 246, 253, 0.92)";
-        ctx2d.lineWidth = 4.4;
+        ctx2d.strokeStyle = "rgba(238, 247, 254, 0.95)";
+        ctx2d.lineWidth = 4.6;
         ctx2d.stroke();
 
         // 4) 锐利冷白冰脊切面线
@@ -5735,6 +5685,7 @@
           if (ft < 0) continue;
           const p = Math.min(1, Math.max(0, (now - ft) / 220));
           if (p <= 0.05) continue;
+          const pt = pts[fc.idx];
           const hl = fc.len * 0.5 * p;
           const dx = Math.cos(fc.ang) * hl;
           const dy = Math.sin(fc.ang) * hl;
@@ -5742,12 +5693,12 @@
             ? `rgba(255, 255, 255, ${(0.88 * p).toFixed(3)})`
             : `rgba(164, 198, 222, ${(0.56 * p).toFixed(3)})`;
           ctx2d.beginPath();
-          ctx2d.moveTo(fc.x - dx, fc.y - dy);
-          ctx2d.lineTo(fc.x + dx, fc.y + dy);
+          ctx2d.moveTo(pt.x - dx, pt.y - dy);
+          ctx2d.lineTo(pt.x + dx, pt.y + dy);
           ctx2d.stroke();
         }
 
-        // 6) 实时从水痕两侧“滋”地长出的霜花冰棱毛刺（真实结冰感的灵魂）
+        // 6) 实时从线条两侧“滋”地长出的霜花冰棱毛刺（真实结冰感的灵魂）
         for (const fs of geom.frostSpecs) {
           const ft = frozenAt[fs.idx];
           if (ft < 0) continue;
@@ -5760,7 +5711,7 @@
           if (curLen < 0.8) continue;
 
           const ca = Math.cos(fs.ang), sa = Math.sin(fs.ang);
-          const x0 = p.wx, y0 = p.wy;
+          const x0 = p.x, y0 = p.y;
           const x1 = x0 + ca * curLen;
           const y1 = y0 + sa * curLen;
 
@@ -6011,18 +5962,18 @@
         let bestIdx = 0;
         let bestD = Math.hypot(p.x - topTip.x, p.y - topTip.y);
 
-        // 优先从 12 点钟主晶尖水珠起笔；点在轮廓任意处也可顺畅起笔绕一整圈
-        if (bestD > 50) {
+        // 优先从 12 点钟主晶尖起笔；点在轮廓任意处也可顺畅起笔绕一整圈
+        if (bestD > 36) {
           let nearI = -1, nearD = Infinity;
           for (let i = 0; i < geom.N; i += 2) {
             const d = Math.hypot(p.x - geom.pts[i].x, p.y - geom.pts[i].y);
             if (d < nearD) { nearD = d; nearI = i; }
           }
-          if (nearD <= 34 && nearI >= 0) {
+          if (nearD <= 24 && nearI >= 0) {
             bestIdx = nearI;
             bestD = nearD;
           } else {
-            if (hintEl) hintEl.textContent = "按住顶部小水珠，顺着水痕一笔冻完～";
+            if (hintEl) hintEl.textContent = "按住顶部光点，贴着雪花金线一笔冻完～";
             return;
           }
         }
@@ -6037,11 +5988,12 @@
         frozenAt[startIdx] = now;
         maxStallMs = 0;
         offTrackDist = 0;
+        stallMoveDist = 0;
         lastPt = p;
         lastAdvanceT = now;
         state = "tracing";
         if (hintEl) {
-          hintEl.textContent = "别抬手，顺着冰翼一气呵成…";
+          hintEl.textContent = "贴紧线条，别抄近道也别抬手…";
           hintEl.classList.remove("warn");
         }
         SFX.pop();
@@ -6055,13 +6007,13 @@
         const p = getCanvasPt(e);
         const stepDist = lastPt ? Math.hypot(p.x - lastPt.x, p.y - lastPt.y) : 0;
         lastPt = p;
-        if (stepDist < 1.1) return;
+        if (stepDist < 1.0) return;
 
-        // 首次移动自动识别顺时针 / 逆时针方向（窗口限 12 步，不跨翼误判）
+        // 首次移动自动识别顺时针 / 逆时针方向（窗口限 9 步，且必须紧贴线条）
         if (dir === 0) {
           let fwdBest = Infinity, fwdW = 0;
           let bwdBest = Infinity, bwdW = 0;
-          for (let w = 2; w <= 13; w++) {
+          for (let w = 2; w <= 9; w++) {
             const fp = geom.pts[(startIdx + w) % geom.N];
             const bp = geom.pts[(startIdx - w + geom.N) % geom.N];
             const df = Math.hypot(p.x - fp.x, p.y - fp.y);
@@ -6069,21 +6021,26 @@
             if (df < fwdBest) { fwdBest = df; fwdW = w; }
             if (db < bwdBest) { bwdBest = db; bwdW = w; }
           }
-          if (Math.min(fwdBest, bwdBest) <= 38 && Math.abs(fwdBest - bwdBest) > 2.6) {
+          const startOriginD = Math.hypot(p.x - geom.pts[startIdx].x, p.y - geom.pts[startIdx].y);
+          if (Math.min(fwdBest, bwdBest) <= 22 && Math.abs(fwdBest - bwdBest) > 2.2) {
             dir = fwdBest < bwdBest ? 1 : -1;
             const newProg = dir === 1 ? fwdW : bwdW;
             stampFreezeRange(0, newProg, now);
             progIdx = newProg;
             lastAdvanceT = now;
+            offTrackDist = 0;
+            stallMoveDist = 0;
             const cur = geom.pts[idxAt(progIdx)];
             spawnFrostMotes(cur.x, cur.y, 2, false);
+          } else if (startOriginD > 26) {
+            breakStroke("起笔画偏啦，要贴着雪花金线走哦～");
           }
           return;
         }
 
-        // 沿锁定方向向前匹配（maxLook = 13 步 ≈ 43px，确保每个侧冰翼尖都老老实实画到，不偷跳过翼）
+        // 严格贴线匹配：maxLook = 9 步(约29px)、命中半径 18px，每个侧冰翼尖都必须老实画到，绝不能随便划圈过关
         const remain = geom.N - progIdx;
-        const maxLook = Math.min(13, remain);
+        const maxLook = Math.min(9, remain);
         let bestW = 0, bestD = Infinity;
         for (let w = 1; w <= maxLook; w++) {
           const tp = geom.pts[idxAt(progIdx + w)];
@@ -6093,7 +6050,7 @@
         const curPt = geom.pts[idxAt(progIdx)];
         const dCur = Math.hypot(p.x - curPt.x, p.y - curPt.y);
 
-        if (bestD <= 34 && bestW > 0) {
+        if (bestD <= 18 && bestW > 0) {
           if (progIdx > 14 && progIdx < geom.N - 18) {
             maxStallMs = Math.max(maxStallMs, now - lastAdvanceT);
           }
@@ -6102,22 +6059,30 @@
           stampFreezeRange(prevProg, progIdx, now);
           lastAdvanceT = now;
           offTrackDist = 0;
+          stallMoveDist = 0;
           if (Math.random() < 0.42) {
             const np = geom.pts[idxAt(progIdx)];
             spawnFrostMotes(np.x, np.y, 1, false);
           }
-        } else if (Math.min(dCur, bestD) > 48) {
+        } else if (Math.min(dCur, bestD) > 22) {
           offTrackDist += stepDist;
-          if (offTrackDist > 42) {
-            breakStroke("偏离水痕啦，重新一气呵成冻一圈～");
+          if (offTrackDist > 16) {
+            breakStroke("画偏啦！要贴紧雪花冰翼仔细画哦～");
+            return;
+          }
+        } else {
+          // 虽未远离当前点，但在原地乱涂/倒退不向前走超过 42px 也判重画
+          stallMoveDist += stepDist;
+          if (stallMoveDist > 42) {
+            breakStroke("别绕回或原地乱涂，顺着雪花轮廓往前画～");
             return;
           }
         }
 
-        // 闭合判定：连续走完 97% 以上且回到起笔水珠附近
+        // 闭合判定：连续走完 97% 以上且回到起笔处附近
         const originPt = geom.pts[startIdx];
         const distOrigin = Math.hypot(p.x - originPt.x, p.y - originPt.y);
-        if (progIdx >= geom.N - 4 || (progIdx >= geom.N - 16 && distOrigin <= 36)) {
+        if (progIdx >= geom.N - 3 || (progIdx >= geom.N - 12 && distOrigin <= 22)) {
           completeOneStroke();
         }
       });
@@ -6141,38 +6106,39 @@
 
         const bloomP = state === "blooming" ? Math.min(1, (now - bloomStartT) / 620) : 0;
 
-        // 1) 离屏无色立体水痕底图（透明水珠＋清透水脉）
+        // 1) 离屏温润半透淡金光痕底图（复刻画圆笔触）
         if (waterBaseCv) {
           ctx2d.drawImage(waterBaseCv, 0, 0, cw, ch);
         }
 
-        // 2) 待机时在 12 点钟水珠上给极清透的银白水纹微颤引导（绝无荧光蓝）
+        // 2) 待机时在 12 点钟起笔尖放柔和暖金呼吸光点＋流动光丝提示方向
         if (state === "ready") {
           const pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
           const lead = geom.pts[0];
-          // 一小缕极淡的银白水波沿第一瓣顺时针流动提示起笔方向
           const shimmerStart = Math.floor((now * 0.048) % 64);
           ctx2d.save();
           ctx2d.beginPath();
           for (let s = 0; s < 22; s++) {
             const p = geom.pts[(shimmerStart + s) % geom.N];
-            if (s === 0) ctx2d.moveTo(p.wx, p.wy);
-            else ctx2d.lineTo(p.wx, p.wy);
+            if (s === 0) ctx2d.moveTo(p.x, p.y);
+            else ctx2d.lineTo(p.x, p.y);
           }
-          ctx2d.strokeStyle = "rgba(255, 255, 255, 0.68)";
-          ctx2d.lineWidth = 2.6;
+          ctx2d.strokeStyle = "rgba(255, 248, 214, 0.82)";
+          ctx2d.lineWidth = 3.0;
           ctx2d.lineCap = "round";
+          ctx2d.shadowColor = "rgba(255, 232, 150, 0.85)";
+          ctx2d.shadowBlur = 6;
           ctx2d.stroke();
           ctx2d.restore();
 
-          // 起笔水珠外细银霜呼吸环
+          // 起笔暖金呼吸光环
           ctx2d.save();
-          ctx2d.strokeStyle = `rgba(148, 168, 184, ${(0.45 - pulse * 0.25).toFixed(3)})`;
-          ctx2d.lineWidth = 1.25;
+          ctx2d.strokeStyle = `rgba(222, 182, 92, ${(0.58 - pulse * 0.30).toFixed(3)})`;
+          ctx2d.lineWidth = 1.6;
           ctx2d.beginPath();
-          ctx2d.arc(lead.x, lead.y, 7.5 + pulse * 6.5, 0, Math.PI * 2);
+          ctx2d.arc(lead.x, lead.y, 7 + pulse * 7, 0, Math.PI * 2);
           ctx2d.stroke();
-          drawCrystalStar(lead.x, lead.y, 4.6 + pulse * 1.8, "#ffffff", 0.94, false);
+          drawCrystalStar(lead.x, lead.y, 5.2 + pulse * 1.8, "#fff9dc", 0.96, false);
           ctx2d.restore();
         }
 
