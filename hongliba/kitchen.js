@@ -5401,10 +5401,9 @@
 
       let geom = null;
       let state = "ready"; // ready | drawing | failFade | blooming | summoned | done
-      let rawPts = [];       // 用户自由手绘的真实坐标序列 [{x, y, t, dist}]
-      let strokeFrosts = []; // 实时长在用户真实手绘线两侧的霜花冰针
-      let strokeFacets = []; // 用户真实手绘冰条里的立体切面晶光
-      let frostSeed = 1;
+      let rawPts = [];        // 用户自由手绘的真实坐标序列 [{x, y, t, dist}]
+      let strokeGlitters = []; // 沿用户真实手绘线密集分布的闪闪金粉与微星芒
+      let glitterSeed = 1;
       let strokeTotalLen = 0;
       let attempts = 0;
       let activePointerId = null;
@@ -5415,10 +5414,9 @@
 
       function clearUserStroke() {
         rawPts = [];
-        strokeFrosts = [];
-        strokeFacets = [];
+        strokeGlitters = [];
         strokeTotalLen = 0;
-        frostSeed = 1;
+        glitterSeed = 1;
       }
 
       function syncCanvas() {
@@ -5438,122 +5436,101 @@
         return { cw, ch, dpr };
       }
 
-      function spawnFrostMotes(x, y, count = 2, burst = false) {
+      function spawnGoldMotes(x, y, count = 2, burst = false) {
+        const palette = ["#f2b830", "#ffd65c", "#ffea94", "#e5a01d"];
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = burst ? (22 + Math.random() * 54) : (5 + Math.random() * 14);
+          const sp = burst ? (20 + Math.random() * 52) : (5 + Math.random() * 14);
           sparkles.push({
-            x: x + (Math.random() - 0.5) * 7,
-            y: y + (Math.random() - 0.5) * 7,
+            x: x + (Math.random() - 0.5) * 9,
+            y: y + (Math.random() - 0.5) * 9,
             vx: Math.cos(a) * sp,
             vy: Math.sin(a) * sp - (burst ? 6 : 2),
-            r: burst ? (2.8 + Math.random() * 3.8) : (1.8 + Math.random() * 2.4),
+            r: burst ? (3.0 + Math.random() * 4.2) : (1.8 + Math.random() * 2.8),
             t0: performance.now(),
-            dur: burst ? (480 + Math.random() * 260) : (320 + Math.random() * 200),
-            silver: Math.random() < 0.42,
+            dur: burst ? (520 + Math.random() * 280) : (360 + Math.random() * 220),
+            color: palette[Math.floor(Math.random() * palette.length)],
           });
         }
       }
 
-      function drawCrystalStar(x, y, r, fill, alpha, sixRay = false) {
+      function drawGoldStar(x, y, r, fill, alpha) {
         if (alpha <= 0.02 || r <= 0.4) return;
         ctx2d.save();
         ctx2d.globalAlpha = alpha;
         ctx2d.translate(x, y);
-        if (sixRay) {
-          ctx2d.strokeStyle = fill;
-          ctx2d.lineWidth = Math.max(0.8, r * 0.2);
-          ctx2d.lineCap = "round";
-          for (let k = 0; k < 3; k++) {
-            const a = k * (Math.PI / 3);
-            const dx = Math.cos(a) * r, dy = Math.sin(a) * r;
-            ctx2d.beginPath();
-            ctx2d.moveTo(-dx, -dy);
-            ctx2d.lineTo(dx, dy);
-            ctx2d.stroke();
-          }
-          ctx2d.fillStyle = "#ffffff";
-          ctx2d.beginPath();
-          ctx2d.arc(0, 0, Math.max(1.0, r * 0.28), 0, Math.PI * 2);
-          ctx2d.fill();
-        } else {
-          ctx2d.fillStyle = fill;
-          ctx2d.beginPath();
-          ctx2d.moveTo(0, -r);
-          ctx2d.quadraticCurveTo(0, 0, r * 0.52, 0);
-          ctx2d.quadraticCurveTo(0, 0, 0, r);
-          ctx2d.quadraticCurveTo(0, 0, -r * 0.52, 0);
-          ctx2d.quadraticCurveTo(0, 0, 0, -r);
-          ctx2d.fill();
-        }
+        ctx2d.fillStyle = fill;
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, -r);
+        ctx2d.quadraticCurveTo(0, 0, r * 0.48, 0);
+        ctx2d.quadraticCurveTo(0, 0, 0, r);
+        ctx2d.quadraticCurveTo(0, 0, -r * 0.48, 0);
+        ctx2d.quadraticCurveTo(0, 0, 0, -r);
+        ctx2d.fill();
         ctx2d.restore();
       }
 
-      // 沿用户亲手画出的真实新线段，实时长出两侧霜花冰针与切面晶光
-      function appendStrokeFrosts(p0, p1, now) {
+      // 沿用户亲手画出的真实新线段，密集撒出柔雾金粉与细碎金星（复刻闪闪全金笔刷质感）
+      function appendStrokeGlitters(p0, p1) {
         const dx = p1.x - p0.x;
         const dy = p1.y - p0.y;
         const segLen = Math.hypot(dx, dy);
-        if (segLen < 1.5) return;
-        const baseAng = Math.atan2(dy, dx);
-        const DEG = Math.PI / 180;
-        const stepEvery = 8.5;
+        if (segLen < 1.2) return;
+        const stepEvery = 3.2;
         const prevBucket = Math.floor(p0.dist / stepEvery);
         const currBucket = Math.floor(p1.dist / stepEvery);
+        const goldColors = [
+          "#e6a622", // 暖琥珀纯金（干净透亮不发褐）
+          "#f5bd34", // 暖蜂蜜金
+          "#ffd352", // 亮灿纯金
+          "#ffe17a", // 闪耀浅金
+          "#fff0aa", // 细闪香槟亮金（金光闪闪但不发死白）
+        ];
         for (let b = prevBucket + 1; b <= currBucket; b++) {
           const targetD = b * stepEvery;
           const f = Math.min(1, Math.max(0, (targetD - p0.dist) / segLen));
-          const x = p0.x + dx * f;
-          const y = p0.y + dy * f;
-          const sd = frostSeed++;
-          // 每隔一点生成一个细切面
-          if (sd % 2 === 0) {
-            strokeFacets.push({
-              x, y,
-              ang: baseAng + (sRand(sd * 5.7) - 0.5) * 1.1,
-              len: 3.2 + sRand(sd * 9.3) * 3.8,
-              bright: sRand(sd * 13.1) > 0.42,
-              t0: now,
-            });
-          }
-          // 两侧实时长出细腻冰棱霜刺
-          const sideCount = sRand(sd * 3.1) > 0.64 ? 2 : 1;
-          for (let sc = 0; sc < sideCount; sc++) {
-            const side = sc === 1 ? -1 : (sRand(sd * 7.9 + sc) < 0.52 ? 1 : -1);
-            const spread = (34 + sRand(sd * 11.3 + sc * 5) * 44) * DEG;
-            const len = 4.2 + sRand(sd * 17.7 + sc * 9) * 7.2;
-            strokeFrosts.push({
-              x, y,
-              ang: baseAng + side * spread,
-              len,
-              width: 0.78 + sRand(sd * 23.3 + sc) * 0.62,
-              hasBarb: len > 7.0 && sRand(sd * 29.1 + sc) > 0.35,
-              barbPos: 0.48 + sRand(sd * 31.7 + sc) * 0.22,
-              barbLen: len * (0.34 + sRand(sd * 37.3 + sc) * 0.16),
-              t0: now + sRand(sd * 41.1 + sc) * 75,
+          const cx = p0.x + dx * f;
+          const cy = p0.y + dy * f;
+          const count = 6;
+          for (let k = 0; k < count; k++) {
+            const sd = glitterSeed++;
+            const ang = sRand(sd * 3.17) * Math.PI * 2;
+            // 类高斯分布：大部分金粉紧贴笔芯，少量向外柔散成毛茸茸闪金边
+            const u = (sRand(sd * 7.31) + sRand(sd * 11.13)) * 0.5;
+            const spread = u * u * 13.5;
+            const isStar = sRand(sd * 17.9) > 0.87;
+            const cIdx = Math.floor(sRand(sd * 23.7) * goldColors.length);
+            strokeGlitters.push({
+              x: cx + Math.cos(ang) * spread,
+              y: cy + Math.sin(ang) * spread,
+              r: isStar ? (2.8 + sRand(sd * 29.3) * 3.0) : (0.65 + sRand(sd * 31.1) * 1.4),
+              isStar,
+              color: goldColors[cIdx],
+              baseA: isStar ? (0.68 + sRand(sd * 37.9) * 0.30) : (0.50 + (1 - spread / 14) * 0.44),
+              phase: sRand(sd * 41.3) * Math.PI * 2,
+              speed: 0.0045 + sRand(sd * 47.7) * 0.0065,
             });
           }
         }
       }
 
-      // 绘出用户亲手画的“有明显 3D 立体感的结冰痕”（忠于用户真实轨迹，绝不贴合假轨道）
-      function drawFreehandIceStroke(now, alpha = 1, bloomP = 0) {
+      // 绘出用户亲手画的“全金闪闪发光笔触”（无立体投影、无毛刺雪花，以后所有画画关卡通用）
+      function drawGoldenSparkleStroke(now, alpha = 1, bloomP = 0) {
         if (rawPts.length < 2 || alpha <= 0.02) return;
 
-        // 平滑二次贝塞尔中点路径（保留真实手绘走势，不抖动无锯齿）
-        const traceFreehand = (ox = 0, oy = 0) => {
+        const traceFreehand = () => {
           ctx2d.beginPath();
-          ctx2d.moveTo(rawPts[0].x + ox, rawPts[0].y + oy);
+          ctx2d.moveTo(rawPts[0].x, rawPts[0].y);
           if (rawPts.length === 2) {
-            ctx2d.lineTo(rawPts[1].x + ox, rawPts[1].y + oy);
+            ctx2d.lineTo(rawPts[1].x, rawPts[1].y);
           } else {
             for (let i = 1; i < rawPts.length - 1; i++) {
               const mx = (rawPts[i].x + rawPts[i + 1].x) * 0.5;
               const my = (rawPts[i].y + rawPts[i + 1].y) * 0.5;
-              ctx2d.quadraticCurveTo(rawPts[i].x + ox, rawPts[i].y + oy, mx + ox, my + oy);
+              ctx2d.quadraticCurveTo(rawPts[i].x, rawPts[i].y, mx, my);
             }
             const last = rawPts[rawPts.length - 1];
-            ctx2d.lineTo(last.x + ox, last.y + oy);
+            ctx2d.lineTo(last.x, last.y);
           }
         };
 
@@ -5562,115 +5539,57 @@
         ctx2d.lineCap = "round";
         ctx2d.globalAlpha = alpha;
 
-        // 1) 真实立体落影（把画出的冰条从扁平底图上“托”起来，一眼分出平面水痕 vs 立体冰雕）
-        traceFreehand(2.0, 3.0);
-        ctx2d.strokeStyle = "rgba(76, 102, 128, 0.34)";
+        // 1) 柔和暖金外光晕（毛茸茸仙女棒金雾感）
+        traceFreehand();
+        ctx2d.strokeStyle = `rgba(252, 206, 72, ${(0.34 + bloomP * 0.22).toFixed(3)})`;
+        ctx2d.lineWidth = 17.0 + bloomP * 4.5;
+        ctx2d.shadowColor = "rgba(255, 212, 74, 0.78)";
+        ctx2d.shadowBlur = 16 + bloomP * 9;
+        ctx2d.stroke();
+
+        // 2) 饱和纯金主光带
+        traceFreehand();
+        ctx2d.strokeStyle = `rgba(246, 194, 58, ${(0.76 + bloomP * 0.16).toFixed(3)})`;
         ctx2d.lineWidth = 8.4 + bloomP * 1.4;
-        ctx2d.shadowColor = "rgba(70, 96, 124, 0.34)";
-        ctx2d.shadowBlur = 5.5 + bloomP * 3;
+        ctx2d.shadowColor = "rgba(255, 212, 78, 0.82)";
+        ctx2d.shadowBlur = 7 + bloomP * 4;
         ctx2d.stroke();
+
+        // 3) 亮灿浅金线芯（全金闪亮，不发死白）
+        traceFreehand();
+        ctx2d.shadowBlur = 4;
+        ctx2d.strokeStyle = `rgba(255, 226, 114, ${(0.92 + bloomP * 0.08).toFixed(3)})`;
+        ctx2d.lineWidth = 4.2 + bloomP * 0.8;
+        ctx2d.stroke();
+
+        traceFreehand();
         ctx2d.shadowBlur = 0;
-
-        // 2) 立体冰体冷冽冰蓝灰外棱边
-        traceFreehand(0, 0);
-        ctx2d.strokeStyle = "rgba(116, 158, 192, 0.86)";
-        ctx2d.lineWidth = 7.6;
+        ctx2d.strokeStyle = "rgba(255, 240, 162, 0.72)";
+        ctx2d.lineWidth = 1.8;
         ctx2d.stroke();
 
-        // 3) 鼓起的半透乳白结冰主体
-        traceFreehand(0, 0);
-        ctx2d.strokeStyle = "rgba(232, 246, 255, 0.94)";
-        ctx2d.lineWidth = 5.6;
-        ctx2d.stroke();
-
-        // 4) 右下侧冰柱体积折射暗带（强化 3D 圆柱凸起感）
-        traceFreehand(1.0, 1.15);
-        ctx2d.strokeStyle = "rgba(154, 194, 224, 0.64)";
-        ctx2d.lineWidth = 2.4;
-        ctx2d.stroke();
-
-        // 5) 左上侧锐利纯白冰脊高光丝（湿亮结冰立体反光）
-        traceFreehand(-1.15, -1.25);
-        ctx2d.strokeStyle = "rgba(255, 255, 255, 0.99)";
-        ctx2d.lineWidth = 2.1;
-        ctx2d.stroke();
-
-        // 6) 冰条内部立体结晶切面反光
-        ctx2d.lineWidth = 0.9;
-        for (const fc of strokeFacets) {
-          const p = Math.min(1, Math.max(0, (now - fc.t0) / 210));
-          if (p <= 0.05) continue;
-          const hl = fc.len * 0.5 * p;
-          const dx = Math.cos(fc.ang) * hl;
-          const dy = Math.sin(fc.ang) * hl;
-          ctx2d.strokeStyle = fc.bright
-            ? `rgba(255, 255, 255, ${(0.90 * p).toFixed(3)})`
-            : `rgba(148, 188, 218, ${(0.58 * p).toFixed(3)})`;
-          ctx2d.beginPath();
-          ctx2d.moveTo(fc.x - dx, fc.y - dy);
-          ctx2d.lineTo(fc.x + dx, fc.y + dy);
-          ctx2d.stroke();
-        }
-
-        // 7) 紧跟指尖实时“滋”地长在用户真实线两侧的立体霜花冰棱
-        for (const fs of strokeFrosts) {
-          const elapsed = now - fs.t0;
-          if (elapsed <= 0) continue;
-          const rawP = Math.min(1, elapsed / 300);
-          const grow = 1 - Math.pow(1 - rawP, 3);
-          const curLen = fs.len * grow;
-          if (curLen < 0.8) continue;
-
-          const ca = Math.cos(fs.ang), sa = Math.sin(fs.ang);
-          const x0 = fs.x, y0 = fs.y;
-          const x1 = x0 + ca * curLen;
-          const y1 = y0 + sa * curLen;
-
-          // 冷影托底，突出立体霜针
-          ctx2d.strokeStyle = `rgba(116, 154, 186, ${(0.56 * grow).toFixed(3)})`;
-          ctx2d.lineWidth = fs.width + 0.8;
-          ctx2d.beginPath();
-          ctx2d.moveTo(x0 + 0.55, y0 + 0.85);
-          ctx2d.lineTo(x1 + 0.55, y1 + 0.85);
-          ctx2d.stroke();
-
-          // 雪白冰针主体
-          ctx2d.strokeStyle = `rgba(252, 254, 255, ${(0.96 * grow).toFixed(3)})`;
-          ctx2d.lineWidth = fs.width;
-          ctx2d.beginPath();
-          ctx2d.moveTo(x0, y0);
-          ctx2d.lineTo(x1, y1);
-          ctx2d.stroke();
-
-          // 羽状微霜分岔
-          if (fs.hasBarb && grow > 0.45) {
-            const bp = (grow - 0.45) / 0.55;
-            const bx = x0 + ca * (curLen * fs.barbPos);
-            const by = y0 + sa * (curLen * fs.barbPos);
-            const bl = fs.barbLen * bp;
-            ctx2d.lineWidth = Math.max(0.55, fs.width * 0.72);
-            for (const sgn of [-1, 1]) {
-              const ba = fs.ang + sgn * 0.90;
-              ctx2d.strokeStyle = `rgba(130, 168, 198, ${(0.45 * bp).toFixed(3)})`;
-              ctx2d.beginPath();
-              ctx2d.moveTo(bx + 0.4, by + 0.55);
-              ctx2d.lineTo(bx + Math.cos(ba) * bl + 0.4, by + Math.sin(ba) * bl + 0.55);
-              ctx2d.stroke();
-
-              ctx2d.strokeStyle = `rgba(255, 255, 255, ${(0.92 * bp).toFixed(3)})`;
-              ctx2d.beginPath();
-              ctx2d.moveTo(bx, by);
-              ctx2d.lineTo(bx + Math.cos(ba) * bl, by + Math.sin(ba) * bl);
-              ctx2d.stroke();
-            }
+        // 4) 沿笔触四周实时闪烁的细碎金粉与微金星
+        for (let i = 0; i < strokeGlitters.length; i++) {
+          const gl = strokeGlitters[i];
+          const tw = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(now * gl.speed + gl.phase));
+          const a = Math.min(1, alpha * gl.baseA * (tw + bloomP * 0.35));
+          if (a <= 0.04) continue;
+          if (gl.isStar) {
+            drawGoldStar(gl.x, gl.y, gl.r * (0.78 + tw * 0.34 + bloomP * 0.25), gl.color, a);
+          } else {
+            ctx2d.globalAlpha = a;
+            ctx2d.fillStyle = gl.color;
+            ctx2d.beginPath();
+            ctx2d.arc(gl.x, gl.y, gl.r, 0, Math.PI * 2);
+            ctx2d.fill();
           }
         }
 
         ctx2d.restore();
       }
 
-      // 终结过关时，让内部扁平水脉也凝出一层立体霜冰呼应
-      function drawBloomInnerFrost(bloomP) {
+      // 终结过关时，内部水脉泛起一缕柔和暖金微光呼应
+      function drawBloomInnerGold(bloomP) {
         if (!geom || bloomP <= 0.04) return;
         const p = Math.min(1, bloomP * 1.35);
         ctx2d.save();
@@ -5679,23 +5598,18 @@
           for (const s of arm.segs) {
             const ex = s.x0 + (s.x1 - s.x0) * p;
             const ey = s.y0 + (s.y1 - s.y0) * p;
-            ctx2d.strokeStyle = `rgba(124, 162, 194, ${(0.52 * p).toFixed(3)})`;
-            ctx2d.lineWidth = 3.2;
-            ctx2d.beginPath();
-            ctx2d.moveTo(s.x0 + 0.7, s.y0 + 1.0);
-            ctx2d.lineTo(ex + 0.7, ey + 1.0);
-            ctx2d.stroke();
-
-            ctx2d.strokeStyle = `rgba(248, 253, 255, ${(0.92 * p).toFixed(3)})`;
-            ctx2d.lineWidth = 1.8;
+            ctx2d.strokeStyle = `rgba(248, 202, 74, ${(0.58 * p).toFixed(3)})`;
+            ctx2d.lineWidth = 2.6;
+            ctx2d.shadowColor = "rgba(255, 218, 92, 0.75)";
+            ctx2d.shadowBlur = 6;
             ctx2d.beginPath();
             ctx2d.moveTo(s.x0, s.y0);
             ctx2d.lineTo(ex, ey);
             ctx2d.stroke();
           }
         }
-        drawCrystalStar(geom.cx + 0.5, geom.cy + 0.8, 9.5 * p, "rgba(124, 162, 194, 0.55)", p, true);
-        drawCrystalStar(geom.cx, geom.cy, 9.5 * p, "#ffffff", p, true);
+        ctx2d.shadowBlur = 0;
+        drawGoldStar(geom.cx, geom.cy, 10 * p, "#ffe484", p * 0.95);
         ctx2d.restore();
       }
 
@@ -5705,7 +5619,7 @@
           return { ok: false, trivial: true, reason: "" };
         }
         if (strokeTotalLen > geom.totalLen * 2.15) {
-          return { ok: false, trivial: false, reason: "画得太长啦，顺着雪花轮廓干脆利落画一圈就好～" };
+          return { ok: false, trivial: false, reason: "画得太长啦，顺着图案轮廓干脆利落画一圈就好～" };
         }
 
         // 等步长（约 5px）重采样用户自由轨迹
@@ -5723,7 +5637,7 @@
         const lastRaw = rawPts[rawPts.length - 1];
         if (uPts[uPts.length - 1] !== lastRaw) uPts.push(lastRaw);
 
-        // 1) 准确率（Precision）：用户画的点有多少贴在雪花水痕 34px 走廊内（拦截画到外面空白处）
+        // 1) 准确率（Precision）：用户画的点有多少贴在水痕 34px 走廊内（拦截画到外面空白处）
         const precTol = Math.max(28, geom.R * 0.22);
         let onTrackCount = 0;
         for (let i = 0; i < uPts.length; i++) {
@@ -5745,7 +5659,7 @@
           return { ok: false, trivial: false, reason: "还没画完一整圈呢，顺着水痕一气呵成连着画完哦～" };
         }
 
-        // 2) 覆盖率（Coverage）：雪花水痕轮廓有多少被手绘线覆盖（32px 宽容手绘带）
+        // 2) 覆盖率（Coverage）：水痕轮廓有多少被手绘线覆盖（32px 宽容手绘带）
         const covTol = Math.max(28, geom.R * 0.21);
         let coveredCount = 0;
         const sampleStep = 2;
@@ -5789,10 +5703,10 @@
         const closeLimit = coverage >= 0.84 ? Math.max(84, geom.R * 0.56) : Math.max(66, geom.R * 0.44);
 
         if (valleysHit < 4 || tipsHit < 5) {
-          return { ok: false, trivial: false, reason: "要沿着雪花的尖尖和凹进去的角画哦，再试一次～" };
+          return { ok: false, trivial: false, reason: "要沿着图案的尖角和凹角画哦，再试一次～" };
         }
         if (coverage < 0.72) {
-          return { ok: false, trivial: false, reason: "还有几片雪花水痕没画全呢，顺着连成一整圈～" };
+          return { ok: false, trivial: false, reason: "还有几段水痕没画全呢，顺着连成一整圈～" };
         }
         if (closeDist > closeLimit) {
           return { ok: false, trivial: false, reason: "最后首尾接起来合拢一圈就好啦，再试一次～" };
@@ -5872,9 +5786,9 @@
 
         // 宽容考核：前两次失误不扣星，连续重画 3 次及以上才扣 1 星
         if (attempts === 0) {
-          window.HONGLIBA && window.HONGLIBA.toast("一气呵成！整朵冰花冻透啦！");
+          window.HONGLIBA && window.HONGLIBA.toast("一气呵成！金光点亮完成！");
         } else if (attempts <= 2) {
-          window.HONGLIBA && window.HONGLIBA.toast("画得真漂亮！冰晶雪花凝结啦～");
+          window.HONGLIBA && window.HONGLIBA.toast("画得真漂亮！金光凝结啦～");
         } else {
           cookState.stars = Math.max(1, cookState.stars - 1);
           updateCookHud();
@@ -5882,7 +5796,7 @@
         }
 
         if (hintEl) {
-          hintEl.textContent = "寒霜凝结成冰啦！";
+          hintEl.textContent = "金光闪耀凝结啦！";
           hintEl.classList.remove("warn");
         }
         SFX.ding();
@@ -5890,12 +5804,12 @@
         tone(1318, 0.16, "sine", 0.055, 0.09);
         tone(1568, 0.22, "sine", 0.06, 0.16);
         for (const tp of geom.mainTips) {
-          spawnFrostMotes(tp.x, tp.y, 4, true);
+          spawnGoldMotes(tp.x, tp.y, 4, true);
         }
 
         cookState.timers.push(setTimeout(() => {
           summonCrystalSnowflake();
-        }, 700));
+        }, 720));
       }
 
       function meltFailedStroke(reasonMsg, countAttempt) {
@@ -5913,7 +5827,7 @@
             state = "ready";
             clearUserStroke();
             if (hintEl) {
-              hintEl.textContent = stepCfg.hintText || "顺着水痕，自由一笔画完雪花";
+              hintEl.textContent = stepCfg.hintText || "顺着水痕，自由一笔画完图案";
               hintEl.classList.remove("warn");
             }
           }
@@ -5943,10 +5857,10 @@
           hintEl.classList.remove("warn");
         }
         SFX.pop();
-        spawnFrostMotes(p.x, p.y, 2, false);
+        spawnGoldMotes(p.x, p.y, 3, false);
       });
 
-      // 手指划到哪里，立体冰痕就老老实实画到哪里，绝不中途判死打断
+      // 手指划到哪里，全金闪粉光痕就老老实实画到哪里，绝不中途判死打断
       cv.addEventListener("pointermove", e => {
         if (state !== "drawing" || e.pointerId !== activePointerId || !geom) return;
         e.preventDefault();
@@ -5959,10 +5873,10 @@
         strokeTotalLen += stepDist;
         const curr = { x: p.x, y: p.y, t: now, dist: strokeTotalLen };
         rawPts.push(curr);
-        appendStrokeFrosts(prev, curr, now);
+        appendStrokeGlitters(prev, curr);
 
-        if (Math.random() < 0.34) {
-          spawnFrostMotes(p.x, p.y, 1, false);
+        if (Math.random() < 0.42) {
+          spawnGoldMotes(p.x, p.y, 1, false);
         }
       });
 
@@ -5977,7 +5891,7 @@
           state = "ready";
           clearUserStroke();
           if (hintEl) {
-            hintEl.textContent = stepCfg.hintText || "顺着水痕，自由一笔画完雪花";
+            hintEl.textContent = stepCfg.hintText || "顺着水痕，自由一笔画完图案";
             hintEl.classList.remove("warn");
           }
         } else {
@@ -5993,45 +5907,46 @@
         ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx2d.clearRect(0, 0, cw, ch);
 
-        const bloomP = state === "blooming" ? Math.min(1, (now - bloomStartT) / 640) : 0;
+        const bloomP = state === "blooming" ? Math.min(1, (now - bloomStartT) / 680) : 0;
 
         // 1) 粗、完全扁平、零立体感的清水水痕底图
         if (waterBaseCv) {
           ctx2d.drawImage(waterBaseCv, 0, 0, cw, ch);
         }
 
-        // 2) 用户亲手自由画出的 3D 立体结冰轨迹
+        // 2) 用户亲手自由画出的全金闪闪发光笔触
         if (state === "drawing") {
-          drawFreehandIceStroke(now, 1, 0);
+          drawGoldenSparkleStroke(now, 1, 0);
           const head = rawPts[rawPts.length - 1];
           if (head) {
-            drawCrystalStar(head.x + 0.5, head.y + 0.8, 8.2, "rgba(116, 158, 192, 0.55)", 0.85, true);
-            drawCrystalStar(head.x, head.y, 8.2, "#ffffff", 0.98, true);
+            drawGoldStar(head.x, head.y, 9.0, "#ffdf6e", 0.96);
+            drawGoldStar(head.x, head.y, 4.8, "#fff2b2", 0.98);
           }
         } else if (state === "failFade") {
           const fa = Math.max(0, 1 - (now - failFadeT) / 480);
-          drawFreehandIceStroke(now, fa * 0.92, 0);
+          drawGoldenSparkleStroke(now, fa * 0.92, 0);
         } else if (state === "blooming") {
-          drawBloomInnerFrost(bloomP);
-          drawFreehandIceStroke(now, 1, Math.sin(bloomP * Math.PI));
+          drawBloomInnerGold(bloomP);
+          drawGoldenSparkleStroke(now, 1, Math.sin(bloomP * Math.PI));
           ctx2d.save();
-          ctx2d.strokeStyle = `rgba(246, 252, 255, ${((1 - bloomP) * 0.72).toFixed(3)})`;
-          ctx2d.lineWidth = 2.4 * (1 - bloomP * 0.45);
+          ctx2d.strokeStyle = `rgba(255, 224, 108, ${((1 - bloomP) * 0.68).toFixed(3)})`;
+          ctx2d.lineWidth = 2.6 * (1 - bloomP * 0.45);
+          ctx2d.shadowColor = "rgba(255, 212, 74, 0.8)";
+          ctx2d.shadowBlur = 8;
           ctx2d.beginPath();
           ctx2d.arc(geom.cx, geom.cy, geom.R * (0.35 + bloomP * 0.85), 0, Math.PI * 2);
           ctx2d.stroke();
           ctx2d.restore();
         }
 
-        // 3) 飘散的冷白/银霜细微冰晶屑
+        // 3) 飘散的闪耀金星尘
         sparkles = sparkles.filter(s => now - s.t0 < s.dur);
         for (const s of sparkles) {
           const t = (now - s.t0) / s.dur;
           const x = s.x + s.vx * t;
           const y = s.y + s.vy * t;
           const a = Math.sin(t * Math.PI);
-          const color = s.silver ? "#dbeaf6" : "#ffffff";
-          drawCrystalStar(x, y, s.r * (0.65 + a * 0.45), color, a * 0.92, false);
+          drawGoldStar(x, y, s.r * (0.68 + a * 0.45), s.color, a * 0.94);
         }
 
         traceRaf = requestAnimationFrame(renderTraceFrame);
