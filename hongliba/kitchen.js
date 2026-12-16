@@ -1540,7 +1540,7 @@
     const urls = new Set([
       "img/kitchen/cook/wash-basket.webp",
       "img/kitchen/cook/tool-knife-rest.webp",
-      "img/kitchen/cook/tool-knife-cut.webp",
+      "img/kitchen/cook/tool-knife-cut.webp?v=2",
       "img/kitchen/cook/ui-oven-banner.webp",
       "img/kitchen/cook/ui-oven-lace.webp",
       "img/kitchen/cook/ui-oven-rose.webp",
@@ -2243,7 +2243,7 @@
       const vctx = vegCv.getContext("2d");
 
       const KNIFE_REST_URL = "img/kitchen/cook/tool-knife-rest.webp";
-      const KNIFE_CUT_URL = "img/kitchen/cook/tool-knife-cut.webp";
+      const KNIFE_CUT_URL = "img/kitchen/cook/tool-knife-cut.webp?v=2";
       const PILE_SLOTS = [
         { nx: 0.62, ny: 0.42, rot: 18 },
         { nx: 0.55, ny: 0.61, rot: -22 },
@@ -2379,8 +2379,8 @@
         }
 
         const bodySpan = Math.max(44, sMax - sMin);
-        // 两条淡柠檬黄细线初始只留微窄距离（贴近 Sara 手感，不离太开）
-        const maxHalfGap = Math.max(10.5, Math.min(15.5, bodySpan * (isHalf ? 0.145 : 0.105)));
+        // 两条淡柠檬黄细线初始间距收得更紧（一出现就贴近切缝，更有反应手感）
+        const maxHalfGap = Math.max(5.5, Math.min(8.2, bodySpan * (isHalf ? 0.078 : 0.058)));
 
         return { cw, ch, cx, cy, dw, dh, axisRad, ax, ay, px, py, sMin, sMax, pHalf, cutPositions, maxHalfGap };
       }
@@ -2410,7 +2410,7 @@
         knifeEl.style.top = "";
       }
 
-      // 厨刀待命位：稳稳错开停在砧板右侧，绝不压在切线或旁边切块上挡视线（还原 Sara 构图）
+      // 厨刀待命位：修长主厨刀稳稳错开停在砧板右侧，绝不压在切线或切块上挡视线
       function placeKnifeReady(idx) {
         if (!knifeEl || !vegGeom) return;
         if (!knifeEl.src.endsWith(KNIFE_CUT_URL)) knifeEl.src = KNIFE_CUT_URL;
@@ -2418,11 +2418,11 @@
         const { fx, fy } = stagePtToFramePct(pt.x, pt.y);
         knifeEl.classList.remove("chopping", "hidden");
         knifeEl.classList.add("ready");
-        knifeEl.style.left = Math.max(76.5, Math.min(84.5, fx + 27)).toFixed(2) + "%";
-        knifeEl.style.top = (fy + 4.4).toFixed(2) + "%";
+        knifeEl.style.left = Math.max(79.0, Math.min(85.0, fx + 28)).toFixed(2) + "%";
+        knifeEl.style.top = (fy + 3.6).toFixed(2) + "%";
       }
 
-      // 厨刀落刀动画：从右侧错开位利落挥向切口，切完即刻弹回待命位
+      // 厨刀落刀动画：长刀从右侧错开位利落挥向左下切过切缝，切完即刻弹回待命位
       function triggerKnifeChop(idx) {
         if (!knifeEl || !vegGeom) return;
         if (!knifeEl.src.endsWith(KNIFE_CUT_URL)) knifeEl.src = KNIFE_CUT_URL;
@@ -2430,8 +2430,8 @@
         const { fx, fy } = stagePtToFramePct(pt.x, pt.y);
         knifeEl.classList.remove("ready");
         knifeEl.classList.add("chopping");
-        knifeEl.style.left = (fx + 9.6).toFixed(2) + "%";
-        knifeEl.style.top = (fy + 1.8).toFixed(2) + "%";
+        knifeEl.style.left = (fx + 4.8).toFixed(2) + "%";
+        knifeEl.style.top = (fy + 2.0).toFixed(2) + "%";
       }
 
       function showFeedback(text, kind = "ok", pt) {
@@ -2515,8 +2515,8 @@
       function getCursorState(now) {
         if (!vegGeom || !activeTask) return { halfGap: 0, ratio: 0, alpha: 1, merged: true };
         const isHalf = activeTask.mode === "half";
-        const closeMs = isHalf ? 660 : 740;
-        const holdMs = 115;
+        const closeMs = isHalf ? 540 : 600;
+        const holdMs = 105;
         const pauseMs = 95;
         const total = closeMs + holdMs + pauseMs;
         const ct = ((now - cursorCycleT) % total + total) % total;
