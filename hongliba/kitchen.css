@@ -579,16 +579,16 @@
   height: 72%;
 }
 
-/* 调料瓶：共用完全同尺寸白蕾丝垫，瓶身端正居中留出蕾丝花边 */
+/* 调料瓶：共用完全同尺寸白蕾丝垫，容器高度与特殊食材（一瓶月光）对齐 */
 .grid6-slot.is-spice .grid6-pic {
-  left: 5.5%;
-  right: 5.5%;
-  top: 5.0%;
-  height: 71.0%;
+  left: 4.5%;
+  right: 4.5%;
+  top: 4.0%;
+  height: 72.5%;
 }
 .grid6-slot.is-spice .slot-item-fg {
-  width: 78%;
-  height: 78%;
+  width: 82%;
+  height: 82%;
 }
 
 .menu-slot-name,
