@@ -429,6 +429,7 @@
   let marketTab = "sell"; // sell | buy
   let marketPage = 1;
   let activePearlId = null;
+  let activePearlPage = 0; // 0=主料页, 1=调料页
   let cookState = null; // 正在做的菜状态机
   let pickedSpices = new Set(); // 调料柜当前选中的调料
 
@@ -843,6 +844,7 @@
 
   function closePearlDetail() {
     activePearlId = null;
+    activePearlPage = 0;
     const mask = document.getElementById("pearl-mask");
     if (mask) mask.classList.remove("show");
   }
@@ -953,6 +955,9 @@
   function openPearlDetail(recId, silent = false) {
     const rec = RECIPES.find(r => r.id === recId);
     if (!rec) return;
+    if (!silent || activePearlId !== rec.id) {
+      activePearlPage = 0;
+    }
     activePearlId = rec.id;
 
     const d = getData();
@@ -960,6 +965,12 @@
     const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0, coal: [] };
     const today = window.HONGLIBA ? window.HONGLIBA.todayKey() : "2026-12-14";
     const practiceLeft = IS_DEMO || DEV_UNLOCK_COOK || d.practiceUsed !== today;
+
+    // 提取本道菜所需的正选调料（用于五个小瓷碟第 2 页翻页展示）
+    const seasonStep = (rec.steps || []).find(st => st.type === "season" && Array.isArray(st.requiredSpices) && st.requiredSpices.length > 0);
+    const reqSpices = seasonStep ? seasonStep.requiredSpices : [];
+    const hasSpicePage = reqSpices.length > 0;
+    if (!hasSpicePage) activePearlPage = 0;
 
     // 首次解锁日期与谁做的
     let firstDate = entry.firstDate || "";
@@ -978,29 +989,54 @@
       ? `<button class="pearl-coal-badge" id="pearl-coal-btn" title="做糊记录"><img src="${rec.imgCoal}" alt="${rec.coalName}"><span>×${coalList.length}</span></button>`
       : "";
 
-    // 五个波浪瓷碟（只放食材图片！）
+    // 先校验主料库存（无论当前停在第 1 页还是第 2 页，Start Cooking 可用状态始终准确）
     const needEntries = Object.entries(rec.need);
     let canCook = true;
     const missingNames = [];
-    const platesHtml = [0, 1, 2, 3, 4].map(i => {
-      const pair = needEntries[i];
-      if (!pair) return `<div class="pearl-plate p${i + 1} empty"></div>`;
-      const [k, v] = pair;
+    needEntries.forEach(([k, v]) => {
       const have = basket[k] || 0;
-      const miss = have < v;
-      if (miss) {
+      if (have < v) {
         canCook = false;
         missingNames.push(itemLabel(k));
       }
-      const it = ITEMS[k] || {};
-      return `
-        <div class="pearl-plate p${i + 1} ${miss ? "miss" : ""}" data-ing="${k}" data-need="${v}" data-have="${have}" aria-label="${itemLabel(k)}">
-          <img src="${it.icon}" alt="${itemLabel(k)}">
-          ${miss ? `<span class="pearl-plate-miss">${have}/${v}</span>` : ""}
-        </div>
-      `;
-    }).join("");
+    });
     if (DEV_UNLOCK_COOK) canCook = true;
+
+    // 五个波浪瓷碟（第 1 页放主料，第 2 页放所需调料瓶）
+    const platesHtml = activePearlPage === 1
+      ? [0, 1, 2, 3, 4].map(i => {
+          const spName = reqSpices[i];
+          if (!spName) return `<div class="pearl-plate p${i + 1} empty"></div>`;
+          const it = ITEMS[spName] || {};
+          const fxSpec = SPICE_FX_SPECS[spName] || {};
+          const wideCls = fxSpec.deskCls === "is-wide" ? "is-wide" : "";
+          return `
+            <div class="pearl-plate p${i + 1} is-spice ${wideCls}" data-spice="${spName}" aria-label="${itemLabel(spName)}">
+              <img src="${it.icon}" alt="${itemLabel(spName)}">
+            </div>
+          `;
+        }).join("")
+      : [0, 1, 2, 3, 4].map(i => {
+          const pair = needEntries[i];
+          if (!pair) return `<div class="pearl-plate p${i + 1} empty"></div>`;
+          const [k, v] = pair;
+          const have = basket[k] || 0;
+          const miss = have < v;
+          const it = ITEMS[k] || {};
+          return `
+            <div class="pearl-plate p${i + 1} ${miss ? "miss" : ""}" data-ing="${k}" data-need="${v}" data-have="${have}" aria-label="${itemLabel(k)}">
+              <img src="${it.icon}" alt="${itemLabel(k)}">
+              ${miss ? `<span class="pearl-plate-miss">${have}/${v}</span>` : ""}
+            </div>
+          `;
+        }).join("");
+
+    // 左右法式雾蓝极简小箭头（第 1 页右侧 > 看调料，第 2 页左侧 < 回主料）
+    const arrowHtml = !hasSpicePage
+      ? ""
+      : activePearlPage === 0
+        ? `<button type="button" class="pearl-plate-arrow next" id="pearl-plates-next" aria-label="查看所需调料"><svg viewBox="0 0 14 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4 11 12 3 20"/></svg></button>`
+        : `<button type="button" class="pearl-plate-arrow prev" id="pearl-plates-prev" aria-label="返回主料"><svg viewBox="0 0 14 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 4 3 12 11 20"/></svg></button>`;
 
     const card = document.getElementById("pearl-card");
     const mask = document.getElementById("pearl-mask");
@@ -1019,6 +1055,7 @@
       <div class="pearl-line l-heart"><span>${rec.favorite || "都爱吃"}</span></div>
 
       ${platesHtml}
+      ${arrowHtml}
 
       <button class="pearl-btn btn-cook ${canCook ? "" : "disabled"}" id="pearl-btn-cook" aria-label="Start Cooking"></button>
       <button class="pearl-btn btn-prac ${practiceLeft ? "" : "disabled"}" id="pearl-btn-prac" aria-label="Practice"></button>
@@ -1031,6 +1068,36 @@
       card.style.animation = "";
     }
     mask.classList.add("show");
+
+    // 绑定五个瓷碟左右翻页小箭头
+    const nextArrow = document.getElementById("pearl-plates-next");
+    if (nextArrow) {
+      nextArrow.onclick = e => {
+        e.stopPropagation();
+        SFX.pop();
+        activePearlPage = 1;
+        openPearlDetail(rec.id, true);
+      };
+    }
+    const prevArrow = document.getElementById("pearl-plates-prev");
+    if (prevArrow) {
+      prevArrow.onclick = e => {
+        e.stopPropagation();
+        SFX.pop();
+        activePearlPage = 0;
+        openPearlDetail(rec.id, true);
+      };
+    }
+
+    // 绑定调料小瓷碟点击提示名字
+    card.querySelectorAll(".pearl-plate[data-spice]").forEach(el => {
+      el.onclick = e => {
+        e.stopPropagation();
+        const spName = el.dataset.spice;
+        SFX.pop();
+        window.HONGLIBA && window.HONGLIBA.toast(`所需调料：${itemLabel(spName)}`);
+      };
+    });
 
     // 绑定炭宝宝徽章点击
     const coalBtn = document.getElementById("pearl-coal-btn");
