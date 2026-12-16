@@ -932,25 +932,32 @@
 }
 #cook-layer.show { display: block; }
 
-#cook-exit {
+#cook-layer.suspended { display: none !important; }
+
+/* 做菜页双小号木牌（比总图木牌略秀气）：左上向左“退出”，右上向右“去厨房” */
+.cook-sign {
   position: absolute;
-  left: 3.0vw;
-  top: calc(var(--top, 0px) + 2.6vw);
-  z-index: 17;
-  padding: 1vw 1.4vw;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  font-weight: 400;
-  font-size: 3.3vw;
-  letter-spacing: .04em;
-  color: #4a2722;
-  text-shadow: 0 0 8px rgba(255, 248, 238, .92), 0 1px 2px rgba(255, 248, 238, .85);
-  cursor: pointer;
+  top: calc(var(--top, 0px) + 2.4vw);
+  z-index: 22;
+  font-size: 3.15vw;
+  letter-spacing: .06em;
+  color: #4a2a12;
+  padding-bottom: .4vw;
 }
-#cook-exit:active { transform: scale(.94); opacity: .76; }
+#cook-exit {
+  left: 2.2vw;
+  width: 19.2vw;
+  aspect-ratio: 400 / 246;
+  background-image: url(img/kitchen/ui-sign-left.png);
+  padding-left: 2.8vw;
+}
+#cook-to-kitchen {
+  right: 2.2vw;
+  width: 19.6vw;
+  aspect-ratio: 400 / 250;
+  background-image: url(img/kitchen/ui-sign-right.png);
+  padding-right: 2.8vw;
+}
 
 /* 刷酱右下角小小米黄色环形倒计时（无底部进度条，不显示覆盖率数字） */
 .brush-ring-timer {
@@ -2167,6 +2174,34 @@
   background: radial-gradient(ellipse at center, rgba(255, 232, 132, .92), rgba(255, 198, 72, .42) 48%, rgba(255, 198, 72, 0) 76%);
   pointer-events: none;
   z-index: 0;
+}
+
+/* ===== 做菜挂起期间：厨房总图操作台柔和暖光提示（点击任意操作台无缝续做） ===== */
+#k-resume-glow {
+  position: absolute;
+  left: 12%;
+  top: 40.5%;
+  width: 56%;
+  height: 19%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 54%,
+    rgba(255, 244, 186, .46) 0%,
+    rgba(255, 224, 132, .26) 44%,
+    rgba(255, 214, 108, .08) 68%,
+    rgba(255, 214, 108, 0) 86%);
+  filter: blur(4px);
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 4;
+  display: none;
+  animation: kitchen-resume-breathe 2.2s ease-in-out infinite;
+}
+#k-resume-glow.show {
+  display: block;
+}
+@keyframes kitchen-resume-breathe {
+  0%, 100% { opacity: .62; transform: scale(.97); }
+  50% { opacity: 1; transform: scale(1.03); }
 }
 
 

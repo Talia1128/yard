@@ -534,7 +534,7 @@
     const avail = sh - top;
     const scale = Math.max(sw / spec.w, avail / spec.h);
     const w = spec.w * scale, h = spec.h * scale;
-    const isOvenCook = currentScene === "oven" && !!cookState;
+    const isOvenCook = currentScene === "oven" && !!cookState && !cookState.suspended;
     // 保证无论真机顶部刘海 safeTop 多高，烤箱门底沿(93%)永远稳在屏幕 76.5% 之上，底部石砖区绝不挤进黑门
     const ovenShift = isOvenCook ? Math.max(Math.round(h * 0.145), Math.round(top + h * 0.93 - sh * 0.765)) : 0;
     Object.assign(st.style, {
@@ -627,25 +627,36 @@
 
     const isOverview = sceneKey === "overview";
     const isSpice = sceneKey === "spice";
-    document.getElementById("k-hotspots").style.display = isOverview && !cookState ? "block" : "none";
+    const isCookingActive = !!(cookState && !cookState.suspended);
+    const isSuspended = !!(cookState && cookState.suspended);
+
+    document.getElementById("k-hotspots").style.display = isOverview && !isCookingActive ? "block" : "none";
+    const resumeGlow = document.getElementById("k-resume-glow");
+    if (resumeGlow) resumeGlow.classList.toggle("show", isOverview && isSuspended);
+
     const spiceLayer = document.getElementById("spice-shelf-layer");
     if (spiceLayer) {
       spiceLayer.classList.toggle("show", isSpice);
       if (isSpice) renderSpiceShelf();
     }
+
     const backSign = document.getElementById("btn-to-garden");
-    backSign.textContent = isOverview ? "去菜园" : "回厨房";
-    backSign.style.display = cookState ? "none" : "flex";
+    if (isCookingActive || (isSuspended && isOverview)) {
+      backSign.style.display = "none";
+    } else {
+      backSign.textContent = isOverview ? "去菜园" : "回厨房";
+      backSign.style.display = "flex";
+    }
     document.getElementById("kitchen-top-right").style.display = cookState ? "none" : "flex";
-    // 工具栏只在厨房院子总图显示，进入近景和做菜时一律隐藏
+    // 工具栏只在平时厨房总图显示；做菜及挂起期间一律隐藏（不可翻菜篮查调料名）
     document.getElementById("k-dock").classList.toggle("hidden", !isOverview || !!cookState);
     document.getElementById("k-station-bar").classList.remove("show");
 
     // 烤箱模式微压暗角
-    const isOvenView = sceneKey === "oven";
+    const isOvenView = sceneKey === "oven" && !isSuspended;
     document.getElementById("oven-dim").classList.toggle("show", isOvenView);
     const rig = document.getElementById("oven-rig");
-    if (!cookState) {
+    if (!isCookingActive) {
       rig.classList.remove("show");
     }
   }
@@ -664,6 +675,16 @@
       el.setAttribute("aria-label", s.name);
       el.onclick = () => {
         SFX.pop();
+        if (cookState && cookState.suspended) {
+          if (s.id === "spice") {
+            setScene("spice");
+          } else if (s.id === "market" || s.id === "menu") {
+            window.HONGLIBA && window.HONGLIBA.toast("菜还做到一半呢，挑完调料快回去吧～");
+          } else {
+            resumeCook();
+          }
+          return;
+        }
         if (s.id === "market") openModal("market");
         else if (s.id === "menu") openModal("menu");
         else setScene(s.id);
@@ -1382,6 +1403,7 @@
   }
 
   function startCook(recipe, isPractice) {
+    pickedSpices.clear();
     cookState = {
       recipe,
       isPractice,
@@ -1390,16 +1412,52 @@
       raf: null,
       stepIdx: 0,
       ctx: {},
+      suspended: false,
+      suspendedScene: null,
+      suspendedOvenRig: false,
+      onResume: null,
     };
-    document.getElementById("cook-layer").classList.add("show");
+    const layer = document.getElementById("cook-layer");
+    layer.classList.remove("suspended");
+    layer.classList.add("show");
     updateCookHud();
     // 后台立即并行预加载整道菜所有轻量 WebP 素材
     collectRecipeUrls(recipe).forEach(preloadImage);
     runNextStep();
   }
 
+  function suspendCook() {
+    if (!cookState || cookState.suspended) return;
+    cookState.suspended = true;
+    cookState.suspendedScene = currentScene;
+    const rig = document.getElementById("oven-rig");
+    cookState.suspendedOvenRig = !!(rig && rig.classList.contains("show"));
+    document.getElementById("cook-layer").classList.add("suspended");
+    if (rig) rig.classList.remove("show");
+    document.getElementById("oven-dim").classList.remove("show");
+    const floorExt = document.getElementById("oven-floor-ext");
+    if (floorExt) floorExt.classList.remove("show");
+    setScene("overview");
+  }
+
+  function resumeCook() {
+    if (!cookState || !cookState.suspended) return;
+    cookState.suspended = false;
+    document.getElementById("cook-layer").classList.remove("suspended");
+    setScene(cookState.suspendedScene || "plate");
+    if (cookState.suspendedOvenRig) {
+      const rig = document.getElementById("oven-rig");
+      if (rig) rig.classList.add("show");
+    }
+    fitKitchen();
+    if (typeof cookState.onResume === "function") {
+      try { cookState.onResume(); } catch (_) {}
+    }
+  }
+
   function runNextStep() {
     if (!cookState) return;
+    cookState.onResume = null;
     const steps = cookState.recipe.steps || [];
     if (cookState.stepIdx >= steps.length) {
       finishCook(false);
@@ -1430,12 +1488,16 @@
   function stopCook() {
     clearCookTimers();
     cookState = null;
-    document.getElementById("cook-layer").classList.remove("show");
+    pickedSpices.clear();
+    const layer = document.getElementById("cook-layer");
+    layer.classList.remove("show", "suspended");
     document.getElementById("cook-play-area").innerHTML = "";
     document.getElementById("oven-rig").classList.remove("show");
     document.getElementById("oven-dim").classList.remove("show");
     const floorExt = document.getElementById("oven-floor-ext");
     if (floorExt) floorExt.classList.remove("show");
+    const resumeGlow = document.getElementById("k-resume-glow");
+    if (resumeGlow) resumeGlow.classList.remove("show");
     setScene("overview");
   }
 
@@ -1685,6 +1747,11 @@
 
       function tickWater(now) {
         if (!cookState || !document.getElementById("water-fx-cv")) return;
+        if (cookState.suspended) {
+          prevWaterT = now;
+          cookState.raf = requestAnimationFrame(tickWater);
+          return;
+        }
         const dt = Math.min(0.05, (now - prevWaterT) / 1000);
         prevWaterT = now;
         waterPhase += dt * 11;
@@ -2367,8 +2434,16 @@
         }
       }
 
+      let lastCutFrameT = 0;
       function renderCutFrame(now) {
         if (!cookState || phase === "done" || !document.getElementById("cut-cv")) return;
+        if (cookState.suspended) {
+          if (lastCutFrameT && phase === "active") cutStartT += (now - lastCutFrameT);
+          lastCutFrameT = now;
+          cookState.raf = requestAnimationFrame(renderCutFrame);
+          return;
+        }
+        lastCutFrameT = now;
         const { cw, ch, dpr } = syncCutCanvas();
         ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx2d.clearRect(0, 0, cw, ch);
@@ -2916,6 +2991,11 @@
       function tick() {
         if (finished || !cookState) return;
         const now = performance.now();
+        if (cookState.suspended) {
+          lastT = now;
+          cookState.raf = requestAnimationFrame(tick);
+          return;
+        }
         timeLeft = Math.max(0, timeLeft - (now - lastT) / 1000);
         lastT = now;
         const secEl = document.getElementById("sauce-sec");
@@ -3133,6 +3213,11 @@
       function tickOven() {
         if (!running || !cookState) return;
         const now = performance.now();
+        if (cookState.suspended) {
+          lastT = now;
+          cookState.raf = requestAnimationFrame(tickOven);
+          return;
+        }
         const delta = ((now - lastT) / 1000) * (100 / passSec);
         lastT = now;
 
@@ -3536,6 +3621,10 @@
     const pearlMask = document.getElementById("pearl-mask");
     if (pearlMask) pearlMask.onclick = e => { if (e.target.id === "pearl-mask") { SFX.pop(); closePearlDetail(); } };
     document.getElementById("cook-exit").onclick = () => { SFX.pop(); stopCook(); };
+    const toKitchenBtn = document.getElementById("cook-to-kitchen");
+    if (toKitchenBtn) toKitchenBtn.onclick = () => { SFX.pop(); suspendCook(); };
+    const resumeGlowEl = document.getElementById("k-resume-glow");
+    if (resumeGlowEl) resumeGlowEl.onclick = () => { if (cookState && cookState.suspended) { SFX.pop(); resumeCook(); } };
 
     addEventListener("resize", () => { if (inKitchen) fitKitchen(); });
     addEventListener("orientationchange", () => setTimeout(() => { if (inKitchen) fitKitchen(); }, 300));
