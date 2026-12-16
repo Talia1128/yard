@@ -301,26 +301,15 @@
           ],
         },
         {
-          type: "drawCircle",
-          scene: "plate",
-          plateImg: "img/kitchen/cook/tool-plate.webp?v=2",
-          pieceImg: "img/kitchen/cook/bit-broccoli.webp?v=2",
-          pieceCount: 10,
-          pieceWidthPct: 34,
-          maxFails: 3,
-          coalOnFail: true,
-          roundnessThreshold: 0.22,
-          closeDistRatio: 0.24,
-          strokeColor: "rgba(222, 182, 92, 0.88)",
-          hintText: "在盘子上画一个闭合的花环",
-          goodToast: "画得好圆！满分花环底座！",
-          skewToast: "有点歪歪的，西兰花就照着你画的摆啦～",
-          practiceRescueMsg: "三次没合上！练习模式帮你收成圆圈啦",
-        },
-        {
           type: "tapPlace",
           scene: "plate",
-          keepStage: true,
+          keepStage: false,
+          plateImg: "img/kitchen/cook/tool-plate.webp?v=2",
+          baseRing: {
+            img: "img/kitchen/cook/bit-broccoli.webp?v=2",
+            count: 10,
+            widthPct: 34,
+          },
           pieceImg: "img/kitchen/cook/bit-tomato.webp?v=2",
           count: 6,
           pieceWidthPct: 20,
@@ -1568,7 +1557,7 @@
         [a.cleanImg, a.wholeImg, a.cutImg, a.bitImg].forEach(u => u && urls.add(u));
       });
       (st.sources || []).forEach(src => { if (src.img) urls.add(src.img); if (src.flyImg) urls.add(src.flyImg); });
-      [st.targetImg, st.orbImg, st.trayImg, st.rawImg, st.doneImg, st.coalImg, st.plateImg, st.pieceImg, st.transformToImg].forEach(u => u && urls.add(u));
+      [st.targetImg, st.orbImg, st.trayImg, st.rawImg, st.doneImg, st.coalImg, st.plateImg, st.pieceImg, st.transformToImg, st.baseRing && st.baseRing.img].forEach(u => u && urls.add(u));
     });
     return Array.from(urls);
   }
@@ -5091,9 +5080,48 @@
       const evenThresh = stepCfg.evennessThreshold || 0.85;
       const area = document.getElementById("cook-play-area");
 
-      const info = ctx.circle;
-      const zone = (info && info.zone && info.zone.isConnected) ? info.zone : document.getElementById("wreath-zone");
-      if (!zone) { onDone(); return; }
+      let info = ctx.circle;
+      let zone = (info && info.zone && info.zone.isConnected) ? info.zone : document.getElementById("wreath-zone");
+      if (!zone || !stepCfg.keepStage) {
+        area.innerHTML = `
+          <div class="cook-stage-frame" id="cook-stage-frame">
+            <div class="wreath-plate-zone" id="wreath-zone">
+              <img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/cook/tool-plate.webp?v=2"}" alt="">
+            </div>
+          </div>
+        `;
+        syncCookStageFrame();
+        zone = document.getElementById("wreath-zone");
+        const rect = zone.getBoundingClientRect();
+        const w = Math.max(200, Math.round(rect.width));
+        const h = Math.max(200, Math.round(rect.height));
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const meanR = Math.min(w, h) * 0.31;
+        const ringPts = [];
+        const baseRing = stepCfg.baseRing;
+        if (baseRing && baseRing.img) {
+          const n = baseRing.count || 10;
+          const bw = baseRing.widthPct || 34;
+          for (let i = 0; i < n; i++) {
+            const a = -Math.PI * 0.5 + (i / n) * Math.PI * 2;
+            const px = cx + Math.cos(a) * meanR;
+            const py = cy + Math.sin(a) * meanR;
+            ringPts.push({ x: px, y: py });
+            const b = document.createElement("img");
+            b.src = baseRing.img;
+            b.className = "wreath-piece";
+            b.style.left = (px / w * 100) + "%";
+            b.style.top = (py / h * 100) + "%";
+            b.style.width = bw + "%";
+            b.style.transform = `translate(-50%,-50%) rotate(${Math.round(i * (360 / n))}deg)`;
+            zone.appendChild(b);
+          }
+        }
+        info = { zone, cx, cy, meanR, w, h, ringPts };
+        ctx.circle = info;
+      }
+      if (!zone || !info) { onDone(); return; }
       const { cx, cy, meanR, w, h } = info;
 
       const hint = document.createElement("div");
