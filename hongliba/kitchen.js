@@ -153,16 +153,17 @@
 
   // 通用食材洗菜/切菜素材注册表（做菜环节全部用轻量高清 WebP，秒加载不卡倒计时）
   const WASH_ASSETS = {
-    "土豆":   { dirty: "img/kitchen/cook/wash-potato-dirty.webp",     clean: "img/kitchen/cook/wash-potato-clean.webp",     whole: "img/kitchen/cook/veg-potato.webp?v=3",   cut: "img/kitchen/cook/cut-potato.webp",   bit: "img/kitchen/cook/bit-potato.webp" },
-    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp",     clean: "img/kitchen/cook/wash-carrot-clean.webp",     whole: "img/kitchen/cook/veg-carrot.webp?v=3",   cut: "img/kitchen/cook/cut-carrot.webp",   bit: "img/kitchen/cook/bit-carrot.webp" },
-    "西兰花": { dirty: "img/kitchen/cook/wash-broccoli-dirty.webp",   clean: "img/kitchen/cook/wash-broccoli-clean.webp",   whole: "img/kitchen/cook/veg-broccoli.webp",     cut: "img/kitchen/cook/cut-broccoli.webp", bit: "img/kitchen/cook/bit-broccoli.webp" },
-    "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp",     clean: "img/kitchen/cook/wash-tomato-clean.webp",     whole: "img/kitchen/cook/veg-tomato.webp?v=3",   cut: "img/kitchen/cook/cut-tomato.webp",   bit: "img/kitchen/cook/bit-tomato.webp" },
+    "土豆":   { dirty: "img/kitchen/cook/wash-potato-dirty.webp",     clean: "img/kitchen/cook/wash-potato-clean.webp",     whole: "img/kitchen/cook/veg-potato.webp?v=4",   cut: "img/kitchen/cook/cut-potato.webp",   bit: "img/kitchen/cook/bit-potato.webp?v=2" },
+    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp",     clean: "img/kitchen/cook/wash-carrot-clean.webp",     whole: "img/kitchen/cook/veg-carrot.webp?v=4",   cut: "img/kitchen/cook/cut-carrot.webp",   bit: "img/kitchen/cook/bit-carrot.webp?v=2" },
+    "西兰花": { dirty: "img/kitchen/cook/wash-broccoli-dirty.webp",   clean: "img/kitchen/cook/wash-broccoli-clean.webp",   whole: "img/kitchen/cook/veg-broccoli.webp",     cut: "img/kitchen/cook/cut-broccoli.webp", bit: "img/kitchen/cook/bit-broccoli.webp?v=2" },
+    "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp",     clean: "img/kitchen/cook/wash-tomato-clean.webp",     whole: "img/kitchen/cook/veg-tomato.webp?v=3",   cut: "img/kitchen/cook/cut-tomato.webp",   bit: "img/kitchen/cook/bit-tomato.webp?v=2" },
     "草莓":   { dirty: "img/kitchen/cook/wash-strawberry-dirty.webp", clean: "img/kitchen/cook/wash-strawberry-clean.webp", whole: "img/kitchen/cook/veg-strawberry.webp?v=2" },
     "南瓜":   { dirty: "img/kitchen/cook/wash-pumpkin-dirty.webp",    clean: "img/kitchen/cook/wash-pumpkin-clean.webp",    whole: "img/kitchen/cook/wash-pumpkin-clean.webp" },
   };
 
-  // 通用切菜刀数规矩（12.14 汐汐定：片状一律 5 刀，块状一律 4 刀）
-  const CUT_COUNTS = { slice: 5, chunk: 4 };
+  // 通用切菜刀数与单颗限时规矩（12.16 汐汐定 Sara 玩法：长条类至少 5 刀 12s，对半切类 1 刀 3s）
+  const CUT_COUNTS = { slice: 5, chunk: 5, half: 1 };
+  const CUT_TIME_LIMITS = { slice: 12, chunk: 12, half: 3 };
 
   // 菜谱配置表：每道菜由 steps 数组驱动通用组件，以后新增菜谱只加配置和素材，不改组件代码
   const RECIPES = [
@@ -191,12 +192,9 @@
           type: "cut",
           scene: "board",
           dragFromBasket: true,
-          shrinkMs: 900,
-          pauseMs: 300,
-          maxMistakes: 3,
           tasks: [
-            { id: "potato", name: "土豆", mode: "chunk", cuts: CUT_COUNTS.chunk, bowlIndex: 1 },
-            { id: "carrot", name: "胡萝卜", mode: "chunk", cuts: CUT_COUNTS.chunk, bowlIndex: 2 },
+            { id: "potato", name: "土豆", mode: "chunk", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.7, bowlIndex: 1 },
+            { id: "carrot", name: "胡萝卜", mode: "chunk", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.3, bowlIndex: 2 },
           ],
         },
         {
@@ -207,8 +205,8 @@
           targetRing: { left: 71, top: 58, width: 30, height: 44 },
           hintToast: "从碗里往火鸡肚子里拖哦～",
           sources: [
-            { id: "potato", name: "土豆", img: "img/kitchen/cook/cut-potato.webp", flyImg: "img/kitchen/cook/bit-potato.webp", count: 4, slot: 1 },
-            { id: "carrot", name: "胡萝卜", img: "img/kitchen/cook/cut-carrot.webp", flyImg: "img/kitchen/cook/bit-carrot.webp", count: 4, slot: 2 },
+            { id: "potato", name: "土豆", img: "img/kitchen/cook/cut-potato.webp", flyImg: "img/kitchen/cook/bit-potato.webp?v=2", count: 4, slot: 1 },
+            { id: "carrot", name: "胡萝卜", img: "img/kitchen/cook/cut-carrot.webp", flyImg: "img/kitchen/cook/bit-carrot.webp?v=2", count: 4, slot: 2 },
           ],
         },
         {
@@ -278,11 +276,8 @@
           type: "cut",
           scene: "board",
           dragFromBasket: true,
-          shrinkMs: 900,
-          pauseMs: 300,
-          maxMistakes: 3,
           tasks: [
-            { id: "broccoli", name: "西兰花", mode: "chunk", cutLabel: "", cuts: CUT_COUNTS.chunk, bowlIndex: 1 },
+            { id: "broccoli", name: "西兰花", mode: "half", cuts: 1, itemsCount: 3, timeLimitSec: 3, axisDeg: -10, bowlIndex: 1 },
           ],
         },
         {
@@ -309,7 +304,7 @@
           type: "drawCircle",
           scene: "plate",
           plateImg: "img/kitchen/cook/tool-plate.webp?v=2",
-          pieceImg: "img/kitchen/cook/bit-broccoli.webp",
+          pieceImg: "img/kitchen/cook/bit-broccoli.webp?v=2",
           pieceCount: 10,
           pieceWidthPct: 34,
           maxFails: 3,
@@ -326,7 +321,7 @@
           type: "tapPlace",
           scene: "plate",
           keepStage: true,
-          pieceImg: "img/kitchen/cook/bit-tomato.webp",
+          pieceImg: "img/kitchen/cook/bit-tomato.webp?v=2",
           count: 6,
           pieceWidthPct: 20,
           evennessThreshold: 0.85,
@@ -2164,24 +2159,36 @@
     },
 
     // ------------------------------------------------------------------
-    // 2. 通用案板备菜/切菜组件（支持先从左上角竹编篮把洗好的净菜拖上砧板，
-    //    再按配置切块/切片 4/5 刀 或 掰菜 N 下，切完装进右边花瓣小碗）
+    // 2. 通用案板备菜/切菜组件（Sara 玩法：竹篮拖净菜上砧板 → 两条淡柠檬黄细线光标
+    //    紧贴食材表面快速靠拢 → 点击屏幕任意位置厨刀直接落刀、切下的块倒在一旁 →
+    //    长条类 5 刀 12s / 对半切类 1 刀 3s × 颗数，右下角环形倒计时）
     // ------------------------------------------------------------------
     cut(stepCfg, ctx, onDone) {
       clearCookTimers();
       setScene(stepCfg.scene || "board");
-      const tasks = (stepCfg.tasks || []).map((t, i) => ({
-        ...resolveVegAsset(t),
-        taskIdx: i,
-        cuts: t.cuts || CUT_COUNTS[t.mode] || CUT_COUNTS.chunk,
-        bowlIndex: t.bowlIndex || (i + 1),
-        done: false,
-      }));
+      const tasks = (stepCfg.tasks || []).map((t, i) => {
+        const mode = t.mode || "chunk";
+        const cuts = t.cuts || CUT_COUNTS[mode] || 5;
+        const itemsCount = Math.max(1, t.itemsCount || 1);
+        const timeLimitSec = t.timeLimitSec || CUT_TIME_LIMITS[mode] || (mode === "half" ? 3 : 12);
+        const axisDeg = typeof t.axisDeg === "number"
+          ? t.axisDeg
+          : (mode === "half" ? -10 : (t.name === "胡萝卜" ? -26.3 : -26.7));
+        return {
+          ...resolveVegAsset(t),
+          taskIdx: i,
+          mode,
+          cuts,
+          itemsCount,
+          timeLimitSec,
+          axisDeg,
+          bowlIndex: t.bowlIndex || (i + 1),
+          done: false,
+        };
+      });
       const dragFromBasket = stepCfg.dragFromBasket !== false;
-      const SHRINK_DUR = stepCfg.shrinkMs || 900;
-      const PEAK_GRACE = stepCfg.peakGraceMs || 180;
-      const PAUSE_MS = stepCfg.pauseMs || 300;
-      const MAX_MISTAKES = stepCfg.maxMistakes || 3;
+      const RING_R = 26;
+      const RING_C = +(2 * Math.PI * RING_R).toFixed(2);
 
       const area = document.getElementById("cook-play-area");
       area.innerHTML = `
@@ -2200,96 +2207,273 @@
           </div>
           <div class="cut-stage" id="cut-stage">
             <div class="board-drop-hint" id="board-drop-hint" style="display:none;"></div>
-            <img class="cut-veg-img hidden" id="cut-veg-img" src="" alt="">
-            <canvas class="cut-canvas disabled" id="cut-cv"></canvas>
+            <canvas class="cut-canvas" id="cut-cv"></canvas>
             <div class="cut-feedback" id="cut-fb"></div>
           </div>
           <img class="board-knife" id="cut-knife" src="img/kitchen/cook/tool-knife-rest.webp" alt="厨刀">
+        </div>
+        <div class="cut-tap-catcher disabled" id="cut-tap-catcher"></div>
+        <div class="brush-ring-timer hidden" id="cut-ring-timer">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="${RING_R}" fill="none" stroke="rgba(168, 122, 66, 0.22)" stroke-width="4.5"/>
+            <circle id="cut-ring-arc" cx="32" cy="32" r="${RING_R}" fill="none" stroke="#b67438" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/>
+          </svg>
+          <span class="brush-ring-sec" id="cut-ring-sec">12s</span>
         </div>
       `;
       syncCookStageFrame();
 
       const frame = document.getElementById("cook-stage-frame");
       const basketZone = document.getElementById("board-basket-zone");
+      const prepTrayEl = document.getElementById("cut-prep-tray");
       const stage = document.getElementById("cut-stage");
       const dropHint = document.getElementById("board-drop-hint");
-      const vegImg = document.getElementById("cut-veg-img");
       const cv = document.getElementById("cut-cv");
       const ctx2d = cv.getContext("2d");
       const fbEl = document.getElementById("cut-fb");
       const counterEl = document.getElementById("cut-counter");
       const knifeEl = document.getElementById("cut-knife");
+      const tapCatcher = document.getElementById("cut-tap-catcher");
+      const timerWrap = document.getElementById("cut-ring-timer");
+      const timerArc = document.getElementById("cut-ring-arc");
+      const timerSecEl = document.getElementById("cut-ring-sec");
+
+      // 离屏画布：先画当前剩余食材（按切口真裁短），再 source-atop 贴表面画两条淡柠檬黄细线
+      const vegCv = document.createElement("canvas");
+      const vctx = vegCv.getContext("2d");
+
+      const KNIFE_REST_URL = "img/kitchen/cook/tool-knife-rest.webp";
+      const KNIFE_CUT_URL = "img/kitchen/cook/tool-knife-cut.webp";
+      const PILE_SLOTS = [
+        { nx: 0.62, ny: 0.42, rot: 18 },
+        { nx: 0.55, ny: 0.61, rot: -22 },
+        { nx: 0.68, ny: 0.57, rot: 31 },
+        { nx: 0.58, ny: 0.38, rot: -13 },
+        { nx: 0.64, ny: 0.67, rot: 14 },
+        { nx: 0.51, ny: 0.50, rot: -26 },
+      ];
+      const HALF_SLOTS = [
+        { nx: 0.31, ny: 0.54, rot: -16 },
+        { nx: 0.55, ny: 0.56, rot: 20 },
+      ];
 
       let activeTask = null;
-      let cutIdx = 0;
-      let mistakes = 0;
+      let itemIdx = 0;        // 当前任务第几颗（如西兰花 0, 1, 2）
+      let cutIdx = 0;         // 当前这颗已切几刀
+      let totalDoneUnits = 0; // 当前任务累计完成刀数（更新椭圆备菜盘进度）
+      let phase = "waitDrag"; // waitDrag | loading | active | chopping | sweeping | done
       let starDeducted = false;
-      let phase = "waitDrag"; // waitDrag | active | pluck | pause | done
-      let cutStartT = 0;
-      let curLine = null;
-      let slicing = false;
-      let judgedThisStroke = false;
-      let swipePts = [];
-      let glintTrail = [];
+      let scoreSum = 0;
+      let scoreCount = 0;
+      let wideCount = 0;
+
+      // 当前这颗食材的贴图与几何信息
+      let wholeImgObj = null;
+      let bitImgObj = null;
+      let vegGeom = null;     // { cw, ch, cx, cy, dw, dh, axisRad, ax, ay, px, py, sMin, sMax, pHalf, cutPositions, maxHalfGap }
+      let vegVisible = false;
+      let vegPopStart = 0;
+
+      // 光标收拢周期 & 限时倒计时
+      let cursorCycleT = 0;
+      let itemDurationSec = 12;
+      let itemRemainSec = 12;
+      let itemTimerRunning = false;
+
+      // 切下来倒在一旁的块 & 落刀细闪
+      let fallenPieces = [];
+      let chopSparks = [];
       const bowlEls = {};
+      const imgCache = new Map();
+
+      function loadImageObj(url) {
+        if (!url) return Promise.resolve(null);
+        if (imgCache.has(url)) return imgCache.get(url);
+        const p = new Promise(resolve => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = url;
+          if (im.complete && im.naturalWidth > 0) resolve(im);
+        });
+        imgCache.set(url, p);
+        return p;
+      }
 
       function syncCutCanvas() {
         const r = stage.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const cw = Math.max(220, Math.round(r.width));
         const ch = Math.max(120, Math.round(r.height));
-        if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) {
-          cv.width = Math.round(cw * dpr);
-          cv.height = Math.round(ch * dpr);
+        const pw = Math.round(cw * dpr);
+        const ph = Math.round(ch * dpr);
+        if (cv.width !== pw || cv.height !== ph) {
+          cv.width = pw;
+          cv.height = ph;
+          vegCv.width = pw;
+          vegCv.height = ph;
+          if (activeTask && wholeImgObj) {
+            vegGeom = computeVegGeometry(activeTask, wholeImgObj, cw, ch);
+          }
         }
         return { cw, ch, dpr };
       }
 
-      function showFeedback(text, kind = "ok") {
-        if (!fbEl) return;
-        fbEl.textContent = text;
-        fbEl.style.color = kind === "perfect" ? "#ffe680" : (kind === "bad" ? "#ffd2c2" : "#fff7dc");
-        clearTimeout(fbEl._t);
-        fbEl._t = setTimeout(() => { if (fbEl) fbEl.textContent = ""; }, 780);
-      }
+      function computeVegGeometry(task, im, cw, ch) {
+        const isHalf = task.mode === "half";
+        const cx = cw * (isHalf ? 0.38 : 0.355);
+        const cy = ch * (isHalf ? 0.53 : 0.545);
+        const maxW = cw * (isHalf ? 0.34 : 0.45);
+        const maxH = ch * (isHalf ? 0.68 : 0.68);
+        const sc = Math.min(maxW / Math.max(1, im.naturalWidth), maxH / Math.max(1, im.naturalHeight));
+        const dw = im.naturalWidth * sc;
+        const dh = im.naturalHeight * sc;
 
-      function recordMistake(msg) {
-        mistakes++;
-        SFX.bad();
-        showFeedback(msg, "bad");
-        vegImg.classList.remove("shake");
-        void vegImg.offsetWidth;
-        vegImg.classList.add("shake");
-        if (mistakes === MAX_MISTAKES && !starDeducted) {
-          starDeducted = true;
-          cookState.stars = Math.max(1, cookState.stars - 1);
-          updateCookHud();
-          window.HONGLIBA && window.HONGLIBA.toast(`失误累计 ${MAX_MISTAKES} 次，扣 1 颗星`);
+        const axisRad = (task.axisDeg * Math.PI) / 180;
+        const ax = Math.cos(axisRad);
+        const ay = Math.sin(axisRad);
+        const px = -ay;
+        const py = ax;
+
+        // 采样贴图非透明像素沿主轴与切线方向的真实包围范围
+        const sw = 88;
+        const sh = Math.max(24, Math.round((sw * dh) / Math.max(1, dw)));
+        const scv = document.createElement("canvas");
+        scv.width = sw;
+        scv.height = sh;
+        const sctx = scv.getContext("2d", { willReadFrequently: true });
+        sctx.drawImage(im, 0, 0, sw, sh);
+        let sMin = Infinity, sMax = -Infinity, pHalf = 28;
+        try {
+          const data = sctx.getImageData(0, 0, sw, sh).data;
+          let pMaxAbs = 0;
+          for (let y = 0; y < sh; y++) {
+            const dy = ((y + 0.5) / sh - 0.5) * dh;
+            for (let x = 0; x < sw; x++) {
+              if (data[(y * sw + x) * 4 + 3] > 20) {
+                const dx = ((x + 0.5) / sw - 0.5) * dw;
+                const s = dx * ax + dy * ay;
+                const p = Math.abs(dx * px + dy * py);
+                if (s < sMin) sMin = s;
+                if (s > sMax) sMax = s;
+                if (p > pMaxAbs) pMaxAbs = p;
+              }
+            }
+          }
+          if (pMaxAbs > 8) pHalf = pMaxAbs;
+        } catch (_) {}
+        if (!Number.isFinite(sMin) || !Number.isFinite(sMax) || sMax <= sMin + 8) {
+          sMin = -dw * 0.46;
+          sMax = dw * 0.46;
         }
+
+        const cutPositions = [];
+        if (task.cuts <= 1) {
+          cutPositions.push((sMin + sMax) * 0.5);
+        } else {
+          // 从右上端向左下端均匀切 5 刀，每切完一刀右边自然掉一块
+          for (let i = 0; i < task.cuts; i++) {
+            const frac = 0.80 - (i / (task.cuts - 1)) * 0.60;
+            cutPositions.push(sMin + (sMax - sMin) * frac);
+          }
+        }
+
+        const bodySpan = Math.max(44, sMax - sMin);
+        // 两条淡柠檬黄细线初始只留微窄距离（贴近 Sara 手感，不离太开）
+        const maxHalfGap = Math.max(10.5, Math.min(15.5, bodySpan * (isHalf ? 0.145 : 0.105)));
+
+        return { cw, ch, cx, cy, dw, dh, axisRad, ax, ay, px, py, sMin, sMax, pHalf, cutPositions, maxHalfGap };
       }
 
-      const KNIFE_REST_URL = "img/kitchen/cook/tool-knife-rest.webp";
-      const KNIFE_CUT_URL = "img/kitchen/cook/tool-knife-cut.webp";
+      function getCutPoint(idx) {
+        if (!vegGeom) return { x: 120, y: 80 };
+        const s = vegGeom.cutPositions[Math.min(idx, vegGeom.cutPositions.length - 1)];
+        return {
+          x: vegGeom.cx + s * vegGeom.ax,
+          y: vegGeom.cy + s * vegGeom.ay,
+        };
+      }
+
+      function stagePtToFramePct(x, y) {
+        const { cw, ch } = syncCutCanvas();
+        return {
+          fx: 50 + (x / cw - 0.5) * 84,
+          fy: 58.2 + (y / ch - 0.5) * 20,
+        };
+      }
 
       function placeKnifeRest() {
         if (!knifeEl) return;
         if (!knifeEl.src.endsWith(KNIFE_REST_URL)) knifeEl.src = KNIFE_REST_URL;
-        knifeEl.classList.remove("active", "chopping");
+        knifeEl.classList.remove("ready", "chopping", "hidden");
         knifeEl.style.left = "";
         knifeEl.style.top = "";
       }
 
-      function moveKnifeToPointer(clientX, clientY) {
-        if (!knifeEl || !frame) return;
-        const fr = frame.getBoundingClientRect();
-        if (!fr.width || !fr.height) return;
-        knifeEl.style.left = (((clientX - fr.left) / fr.width) * 100).toFixed(2) + "%";
-        knifeEl.style.top = (((clientY - fr.top) / fr.height) * 100).toFixed(2) + "%";
+      // 厨刀待命位：稳稳错开停在砧板右侧，绝不压在切线或旁边切块上挡视线（还原 Sara 构图）
+      function placeKnifeReady(idx) {
+        if (!knifeEl || !vegGeom) return;
+        if (!knifeEl.src.endsWith(KNIFE_CUT_URL)) knifeEl.src = KNIFE_CUT_URL;
+        const pt = getCutPoint(idx);
+        const { fx, fy } = stagePtToFramePct(pt.x, pt.y);
+        knifeEl.classList.remove("chopping", "hidden");
+        knifeEl.classList.add("ready");
+        knifeEl.style.left = Math.max(76.5, Math.min(84.5, fx + 27)).toFixed(2) + "%";
+        knifeEl.style.top = (fy + 4.4).toFixed(2) + "%";
       }
 
-      const prepTrayEl = document.getElementById("cut-prep-tray");
+      // 厨刀落刀动画：从右侧错开位利落挥向切口，切完即刻弹回待命位
+      function triggerKnifeChop(idx) {
+        if (!knifeEl || !vegGeom) return;
+        if (!knifeEl.src.endsWith(KNIFE_CUT_URL)) knifeEl.src = KNIFE_CUT_URL;
+        const pt = getCutPoint(idx);
+        const { fx, fy } = stagePtToFramePct(pt.x, pt.y);
+        knifeEl.classList.remove("ready");
+        knifeEl.classList.add("chopping");
+        knifeEl.style.left = (fx + 9.6).toFixed(2) + "%";
+        knifeEl.style.top = (fy + 1.8).toFixed(2) + "%";
+      }
 
-      function updateBowlFill(task, doneCuts) {
+      function showFeedback(text, kind = "ok", pt) {
+        if (!fbEl) return;
+        fbEl.textContent = text;
+        fbEl.style.color = kind === "perfect" ? "#ffe680" : (kind === "bad" ? "#ffd2c2" : "#fff7dc");
+        if (pt && vegGeom) {
+          fbEl.style.left = Math.max(18, Math.min(78, (pt.x / vegGeom.cw) * 100)).toFixed(1) + "%";
+        } else {
+          fbEl.style.left = "38%";
+        }
+        fbEl.classList.remove("pop");
+        void fbEl.offsetWidth;
+        fbEl.classList.add("pop");
+        clearTimeout(fbEl._t);
+        fbEl._t = setTimeout(() => { if (fbEl) fbEl.textContent = ""; }, 660);
+      }
+
+      function deductCutStar(toastMsg) {
+        if (starDeducted || !cookState) return;
+        starDeducted = true;
+        cookState.stars = Math.max(1, cookState.stars - 1);
+        updateCookHud();
+        if (toastMsg && window.HONGLIBA) window.HONGLIBA.toast(toastMsg);
+      }
+
+      function updateRingTimerDom() {
+        if (!timerWrap || !timerArc || !timerSecEl) return;
+        if (!itemTimerRunning && phase === "waitDrag") {
+          timerWrap.classList.add("hidden");
+          timerWrap.classList.remove("urgent");
+          return;
+        }
+        timerWrap.classList.remove("hidden");
+        const frac = Math.max(0, Math.min(1, itemRemainSec / Math.max(0.1, itemDurationSec)));
+        timerArc.setAttribute("stroke-dashoffset", (RING_C * (1 - frac)).toFixed(2));
+        timerSecEl.textContent = `${Math.max(0, Math.ceil(itemRemainSec))}s`;
+        const urgentEdge = Math.min(3, itemDurationSec * 0.42);
+        timerWrap.classList.toggle("urgent", itemTimerRunning && itemRemainSec > 0 && itemRemainSec <= urgentEdge);
+      }
+
+      function updateBowlFill(task, doneUnits) {
         const key = "bowl-" + task.bowlIndex;
         const bowlCls = tasks.length === 1 ? "board-bowl-center" : (task.bowlIndex <= 1 ? "board-bowl-1" : "board-bowl-2");
         let el = bowlEls[key];
@@ -2301,8 +2485,9 @@
           (prepTrayEl || frame).appendChild(el);
           bowlEls[key] = el;
         }
-        const ratio = Math.min(1, doneCuts / task.cuts);
-        const sc = 0.58 + ratio * 0.42;
+        const totalTarget = Math.max(1, task.cuts * task.itemsCount);
+        const ratio = Math.min(1, doneUnits / totalTarget);
+        const sc = 0.56 + ratio * 0.44;
         el.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(2)})`;
       }
 
@@ -2316,13 +2501,195 @@
           return;
         }
         if (!activeTask) { counterEl.textContent = ""; return; }
-        if (activeTask.mode === "pluck") {
-          counterEl.textContent = `掰${activeTask.name} ${cutIdx} / ${activeTask.cuts} ${activeTask.unit || "朵"}`;
+        if (activeTask.mode === "half") {
+          const curItem = Math.min(itemIdx + 1, activeTask.itemsCount);
+          counterEl.textContent = activeTask.itemsCount > 1
+            ? `对半切${activeTask.name} ${curItem} / ${activeTask.itemsCount} 颗`
+            : `对半切${activeTask.name}`;
         } else {
-          const kindLabel = activeTask.cutLabel !== undefined ? activeTask.cutLabel : (activeTask.mode === "slice" ? "片" : "块");
-          const curNum = Math.min(cutIdx + 1, activeTask.cuts);
-          counterEl.textContent = `切${activeTask.name}${kindLabel} ${curNum} / ${activeTask.cuts} 刀`;
+          const curCut = Math.min(cutIdx + 1, activeTask.cuts);
+          counterEl.textContent = `切${activeTask.name} ${curCut} / ${activeTask.cuts} 刀`;
         }
+      }
+
+      function getCursorState(now) {
+        if (!vegGeom || !activeTask) return { halfGap: 0, ratio: 0, alpha: 1, merged: true };
+        const isHalf = activeTask.mode === "half";
+        const closeMs = isHalf ? 660 : 740;
+        const holdMs = 115;
+        const pauseMs = 95;
+        const total = closeMs + holdMs + pauseMs;
+        const ct = ((now - cursorCycleT) % total + total) % total;
+
+        if (ct <= closeMs) {
+          const lin = ct / closeMs;
+          const eased = lin * 0.84 + lin * lin * 0.16;
+          const halfGap = vegGeom.maxHalfGap * (1 - eased);
+          const alpha = Math.min(1, ct / 60);
+          return {
+            halfGap,
+            ratio: halfGap / Math.max(1, vegGeom.maxHalfGap),
+            alpha,
+            merged: halfGap <= 1.0,
+          };
+        }
+        if (ct <= closeMs + holdMs) {
+          return { halfGap: 0, ratio: 0, alpha: 1, merged: true };
+        }
+        const fadeOut = Math.max(0, 1 - (ct - closeMs - holdMs) / pauseMs);
+        return { halfGap: 0, ratio: 0, alpha: fadeOut, merged: true };
+      }
+
+      function spawnFallenPiece(fromX, fromY, slot, sizePx, startDelay = 0) {
+        if (!bitImgObj || !vegGeom) return;
+        const tx = vegGeom.cw * slot.nx;
+        const ty = vegGeom.ch * slot.ny;
+        fallenPieces.push({
+          img: bitImgObj,
+          sx: fromX,
+          sy: fromY,
+          tx,
+          ty,
+          size: sizePx,
+          rotStart: (Math.random() - 0.5) * 18,
+          rotEnd: slot.rot + (Math.random() - 0.5) * 10,
+          t0: performance.now() + startDelay,
+          dur: 215,
+          sweeping: false,
+          sweepT0: 0,
+          sweepDur: 280,
+          sweepX: tx,
+          sweepY: ty,
+          sweepRot: slot.rot,
+        });
+      }
+
+      function startSweepPiecesToTray(onSwept) {
+        phase = "sweeping";
+        tapCatcher.classList.add("disabled");
+        itemTimerRunning = false;
+        const sr = stage.getBoundingClientRect();
+        const tr = prepTrayEl ? prepTrayEl.getBoundingClientRect() : null;
+        const destX = tr ? ((tr.left + tr.width * (tasks.length === 1 ? 0.5 : (activeTask.bowlIndex <= 1 ? 0.34 : 0.66))) - sr.left) : sr.width * 0.72;
+        const destY = tr ? ((tr.top + tr.height * 0.46) - sr.top) : -sr.height * 0.35;
+        const now = performance.now();
+        fallenPieces.forEach((p, idx) => {
+          p.sweeping = true;
+          p.sweepT0 = now + idx * 24;
+          p.sweepX = p.tx;
+          p.sweepY = p.ty;
+          p.sweepRot = p.rotEnd;
+          p.destX = destX;
+          p.destY = destY;
+        });
+        updateBowlFill(activeTask, totalDoneUnits);
+        cookState.timers.push(setTimeout(() => {
+          fallenPieces = [];
+          onSwept();
+        }, 320));
+      }
+
+      function finishCurrentItem(wasTimeout) {
+        itemTimerRunning = false;
+        updateRingTimerDom();
+        if (!activeTask || !cookState) return;
+        const moreItems = itemIdx + 1 < activeTask.itemsCount;
+
+        const proceedNext = () => {
+          if (!cookState || !activeTask) return;
+          if (moreItems) {
+            itemIdx++;
+            beginItemOnBoard(activeTask);
+          } else {
+            activeTask.done = true;
+            SFX.ding();
+            enterWaitDrag();
+          }
+        };
+
+        if (fallenPieces.length > 0) {
+          cookState.timers.push(setTimeout(() => {
+            if (!cookState) return;
+            startSweepPiecesToTray(proceedNext);
+          }, wasTimeout ? 160 : 340));
+        } else {
+          updateBowlFill(activeTask, totalDoneUnits);
+          cookState.timers.push(setTimeout(proceedNext, 200));
+        }
+      }
+
+      function handleItemTimeout() {
+        if (!cookState || !activeTask || phase === "sweeping" || phase === "done") return;
+        itemTimerRunning = false;
+        itemRemainSec = 0;
+        updateRingTimerDom();
+        phase = "sweeping";
+        tapCatcher.classList.add("disabled");
+        SFX.bad();
+        showFeedback("时间到啦", "bad");
+        deductCutStar("切菜超时，扣 1 颗星");
+        // 把未切完的剩余份补进备菜盘，避免卡死流程
+        const remainCuts = Math.max(0, activeTask.cuts - cutIdx);
+        totalDoneUnits += remainCuts;
+        vegVisible = false;
+        placeKnifeRest();
+        finishCurrentItem(true);
+      }
+
+      function beginItemOnBoard(task) {
+        if (!cookState) return;
+        phase = "loading";
+        tapCatcher.classList.add("disabled");
+        cutIdx = 0;
+        fallenPieces = [];
+        chopSparks = [];
+        vegVisible = false;
+        itemDurationSec = task.timeLimitSec;
+        itemRemainSec = task.timeLimitSec;
+        itemTimerRunning = false;
+        updateCounterText();
+
+        Promise.all([loadImageObj(task.wholeImg), loadImageObj(task.bitImg)]).then(([wIm, bIm]) => {
+          if (!cookState || activeTask !== task || phase === "done") return;
+          wholeImgObj = wIm;
+          bitImgObj = bIm || wIm;
+          const { cw, ch } = syncCutCanvas();
+          if (wholeImgObj) {
+            vegGeom = computeVegGeometry(task, wholeImgObj, cw, ch);
+          }
+          vegVisible = true;
+          vegPopStart = performance.now();
+          cursorCycleT = performance.now();
+          itemRemainSec = itemDurationSec;
+          itemTimerRunning = true; // 食材一上板立刻开始倒计时
+          phase = "active";
+          tapCatcher.classList.remove("disabled");
+          SFX.pop();
+          placeKnifeReady(0);
+          updateCounterText();
+          updateRingTimerDom();
+        });
+      }
+
+      function beginTaskOnBoard(task) {
+        if (!cookState) return;
+        activeTask = task;
+        itemIdx = 0;
+        totalDoneUnits = 0;
+        if (dropHint) dropHint.style.display = "none";
+
+        basketZone.querySelectorAll(".basket-veg-item").forEach(el => {
+          const ti = Number(el.dataset.taskIdx);
+          if (ti === task.taskIdx) {
+            el.classList.add("done");
+            el.classList.remove("ready", "dragging");
+          } else if (!tasks[ti].done) {
+            el.classList.remove("ready");
+            el.classList.add("locked");
+          }
+        });
+
+        beginItemOnBoard(task);
       }
 
       function enterWaitDrag() {
@@ -2331,7 +2698,14 @@
         if (remaining.length === 0) {
           phase = "done";
           activeTask = null;
-          curLine = null;
+          vegVisible = false;
+          itemTimerRunning = false;
+          tapCatcher.classList.add("disabled");
+          if (timerWrap) timerWrap.classList.add("hidden");
+          // 如果整体切得偏宽居多（平均精度分过低），切菜步最多扣 1 颗星
+          if (!starDeducted && scoreCount > 0 && (scoreSum / scoreCount < 1.85 || wideCount >= Math.max(3, Math.ceil(scoreCount * 0.55)))) {
+            deductCutStar("有几刀切得稍微偏宽，扣 1 颗星");
+          }
           if (cookState.raf) { cancelAnimationFrame(cookState.raf); cookState.raf = null; }
           cookState.timers.push(setTimeout(() => onDone(), 420));
           return;
@@ -2344,16 +2718,14 @@
 
         phase = "waitDrag";
         activeTask = null;
-        curLine = null;
-        vegImg.classList.add("hidden");
-        vegImg.classList.remove("pluckable", "cut-pop", "shake");
-        vegImg.onclick = null;
-        cv.classList.add("disabled");
+        vegVisible = false;
+        fallenPieces = [];
+        itemTimerRunning = false;
+        tapCatcher.classList.add("disabled");
         if (dropHint) dropHint.style.display = "block";
-        if (knifeEl) {
-          knifeEl.classList.remove("hidden");
-          placeKnifeRest();
-        }
+        placeKnifeRest();
+        updateRingTimerDom();
+
         basketZone.querySelectorAll(".basket-veg-item").forEach(el => {
           const ti = Number(el.dataset.taskIdx);
           const tk = tasks[ti];
@@ -2364,162 +2736,92 @@
         updateCounterText();
       }
 
-      function makeCutLine(task, idx) {
-        const { cw, ch } = syncCutCanvas();
-        const angles = [-12, 10, -8, 13, -10];
-        const deg = angles[idx % angles.length];
-        const rad = (deg * Math.PI) / 180;
-        const isCarrot = task.name === "胡萝卜";
-        const cx = cw * (isCarrot ? 0.45 : 0.44) + ((idx % 2 === 0 ? -1 : 1) * cw * 0.022);
-        const cy = ch * (isCarrot ? 0.58 : 0.52);
-        const len = Math.min(cw * 0.28, ch * 0.58);
-        const ux = Math.sin(rad);
-        const uy = Math.cos(rad);
-        const half = len * 0.5;
-        return {
-          ax: cx - ux * half, ay: cy - uy * half,
-          bx: cx + ux * half, by: cy + uy * half,
-          cx, cy, ux, uy, len,
-          maxHalfW: Math.max(38, Math.min(64, cw * 0.17)),
-        };
-      }
+      function performTapChop() {
+        if (!cookState || cookState.suspended || phase !== "active" || !activeTask || !vegGeom) return;
+        const now = performance.now();
+        const cs = getCursorState(now);
+        const curPt = getCutPoint(cutIdx);
 
-      function segCross(a, b, c, d) {
-        const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
-        return (ccw(a, c, d) !== ccw(b, c, d)) && (ccw(a, b, c) !== ccw(a, b, d));
-      }
-
-      function checkSwipeCrossed(pts, ln) {
-        if (!ln || pts.length < 2) return false;
-        let totalLen = 0;
-        for (let i = 1; i < pts.length; i++) {
-          totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        // 越窄得分越高：零距离/极窄=完美(3分)，较窄=不错(2分)，较宽=偏宽(1分)
+        let pts = 2, label = "不错", kind = "ok";
+        if (cs.ratio <= 0.28) {
+          pts = 3; label = "完美！"; kind = "perfect";
+        } else if (cs.ratio > 0.62) {
+          pts = 1; label = "偏宽"; kind = "bad"; wideCount++;
         }
-        if (totalLen < 20) return false;
-        const pad = 22;
-        const extA = { x: ln.ax - ln.ux * pad, y: ln.ay - ln.uy * pad };
-        const extB = { x: ln.bx + ln.ux * pad, y: ln.by + ln.uy * pad };
-        for (let i = 1; i < pts.length; i++) {
-          if (segCross(pts[i - 1], pts[i], extA, extB)) return true;
-        }
-        let nearCount = 0, minT = Infinity, maxT = -Infinity;
-        for (const p of pts) {
-          const vx = p.x - ln.ax, vy = p.y - ln.ay;
-          const proj = vx * ln.ux + vy * ln.uy;
-          const perp = Math.abs(vx * (-ln.uy) + vy * ln.ux);
-          if (perp <= 30 && proj >= -20 && proj <= ln.len + 20) {
-            nearCount++;
-            if (proj < minT) minT = proj;
-            if (proj > maxT) maxT = proj;
-          }
-        }
-        return nearCount >= 2 && (maxT - minT) >= 26;
-      }
+        scoreSum += pts;
+        scoreCount++;
 
-      function spawnNextCut() {
-        if (!cookState || !activeTask || phase === "done") return;
-        const targetTask = activeTask;
-        vegImg.src = targetTask.wholeImg;
-        vegImg.alt = targetTask.name;
-        vegImg.classList.remove("hidden", "is-cut", "cut-pop", "shake");
-        vegImg.classList.toggle("is-tall", targetTask.name === "胡萝卜");
-        const startTiming = () => {
-          if (!cookState || activeTask !== targetTask || phase === "done") return;
-          curLine = makeCutLine(targetTask, cutIdx);
-          cutStartT = performance.now();
-          phase = "active";
-          updateCounterText();
-        };
-        if (vegImg.complete && vegImg.naturalWidth > 0) {
-          startTiming();
-        } else {
-          vegImg.onload = () => { vegImg.onload = null; startTiming(); };
-        }
-      }
+        phase = "chopping";
+        tapCatcher.classList.add("disabled");
+        triggerKnifeChop(cutIdx);
 
-      function beginTaskOnBoard(task) {
-        if (!cookState) return;
-        activeTask = task;
-        cutIdx = 0;
-        if (dropHint) dropHint.style.display = "none";
-
-        // 锁定竹篮中其他未处理的菜，当前菜从竹篮消失
-        basketZone.querySelectorAll(".basket-veg-item").forEach(el => {
-          const ti = Number(el.dataset.taskIdx);
-          if (ti === task.taskIdx) {
-            el.classList.add("done");
-            el.classList.remove("ready", "dragging");
-          } else if (!tasks[ti].done) {
-            el.classList.remove("ready");
-            el.classList.add("locked");
-          }
+        // 音效与轻火花反馈
+        SFX.chop();
+        if (kind === "perfect") tone(1220, 0.10, "sine", 0.055, 0.025);
+        else if (kind === "bad") tone(210, 0.06, "triangle", 0.08, 0.01);
+        showFeedback(label, kind, curPt);
+        chopSparks.push({
+          x: curPt.x,
+          y: curPt.y,
+          angle: vegGeom.axisRad + Math.PI * 0.5,
+          len: vegGeom.pHalf * 1.45,
+          t0: now,
+          dur: 170,
+          perfect: kind === "perfect",
         });
 
-        vegImg.src = task.wholeImg;
-        vegImg.alt = task.name;
-        vegImg.classList.remove("hidden", "is-cut", "cut-pop", "shake", "pluckable");
-        vegImg.classList.toggle("is-tall", task.name === "胡萝卜");
-        void vegImg.offsetWidth;
-        vegImg.classList.add("cut-pop");
-        SFX.pop();
+        const pieceSize = activeTask.mode === "half"
+          ? Math.max(54, Math.min(76, vegGeom.cw * 0.23))
+          : Math.max(40, Math.min(58, vegGeom.cw * 0.148));
+        const thisCut = cutIdx;
+        cutIdx++;
+        totalDoneUnits++;
 
-        if (task.mode === "pluck") {
-          phase = "pluck";
-          curLine = null;
-          cv.classList.add("disabled");
-          if (knifeEl) knifeEl.classList.add("hidden");
-          vegImg.classList.add("pluckable");
-          updateCounterText();
+        if (activeTask.mode === "half") {
+          // 对半切：一整颗瞬间分成两半倒在案板一旁
+          vegVisible = false;
+          itemTimerRunning = false;
+          spawnFallenPiece(curPt.x - 10, curPt.y, HALF_SLOTS[0], pieceSize, 0);
+          spawnFallenPiece(curPt.x + 12, curPt.y, HALF_SLOTS[1], pieceSize, 25);
+        } else {
+          // 长条逐刀切短：切下的一块弹落倒在一旁
+          const slot = PILE_SLOTS[thisCut % PILE_SLOTS.length];
+          spawnFallenPiece(curPt.x + vegGeom.ax * 8, curPt.y + vegGeom.ay * 8, slot, pieceSize, 0);
+          if (cutIdx >= activeTask.cuts) {
+            // 最后一刀落完：剩下的尾段也一起松开倒向旁边，整根彻底切完
+            vegVisible = false;
+            itemTimerRunning = false;
+            const tailSlot = PILE_SLOTS[activeTask.cuts % PILE_SLOTS.length];
+            spawnFallenPiece(curPt.x - vegGeom.ax * 12, curPt.y - vegGeom.ay * 12, tailSlot, pieceSize * 0.96, 35);
+          }
+        }
 
-          vegImg.onclick = e => {
-            if (!cookState || phase !== "pluck" || !activeTask) return;
-            cutIdx++;
-            SFX.snap();
+        // 厨刀落完利落弹回右侧待命位，并推进下一刀或收进备菜盘
+        if (cutIdx >= activeTask.cuts) {
+          cookState.timers.push(setTimeout(() => {
+            if (!cookState) return;
+            placeKnifeReady(Math.max(0, thisCut));
+          }, 135));
+          finishCurrentItem(false);
+        } else {
+          cookState.timers.push(setTimeout(() => {
+            if (!cookState || !activeTask || phase !== "chopping") return;
+            placeKnifeReady(cutIdx);
+            cursorCycleT = performance.now();
+            phase = "active";
+            tapCatcher.classList.remove("disabled");
             updateCounterText();
-            updateBowlFill(activeTask, cutIdx);
-
-            // 飞出一小朵落进右边对应花瓣小碗
-            const bit = document.createElement("img");
-            bit.src = activeTask.bitImg;
-            bit.className = "fly-star";
-            bit.style.left = e.clientX + "px";
-            bit.style.top = e.clientY + "px";
-            bit.style.filter = "drop-shadow(0 3px 6px rgba(20,10,2,.3))";
-            document.body.appendChild(bit);
-            const fr = frame.getBoundingClientRect();
-            const bx = fr.left + fr.width * (activeTask.bowlIndex <= 1 ? 0.59 : 0.762);
-            const by = fr.top + fr.height * (activeTask.bowlIndex <= 1 ? 0.432 : 0.452);
-            requestAnimationFrame(() => {
-              bit.style.left = bx + "px";
-              bit.style.top = by + "px";
-              bit.style.transform = `scale(.75) rotate(${(Math.random() - 0.5) * 90}deg)`;
-              bit.style.opacity = "0";
-            });
-            setTimeout(() => bit.remove(), 750);
-
-            if (cutIdx >= activeTask.cuts) {
-              phase = "pause";
-              vegImg.onclick = null;
-              vegImg.classList.remove("pluckable");
-              activeTask.done = true;
-              SFX.ding();
-              cookState.timers.push(setTimeout(() => enterWaitDrag(), 480));
-            }
-          };
-          return;
+          }, 185));
         }
-
-        // 切块 / 切片模式
-        vegImg.onclick = null;
-        cv.classList.remove("disabled");
-        if (knifeEl) {
-          knifeEl.classList.remove("hidden");
-          placeKnifeRest();
-        }
-        phase = "pause";
-        updateCounterText();
-        cookState.timers.push(setTimeout(() => spawnNextCut(), 220));
       }
+
+      // 点击屏幕任意位置（避开顶部退出/去厨房木牌），厨刀直接切下去
+      tapCatcher.addEventListener("pointerdown", e => {
+        if (phase !== "active") return;
+        e.preventDefault();
+        performTapChop();
+      });
 
       // 绑定左上角竹编篮里的每样净菜拖拽到砧板上
       basketZone.querySelectorAll(".basket-veg-item").forEach(itemEl => {
@@ -2574,238 +2876,182 @@
         });
       });
 
-      function evaluateCut() {
-        if (!cookState || phase !== "active" || !curLine || !activeTask) return;
-        const elapsed = performance.now() - cutStartT;
-        const ratio = elapsed / SHRINK_DUR;
-
-        if (ratio < 0.30) {
-          phase = "pause";
-          curLine = null;
-          recordMistake("太早啦");
-          cookState.timers.push(setTimeout(() => placeKnifeRest(), 150));
-          cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
-          return;
-        }
-
-        phase = "pause";
-        curLine = null;
-        const isPerfect = ratio >= 0.68;
-        SFX.chop();
-        if (isPerfect) tone(1180, 0.11, "sine", 0.055, 0.03);
-        showFeedback(isPerfect ? "完美！" : "还行", isPerfect ? "perfect" : "ok");
-
-        if (knifeEl) {
-          knifeEl.classList.add("chopping");
-          cookState.timers.push(setTimeout(() => placeKnifeRest(), 140));
-        }
-
-        vegImg.src = activeTask.cutImg;
-        vegImg.classList.remove("is-tall");
-        vegImg.classList.add("is-cut");
-        vegImg.classList.remove("cut-pop");
-        void vegImg.offsetWidth;
-        vegImg.classList.add("cut-pop");
-
-        cutIdx++;
-        updateBowlFill(activeTask, cutIdx);
-
-        if (cutIdx >= activeTask.cuts) {
-          SFX.ding();
-          activeTask.done = true;
-          cookState.timers.push(setTimeout(() => enterWaitDrag(), PAUSE_MS + 120));
-        } else {
-          cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
-        }
-      }
-
       let lastCutFrameT = 0;
       function renderCutFrame(now) {
         if (!cookState || phase === "done" || !document.getElementById("cut-cv")) return;
+        const dtMs = lastCutFrameT ? Math.min(80, Math.max(0, now - lastCutFrameT)) : 0;
+        lastCutFrameT = now;
+
         if (cookState.suspended) {
-          if (lastCutFrameT && phase === "active") cutStartT += (now - lastCutFrameT);
-          lastCutFrameT = now;
+          cursorCycleT += dtMs;
           cookState.raf = requestAnimationFrame(renderCutFrame);
           return;
         }
-        lastCutFrameT = now;
+
+        // 单颗固定倒计时
+        if (itemTimerRunning && dtMs > 0) {
+          itemRemainSec = Math.max(0, itemRemainSec - dtMs / 1000);
+          updateRingTimerDom();
+          if (itemRemainSec <= 0) {
+            handleItemTimeout();
+          }
+        }
+
         const { cw, ch, dpr } = syncCutCanvas();
         ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx2d.clearRect(0, 0, cw, ch);
 
-        if (phase === "active" && curLine) {
-          const elapsed = now - cutStartT;
-          if (elapsed > SHRINK_DUR + PEAK_GRACE) {
-            phase = "pause";
-            curLine = null;
-            recordMistake("错过了");
-            cookState.timers.push(setTimeout(() => spawnNextCut(), PAUSE_MS));
+        // 1) 离屏绘制剩余未切食材 + 紧贴食材表面的两条淡柠檬黄细线光标
+        if (vegVisible && wholeImgObj && vegGeom) {
+          const g = vegGeom;
+          const popP = Math.min(1, (now - vegPopStart) / 210);
+          const popSc = popP < 1 ? (0.86 + Math.sin(popP * Math.PI * 0.68) * 0.16) : 1;
+
+          vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          vctx.clearRect(0, 0, cw, ch);
+          vctx.save();
+          vctx.translate(g.cx, g.cy);
+          vctx.scale(popSc, popSc);
+
+          // 若已切过至少一刀，真实裁掉切口右侧已切下的部分
+          if (cutIdx > 0 && activeTask && activeTask.mode !== "half") {
+            const cutS = g.cutPositions[cutIdx - 1];
+            vctx.save();
+            vctx.rotate(g.axisRad);
+            vctx.beginPath();
+            vctx.rect(-cw, -ch, cw + cutS, ch * 2);
+            vctx.clip();
+            vctx.rotate(-g.axisRad);
+            vctx.drawImage(wholeImgObj, -g.dw * 0.5, -g.dh * 0.5, g.dw, g.dh);
+            vctx.restore();
+
+            // 在新切开的截面边缘叠一条极细暖白截面微光，切口更立体
+            vctx.save();
+            vctx.globalCompositeOperation = "source-atop";
+            vctx.rotate(g.axisRad);
+            vctx.beginPath();
+            vctx.moveTo(cutS - 1.2, -(g.pHalf + 14));
+            vctx.quadraticCurveTo(cutS + 2.5, 0, cutS - 1.2, g.pHalf + 14);
+            vctx.strokeStyle = "rgba(255, 248, 224, 0.58)";
+            vctx.lineWidth = 2.2;
+            vctx.stroke();
+            vctx.restore();
           } else {
-            const progress = Math.min(1, elapsed / SHRINK_DUR);
-            const halfW = Math.max(0, curLine.maxHalfW * (1 - progress));
-            const halfL = curLine.len * 0.5;
-            const beamHalfL = halfL * 0.94;
-            const angle = Math.atan2(curLine.uy, curLine.ux);
-            let peakFlash = 0;
-            if (elapsed >= SHRINK_DUR * 0.84) {
-              const fp = Math.min(1, (elapsed - SHRINK_DUR * 0.84) / (SHRINK_DUR * 0.16 + PEAK_GRACE));
-              peakFlash = Math.sin(fp * Math.PI);
-            }
+            vctx.drawImage(wholeImgObj, -g.dw * 0.5, -g.dh * 0.5, g.dw, g.dh);
+          }
 
-            ctx2d.save();
-            ctx2d.translate(curLine.cx, curLine.cy);
-            ctx2d.rotate(angle);
+          // 在食材像素内部（source-atop）画两条利落淡柠檬黄细线光标（线状，不是光带）
+          if (phase === "active" && activeTask && cutIdx < activeTask.cuts) {
+            const cs = getCursorState(now);
+            const cutS = g.cutPositions[cutIdx];
+            const span = g.pHalf + 18;
+            const bow = 4.2;
 
-            // 两条纯淡柠檬黄光束条：无边框描线、无朦胧雾团，从两侧快速笔直向中心虚线靠拢
-            const drawLemonBeam = (yCenter) => {
-              // 贴身柔光晕层（纯光束，两端自然淡出）
-              ctx2d.save();
-              const auraH = 10.5 + peakFlash * 3.0;
-              const auraG = ctx2d.createLinearGradient(-beamHalfL, 0, beamHalfL, 0);
-              const auraA = (0.38 + peakFlash * 0.22).toFixed(3);
-              auraG.addColorStop(0, "rgba(255, 244, 134, 0)");
-              auraG.addColorStop(0.14, `rgba(255, 244, 134, ${auraA})`);
-              auraG.addColorStop(0.5, `rgba(255, 248, 158, ${auraA})`);
-              auraG.addColorStop(0.86, `rgba(255, 244, 134, ${auraA})`);
-              auraG.addColorStop(1, "rgba(255, 244, 134, 0)");
-              ctx2d.fillStyle = auraG;
-              ctx2d.beginPath();
-              ctx2d.roundRect(-beamHalfL, yCenter - auraH * 0.5, beamHalfL * 2, auraH, auraH * 0.5);
-              ctx2d.fill();
+            vctx.save();
+            vctx.globalCompositeOperation = "source-atop";
+            vctx.rotate(g.axisRad);
+            vctx.lineCap = "round";
 
-              // 核心纯淡柠檬黄光束条（无描边，明亮利落）
-              const coreH = 4.4 + peakFlash * 1.4;
-              const coreG = ctx2d.createLinearGradient(-beamHalfL, 0, beamHalfL, 0);
-              coreG.addColorStop(0, "rgba(255, 250, 178, 0)");
-              coreG.addColorStop(0.12, "rgba(255, 248, 162, 0.94)");
-              coreG.addColorStop(0.5, "rgba(255, 252, 188, 0.98)");
-              coreG.addColorStop(0.88, "rgba(255, 248, 162, 0.94)");
-              coreG.addColorStop(1, "rgba(255, 250, 178, 0)");
-              ctx2d.shadowColor = "rgba(255, 236, 92, 0.92)";
-              ctx2d.shadowBlur = 9;
-              ctx2d.fillStyle = coreG;
-              ctx2d.beginPath();
-              ctx2d.roundRect(-beamHalfL, yCenter - coreH * 0.5, beamHalfL * 2, coreH, coreH * 0.5);
-              ctx2d.fill();
-              ctx2d.restore();
+            const drawThinCursorLine = (xOff, width, alpha, isMerged) => {
+              if (alpha <= 0.02) return;
+              vctx.beginPath();
+              vctx.moveTo(xOff, -span);
+              vctx.quadraticCurveTo(xOff + bow, 0, xOff, span);
+              // 极细暖褐底影保证在浅黄削皮土豆上同样清晰锐利，仍保持细线状不发糊
+              vctx.shadowColor = "transparent";
+              vctx.shadowBlur = 0;
+              vctx.strokeStyle = `rgba(112, 74, 14, ${(0.54 * alpha).toFixed(3)})`;
+              vctx.lineWidth = width + 1.5;
+              vctx.stroke();
+              // 纯淡柠檬黄细线
+              vctx.strokeStyle = isMerged
+                ? `rgba(255, 253, 208, ${(0.99 * alpha).toFixed(3)})`
+                : `rgba(255, 246, 134, ${(0.98 * alpha).toFixed(3)})`;
+              vctx.lineWidth = width;
+              vctx.shadowColor = `rgba(255, 240, 102, ${(0.45 * alpha).toFixed(3)})`;
+              vctx.shadowBlur = isMerged ? 3.5 : 1.5;
+              vctx.stroke();
             };
 
-            if (halfW > 1.2) {
-              drawLemonBeam(-halfW);
-              drawLemonBeam(halfW);
+            if (cs.halfGap > 0.9) {
+              drawThinCursorLine(cutS - cs.halfGap, 2.3, cs.alpha, false);
+              drawThinCursorLine(cutS + cs.halfGap, 2.3, cs.alpha, false);
             } else {
-              drawLemonBeam(0);
+              drawThinCursorLine(cutS, 2.7, cs.alpha, true);
             }
-
-            // 中心细米白色虚线切线
-            ctx2d.lineCap = "round";
-            ctx2d.setLineDash([5, 5]);
-            ctx2d.strokeStyle = "rgba(255, 250, 240, 0.96)";
-            ctx2d.lineWidth = 1.4;
-            ctx2d.shadowColor = "rgba(128, 86, 62, 0.46)";
-            ctx2d.shadowBlur = 3;
-            ctx2d.beginPath();
-            ctx2d.moveTo(-halfL * 0.90, 0);
-            ctx2d.lineTo(halfL * 0.90, 0);
-            ctx2d.stroke();
-            ctx2d.setLineDash([]);
-
-            // 两束光条合拢撞线瞬间：淡柠檬黄闪光＋小星芒
-            if (peakFlash > 0.05) {
-              ctx2d.save();
-              const flashH = 5.0 + peakFlash * 3.2;
-              const flashG = ctx2d.createLinearGradient(-beamHalfL, 0, beamHalfL, 0);
-              const fa = (peakFlash * 0.95).toFixed(3);
-              flashG.addColorStop(0, "rgba(255, 251, 184, 0)");
-              flashG.addColorStop(0.15, `rgba(255, 248, 160, ${fa})`);
-              flashG.addColorStop(0.5, `rgba(255, 253, 206, ${fa})`);
-              flashG.addColorStop(0.85, `rgba(255, 248, 160, ${fa})`);
-              flashG.addColorStop(1, "rgba(255, 251, 184, 0)");
-              ctx2d.shadowColor = "rgba(255, 238, 102, 0.98)";
-              ctx2d.shadowBlur = 14;
-              ctx2d.fillStyle = flashG;
-              ctx2d.beginPath();
-              ctx2d.roundRect(-beamHalfL, -flashH * 0.5, beamHalfL * 2, flashH, flashH * 0.5);
-              ctx2d.fill();
-
-              const sr = 6 + peakFlash * 8;
-              ctx2d.fillStyle = `rgba(255, 253, 204, ${(peakFlash * 0.96).toFixed(3)})`;
-              ctx2d.beginPath();
-              ctx2d.moveTo(0, -sr);
-              ctx2d.quadraticCurveTo(0, 0, sr * 0.72, 0);
-              ctx2d.quadraticCurveTo(0, 0, 0, sr);
-              ctx2d.quadraticCurveTo(0, 0, -sr * 0.72, 0);
-              ctx2d.quadraticCurveTo(0, 0, 0, -sr);
-              ctx2d.fill();
-              ctx2d.restore();
-            }
-            ctx2d.restore();
+            vctx.restore();
           }
+          vctx.restore();
+
+          // 将食材层带柔和木板落影绘到主画布
+          ctx2d.save();
+          ctx2d.shadowColor = "rgba(38, 18, 4, 0.36)";
+          ctx2d.shadowBlur = 9;
+          ctx2d.shadowOffsetY = 5;
+          ctx2d.drawImage(vegCv, 0, 0, cw, ch);
+          ctx2d.restore();
         }
 
-        // 很淡的银白刀光轨迹
-        glintTrail = glintTrail.filter(p => now - p.t < 240);
-        if (glintTrail.length >= 2) {
-          ctx2d.save();
-          ctx2d.lineCap = "round";
-          ctx2d.lineJoin = "round";
-          for (let i = 1; i < glintTrail.length; i++) {
-            const p0 = glintTrail[i - 1], p1 = glintTrail[i];
-            const age = (now - p1.t) / 240;
-            const alpha = Math.max(0, 1 - age) * 0.44;
-            ctx2d.strokeStyle = `rgba(246, 251, 255, ${alpha.toFixed(3)})`;
-            ctx2d.lineWidth = 4.2 * (1 - age * 0.55);
-            ctx2d.shadowColor = "rgba(220, 238, 255, 0.45)";
-            ctx2d.shadowBlur = 6;
-            ctx2d.beginPath();
-            ctx2d.moveTo(p0.x, p0.y);
-            ctx2d.lineTo(p1.x, p1.y);
-            ctx2d.stroke();
+        // 2) 绘制切下来倒在一旁的切块（及切完收进备菜盘的飞行过渡）
+        for (const p of fallenPieces) {
+          if (!p.img) continue;
+          let x = p.tx, y = p.ty, rot = p.rotEnd, sc = 1, alpha = 1;
+          if (p.sweeping) {
+            const st = Math.max(0, Math.min(1, (now - p.sweepT0) / p.sweepDur));
+            const ease = st * st * (3 - 2 * st);
+            x = p.sweepX + (p.destX - p.sweepX) * ease;
+            y = p.sweepY + (p.destY - p.sweepY) * ease - Math.sin(st * Math.PI) * 26;
+            rot = p.sweepRot + st * 48;
+            sc = 1 - st * 0.42;
+            alpha = 1 - Math.max(0, (st - 0.55) / 0.45);
+          } else {
+            const ft = Math.max(0, Math.min(1, (now - p.t0) / p.dur));
+            const ease = 1 - Math.pow(1 - ft, 3);
+            x = p.sx + (p.tx - p.sx) * ease;
+            y = p.sy + (p.ty - p.sy) * ease - Math.sin(ft * Math.PI) * 14;
+            rot = p.rotStart + (p.rotEnd - p.rotStart) * ease;
+            sc = 0.84 + 0.16 * ease;
           }
+          if (alpha <= 0.02) continue;
+          const aspect = p.img.naturalWidth / Math.max(1, p.img.naturalHeight);
+          const w = aspect >= 1 ? p.size : p.size * aspect;
+          const h = aspect >= 1 ? p.size / aspect : p.size;
+          ctx2d.save();
+          ctx2d.globalAlpha = alpha;
+          ctx2d.translate(x, y);
+          ctx2d.rotate((rot * Math.PI) / 180);
+          ctx2d.scale(sc, sc);
+          ctx2d.shadowColor = "rgba(38, 18, 4, 0.34)";
+          ctx2d.shadowBlur = 7;
+          ctx2d.shadowOffsetY = 4;
+          ctx2d.drawImage(p.img, -w * 0.5, -h * 0.5, w, h);
+          ctx2d.restore();
+        }
+
+        // 3) 落刀瞬间的极细淡柠檬黄切口微闪
+        chopSparks = chopSparks.filter(sp => now - sp.t0 < sp.dur);
+        for (const sp of chopSparks) {
+          const t = (now - sp.t0) / sp.dur;
+          const a = Math.max(0, 1 - t);
+          ctx2d.save();
+          ctx2d.translate(sp.x, sp.y);
+          ctx2d.rotate(sp.angle);
+          ctx2d.lineCap = "round";
+          ctx2d.strokeStyle = sp.perfect
+            ? `rgba(255, 250, 190, ${(a * 0.92).toFixed(3)})`
+            : `rgba(255, 248, 224, ${(a * 0.65).toFixed(3)})`;
+          ctx2d.lineWidth = sp.perfect ? 2.4 : 1.6;
+          ctx2d.shadowColor = "rgba(255, 236, 118, 0.8)";
+          ctx2d.shadowBlur = 6;
+          ctx2d.beginPath();
+          ctx2d.moveTo(-sp.len * 0.45, 0);
+          ctx2d.lineTo(sp.len * 0.45, 0);
+          ctx2d.stroke();
           ctx2d.restore();
         }
 
         cookState.raf = requestAnimationFrame(renderCutFrame);
       }
-
-      function getStagePt(e) {
-        const r = stage.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
-      }
-
-      cv.addEventListener("pointerdown", e => {
-        if (!cookState || phase !== "active") return;
-        e.preventDefault();
-        cv.setPointerCapture(e.pointerId);
-        slicing = true;
-        judgedThisStroke = false;
-        const p = getStagePt(e);
-        swipePts = [p];
-        glintTrail.push({ x: p.x, y: p.y, t: performance.now() });
-        if (knifeEl) {
-          if (!knifeEl.src.endsWith(KNIFE_CUT_URL)) knifeEl.src = KNIFE_CUT_URL;
-          knifeEl.classList.add("active");
-          moveKnifeToPointer(e.clientX, e.clientY);
-        }
-      });
-      cv.addEventListener("pointermove", e => {
-        if (!slicing || !cookState) return;
-        const p = getStagePt(e);
-        swipePts.push(p);
-        glintTrail.push({ x: p.x, y: p.y, t: performance.now() });
-        if (knifeEl) moveKnifeToPointer(e.clientX, e.clientY);
-        if (!judgedThisStroke && phase === "active" && curLine && checkSwipeCrossed(swipePts, curLine)) {
-          judgedThisStroke = true;
-          evaluateCut();
-        }
-      });
-      function endStroke() {
-        if (!slicing) return;
-        slicing = false;
-        if (!judgedThisStroke) placeKnifeRest();
-      }
-      cv.addEventListener("pointerup", endStroke);
-      cv.addEventListener("pointercancel", () => { slicing = false; placeKnifeRest(); });
 
       enterWaitDrag();
       cookState.raf = requestAnimationFrame(renderCutFrame);
