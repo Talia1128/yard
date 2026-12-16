@@ -349,14 +349,15 @@
           requiredSpices: ["橄榄油", "香醋", "帕玛森芝士雪"],
         },
         {
-          type: "tapSpecial",
+          type: "drawShape",
           scene: "plate",
           keepStage: true,
+          shape: "snowflake",
+          hintText: "顺着水痕，一气呵成画出雪花",
           orbId: "snow-orb",
           orbImg: "img/kitchen/cook/sp-snowflake.webp",
           orbAlt: "雪花",
-          taps: 1,
-          dropPerTap: 6,
+          dropPerTap: 7,
           transformToImg: "img/kitchen/cook/dish-wreath-done.webp",
           finishDelayMs: 1150,
         },
@@ -4678,7 +4679,8 @@
           <div class="oven-ribbon-stage">
             <img class="oven-ribbon-bg" src="img/kitchen/cook/ui-oven-banner.webp" alt="">
             <div class="oven-lace-zone hidden" id="oven-lace-zone">
-              <img src="img/kitchen/cook/ui-oven-lace.webp" alt="">
+              <img class="lace-layer-base" src="img/kitchen/cook/ui-oven-lace.webp" alt="">
+              <img class="lace-layer-top" src="img/kitchen/cook/ui-oven-lace.webp" alt="">
             </div>
             <button type="button" class="oven-lace-hit hidden" id="oven-lace-hit" aria-label="戳蕾丝"></button>
             <img class="oven-rose-pin" id="oven-rose-pin" src="img/kitchen/cook/ui-oven-rose.webp" alt="">
@@ -5145,6 +5147,724 @@
         }
       };
       zone.addEventListener("pointerdown", onTap);
+    },
+
+    // ------------------------------------------------------------------
+    // 9. 通用水痕一笔画组件（半透米色幕布＋水痕轮廓＋不计时“一气呵成”笔触考核 →
+    //    画完召唤晶莹发光道具浮在菜篮子上方 → 点一下落到菜上触发变身）
+    // ------------------------------------------------------------------
+    drawShape(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "plate");
+      const area = document.getElementById("cook-play-area");
+      if (!stepCfg.keepStage) area.innerHTML = "";
+
+      const overlay = document.createElement("div");
+      overlay.className = "trace-veil-overlay";
+      overlay.id = "trace-veil-overlay";
+      overlay.innerHTML = `
+        <div class="trace-veil-hint" id="trace-veil-hint">${stepCfg.hintText || "顺着水痕，一气呵成画出雪花"}</div>
+        <canvas class="trace-veil-canvas" id="trace-veil-cv"></canvas>
+      `;
+      area.appendChild(overlay);
+
+      const hintEl = document.getElementById("trace-veil-hint");
+      const cv = document.getElementById("trace-veil-cv");
+      const ctx2d = cv.getContext("2d");
+
+      // 构建 6 瓣菱尖冰晶雪花的一笔闭合轮廓（兼顾水痕雪花精致美感与一气呵成顺滑手感）
+      function buildSnowflakeContour(cx, cy, R) {
+        const anchors = [];
+        for (let k = 0; k < 6; k++) {
+          const base = -Math.PI * 0.5 + k * (Math.PI / 3);
+          const next = base + Math.PI / 3;
+          // 顶部菱形冰尖 → 右肩微鼓 → 流畅弯入谷底 → 下一瓣左肩
+          anchors.push({ a: base, r: R * 1.00, sharp: true });
+          anchors.push({ a: base + 0.145, r: R * 0.77, sharp: false });
+          anchors.push({ a: base + 0.245, r: R * 0.56, sharp: false });
+          anchors.push({ a: base + Math.PI / 6, r: R * 0.37, sharp: false });
+          anchors.push({ a: next - 0.245, r: R * 0.56, sharp: false });
+          anchors.push({ a: next - 0.145, r: R * 0.77, sharp: false });
+        }
+        const raw = anchors.map(v => ({
+          x: cx + Math.cos(v.a) * v.r,
+          y: cy + Math.sin(v.a) * v.r,
+          sharp: v.sharp,
+        }));
+
+        // 沿顶点轻度平滑细分（保留 6 个菱形冰尖的利落感，肩部与谷底顺滑不卡指）
+        const dense = [];
+        const M = raw.length;
+        for (let i = 0; i < M; i++) {
+          const p0 = raw[(i - 1 + M) % M];
+          const p1 = raw[i];
+          const p2 = raw[(i + 1) % M];
+          const p3 = raw[(i + 2) % M];
+          const segSteps = 14;
+          for (let s = 0; s < segSteps; s++) {
+            const t = s / segSteps;
+            if (p1.sharp || p2.sharp) {
+              // 菱形尖端走干净微弧，贴近水痕结晶棱角
+              const mx = (p1.x + p2.x) * 0.5;
+              const my = (p1.y + p2.y) * 0.5;
+              const bendX = p1.sharp ? (p1.x * 0.55 + p2.x * 0.45) : (p1.x * 0.45 + p2.x * 0.55);
+              const bendY = p1.sharp ? (p1.y * 0.55 + p2.y * 0.45) : (p1.y * 0.45 + p2.y * 0.55);
+              const u = 1 - t;
+              dense.push({
+                x: u * u * p1.x + 2 * u * t * (mx * 0.5 + bendX * 0.5) + t * t * p2.x,
+                y: u * u * p1.y + 2 * u * t * (my * 0.5 + bendY * 0.5) + t * t * p2.y,
+              });
+            } else {
+              // Catmull-Rom 柔顺通过花瓣侧肩与谷底
+              const t2 = t * t, t3 = t2 * t;
+              dense.push({
+                x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+                y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+              });
+            }
+          }
+        }
+
+        // 等弧长重采样为 360 个均匀点（pts[0] 为正上方 12 点钟冰尖）
+        const cum = [0];
+        for (let i = 1; i <= dense.length; i++) {
+          const a = dense[i - 1], b = dense[i % dense.length];
+          cum.push(cum[i - 1] + Math.hypot(b.x - a.x, b.y - a.y));
+        }
+        const totalLen = cum[dense.length];
+        const N = 360;
+        const pts = [];
+        let j = 0;
+        for (let k = 0; k < N; k++) {
+          const target = (k / N) * totalLen;
+          while (j < dense.length - 1 && cum[j + 1] < target) j++;
+          const seg = Math.max(0.0001, cum[j + 1] - cum[j]);
+          const f = (target - cum[j]) / seg;
+          const a = dense[j], b = dense[(j + 1) % dense.length];
+          pts.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+        }
+        return { pts, cx, cy, R, N };
+      }
+
+      let geom = null;
+      let state = "ready"; // ready | tracing | failFade | blooming | summoned | done
+      let startIdx = 0;
+      let dir = 0;         // 0 未定, +1 顺时针, -1 逆时针
+      let progIdx = 0;     // 沿闭合路径推进步数 (0 .. N)
+      let attempts = 0;    // 中途断笔/画偏次数
+      let lastAdvanceT = 0;
+      let maxStallMs = 0;
+      let offTrackDist = 0;
+      let lastPt = null;
+      let activePointerId = null;
+      let bloomStartT = 0;
+      let failFadeT = 0;
+      let failSnapshotProg = 0;
+      let sparkles = [];
+      let traceRaf = null;
+
+      function syncCanvas() {
+        const r = overlay.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = Math.max(280, Math.round(r.width));
+        const ch = Math.max(400, Math.round(r.height));
+        const pw = Math.round(cw * dpr);
+        const ph = Math.round(ch * dpr);
+        if (cv.width !== pw || cv.height !== ph || !geom) {
+          cv.width = pw;
+          cv.height = ph;
+          const R = Math.min(cw * 0.37, ch * 0.235, 162);
+          geom = buildSnowflakeContour(cw * 0.5, ch * 0.49, R);
+        }
+        return { cw, ch, dpr };
+      }
+
+      function idxAt(stepOffset) {
+        const N = geom.N;
+        const d = dir || 1;
+        return ((startIdx + d * stepOffset) % N + N) % N;
+      }
+
+      function spawnIceSparkles(x, y, count = 2, burst = false) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = burst ? (26 + Math.random() * 64) : (6 + Math.random() * 18);
+          sparkles.push({
+            x: x + (Math.random() - 0.5) * 8,
+            y: y + (Math.random() - 0.5) * 8,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - (burst ? 8 : 4),
+            r: burst ? (3.5 + Math.random() * 4.5) : (2.2 + Math.random() * 3.0),
+            t0: performance.now(),
+            dur: burst ? (460 + Math.random() * 260) : (320 + Math.random() * 220),
+            hue: Math.random() < 0.35 ? "pink" : (Math.random() < 0.7 ? "ice" : "white"),
+          });
+        }
+      }
+
+      function drawFourPointStar(x, y, r, fill, alpha) {
+        if (alpha <= 0.02 || r <= 0.5) return;
+        ctx2d.save();
+        ctx2d.globalAlpha = alpha;
+        ctx2d.translate(x, y);
+        ctx2d.fillStyle = fill;
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, -r);
+        ctx2d.quadraticCurveTo(0, 0, r * 0.62, 0);
+        ctx2d.quadraticCurveTo(0, 0, 0, r);
+        ctx2d.quadraticCurveTo(0, 0, -r * 0.62, 0);
+        ctx2d.quadraticCurveTo(0, 0, 0, -r);
+        ctx2d.fill();
+        ctx2d.restore();
+      }
+
+      // 绘出参考图 758DB392 的水滴浮雕内纹（中心六角冰核＋6道冰脉＋晶莹微水珠，纯装饰衬托外圈水痕）
+      function drawInnerWaterFiligree(cx, cy, R, glowMix) {
+        ctx2d.save();
+        const baseA = 0.44 + glowMix * 0.50;
+
+        // 1) 6 条主冰脉与对称短小枝桠（清透水痕浮雕）
+        for (let pass = 0; pass < 2; pass++) {
+          ctx2d.save();
+          if (pass === 0) {
+            ctx2d.translate(1.4, 1.8);
+            ctx2d.strokeStyle = `rgba(128, 152, 192, ${(baseA * 0.42).toFixed(3)})`;
+            ctx2d.lineWidth = 4.2;
+          } else {
+            ctx2d.translate(-0.7, -0.8);
+            ctx2d.strokeStyle = glowMix > 0.1
+              ? `rgba(255, 255, 255, ${(0.72 + glowMix * 0.26).toFixed(3)})`
+              : `rgba(246, 251, 255, ${(baseA * 0.92).toFixed(3)})`;
+            ctx2d.lineWidth = 1.6;
+          }
+          ctx2d.lineCap = "round";
+          for (let k = 0; k < 6; k++) {
+            const a = -Math.PI * 0.5 + k * (Math.PI / 3);
+            const ca = Math.cos(a), sa = Math.sin(a);
+            ctx2d.beginPath();
+            ctx2d.moveTo(cx + ca * R * 0.20, cy + sa * R * 0.20);
+            ctx2d.lineTo(cx + ca * R * 0.80, cy + sa * R * 0.80);
+            ctx2d.stroke();
+
+            // 枝桠小岔（像 758DB392 那样柔和简洁）
+            const bx = cx + ca * R * 0.52;
+            const by = cy + sa * R * 0.52;
+            const twigLen = R * 0.17;
+            for (const sgn of [-1, 1]) {
+              const ta = a + sgn * 0.68;
+              ctx2d.beginPath();
+              ctx2d.moveTo(bx, by);
+              ctx2d.lineTo(bx + Math.cos(ta) * twigLen, by + Math.sin(ta) * twigLen);
+              ctx2d.stroke();
+            }
+          }
+          ctx2d.restore();
+        }
+
+        // 2) 中央水痕六角冰晶核心
+        ctx2d.save();
+        ctx2d.beginPath();
+        for (let i = 0; i < 12; i++) {
+          const a = -Math.PI * 0.5 + i * (Math.PI / 6);
+          const rad = i % 2 === 0 ? R * 0.24 : R * 0.115;
+          const x = cx + Math.cos(a) * rad;
+          const y = cy + Math.sin(a) * rad;
+          if (i === 0) ctx2d.moveTo(x, y);
+          else ctx2d.lineTo(x, y);
+        }
+        ctx2d.closePath();
+        const cg = ctx2d.createRadialGradient(cx - R * 0.04, cy - R * 0.05, 2, cx, cy, R * 0.25);
+        cg.addColorStop(0, `rgba(255, 255, 255, ${(0.58 + glowMix * 0.34).toFixed(3)})`);
+        cg.addColorStop(0.6, `rgba(218, 232, 252, ${(0.32 + glowMix * 0.34).toFixed(3)})`);
+        cg.addColorStop(1, `rgba(226, 212, 248, ${(0.18 + glowMix * 0.24).toFixed(3)})`);
+        ctx2d.fillStyle = cg;
+        ctx2d.fill();
+        ctx2d.strokeStyle = `rgba(148, 174, 214, ${(0.45 + glowMix * 0.35).toFixed(3)})`;
+        ctx2d.lineWidth = 1.6;
+        ctx2d.stroke();
+        ctx2d.restore();
+
+        // 3) 几颗晶莹透明微水珠点缀在花瓣谷边
+        for (let k = 0; k < 6; k++) {
+          const a = -Math.PI * 0.5 + k * (Math.PI / 3) + 0.16;
+          const dx = cx + Math.cos(a) * R * 0.67;
+          const dy = cy + Math.sin(a) * R * 0.67;
+          ctx2d.save();
+          ctx2d.beginPath();
+          ctx2d.arc(dx, dy, 2.7, 0, Math.PI * 2);
+          ctx2d.fillStyle = `rgba(232, 244, 255, ${(0.55 + glowMix * 0.38).toFixed(3)})`;
+          ctx2d.shadowColor = "rgba(118, 146, 188, 0.45)";
+          ctx2d.shadowBlur = 2.5;
+          ctx2d.shadowOffsetX = 0.8;
+          ctx2d.shadowOffsetY = 1.1;
+          ctx2d.fill();
+          ctx2d.fillStyle = "rgba(255, 255, 255, 0.92)";
+          ctx2d.shadowColor = "transparent";
+          ctx2d.beginPath();
+          ctx2d.arc(dx - 0.8, dy - 0.8, 0.9, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.restore();
+        }
+
+        ctx2d.restore();
+      }
+
+      // 绘出闭合外圈的“透明水痕浮雕”轮廓（一眼看去就是一圈立体的清透水痕）
+      function drawOuterWaterRing(pts) {
+        const buildPath = (ox, oy) => {
+          ctx2d.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (i === 0) ctx2d.moveTo(p.x + ox, p.y + oy);
+            else ctx2d.lineTo(p.x + ox, p.y + oy);
+          }
+          ctx2d.closePath();
+        };
+
+        ctx2d.save();
+        ctx2d.lineJoin = "round";
+        ctx2d.lineCap = "round";
+
+        // 柔和底影（让水痕浮在米色半透纸面上）
+        buildPath(1.8, 2.4);
+        ctx2d.strokeStyle = "rgba(112, 136, 174, 0.34)";
+        ctx2d.lineWidth = 9.5;
+        ctx2d.shadowColor = "rgba(116, 142, 184, 0.28)";
+        ctx2d.shadowBlur = 5;
+        ctx2d.stroke();
+        ctx2d.shadowBlur = 0;
+
+        // 水痕外缘半透蓝灰水线
+        buildPath(0, 0);
+        ctx2d.strokeStyle = "rgba(148, 175, 216, 0.56)";
+        ctx2d.lineWidth = 8.6;
+        ctx2d.stroke();
+
+        // 中层清透冰水体（带极淡珠光薰衣草折射）
+        buildPath(0, 0);
+        ctx2d.strokeStyle = "rgba(230, 243, 255, 0.68)";
+        ctx2d.lineWidth = 6.0;
+        ctx2d.stroke();
+
+        buildPath(0.6, 0.8);
+        ctx2d.strokeStyle = "rgba(216, 206, 250, 0.34)";
+        ctx2d.lineWidth = 3.2;
+        ctx2d.stroke();
+
+        // 左上侧清透水珠高光丝（湿润水痕质感的关键）
+        buildPath(-1.3, -1.5);
+        ctx2d.strokeStyle = "rgba(255, 255, 255, 0.90)";
+        ctx2d.lineWidth = 2.0;
+        ctx2d.stroke();
+
+        ctx2d.restore();
+      }
+
+      // 绘出已划过的晶莹点亮轨迹
+      function drawLitTrack(stepsCount, alpha = 1, bloomBoost = 0) {
+        if (!geom || stepsCount < 1 || alpha <= 0.02) return;
+        const pts = geom.pts;
+        const N = geom.N;
+        const total = Math.min(N, stepsCount);
+
+        const tracePath = () => {
+          ctx2d.beginPath();
+          for (let s = 0; s <= total; s++) {
+            const p = pts[idxAt(s)];
+            if (s === 0) ctx2d.moveTo(p.x, p.y);
+            else ctx2d.lineTo(p.x, p.y);
+          }
+          if (total >= N) ctx2d.closePath();
+        };
+
+        ctx2d.save();
+        ctx2d.lineJoin = "round";
+        ctx2d.lineCap = "round";
+        ctx2d.globalAlpha = alpha;
+
+        // 宽冰蓝柔光晕
+        tracePath();
+        ctx2d.strokeStyle = `rgba(140, 206, 255, ${(0.52 + bloomBoost * 0.32).toFixed(3)})`;
+        ctx2d.lineWidth = 11.5 + bloomBoost * 5.5;
+        ctx2d.shadowColor = "rgba(136, 206, 255, 0.92)";
+        ctx2d.shadowBlur = 14 + bloomBoost * 12;
+        ctx2d.stroke();
+
+        // 中层虹彩冰晶流光
+        tracePath();
+        const ig = ctx2d.createLinearGradient(geom.cx - geom.R, geom.cy - geom.R, geom.cx + geom.R, geom.cy + geom.R);
+        ig.addColorStop(0, "rgba(182, 234, 255, 0.96)");
+        ig.addColorStop(0.5, "rgba(222, 212, 255, 0.96)");
+        ig.addColorStop(1, "rgba(186, 240, 255, 0.96)");
+        ctx2d.strokeStyle = ig;
+        ctx2d.lineWidth = 5.4 + bloomBoost * 1.8;
+        ctx2d.shadowColor = "rgba(218, 240, 255, 0.96)";
+        ctx2d.shadowBlur = 7;
+        ctx2d.stroke();
+
+        // 中心雪白高亮水晶芯
+        tracePath();
+        ctx2d.strokeStyle = "rgba(255, 255, 255, 0.98)";
+        ctx2d.lineWidth = 2.4 + bloomBoost * 0.8;
+        ctx2d.shadowBlur = 4;
+        ctx2d.stroke();
+        ctx2d.restore();
+      }
+
+      function summonCrystalSnowflake() {
+        if (!cookState) return;
+        state = "summoned";
+        if (traceRaf) { cancelAnimationFrame(traceRaf); traceRaf = null; }
+        overlay.classList.add("fade-out");
+        cookState.timers.push(setTimeout(() => {
+          if (overlay.isConnected) overlay.remove();
+        }, 420));
+
+        // 画完召唤的晶莹雪花道具出现在竹编菜篮子上方，周身带着晶莹光芒与闪耀星芒
+        const orb = document.createElement("div");
+        orb.className = "special-tap-orb crystal-summoned";
+        orb.id = stepCfg.orbId || "snow-orb";
+        orb.innerHTML = `
+          <div class="crystal-aura"></div>
+          <img src="${stepCfg.orbImg}" alt="${stepCfg.orbAlt || "雪花"}">
+          <span class="crystal-twinkle t1"></span>
+          <span class="crystal-twinkle t2"></span>
+          <span class="crystal-twinkle t3"></span>
+          <span class="crystal-twinkle t4"></span>
+          <span class="crystal-twinkle t5"></span>
+        `;
+        area.appendChild(orb);
+
+        let clicked = false;
+        const triggerDrop = e => {
+          if (e) e.preventDefault();
+          if (!cookState || clicked) return;
+          clicked = true;
+          state = "done";
+          const or = orb.getBoundingClientRect();
+          const fx = or.left + or.width * 0.5;
+          const fy = or.top + or.height * 0.5;
+          const targetEl = (ctx.circle && ctx.circle.zone) || area;
+          const tr = targetEl.getBoundingClientRect();
+          const tx = tr.left + tr.width * 0.5;
+          const ty = tr.top + tr.height * 0.5;
+
+          SFX.win();
+          const dropCount = stepCfg.dropPerTap || 7;
+          for (let k = 0; k < dropCount; k++) {
+            setTimeout(() => {
+              spawnSparkleDrop(
+                stepCfg.orbImg,
+                fx + (Math.random() - 0.5) * 48,
+                fy + (Math.random() - 0.5) * 18,
+                tx,
+                ty
+              );
+            }, k * 60);
+          }
+          orb.style.pointerEvents = "none";
+          orb.classList.add("falling-out");
+          setTimeout(() => orb.remove(), 280);
+
+          if (stepCfg.transformToImg && ctx.circle && ctx.circle.zone && ctx.circle.zone.isConnected) {
+            spawnSteamBurst(tx, ty, 12);
+            ctx.circle.zone.innerHTML = `<img class="base-plate" src="${stepCfg.transformToImg}" alt="" style="animation:piece-pop .48s ease;">`;
+          }
+          cookState.timers.push(setTimeout(() => onDone(), stepCfg.finishDelayMs || 1150));
+        };
+        orb.addEventListener("pointerdown", triggerDrop);
+      }
+
+      function completeOneStroke() {
+        if (state !== "tracing" || !cookState) return;
+        state = "blooming";
+        progIdx = geom.N;
+        activePointerId = null;
+        bloomStartT = performance.now();
+
+        // 一气呵成笔触考核（不计时）：一次连贯画完满分，多次断笔/重画才扣 1 颗星
+        if (attempts === 0 && maxStallMs < 1400) {
+          window.HONGLIBA && window.HONGLIBA.toast("一气呵成！晶莹雪花凝结完成！");
+        } else if (attempts <= 1 && maxStallMs < 2200) {
+          window.HONGLIBA && window.HONGLIBA.toast("画得好顺畅！雪花凝结啦～");
+        } else {
+          cookState.stars = Math.max(1, cookState.stars - 1);
+          updateCookHud();
+          window.HONGLIBA && window.HONGLIBA.toast("断笔重画了好几次，扣 1 颗星～");
+        }
+
+        if (hintEl) hintEl.textContent = "雪花凝结啦！";
+        SFX.ding();
+        tone(1046, 0.14, "sine", 0.055, 0.02);
+        tone(1318, 0.16, "sine", 0.055, 0.09);
+        tone(1568, 0.22, "sine", 0.06, 0.16);
+        for (let k = 0; k < 6; k++) {
+          const tip = geom.pts[k * 60];
+          spawnIceSparkles(tip.x, tip.y, 4, true);
+        }
+
+        cookState.timers.push(setTimeout(() => {
+          summonCrystalSnowflake();
+        }, 560));
+      }
+
+      function breakStroke(reasonMsg) {
+        if (state !== "tracing") return;
+        activePointerId = null;
+        if (progIdx >= 14) {
+          attempts++;
+          failSnapshotProg = progIdx;
+          failFadeT = performance.now();
+          state = "failFade";
+          SFX.bad();
+          if (hintEl) {
+            hintEl.textContent = reasonMsg;
+            hintEl.classList.add("warn");
+          }
+          cookState.timers.push(setTimeout(() => {
+            if (state === "failFade") {
+              state = "ready";
+              progIdx = 0;
+              dir = 0;
+              if (hintEl) {
+                hintEl.textContent = stepCfg.hintText || "顺着水痕，一气呵成画出雪花";
+                hintEl.classList.remove("warn");
+              }
+            }
+          }, 420));
+        } else {
+          state = "ready";
+          progIdx = 0;
+          dir = 0;
+        }
+      }
+
+      function getCanvasPt(e) {
+        const r = cv.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+
+      cv.addEventListener("pointerdown", e => {
+        if (!cookState || cookState.suspended) return;
+        if (state !== "ready" && state !== "failFade") return;
+        e.preventDefault();
+        syncCanvas();
+        const p = getCanvasPt(e);
+        const topTip = geom.pts[0];
+        let bestIdx = 0;
+        let bestD = Math.hypot(p.x - topTip.x, p.y - topTip.y);
+
+        // 优先从顶部亮起水珠起笔；若顺手点在轮廓任意处也可直接起笔绕一整圈
+        if (bestD > 56) {
+          let nearI = -1, nearD = Infinity;
+          for (let i = 0; i < geom.N; i += 2) {
+            const d = Math.hypot(p.x - geom.pts[i].x, p.y - geom.pts[i].y);
+            if (d < nearD) { nearD = d; nearI = i; }
+          }
+          if (nearD <= 36 && nearI >= 0) {
+            bestIdx = nearI;
+            bestD = nearD;
+          } else {
+            if (hintEl) hintEl.textContent = "按住顶部亮起的水珠，顺着水痕一笔画完～";
+            return;
+          }
+        }
+
+        cv.setPointerCapture(e.pointerId);
+        activePointerId = e.pointerId;
+        startIdx = bestIdx;
+        dir = 0;
+        progIdx = 0;
+        maxStallMs = 0;
+        offTrackDist = 0;
+        lastPt = p;
+        lastAdvanceT = performance.now();
+        state = "tracing";
+        if (hintEl) {
+          hintEl.textContent = "保持连贯，不要抬手哦…";
+          hintEl.classList.remove("warn");
+        }
+        SFX.pop();
+        spawnIceSparkles(geom.pts[startIdx].x, geom.pts[startIdx].y, 3, false);
+      });
+
+      cv.addEventListener("pointermove", e => {
+        if (state !== "tracing" || e.pointerId !== activePointerId || !geom) return;
+        e.preventDefault();
+        const now = performance.now();
+        const p = getCanvasPt(e);
+        const stepDist = lastPt ? Math.hypot(p.x - lastPt.x, p.y - lastPt.y) : 0;
+        lastPt = p;
+        if (stepDist < 1.2) return;
+
+        // 首次移动自动识别顺时针 / 逆时针方向
+        if (dir === 0) {
+          let fwdBest = Infinity, fwdW = 0;
+          let bwdBest = Infinity, bwdW = 0;
+          for (let w = 2; w <= 22; w++) {
+            const fp = geom.pts[(startIdx + w) % geom.N];
+            const bp = geom.pts[(startIdx - w + geom.N) % geom.N];
+            const df = Math.hypot(p.x - fp.x, p.y - fp.y);
+            const db = Math.hypot(p.x - bp.x, p.y - bp.y);
+            if (df < fwdBest) { fwdBest = df; fwdW = w; }
+            if (db < bwdBest) { bwdBest = db; bwdW = w; }
+          }
+          if (Math.min(fwdBest, bwdBest) <= 44 && Math.abs(fwdBest - bwdBest) > 3) {
+            dir = fwdBest < bwdBest ? 1 : -1;
+            progIdx = dir === 1 ? fwdW : bwdW;
+            lastAdvanceT = now;
+            const cur = geom.pts[idxAt(progIdx)];
+            spawnIceSparkles(cur.x, cur.y, 2, false);
+          }
+          return;
+        }
+
+        // 沿锁定方向向前匹配水痕轮廓（窗口 1..30 保证拐角顺畅又不跨瓣偷步）
+        const remain = geom.N - progIdx;
+        const maxLook = Math.min(30, remain);
+        let bestW = 0, bestD = Infinity;
+        for (let w = 1; w <= maxLook; w++) {
+          const tp = geom.pts[idxAt(progIdx + w)];
+          const d = Math.hypot(p.x - tp.x, p.y - tp.y);
+          if (d < bestD) { bestD = d; bestW = w; }
+        }
+        const curPt = geom.pts[idxAt(progIdx)];
+        const dCur = Math.hypot(p.x - curPt.x, p.y - curPt.y);
+
+        if (bestD <= 42 && bestW > 0) {
+          if (progIdx > 10 && progIdx < geom.N - 14) {
+            maxStallMs = Math.max(maxStallMs, now - lastAdvanceT);
+          }
+          progIdx += bestW;
+          lastAdvanceT = now;
+          offTrackDist = 0;
+          if (Math.random() < 0.45) {
+            const np = geom.pts[idxAt(progIdx)];
+            spawnIceSparkles(np.x, np.y, 1, false);
+          }
+        } else if (Math.min(dCur, bestD) > 58) {
+          offTrackDist += stepDist;
+          if (offTrackDist > 38) {
+            breakStroke("偏离水痕啦，重新一气呵成画一圈～");
+            return;
+          }
+        }
+
+        // 闭合判定：连续走完 95% 以上且回到起笔水珠附近
+        const originPt = geom.pts[startIdx];
+        const distOrigin = Math.hypot(p.x - originPt.x, p.y - originPt.y);
+        if (progIdx >= geom.N - 4 || (progIdx >= geom.N - 18 && distOrigin <= 44)) {
+          completeOneStroke();
+        }
+      });
+
+      const onUp = e => {
+        if (state !== "tracing" || e.pointerId !== activePointerId) return;
+        breakStroke("笔触中途断掉啦，一气呵成绕完一圈哦～");
+      };
+      cv.addEventListener("pointerup", onUp);
+      cv.addEventListener("pointercancel", onUp);
+
+      function renderTraceFrame(now) {
+        if (!cookState || state === "summoned" || state === "done" || !cv.isConnected) return;
+        const { cw, ch, dpr } = syncCanvas();
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx2d.clearRect(0, 0, cw, ch);
+
+        if (state === "tracing" && progIdx > 10 && progIdx < geom.N - 14) {
+          maxStallMs = Math.max(maxStallMs, now - lastAdvanceT);
+        }
+
+        const bloomP = state === "blooming" ? Math.min(1, (now - bloomStartT) / 520) : 0;
+        const glowMix = state === "blooming"
+          ? Math.sin(bloomP * Math.PI * 0.65)
+          : (state === "tracing" ? (progIdx / geom.N) * 0.45 : 0);
+
+        // 1) 内部水痕浮雕冰脉＋中心冰核
+        drawInnerWaterFiligree(geom.cx, geom.cy, geom.R, glowMix);
+
+        // 2) 外圈一笔水痕轮廓
+        drawOuterWaterRing(geom.pts);
+
+        // 3) 待机时在顶部起笔水珠放柔和呼吸光珠＋一缕顺时针水波引导
+        if (state === "ready") {
+          const pulse = 0.5 + 0.5 * Math.sin(now * 0.0052);
+          const lead = geom.pts[0];
+          // 一小段淡淡流动的水光提示顺着轮廓走
+          const shimmerStart = Math.floor((now * 0.045) % 48);
+          ctx2d.save();
+          ctx2d.beginPath();
+          for (let s = 0; s < 22; s++) {
+            const p = geom.pts[(shimmerStart + s) % geom.N];
+            if (s === 0) ctx2d.moveTo(p.x, p.y);
+            else ctx2d.lineTo(p.x, p.y);
+          }
+          ctx2d.strokeStyle = "rgba(176, 224, 255, 0.44)";
+          ctx2d.lineWidth = 4.2;
+          ctx2d.lineCap = "round";
+          ctx2d.stroke();
+          ctx2d.restore();
+
+          // 起笔水珠光晕
+          ctx2d.save();
+          const rg = ctx2d.createRadialGradient(lead.x, lead.y, 1, lead.x, lead.y, 14 + pulse * 6);
+          rg.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+          rg.addColorStop(0.45, "rgba(170, 224, 255, 0.72)");
+          rg.addColorStop(1, "rgba(170, 224, 255, 0)");
+          ctx2d.fillStyle = rg;
+          ctx2d.beginPath();
+          ctx2d.arc(lead.x, lead.y, 14 + pulse * 6, 0, Math.PI * 2);
+          ctx2d.fill();
+          drawFourPointStar(lead.x, lead.y, 6 + pulse * 3, "#ffffff", 0.95);
+          ctx2d.restore();
+        }
+
+        // 4) 正在描画 / 断笔淡出 / 完成绽放的晶莹水光轨迹
+        if (state === "tracing") {
+          drawLitTrack(progIdx, 1, 0);
+          const head = geom.pts[idxAt(progIdx)];
+          drawFourPointStar(head.x, head.y, 9.5, "#ffffff", 0.96);
+          // 轻微前方引路微珠
+          const nextDot = geom.pts[idxAt(Math.min(geom.N, progIdx + 16))];
+          ctx2d.save();
+          ctx2d.fillStyle = "rgba(210, 240, 255, 0.68)";
+          ctx2d.beginPath();
+          ctx2d.arc(nextDot.x, nextDot.y, 3.4, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.restore();
+        } else if (state === "failFade") {
+          const fa = Math.max(0, 1 - (now - failFadeT) / 380);
+          drawLitTrack(failSnapshotProg, fa * 0.75, 0);
+        } else if (state === "blooming") {
+          drawLitTrack(geom.N, 1, Math.sin(bloomP * Math.PI));
+          // 绽放扩散冰晶光环
+          ctx2d.save();
+          ctx2d.strokeStyle = `rgba(220, 244, 255, ${((1 - bloomP) * 0.75).toFixed(3)})`;
+          ctx2d.lineWidth = 3.2 * (1 - bloomP * 0.5);
+          ctx2d.beginPath();
+          ctx2d.arc(geom.cx, geom.cy, geom.R * (0.65 + bloomP * 0.62), 0, Math.PI * 2);
+          ctx2d.stroke();
+          ctx2d.restore();
+        }
+
+        // 5) 飘散的冰晶微星尘
+        sparkles = sparkles.filter(s => now - s.t0 < s.dur);
+        for (const s of sparkles) {
+          const t = (now - s.t0) / s.dur;
+          const x = s.x + s.vx * t;
+          const y = s.y + s.vy * t;
+          const a = Math.sin(t * Math.PI);
+          const color = s.hue === "pink" ? "#ffe6f6" : (s.hue === "ice" ? "#bce8ff" : "#ffffff");
+          drawFourPointStar(x, y, s.r * (0.65 + a * 0.5), color, a * 0.92);
+        }
+
+        traceRaf = requestAnimationFrame(renderTraceFrame);
+        cookState.raf = traceRaf;
+      }
+
+      syncCanvas();
+      traceRaf = requestAnimationFrame(renderTraceFrame);
+      cookState.raf = traceRaf;
     },
   };
 
