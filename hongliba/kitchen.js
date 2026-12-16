@@ -304,47 +304,43 @@
           type: "plateArrange",
           scene: "plate",
           plateImg: "img/kitchen/cook/tool-plate.webp?v=2",
-          durationSec: 25,
+          refCardImg: "img/kitchen/cook/ui-plating-card.webp",
+          refDishImg: "img/kitchen/cook/dish-wreath-done.webp",
+          durationSec: 30,
           basketItem: {
             id: "broccoli",
             name: "西兰花",
             img: "img/kitchen/cook/bit-broccoli.webp?v=2",
             count: 8,
+            pieceW: 36,
+            zIndex: 4,
           },
           trayItems: [
-            { id: "shrimp", name: "虾", img: "img/kitchen/cook/meat-shrimp.webp", count: 3, groupCls: "group-shrimp" },
-            { id: "tomato", name: "小番茄", img: "img/kitchen/cook/bit-tomato.webp?v=2", count: 6, groupCls: "group-tomato" },
+            { id: "shrimp", name: "虾", img: "img/kitchen/cook/meat-shrimp.webp", count: 3, groupCls: "group-shrimp", pieceW: 25, zIndex: 8 },
+            { id: "tomato", name: "小番茄", img: "img/kitchen/cook/bit-tomato.webp?v=2", count: 6, groupCls: "group-tomato", pieceW: 20, zIndex: 7 },
           ],
-          // 两层落位：先铺 8 朵自然错落的西兰花底座，再在花环上自由混摆 6 颗小番茄＋3 只虾
-          layers: [
-            {
-              lockHint: "先把左边竹篮里的西兰花铺好底座哦～",
-              slots: [
-                { type: "broccoli", x: 49,   y: 19.5, w: 38, rot: -16 },
-                { type: "broccoli", x: 73.5, y: 28.5, w: 36, rot: 34  },
-                { type: "broccoli", x: 80.5, y: 49.5, w: 39, rot: 82  },
-                { type: "broccoli", x: 73,   y: 71.5, w: 35, rot: 128 },
-                { type: "broccoli", x: 52,   y: 80.5, w: 38, rot: 168 },
-                { type: "broccoli", x: 28,   y: 72.5, w: 36, rot: -136 },
-                { type: "broccoli", x: 19,   y: 49,   w: 39, rot: -80 },
-                { type: "broccoli", x: 26.5, y: 27.5, w: 35, rot: -42 },
-              ],
-            },
-            {
-              slots: [
-                { type: "tomato", x: 34, y: 23, w: 20, rot: -18 },
-                { type: "tomato", x: 69, y: 27, w: 19, rot: 24  },
-                { type: "tomato", x: 81, y: 44, w: 21, rot: -12 },
-                { type: "tomato", x: 64, y: 76, w: 20, rot: 34  },
-                { type: "tomato", x: 43, y: 80, w: 19, rot: -26 },
-                { type: "tomato", x: 20, y: 44, w: 21, rot: 14  },
-                { type: "shrimp", x: 52, y: 20, w: 25, rot: -14 },
-                { type: "shrimp", x: 79, y: 60, w: 25, rot: 36  },
-                { type: "shrimp", x: 24, y: 66, w: 25, rot: -40 },
-              ],
-            },
+          scoring: { mode: "wreath" },
+          // 仅在超时还没摆完时用于自动补齐剩余食材，平时完全自由空盘不显示虚线
+          fallbackSlots: [
+            { type: "broccoli", x: 49,   y: 19.5, w: 36, rot: -16 },
+            { type: "broccoli", x: 73.5, y: 28.5, w: 36, rot: 34  },
+            { type: "broccoli", x: 80.5, y: 49.5, w: 36, rot: 82  },
+            { type: "broccoli", x: 73,   y: 71.5, w: 36, rot: 128 },
+            { type: "broccoli", x: 52,   y: 80.5, w: 36, rot: 168 },
+            { type: "broccoli", x: 28,   y: 72.5, w: 36, rot: -136 },
+            { type: "broccoli", x: 19,   y: 49,   w: 36, rot: -80 },
+            { type: "broccoli", x: 26.5, y: 27.5, w: 36, rot: -42 },
+            { type: "tomato",   x: 34,   y: 23,   w: 20, rot: -18 },
+            { type: "tomato",   x: 69,   y: 27,   w: 20, rot: 24  },
+            { type: "tomato",   x: 81,   y: 44,   w: 20, rot: -12 },
+            { type: "tomato",   x: 64,   y: 76,   w: 20, rot: 34  },
+            { type: "tomato",   x: 43,   y: 80,   w: 20, rot: -26 },
+            { type: "tomato",   x: 20,   y: 44,   w: 20, rot: 14  },
+            { type: "shrimp",   x: 52,   y: 20,   w: 25, rot: -14 },
+            { type: "shrimp",   x: 79,   y: 60,   w: 25, rot: 36  },
+            { type: "shrimp",   x: 24,   y: 66,   w: 25, rot: -40 },
           ],
-          goodToast: "摆盘好有冬日花环的松弛感！",
+          goodToast: "摆得和餐单卡一样精致，太有冬日花环的松弛感啦！",
           timeoutToast: "时间到啦，帮你把剩下的摆好，扣 1 颗星～",
         },
         {
@@ -1682,7 +1678,8 @@
       "img/kitchen/cook/ui-oven-banner.webp",
       "img/kitchen/cook/ui-oven-lace.webp",
       "img/kitchen/cook/ui-oven-rose.webp",
-      "img/kitchen/cook/ui-result-pearl.webp",
+      "img/kitchen/cook/ui-result-pearl.webp?v=2",
+      "img/kitchen/cook/ui-plating-card.webp",
       "img/kitchen/cook/oven-door.webp",
       "img/kitchen/cook/tool-tray.webp",
       "img/kitchen/ui-btn-done.png",
@@ -1707,7 +1704,7 @@
       (st.sources || []).forEach(src => { if (src.img) urls.add(src.img); if (src.flyImg) urls.add(src.flyImg); });
       if (st.basketItem && st.basketItem.img) urls.add(st.basketItem.img);
       (st.trayItems || []).forEach(it => { if (it.img) urls.add(it.img); });
-      [st.targetImg, st.orbImg, st.trayImg, st.rawImg, st.doneImg, st.coalImg, st.plateImg, st.pieceImg, st.transformToImg, st.baseRing && st.baseRing.img].forEach(u => u && urls.add(u));
+      [st.targetImg, st.orbImg, st.trayImg, st.rawImg, st.doneImg, st.coalImg, st.plateImg, st.refCardImg, st.refDishImg, st.pieceImg, st.transformToImg, st.baseRing && st.baseRing.img].forEach(u => u && urls.add(u));
     });
     return Array.from(urls);
   }
@@ -6109,48 +6106,45 @@
     },
 
     // ------------------------------------------------------------------
-    // 10. 通用 Sara 式自由摆盘组件（左竹篮堆食材＋下方原尺寸贝母长盘＋盘内浅色虚线食材轮廓
-    //     ＋分层自由顺序拖拽吸附落位＋首触启动环形倒计时）
+    // 10. 通用自由摆盘组件：正前方西餐厅餐单参考卡（成品菜图）＋干净空白瓷盘
+    //     ＋任意顺序自由落位（无虚线、无吸附）＋每块落盘后限微调 1 次
+    //     ＋全摆完浮现「好了」交卷钮＋对照成品图构图相似度打分
     // ------------------------------------------------------------------
     plateArrange(stepCfg, ctx, onDone) {
       clearCookTimers();
       setScene(stepCfg.scene || "plate");
       const area = document.getElementById("cook-play-area");
-      const durationSec = stepCfg.durationSec || 25;
+      const durationSec = stepCfg.durationSec || 30;
       const basketCfg = stepCfg.basketItem || null;
       const trayItemsCfg = Array.isArray(stepCfg.trayItems) ? stepCfg.trayItems : [];
-      const layersCfg = Array.isArray(stepCfg.layers) ? stepCfg.layers : [];
+      const fallbackSlots = Array.isArray(stepCfg.fallbackSlots) ? stepCfg.fallbackSlots : [];
+      const recipe = cookState && cookState.recipe;
+      const refDishImg = stepCfg.refDishImg || (recipe && recipe.imgDone) || "";
+      const refDishName = stepCfg.refDishName || (recipe && recipe.name) || "";
 
-      const GUIDE_SVGS = {
-        broccoli: `
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M 38 58 C 19 58 13 43 22 32 C 20 19 36 11 48 18 C 57 10 75 14 77 28 C 89 32 88 50 74 56 C 70 59 64 59 60 58 L 57 83 C 56 88 44 88 43 83 Z"
-              fill="rgba(248, 253, 240, 0.24)" stroke="rgba(255, 250, 232, 0.92)" stroke-width="3.2"
-              stroke-dasharray="6 4.4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>`,
-        tomato: `
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M 50 14 C 74 14 88 30 88 51 C 88 73 72 88 50 88 C 28 88 12 73 12 51 C 12 30 26 14 50 14 Z"
-              fill="rgba(255, 245, 234, 0.24)" stroke="rgba(255, 246, 228, 0.95)" stroke-width="3.8"
-              stroke-dasharray="6.5 4.8" stroke-linecap="round"/>
-            <path d="M 38 35 C 29 44 29 59 38 68 M 62 35 C 71 44 71 59 62 68"
-              fill="none" stroke="rgba(255, 246, 228, 0.68)" stroke-width="2.6"
-              stroke-dasharray="4 4" stroke-linecap="round"/>
-          </svg>`,
-        shrimp: `
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M 65 20 C 34 14 14 34 18 60 C 21 79 41 90 61 84 C 71 81 79 73 83 66 L 92 72 L 88 55 L 72 58 C 68 67 57 72 47 68 C 36 64 34 50 41 41 C 47 34 57 33 65 36 C 72 38 76 23 65 20 Z"
-              fill="rgba(255, 244, 232, 0.25)" stroke="rgba(255, 246, 228, 0.96)" stroke-width="3.5"
-              stroke-dasharray="6 4.4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>`,
-      };
+      // 建立每类食材的素材、盘内尺寸与叠放层级
+      const itemSpecMap = {};
+      let totalNeeded = 0;
+      if (basketCfg) {
+        itemSpecMap[basketCfg.id] = {
+          img: basketCfg.img,
+          w: basketCfg.pieceW || 36,
+          zIndex: basketCfg.zIndex != null ? basketCfg.zIndex : 4,
+          count: basketCfg.count || 8,
+        };
+        totalNeeded += basketCfg.count || 8;
+      }
+      trayItemsCfg.forEach(it => {
+        itemSpecMap[it.id] = {
+          img: it.img,
+          w: it.pieceW || 22,
+          zIndex: it.zIndex != null ? it.zIndex : 7,
+          count: it.count || 1,
+        };
+        totalNeeded += it.count || 1;
+      });
 
-      // 建立食材图文索引
-      const itemImgMap = {};
-      if (basketCfg) itemImgMap[basketCfg.id] = basketCfg.img;
-      trayItemsCfg.forEach(it => { itemImgMap[it.id] = it.img; });
-
-      // 左上竹篮里的自然错落堆叠坐标（8 朵西兰花自然堆在竹篮里，不排成机械一排）
+      // 左上竹篮里的自然错落堆叠坐标（8 朵西兰花自然堆在竹篮里）
       const basketLayout = [
         { l: 25, t: 48, w: 30, rot: -22 },
         { l: 42, t: 38, w: 32, rot: 14  },
@@ -6167,6 +6161,12 @@
 
       area.innerHTML = `
         <div class="cook-stage-frame" id="cook-stage-frame">
+          <div class="plate-ref-card" id="plate-ref-card">
+            <div class="plate-ref-dish">
+              ${refDishImg ? `<img src="${refDishImg}" alt="${refDishName}">` : ""}
+            </div>
+            <div class="plate-ref-name">${refDishName}</div>
+          </div>
           ${basketCfg ? `
             <div class="plate-basket-zone" id="plate-basket-zone" data-item-type="${basketCfg.id}">
               ${Array.from({ length: basketCfg.count || 8 }, (_, idx) => {
@@ -6191,6 +6191,7 @@
             </div>
           `).join("")}
         </div>
+        <button type="button" class="plate-done-btn" id="plate-done-btn" aria-label="摆好了"><img src="img/kitchen/ui-btn-done.png" alt="好了"></button>
         <div class="brush-ring-timer above-tray" id="plate-ring-timer">
           <svg viewBox="0 0 64 64">
             <circle cx="32" cy="32" r="${RING_R}" fill="none" stroke="rgba(168,128,74,.22)" stroke-width="4.5"/>
@@ -6202,8 +6203,10 @@
       syncCookStageFrame();
 
       const zone = document.getElementById("wreath-zone");
+      const refCardEl = document.getElementById("plate-ref-card");
       const basketEl = document.getElementById("plate-basket-zone");
       const trayEl = document.getElementById("cook-tray");
+      const doneBtn = document.getElementById("plate-done-btn");
       const timerWrap = document.getElementById("plate-ring-timer");
       const ringArc = document.getElementById("plate-ring-arc");
       const ringSec = document.getElementById("plate-ring-sec");
@@ -6221,70 +6224,106 @@
         ringPts: [],
       };
 
-      // 为每个槽位加极轻微自然手摆错落微偏（避免每次像机器模具一样刻板，同时绝不堆叠碰撞）
-      const layers = layersCfg.map((layer, lIdx) => ({
-        lockHint: layer.lockHint || "",
-        slots: (layer.slots || []).map((s, sIdx) => ({
-          id: `L${lIdx}-${sIdx}`,
-          type: s.type,
-          x: +(s.x + (Math.random() - 0.5) * 2.2).toFixed(1),
-          y: +(s.y + (Math.random() - 0.5) * 2.2).toFixed(1),
-          w: s.w || 24,
-          rot: Math.round((s.rot || 0) + (Math.random() - 0.5) * 12),
-          filled: false,
-          guideEl: null,
-        })),
-      }));
-
-      let curLayerIdx = 0;
+      const placedPieces = []; // { id, type, x, y, w, rot, zIndex, adjustLeft, el }
+      let pieceSeq = 0;
       let finished = false;
       let timerStarted = false;
       let remainSec = durationSec;
       let lastTickMs = 0;
       let tickInterval = null;
 
-      function activeLayerTypes() {
-        const layer = layers[curLayerIdx];
-        if (!layer) return new Set();
-        return new Set(layer.slots.filter(s => !s.filled).map(s => s.type));
-      }
-
-      function refreshActiveHighlights() {
-        const activeTypes = activeLayerTypes();
+      function refreshSourceState() {
         if (basketEl) {
-          const bType = basketEl.dataset.itemType;
           const hasLeft = basketEl.querySelectorAll(".plate-basket-piece:not(.used)").length > 0;
-          basketEl.classList.toggle("active-source", hasLeft && activeTypes.has(bType));
           basketEl.classList.toggle("empty", !hasLeft);
         }
-        if (trayEl) {
-          trayEl.querySelectorAll(".plate-tray-group").forEach(grp => {
-            const t = grp.dataset.itemType;
-            const hasLeft = grp.querySelectorAll(".drag-item:not(.used)").length > 0;
-            grp.classList.toggle("active-source", hasLeft && activeTypes.has(t));
-          });
-        }
+        const trayLeft = trayEl ? trayEl.querySelectorAll(".drag-item:not(.used)").length : 0;
+        const allPlaced = placedPieces.length >= totalNeeded;
+        if (trayEl) trayEl.classList.toggle("all-used", trayLeft === 0);
+        if (doneBtn) doneBtn.classList.toggle("show", allPlaced && !finished);
       }
 
-      function renderLayerGuides(layerIdx) {
-        const layer = layers[layerIdx];
-        if (!layer) return;
-        layer.slots.forEach(slot => {
-          if (slot.filled || slot.guideEl) return;
-          const g = document.createElement("div");
-          g.className = "plate-slot-guide";
-          g.dataset.slotId = slot.id;
-          g.dataset.slotType = slot.type;
-          g.style.left = slot.x + "%";
-          g.style.top = slot.y + "%";
-          g.style.width = (slot.w * 0.94) + "%";
-          g.style.aspectRatio = "1 / 1";
-          g.style.transform = `translate(-50%, -50%) rotate(${slot.rot}deg)`;
-          g.innerHTML = GUIDE_SVGS[slot.type] || GUIDE_SVGS.tomato;
-          zone.appendChild(g);
-          slot.guideEl = g;
-        });
-        refreshActiveHighlights();
+      // 将屏幕落点转为盘内百分比坐标；超出瓷盘圆外返回 null
+      function clientToPlateCoords(clientX, clientY) {
+        const zr = zone.getBoundingClientRect();
+        if (!zr.width || !zr.height) return null;
+        const px = ((clientX - zr.left) / zr.width) * 100;
+        const py = ((clientY - zr.top) / zr.height) * 100;
+        const dx = px - 50;
+        const dy = py - 50;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 47.5) return null;
+        // 轻微钳制到盘内安全半径，避免食材一半飞出盘沿
+        let x = px, y = py;
+        if (dist > 41.5) {
+          const k = 41.5 / dist;
+          x = 50 + dx * k;
+          y = 50 + dy * k;
+        }
+        return { x: +x.toFixed(1), y: +y.toFixed(1) };
+      }
+
+      // 按落盘位置与食材类型生成自然朝向角度（像真实手摆，绝不死板全朝上）
+      function naturalRotation(type, x, y) {
+        const angDeg = Math.atan2(y - 50, x - 50) * (180 / Math.PI);
+        if (type === "broccoli") {
+          return Math.round(angDeg + 90 + (Math.random() - 0.5) * 28);
+        }
+        if (type === "shrimp") {
+          return Math.round(angDeg + 95 + (Math.random() - 0.5) * 24);
+        }
+        return Math.round((Math.random() - 0.5) * 44);
+      }
+
+      // 通用构图相似度评分：对照餐单卡成品评估当前盘内自由摆盘
+      function evaluatePlating(pieces, scoringCfg) {
+        const mode = (scoringCfg && scoringCfg.mode) || "wreath";
+        if (mode !== "wreath") {
+          return { ok: true, msg: stepCfg.goodToast || "摆盘完成，赏心悦目！" };
+        }
+        const brocs = pieces.filter(p => p.type === "broccoli");
+        const accents = pieces.filter(p => p.type !== "broccoli");
+        if (brocs.length < 6) {
+          return { ok: false, msg: "花环底座没摆齐，扣 1 颗星～" };
+        }
+
+        // 1. 西兰花花环检测：中空度 + 平均半径 + 圆周 8 扇区覆盖 + 最大角缺口
+        const bRadii = brocs.map(p => Math.hypot(p.x - 50, p.y - 50));
+        const meanR = bRadii.reduce((a, b) => a + b, 0) / bRadii.length;
+        const ringBandCount = bRadii.filter(r => r >= 16.5 && r <= 43.5).length;
+        const centerClumpCount = bRadii.filter(r => r < 15.5).length;
+
+        const bAngles = brocs
+          .map(p => ((Math.atan2(p.y - 50, p.x - 50) * 180 / Math.PI) + 360) % 360)
+          .sort((a, b) => a - b);
+        const sectors = new Set(bAngles.map(a => Math.floor(a / 45)));
+        let maxGapDeg = 0;
+        for (let i = 0; i < bAngles.length; i++) {
+          const next = i + 1 < bAngles.length ? bAngles[i + 1] : bAngles[0] + 360;
+          maxGapDeg = Math.max(maxGapDeg, next - bAngles[i]);
+        }
+
+        if (meanR < 19.5 || centerClumpCount >= 3 || ringBandCount < 5) {
+          return { ok: false, msg: "西兰花堆在中间成一坨啦，没围出花环圈，扣 1 颗星～" };
+        }
+        if (sectors.size < 5 || maxGapDeg > 148) {
+          return { ok: false, msg: "西兰花全挤在一边啦，花环缺口太大，扣 1 颗星～" };
+        }
+
+        // 2. 番茄＋虾点缀分布检测：落在环带附近且分散在至少 3 个象限，不能全堆在一角
+        if (accents.length >= 6) {
+          const aRadii = accents.map(p => Math.hypot(p.x - 50, p.y - 50));
+          const aOnRing = aRadii.filter(r => r >= 13.5 && r <= 43.5).length;
+          const aQuads = new Set(accents.map(p => {
+            const dx = p.x - 50, dy = p.y - 50;
+            return (dx >= 0 ? 1 : 0) + (dy >= 0 ? 2 : 0);
+          }));
+          if (aOnRing < Math.ceil(accents.length * 0.62) || aQuads.size < 3) {
+            return { ok: false, msg: "小番茄和虾全挤在一块儿啦，照着餐单卡散开点缀会更像花环，扣 1 颗星～" };
+          }
+        }
+
+        return { ok: true, msg: stepCfg.goodToast || "摆得和餐单卡一样精致，太有冬日花环的松弛感啦！" };
       }
 
       function startTimerIfNeeded() {
@@ -6312,20 +6351,27 @@
 
           if (remainSec <= 0) {
             clearInterval(tickInterval);
-            handleTimeout();
+            if (placedPieces.length >= totalNeeded) {
+              // 已经全摆上盘了，倒计时自然归零即按实际摆盘交卷，不算超时
+              submitPlating(false);
+            } else {
+              handleTimeout();
+            }
           }
         }, 100);
         cookState.timers.push(tickInterval);
       }
 
-      function cleanupAndFinish(timedOut) {
+      function finalizeStage(delayMs = 520) {
         if (finished || !cookState) return;
         finished = true;
         if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
         document.querySelectorAll(".floating-drag").forEach(el => el.remove());
-        zone.querySelectorAll(".plate-slot-guide").forEach(el => el.remove());
+        placedPieces.forEach(p => p.el && p.el.classList.remove("adjustable", "dragging-one"));
+        if (refCardEl) refCardEl.remove();
         if (basketEl) basketEl.remove();
         if (trayEl) trayEl.remove();
+        if (doneBtn) doneBtn.remove();
         if (timerWrap) timerWrap.remove();
 
         const zr = zone.getBoundingClientRect();
@@ -6339,47 +6385,128 @@
           ringPts: [],
         };
 
+        cookState.timers.push(setTimeout(() => onDone(), delayMs));
+      }
+
+      function submitPlating(timedOut) {
+        if (finished || !cookState) return;
         if (!timedOut) {
-          SFX.ding();
-          if (stepCfg.goodToast) window.HONGLIBA && window.HONGLIBA.toast(stepCfg.goodToast);
-        }
-        cookState.timers.push(setTimeout(() => onDone(), 420));
-      }
-
-      function fillSlot(slot, silent = false) {
-        if (slot.filled) return;
-        slot.filled = true;
-        if (slot.guideEl) {
-          slot.guideEl.classList.remove("hover");
-          slot.guideEl.classList.add("filled");
-          const oldG = slot.guideEl;
-          setTimeout(() => oldG.remove(), 220);
-        }
-        const piece = document.createElement("img");
-        piece.src = itemImgMap[slot.type] || "";
-        piece.className = "wreath-piece";
-        piece.style.left = slot.x + "%";
-        piece.style.top = slot.y + "%";
-        piece.style.width = slot.w + "%";
-        piece.style.setProperty("--rot", `${slot.rot}deg`);
-        zone.appendChild(piece);
-        if (!silent) SFX.pop();
-      }
-
-      function checkLayerProgress() {
-        const layer = layers[curLayerIdx];
-        if (!layer) return;
-        if (layer.slots.every(s => s.filled)) {
-          curLayerIdx++;
-          if (curLayerIdx < layers.length) {
+          const verdict = evaluatePlating(placedPieces, stepCfg.scoring);
+          if (verdict.ok) {
             SFX.ding();
-            renderLayerGuides(curLayerIdx);
+            if (verdict.msg) window.HONGLIBA && window.HONGLIBA.toast(verdict.msg);
+            finalizeStage(560);
           } else {
-            cleanupAndFinish(false);
+            cookState.stars = Math.max(1, cookState.stars - 1);
+            updateCookHud();
+            SFX.bad();
+            if (verdict.msg) window.HONGLIBA && window.HONGLIBA.toast(verdict.msg);
+            finalizeStage(950);
           }
         } else {
-          refreshActiveHighlights();
+          finalizeStage(700);
         }
+      }
+
+      function addPlacedPiece(type, x, y, rotOverride = null, silent = false, allowAdjust = true) {
+        const spec = itemSpecMap[type] || { img: "", w: 24, zIndex: 6 };
+        const rot = rotOverride != null ? rotOverride : naturalRotation(type, x, y);
+        const piece = document.createElement("img");
+        piece.src = spec.img;
+        piece.className = "wreath-piece" + (allowAdjust ? " adjustable" : "");
+        piece.style.left = x + "%";
+        piece.style.top = y + "%";
+        piece.style.width = spec.w + "%";
+        piece.style.zIndex = String(spec.zIndex);
+        piece.style.setProperty("--rot", `${rot}deg`);
+        zone.appendChild(piece);
+
+        const rec = {
+          id: ++pieceSeq,
+          type,
+          x,
+          y,
+          w: spec.w,
+          rot,
+          zIndex: spec.zIndex,
+          adjustLeft: allowAdjust ? 1 : 0,
+          el: piece,
+        };
+        placedPieces.push(rec);
+        if (allowAdjust) bindPieceReposition(rec);
+        if (!silent) SFX.pop();
+        refreshSourceState();
+        return rec;
+      }
+
+      // 每块已落盘的食材允许再次拖动微调 1 次；微调完成即定型锁定
+      function bindPieceReposition(rec) {
+        rec.el.addEventListener("pointerdown", e => {
+          if (finished || !cookState || cookState.suspended || rec.adjustLeft <= 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          startTimerIfNeeded();
+
+          const zr = zone.getBoundingClientRect();
+          const ghostPx = Math.round(zr.width * (rec.w / 100));
+          const ghost = document.createElement("img");
+          ghost.src = rec.el.src;
+          ghost.className = "floating-drag";
+          ghost.style.width = ghostPx + "px";
+          ghost.style.height = ghostPx + "px";
+          ghost.style.maxWidth = "none";
+          ghost.style.maxHeight = "none";
+          ghost.style.objectFit = "contain";
+          ghost.style.left = e.clientX + "px";
+          ghost.style.top = e.clientY + "px";
+          document.body.appendChild(ghost);
+
+          rec.el.classList.add("dragging-one");
+          const pid = e.pointerId;
+
+          const onMove = ev => {
+            if (ev.pointerId !== pid) return;
+            ev.preventDefault();
+            ghost.style.left = ev.clientX + "px";
+            ghost.style.top = ev.clientY + "px";
+          };
+
+          const cleanup = () => {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onEnd);
+            window.removeEventListener("pointercancel", onCancel);
+            ghost.remove();
+            rec.el.classList.remove("dragging-one");
+          };
+
+          const onEnd = ev => {
+            if (ev.pointerId !== pid) return;
+            const coords = clientToPlateCoords(ev.clientX, ev.clientY);
+            cleanup();
+            if (finished || !coords) return;
+            // 仅当真正拖动挪了位置时才消耗这次微调机会
+            const movedDist = Math.hypot(coords.x - rec.x, coords.y - rec.y);
+            if (movedDist < 2.2) return;
+            rec.x = coords.x;
+            rec.y = coords.y;
+            rec.rot = naturalRotation(rec.type, rec.x, rec.y);
+            rec.adjustLeft = 0;
+            rec.el.style.left = rec.x + "%";
+            rec.el.style.top = rec.y + "%";
+            rec.el.style.setProperty("--rot", `${rec.rot}deg`);
+            rec.el.classList.remove("adjustable");
+            SFX.snap();
+          };
+
+          const onCancel = ev => {
+            if (ev.pointerId !== pid) return;
+            cleanup();
+          };
+
+          window.addEventListener("pointermove", onMove, { passive: false });
+          window.addEventListener("pointerup", onEnd);
+          window.addEventListener("pointercancel", onCancel);
+        });
       }
 
       function handleTimeout() {
@@ -6388,57 +6515,38 @@
         updateCookHud();
         SFX.bad();
         window.HONGLIBA && window.HONGLIBA.toast(stepCfg.timeoutToast || "时间到啦，帮你把剩下的摆好，扣 1 颗星～");
-        // 把所有还没摆完的槽位自动补齐，绝不卡死
-        for (let l = curLayerIdx; l < layers.length; l++) {
-          layers[l].slots.forEach(s => { if (!s.filled) fillSlot(s, true); });
-        }
+
+        // 统计各类还缺多少个，从 fallbackSlots 自动补齐到盘里，绝不卡死下一步
+        const placedCount = {};
+        placedPieces.forEach(p => { placedCount[p.type] = (placedCount[p.type] || 0) + 1; });
+        Object.keys(itemSpecMap).forEach(type => {
+          let need = (itemSpecMap[type].count || 0) - (placedCount[type] || 0);
+          if (need <= 0) return;
+          const candidates = fallbackSlots.filter(s => s.type === type);
+          let idx = 0;
+          while (need > 0) {
+            const slot = candidates[idx % Math.max(1, candidates.length)] || { x: 50, y: 50, rot: 0 };
+            addPlacedPiece(type, slot.x, slot.y, slot.rot, true, false);
+            idx++;
+            need--;
+          }
+        });
         if (basketEl) basketEl.querySelectorAll(".plate-basket-piece").forEach(el => el.classList.add("used"));
         if (trayEl) trayEl.querySelectorAll(".drag-item").forEach(el => el.classList.add("used"));
-        cleanupAndFinish(true);
-      }
-
-      function findNearestOpenSlot(type, clientX, clientY) {
-        const layer = layers[curLayerIdx];
-        if (!layer) return null;
-        const zr = zone.getBoundingClientRect();
-        const catchR = Math.max(46, zr.width * 0.28);
-        let best = null, bestD = Infinity;
-        for (const slot of layer.slots) {
-          if (slot.filled || slot.type !== type) continue;
-          const sx = zr.left + (slot.x / 100) * zr.width;
-          const sy = zr.top + (slot.y / 100) * zr.height;
-          const d = Math.hypot(clientX - sx, clientY - sy);
-          if (d < catchR && d < bestD) {
-            bestD = d;
-            best = slot;
-          }
-        }
-        return best;
-      }
-
-      function clearHoverGuides() {
-        zone.querySelectorAll(".plate-slot-guide.hover").forEach(el => el.classList.remove("hover"));
+        submitPlating(true);
       }
 
       function startItemDrag(e, type, sourceNode, onConsumed) {
         if (finished || !cookState || cookState.suspended) return;
-        const activeTypes = activeLayerTypes();
-        if (!activeTypes.has(type)) {
-          SFX.bad();
-          const msg = (layers[curLayerIdx] && layers[curLayerIdx].lockHint) || "先摆当前亮起虚线的食材哦～";
-          window.HONGLIBA && window.HONGLIBA.toast(msg);
-          return;
-        }
-
         e.preventDefault();
         startTimerIfNeeded();
 
         const zr = zone.getBoundingClientRect();
-        const refSlot = layers[curLayerIdx].slots.find(s => !s.filled && s.type === type);
-        const ghostPx = Math.round(zr.width * ((refSlot ? refSlot.w : 26) / 100));
+        const spec = itemSpecMap[type] || { img: "", w: 26 };
+        const ghostPx = Math.round(zr.width * (spec.w / 100));
 
         const ghost = document.createElement("img");
-        ghost.src = itemImgMap[type] || "";
+        ghost.src = spec.img;
         ghost.className = "floating-drag";
         ghost.style.width = ghostPx + "px";
         ghost.style.height = ghostPx + "px";
@@ -6450,40 +6558,30 @@
         document.body.appendChild(ghost);
 
         if (sourceNode) sourceNode.classList.add("dragging-one");
-
         const pid = e.pointerId;
-        let hoveredSlot = null;
 
         const onMove = ev => {
           if (ev.pointerId !== pid) return;
           ev.preventDefault();
           ghost.style.left = ev.clientX + "px";
           ghost.style.top = ev.clientY + "px";
-          const hit = findNearestOpenSlot(type, ev.clientX, ev.clientY);
-          if (hit !== hoveredSlot) {
-            clearHoverGuides();
-            hoveredSlot = hit;
-            if (hoveredSlot && hoveredSlot.guideEl) hoveredSlot.guideEl.classList.add("hover");
-          }
         };
 
         const cleanupListeners = () => {
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerup", onEnd);
           window.removeEventListener("pointercancel", onCancel);
-          clearHoverGuides();
           ghost.remove();
           if (sourceNode) sourceNode.classList.remove("dragging-one");
         };
 
         const onEnd = ev => {
           if (ev.pointerId !== pid) return;
-          const targetSlot = findNearestOpenSlot(type, ev.clientX, ev.clientY) || hoveredSlot;
+          const coords = clientToPlateCoords(ev.clientX, ev.clientY);
           cleanupListeners();
-          if (finished || !targetSlot || targetSlot.filled) return;
+          if (finished || !coords) return;
           if (onConsumed) onConsumed();
-          fillSlot(targetSlot, false);
-          checkLayerProgress();
+          addPlacedPiece(type, coords.x, coords.y, null, false, true);
         };
 
         const onCancel = ev => {
@@ -6496,7 +6594,7 @@
         window.addEventListener("pointercancel", onCancel);
       }
 
-      // 绑定左侧竹篮拖拽（拖任意位置自动抓起最上面一朵西兰花，手感丝滑）
+      // 绑定左侧竹篮拖拽（拖任意位置抓起最上面一朵西兰花，任意顺序可摆）
       if (basketEl && basketCfg) {
         basketEl.addEventListener("pointerdown", e => {
           const avail = Array.from(basketEl.querySelectorAll(".plate-basket-piece:not(.used)"));
@@ -6508,7 +6606,7 @@
         });
       }
 
-      // 绑定下方贝母长条餐盘拖拽（左排虾＋右排烤小番茄，原餐盘尺寸不变）
+      // 绑定下方贝母长条餐盘拖拽（左排虾＋右排烤小番茄，原餐盘尺寸不变，任意顺序可摆）
       if (trayEl) {
         trayEl.querySelectorAll(".drag-item").forEach(el => {
           const type = el.dataset.itemType;
@@ -6521,8 +6619,15 @@
         });
       }
 
-      // 初始只亮第 1 层（8 朵自然错落西兰花虚线）
-      renderLayerGuides(0);
+      if (doneBtn) {
+        doneBtn.onclick = () => {
+          if (finished || placedPieces.length < totalNeeded) return;
+          SFX.pop();
+          submitPlating(false);
+        };
+      }
+
+      refreshSourceState();
     },
   };
 

@@ -1533,16 +1533,74 @@
   pointer-events: none;
   filter: drop-shadow(0 2px 4px rgba(20, 10, 2, .3));
   animation: piece-pop .24s cubic-bezier(.3, 1.45, .5, 1);
+  transition: opacity .12s ease;
+}
+.wreath-piece.adjustable {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.wreath-piece.dragging-one {
+  opacity: .22;
 }
 @keyframes piece-pop {
   0% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(.45); opacity: .25; }
   100% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1); opacity: 1; }
 }
 
-/* ===== Sara 式自由摆盘：左上竹篮堆菜＋下方长餐盘（虾＋番茄）＋盘内浅色虚线轮廓落位＋倒计时 ===== */
+/* ===== 自由摆盘：正前方餐单参考卡＋左竹篮堆菜＋下方长餐盘＋单次微调＋好了交卷＋倒计时 ===== */
 .brush-ring-timer.above-tray {
   bottom: calc(env(safe-area-inset-bottom) + 21.5vw);
 }
+/* 正前方西餐厅餐单内页参考卡（1122×1402 朦胧柔边贝母卡，中央白蕾丝叠放当前成品菜） */
+.plate-ref-card {
+  position: absolute;
+  left: 50%;
+  top: 22.8%;
+  width: 45%;
+  aspect-ratio: 1122 / 1402;
+  transform: translate(-50%, -50%);
+  z-index: 7;
+  pointer-events: none;
+  container-type: inline-size;
+  background: url(img/kitchen/cook/ui-plating-card.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 8px 18px rgba(48, 28, 16, .28));
+  animation: pearl-pop .26s cubic-bezier(.25, 1.25, .4, 1);
+}
+.plate-ref-dish {
+  position: absolute;
+  left: 20%;
+  top: 32.5%;
+  width: 60%;
+  height: 41.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.plate-ref-dish img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(68, 42, 22, .26));
+}
+.plate-ref-name {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 88.0%;
+  text-align: center;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: 5.5cqw;
+  letter-spacing: .05em;
+  color: #66493e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .plate-basket-zone {
   position: absolute;
   left: 32.0%;
@@ -1575,41 +1633,41 @@
   opacity: .24;
 }
 
-/* 盘内浅色虚线食材轮廓落位（西兰花 / 番茄 / 虾专属剪影） */
-.plate-slot-guide {
+/* 全部食材摆进盘后浮现的「好了」交卷钮（留出余地给最后一块做微调，点它或倒计时结束自动算分） */
+.plate-done-btn {
   position: absolute;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 8;
-  opacity: 1;
-  transition: transform .16s ease, opacity .18s ease, filter .16s ease;
-  animation: plate-slot-breathe 2.2s ease-in-out infinite;
-}
-.plate-slot-guide svg {
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 5.0vw);
+  transform: translateX(-50%) scale(.88);
+  width: 34vw;
+  max-width: 152px;
+  aspect-ratio: 1549 / 557;
   display: block;
-  overflow: visible;
-  filter: drop-shadow(0 1px 2.5px rgba(52, 34, 16, .42));
-}
-.plate-slot-guide.hover {
-  z-index: 10;
-  animation: none;
-  filter: drop-shadow(0 0 8px rgba(255, 242, 168, .96));
-}
-.plate-slot-guide.hover svg path,
-.plate-slot-guide.hover svg ellipse {
-  stroke: rgba(255, 246, 178, .98);
-  fill: rgba(255, 248, 206, .34);
-}
-.plate-slot-guide.filled {
+  border: none;
+  padding: 0;
+  background: transparent;
+  z-index: 28;
+  cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  animation: none;
+  filter: drop-shadow(0 6px 14px rgba(42, 24, 10, .42));
+  transition: opacity .22s ease, transform .22s cubic-bezier(.24, 1.35, .45, 1);
+  -webkit-tap-highlight-color: transparent;
 }
-@keyframes plate-slot-breathe {
-  0%, 100% { opacity: .82; }
-  50% { opacity: 1; }
+.plate-done-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.plate-done-btn.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) scale(1);
+}
+.plate-done-btn:active {
+  transform: translateX(-50%) scale(.93);
 }
 
 /* 摆盘下方贝母长条餐盘：原尺寸不变，左排 3 只虾＋右排 6 颗错落烤小番茄，全部稳落白瓷盘内 */
@@ -1618,6 +1676,11 @@
   justify-content: space-between;
   align-items: center;
   gap: 0;
+  transition: opacity .24s ease;
+}
+#cook-tray.plate-arrange-tray.all-used {
+  opacity: 0;
+  pointer-events: none;
 }
 .plate-tray-group {
   height: 82%;
@@ -2085,7 +2148,7 @@
   width: min(92vw, calc(86vh * 0.8003), 430px);
   aspect-ratio: 1122 / 1402;
   container-type: inline-size;
-  background: url(img/kitchen/cook/ui-result-pearl.webp) center / 100% 100% no-repeat;
+  background: url(img/kitchen/cook/ui-result-pearl.webp?v=2) center / 100% 100% no-repeat;
   filter: drop-shadow(0 18px 36px rgba(42, 28, 18, .44));
   animation: pearl-pop .26s cubic-bezier(.25, 1.25, .4, 1);
   user-select: none;
