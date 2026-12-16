@@ -1080,39 +1080,49 @@
 #cook-tray {
   position: absolute;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 3.5vw);
+  bottom: calc(env(safe-area-inset-bottom) + 5.2vw);
   transform: translateX(-50%);
-  width: 92vw;
-  max-width: 440px;
-  background: rgba(246, 231, 200, .95);
-  border: 3px solid #b36b2f;
-  border-radius: 20px;
-  padding: 2.4vw 3vw;
+  width: 90vw;
+  max-width: 420px;
+  aspect-ratio: 1552 / 245;
+  background: url(img/kitchen/ui-long-platter.png) center / 100% 100% no-repeat;
+  border: none;
+  border-radius: 0;
+  padding: 0 13% 0 11%;
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  gap: 2vw;
-  box-shadow: 0 6px 24px rgba(30, 14, 4, .34);
+  justify-content: space-evenly;
+  gap: 2%;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 12px rgba(28, 12, 4, .42));
   z-index: 16;
 }
 .drag-item {
-  width: 15.5vw;
-  height: 15.5vw;
-  max-width: 72px;
-  max-height: 72px;
-  background: #fffaf0;
-  border: 2px solid #d4a66a;
-  border-radius: 14px;
+  height: 92%;
+  flex: 1 1 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: grab;
   position: relative;
   touch-action: none;
-  transition: transform .15s, opacity .2s;
+  transition: transform .15s ease, opacity .2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.drag-item img { width: 82%; height: 82%; object-fit: contain; pointer-events: none; }
-.drag-item.used { opacity: .22; pointer-events: none; transform: scale(.85); }
+.drag-item:active { transform: scale(.92); }
+.drag-item img {
+  height: 86%;
+  width: auto;
+  max-width: 92%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(58, 34, 18, .32));
+}
+.drag-item.used { opacity: 0; pointer-events: none; transform: scale(.78); }
 
 .floating-drag {
   position: fixed;

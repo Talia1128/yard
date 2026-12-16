@@ -1553,6 +1553,7 @@
       "img/kitchen/cook/oven-door.webp",
       "img/kitchen/cook/tool-tray.webp",
       "img/kitchen/ui-btn-done.png",
+      "img/kitchen/ui-long-platter.png",
     ]);
     (recipe.steps || []).forEach(st => {
       if (st.scene && BG_SPECS[st.scene]) urls.add(BG_SPECS[st.scene].src);
@@ -3411,11 +3412,14 @@
                   if (g < 85 && b < 85 && rg > 60) continue;
                   if (gb > 54 && rg < 42) continue;
                   if (rg > 58 && gb > 50 && b < 80) continue;
-                  // 排除米白烤盘内壁及左上/右上烤盘边高光
-                  if (r > 224 && g > 200 && b > 170 && rg < 28) continue;
+                  // 只在贴近烤盘边缘时排除米白烤盘壁，绝不误伤火鸡胸脯内部的高光皮肤点
+                  const nearRim = (ny < 0.23 || ny > 0.72 || nx < 0.22 || nx > 0.79);
+                  if (nearRim && r > 218 && g > 195 && b > 165 && rg < 28) continue;
                   if (ny > 0.16 && (nx < 0.23 || nx > 0.79) && r > 170 && g > 142 && b > 105 && rg < 30) continue;
-                  // 生火鸡皮肉（粉橘肉色 + 鸡腿/鸡胸褶皱阴影）
-                  const isMeat = (rg >= 24 && rb >= 32) || (rg >= 17 && rb >= 42 && ny < 0.68 && nx > 0.21 && nx < 0.79);
+                  // 生火鸡皮肉（含胸脯高光亮斑 + 鸡腿/鸡胸褶皱阴影）
+                  const isMeat = (rg >= 20 && rb >= 26)
+                    || (rg >= 12 && rb >= 32 && ny < 0.70 && nx > 0.20 && nx < 0.80)
+                    || (r > 220 && g > 195 && b > 165 && !nearRim && ny > 0.22 && ny < 0.68 && nx > 0.22 && nx < 0.74);
                   if (isMeat) {
                     rawMask[y * sw + x] = 255;
                     builtPixels++;
@@ -3429,24 +3433,53 @@
           builtPixels = 0;
         }
 
-        // 若像素级掩膜构建成功，做一次轻量 3×3 闭运算填平鸡皮反光细点并写入高清柔边 maskCv
+        // 若像素级掩膜构建成功：火鸡用外部泛洪填平所有内部小孔洞（杜绝刷酱露白点），花环保持精确单朵轮廓
         if (builtPixels > 80) {
           const closed = new Uint8Array(rawMask);
-          for (let y = 1; y < sh - 1; y++) {
-            const row = y * sw;
-            for (let x = 1; x < sw - 1; x++) {
-              const i = row + x;
-              if (rawMask[i]) continue;
-              let nb = 0;
-              if (rawMask[i - 1]) nb++;
-              if (rawMask[i + 1]) nb++;
-              if (rawMask[i - sw]) nb++;
-              if (rawMask[i + sw]) nb++;
-              if (rawMask[i - sw - 1]) nb++;
-              if (rawMask[i - sw + 1]) nb++;
-              if (rawMask[i + sw - 1]) nb++;
-              if (rawMask[i + sw + 1]) nb++;
-              if (nb >= 5) closed[i] = 255;
+          if (!isWreath) {
+            // 1) 先做一次 3×3 闭运算连平细小鸡皮高光缝隙
+            for (let y = 1; y < sh - 1; y++) {
+              const row = y * sw;
+              for (let x = 1; x < sw - 1; x++) {
+                const i = row + x;
+                if (rawMask[i]) continue;
+                let nb = 0;
+                if (rawMask[i - 1]) nb++;
+                if (rawMask[i + 1]) nb++;
+                if (rawMask[i - sw]) nb++;
+                if (rawMask[i + sw]) nb++;
+                if (rawMask[i - sw - 1]) nb++;
+                if (rawMask[i - sw + 1]) nb++;
+                if (rawMask[i + sw - 1]) nb++;
+                if (rawMask[i + sw + 1]) nb++;
+                if (nb >= 4) closed[i] = 255;
+              }
+            }
+            // 2) 从画布四边 BFS 泛洪标记真正外部区域，内部封闭孔洞一律填满，彻底告别鸡皮白洞
+            const ext = new Uint8Array(sw * sh);
+            const q = new Int32Array(sw * sh);
+            let qh = 0, qt = 0;
+            for (let x = 0; x < sw; x++) {
+              if (!closed[x]) { ext[x] = 1; q[qt++] = x; }
+              const bi = (sh - 1) * sw + x;
+              if (!closed[bi]) { ext[bi] = 1; q[qt++] = bi; }
+            }
+            for (let y = 1; y < sh - 1; y++) {
+              const li = y * sw;
+              if (!closed[li]) { ext[li] = 1; q[qt++] = li; }
+              const ri = li + sw - 1;
+              if (!closed[ri]) { ext[ri] = 1; q[qt++] = ri; }
+            }
+            while (qh < qt) {
+              const cur = q[qh++];
+              const cx = cur % sw, cy = (cur - cx) / sw;
+              if (cx > 0) { const n = cur - 1; if (!ext[n] && !closed[n]) { ext[n] = 1; q[qt++] = n; } }
+              if (cx + 1 < sw) { const n = cur + 1; if (!ext[n] && !closed[n]) { ext[n] = 1; q[qt++] = n; } }
+              if (cy > 0) { const n = cur - sw; if (!ext[n] && !closed[n]) { ext[n] = 1; q[qt++] = n; } }
+              if (cy + 1 < sh) { const n = cur + sw; if (!ext[n] && !closed[n]) { ext[n] = 1; q[qt++] = n; } }
+            }
+            for (let i = 0; i < sw * sh; i++) {
+              if (!ext[i]) closed[i] = 255;
             }
           }
           maskLookup = closed;
@@ -3933,7 +3966,7 @@
         c.restore();
       }
 
-      // 在食材薄釉画布上晕开正片叠底通透薄釉（100% 透出鸡皮纹理与菜叶，绝不发雾成黄泥）
+      // 在食材薄釉画布上晕开正片叠底通透薄釉（100% 透出原图自带的鸡皮纹理与油光，绝不额外叠加白斑点）
       function paintGlazeDab(localX, localY, radius, spec, alphaScale = 1) {
         gctx.save();
         gctx.globalAlpha = alphaScale;
@@ -3947,23 +3980,6 @@
         gctx.fill();
         gctx.restore();
         clipGlazeToMask();
-
-        // 在上层颗粒/光泽画布轻点极细腻的水润反光微光（严格限制在食材真实像素内）
-        if (spec.sheenColor && Math.random() < 0.24 && isInsideFood(localX, localY, true)) {
-          pctx.save();
-          const sr = radius * 0.34;
-          const sg = pctx.createRadialGradient(
-            localX - sr * 0.15, localY - sr * 0.18, 0,
-            localX, localY, sr
-          );
-          sg.addColorStop(0, spec.sheenColor);
-          sg.addColorStop(1, "rgba(255, 255, 255, 0)");
-          pctx.fillStyle = sg;
-          pctx.beginPath();
-          pctx.ellipse(localX, localY, sr, sr * 0.48, -0.35, 0, Math.PI * 2);
-          pctx.fill();
-          pctx.restore();
-        }
       }
 
       // 刷酱 / 抹黄油连续轨迹绘制
