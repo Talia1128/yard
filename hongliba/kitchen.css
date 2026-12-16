@@ -2801,4 +2801,44 @@
   filter: drop-shadow(0 8px 14px rgba(32, 14, 4, .40));
 }
 
-
+/* ===== 红篱笆背景音乐小音符开关（奶油木框圆钮，仅在菜园与厨房总图显示） ===== */
+.bgm-btn {
+  width: 8.6vw;
+  height: 8.6vw;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #b57034;
+  background: rgba(249, 238, 214, .92);
+  color: #5b3416;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2.5px 8px rgba(45, 20, 4, .24), inset 0 1px 0 rgba(255, 255, 255, .72);
+  cursor: pointer;
+  transition: transform .14s ease, opacity .2s ease, background .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.bgm-btn:active { transform: scale(.91); }
+.bgm-btn svg {
+  width: 56%;
+  height: 56%;
+  display: block;
+}
+.bgm-btn.playing svg {
+  animation: bgm-note-sway 2.4s ease-in-out infinite;
+}
+.bgm-btn.muted {
+  background: rgba(238, 228, 208, .76);
+  border-color: rgba(168, 118, 72, .72);
+  color: rgba(96, 66, 42, .62);
+}
+#btn-bgm-garden {
+  position: absolute;
+  left: 48vw;
+  top: calc(var(--top, 0px) + 7.1vw);
+  z-index: 12;
+}
+@keyframes bgm-note-sway {
+  0%, 100% { transform: rotate(-6deg) scale(1); }
+  50% { transform: rotate(7deg) scale(1.06); }
+}

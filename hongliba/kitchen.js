@@ -403,6 +403,134 @@
     coal:   () => { tone(280, 0.18, "sawtooth", 0.05, 0); tone(195, 0.32, "sawtooth", 0.05, 0.15); },
   };
 
+  // ===== 背景音乐（动森海边风循环 BGM：记住静音偏好不抢喜马拉雅、iOS 首次触屏解锁、切后台暂停） =====
+  const BGM = (() => {
+    const STORE_KEY = "hlb_bgm_on";
+    const SRC = "audio/bgm-seaside.mp3?v=1";
+    const VOL_NORMAL = 0.56;
+    const VOL_DUCK = 0.32;
+    const ICON_ON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>`;
+    const ICON_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21" stroke-width="2.2"/></svg>`;
+
+    let enabled = true;
+    try { enabled = localStorage.getItem(STORE_KEY) !== "0"; } catch (_) {}
+    let audio = null;
+    let ducked = false;
+    let unlocked = false;
+    let rampTimer = null;
+
+    function ensureAudio() {
+      if (audio) return audio;
+      audio = new Audio(SRC);
+      audio.loop = true;
+      audio.preload = "auto";
+      audio.playsInline = true;
+      try { audio.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
+      audio.addEventListener("play", syncButtons);
+      audio.addEventListener("pause", syncButtons);
+      return audio;
+    }
+
+    function isPlaying() {
+      return !!(audio && !audio.paused && !audio.ended);
+    }
+
+    function syncButtons() {
+      const playing = isPlaying();
+      ["btn-bgm-garden", "btn-bgm-kitchen"].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.innerHTML = enabled ? ICON_ON : ICON_OFF;
+        btn.classList.toggle("muted", !enabled);
+        btn.classList.toggle("playing", enabled && playing);
+        btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+        btn.title = enabled ? (playing ? "点击静音" : "点一下开启音乐") : "点击开启音乐";
+      });
+    }
+
+    function rampTo(target) {
+      if (!audio) return;
+      if (rampTimer) { clearInterval(rampTimer); rampTimer = null; }
+      const start = typeof audio.volume === "number" ? audio.volume : target;
+      const steps = 10;
+      let i = 0;
+      rampTimer = setInterval(() => {
+        i++;
+        const v = start + (target - start) * (i / steps);
+        try { audio.volume = Math.max(0, Math.min(1, v)); } catch (_) {}
+        if (i >= steps) { clearInterval(rampTimer); rampTimer = null; }
+      }, 32);
+    }
+
+    function tryPlay() {
+      if (!enabled || document.visibilityState === "hidden") return;
+      const a = ensureAudio();
+      try { a.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
+      const p = a.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          unlocked = true;
+          syncButtons();
+        }).catch(() => {
+          syncButtons();
+        });
+      } else {
+        unlocked = true;
+        syncButtons();
+      }
+    }
+
+    function onFirstGesture(e) {
+      if (!enabled) return;
+      if (e && e.target && e.target.closest && e.target.closest(".bgm-btn")) return;
+      if (!isPlaying()) tryPlay();
+    }
+
+    function toggle() {
+      SFX.pop();
+      if (enabled && !isPlaying()) {
+        // 已是开启意向但尚未解锁：这一脚直接解锁播起来，不反向关掉
+        tryPlay();
+        return;
+      }
+      enabled = !enabled;
+      try { localStorage.setItem(STORE_KEY, enabled ? "1" : "0"); } catch (_) {}
+      if (enabled) {
+        tryPlay();
+      } else {
+        if (audio) audio.pause();
+        syncButtons();
+      }
+    }
+
+    function setDuck(isDuck) {
+      ducked = !!isDuck;
+      if (isPlaying()) rampTo(ducked ? VOL_DUCK : VOL_NORMAL);
+    }
+
+    function init() {
+      syncButtons();
+      ["btn-bgm-garden", "btn-bgm-kitchen"].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.addEventListener("click", e => { e.stopPropagation(); toggle(); });
+      });
+      document.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+      document.addEventListener("click", onFirstGesture, { capture: true, passive: true });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          if (audio && !audio.paused) audio.pause();
+        } else if (enabled && unlocked) {
+          tryPlay();
+        }
+      });
+      window.addEventListener("pagehide", () => {
+        if (audio && !audio.paused) audio.pause();
+      });
+    }
+
+    return { init, toggle, setDuck, isPlaying, isEnabled: () => enabled };
+  })();
+
   // ===== 状态管理（支持 ?demo=1 沙盒体验模式，不污染真实仓库） =====
   const params = new URLSearchParams(location.search);
   const IS_DEMO = params.get("demo") === "1";
@@ -704,6 +832,7 @@
     if (cookState) stopCook();
     inKitchen = false;
     document.getElementById("kitchen-view").classList.remove("open");
+    BGM.setDuck(false);
     if (window.HONGLIBA && window.HONGLIBA.repaint) window.HONGLIBA.repaint();
   }
 
@@ -738,7 +867,8 @@
       backSign.textContent = isOverview ? "去菜园" : "回厨房";
       backSign.style.display = "flex";
     }
-    document.getElementById("kitchen-top-right").style.display = cookState ? "none" : "flex";
+    document.getElementById("kitchen-top-right").style.display = (isOverview && !cookState) ? "flex" : "none";
+    BGM.setDuck(isCookingActive);
     // 工具栏只在平时厨房总图显示；做菜及挂起期间一律隐藏（不可翻菜篮查调料名）
     document.getElementById("k-dock").classList.toggle("hidden", !isOverview || !!cookState);
     document.getElementById("k-station-bar").classList.remove("show");
@@ -6468,7 +6598,8 @@
     addEventListener("resize", () => { if (inKitchen) fitKitchen(); });
     addEventListener("orientationchange", () => setTimeout(() => { if (inKitchen) fitKitchen(); }, 300));
 
-    window.KITCHEN = { syncUI, openKitchen, closeKitchen };
+    BGM.init();
+    window.KITCHEN = { syncUI, openKitchen, closeKitchen, bgm: BGM };
     syncUI();
 
     if (params.get("view") === "kitchen") openKitchen("overview");
