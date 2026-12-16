@@ -399,14 +399,12 @@
     coal:   () => { tone(280, 0.18, "sawtooth", 0.05, 0); tone(195, 0.32, "sawtooth", 0.05, 0.15); },
   };
 
-  // ===== 背景音乐（动森海边风循环 BGM：记住静音偏好不抢喜马拉雅、iOS 首次触屏解锁、切后台暂停） =====
+  // ===== 背景音乐（Dockside Sunday 循环 BGM：记住静音偏好不抢喜马拉雅、iOS 首次触屏解锁、切后台暂停） =====
   const BGM = (() => {
     const STORE_KEY = "hlb_bgm_on";
-    const SRC = "audio/bgm-seaside.mp3?v=1";
+    const SRC = "audio/bgm-seaside.mp3?v=2";
     const VOL_NORMAL = 0.56;
     const VOL_DUCK = 0.32;
-    const ICON_ON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>`;
-    const ICON_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21" stroke-width="2.2"/></svg>`;
 
     let enabled = true;
     try { enabled = localStorage.getItem(STORE_KEY) !== "0"; } catch (_) {}
@@ -436,7 +434,6 @@
       ["btn-bgm-garden", "btn-bgm-kitchen"].forEach(id => {
         const btn = document.getElementById(id);
         if (!btn) return;
-        btn.innerHTML = enabled ? ICON_ON : ICON_OFF;
         btn.classList.toggle("muted", !enabled);
         btn.classList.toggle("playing", enabled && playing);
         btn.setAttribute("aria-pressed", enabled ? "true" : "false");

@@ -2864,44 +2864,67 @@
   filter: drop-shadow(0 8px 14px rgba(32, 14, 4, .40));
 }
 
-/* ===== 红篱笆背景音乐小音符开关（奶油木框圆钮，仅在菜园与厨房总图显示） ===== */
+/* ===== 红篱笆背景音乐音符开关（无圆框纯精美音符：菜园左上日期牌下方用小蜗牛音符，厨房右上用粉玫瑰音符） ===== */
 .bgm-btn {
-  width: 8.6vw;
-  height: 8.6vw;
+  position: relative;
+  width: 13.2vw;
+  height: 13.2vw;
   padding: 0;
-  border-radius: 50%;
-  border: 2px solid #b57034;
-  background: rgba(249, 238, 214, .92);
-  color: #5b3416;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2.5px 8px rgba(45, 20, 4, .24), inset 0 1px 0 rgba(255, 255, 255, .72);
+  box-shadow: none;
   cursor: pointer;
-  transition: transform .14s ease, opacity .2s ease, background .2s ease;
+  transition: transform .14s ease, opacity .2s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.bgm-btn:active { transform: scale(.91); }
-.bgm-btn svg {
-  width: 56%;
-  height: 56%;
+.bgm-btn:active { transform: scale(.9); }
+.bgm-btn .bgm-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(38, 18, 6, .46));
+  transition: filter .22s ease, opacity .22s ease;
 }
-.bgm-btn.playing svg {
-  animation: bgm-note-sway 2.4s ease-in-out infinite;
+.bgm-btn.playing .bgm-icon {
+  animation: bgm-note-sway 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 3px 7px rgba(48, 24, 6, .48)) drop-shadow(0 0 6px rgba(255, 242, 198, .58));
 }
-.bgm-btn.muted {
-  background: rgba(238, 228, 208, .76);
-  border-color: rgba(168, 118, 72, .72);
-  color: rgba(96, 66, 42, .62);
+.bgm-btn.muted .bgm-icon {
+  opacity: .56;
+  filter: grayscale(.55) brightness(.94) drop-shadow(0 2px 4px rgba(32, 16, 6, .34));
+}
+.bgm-btn .bgm-slash {
+  position: absolute;
+  inset: 18%;
+  width: 64%;
+  height: 64%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.bgm-btn .bgm-slash line {
+  stroke: rgba(255, 248, 232, .84);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 2.5px rgba(42, 22, 10, .62));
+}
+.bgm-btn.muted .bgm-slash {
+  opacity: 1;
 }
 #btn-bgm-garden {
   position: absolute;
-  left: 48vw;
-  top: calc(var(--top, 0px) + 7.1vw);
+  left: 4.0vw;
+  top: calc(var(--top, 0px) + 18.0vw);
   z-index: 12;
 }
 @keyframes bgm-note-sway {
-  0%, 100% { transform: rotate(-6deg) scale(1); }
-  50% { transform: rotate(7deg) scale(1.06); }
+  0%, 100% { transform: rotate(-5deg) scale(1); }
+  50% { transform: rotate(6deg) scale(1.05); }
 }
+
