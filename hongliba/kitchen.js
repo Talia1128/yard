@@ -3,14 +3,14 @@
   "use strict";
 
   const BG_SPECS = {
-    overview: { src: "img/kitchen/bg-overview.png",      w: 852, h: 1846, label: "海边厨房总图", tip: "" },
-    board:    { src: "img/kitchen/cook/bg-board.webp?v=2",   w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
-    plate:    { src: "img/kitchen/cook/bg-plate.webp?v=2",   w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
-    sink:     { src: "img/kitchen/cook/bg-sink.webp",    w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
-    stove:    { src: "img/kitchen/cook/bg-stove.webp",   w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
-    oven:     { src: "img/kitchen/cook/bg-stove.webp",   w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
-    brick:    { src: "img/kitchen/bg-brick.jpeg",        w: 852, h: 1846, label: "砖砌烤炉", tip: "海边柴火砖窑：留着以后做窑烤披萨和海边烧烤" },
-    spice:    { src: "img/kitchen/cook/bg-spice.webp",   w: 852, h: 1720, label: "调料柜", tip: "" },
+    overview: { src: "img/kitchen/bg-overview.png",     w: 852, h: 1846, label: "海边厨房总图", tip: "" },
+    board:    { src: "img/kitchen/bg-board.png?v=2",    w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
+    plate:    { src: "img/kitchen/bg-plate.png?v=2",    w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
+    sink:     { src: "img/kitchen/bg-sink.png",         w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
+    stove:    { src: "img/kitchen/bg-stove.png",        w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
+    oven:     { src: "img/kitchen/bg-stove.png",        w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
+    brick:    { src: "img/kitchen/bg-brick.jpeg",       w: 852, h: 1846, label: "砖砌烤炉", tip: "海边柴火砖窑：留着以后做窑烤披萨和海边烧烤" },
+    spice:    { src: "img/kitchen/bg-spice.png",        w: 852, h: 1720, label: "调料柜", tip: "" },
   };
 
   // 总图热区（按 852×1846 像素量取；spice 置于 menu 前，确保黑板左下小角不冲突）
@@ -487,35 +487,61 @@
     setTimeout(() => sp.remove(), 720);
   }
 
-  // ===== 舞台适配（同 index.html 的 fit()，顶上纯色状态栏无缝渐变） =====
+  // ===== 舞台适配（同 index.html 的 fit()，顶上状态栏色按场景自动切海天蓝或奶油白） =====
+  const SKY_TOP_SCENES = new Set(["overview", "spice"]);
+  const AWNING_BAR_RGB = [244, 234, 216]; // #f4ead8 柔和奶油白（配红白绿条纹遮阳棚，不糊脏边）
   const kitchenTopColors = {};
+  let _kitchenBgPreloaded = false;
+
+  function preloadKitchenSceneBgs() {
+    if (_kitchenBgPreloaded) return;
+    _kitchenBgPreloaded = true;
+    const urls = ["board", "plate", "sink", "stove", "spice"].map(k => BG_SPECS[k] && BG_SPECS[k].src).filter(Boolean);
+    setTimeout(() => {
+      urls.forEach((u, idx) => {
+        setTimeout(() => preloadImage(u), idx * 140);
+      });
+    }, 350);
+  }
+
   function measureKitchenTopColor(sceneKey, img) {
-    if (kitchenTopColors[sceneKey]) { applyKitchenSky(kitchenTopColors[sceneKey]); return; }
+    if (!SKY_TOP_SCENES.has(sceneKey)) {
+      applyKitchenSky(AWNING_BAR_RGB, false);
+      return;
+    }
+    if (kitchenTopColors[sceneKey]) { applyKitchenSky(kitchenTopColors[sceneKey], true); return; }
     try {
       const c = document.createElement("canvas");
       const nw = img.naturalWidth || 120;
       c.width = 120; c.height = 1;
       const g = c.getContext("2d");
       // overview 左上是绿树叶取右半，spice 两侧有树叶取正中纯蓝天采样
-      const sx = sceneKey === "overview" ? Math.round(nw * 0.55) : (sceneKey === "spice" ? Math.round(nw * 0.24) : 0);
-      const sw = sceneKey === "overview" ? Math.round(nw * 0.40) : (sceneKey === "spice" ? Math.round(nw * 0.36) : nw);
+      const sx = sceneKey === "overview" ? Math.round(nw * 0.55) : Math.round(nw * 0.24);
+      const sw = sceneKey === "overview" ? Math.round(nw * 0.40) : Math.round(nw * 0.36);
       g.drawImage(img, sx, 2, sw, 1, 0, 0, 120, 1);
       const d = g.getImageData(0, 0, 120, 1).data;
       let r = 0, gr = 0, b = 0, n = 0;
       for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i+1]; b += d[i+2]; n++; }
       const rgb = [Math.round(r/n), Math.round(gr/n), Math.round(b/n)];
       kitchenTopColors[sceneKey] = rgb;
-      if (inKitchen && currentScene === sceneKey) applyKitchenSky(rgb);
+      if (inKitchen && currentScene === sceneKey) applyKitchenSky(rgb, true);
     } catch (_) {}
   }
 
-  function applyKitchenSky(rgb) {
+  function applyKitchenSky(rgb, withFade = true) {
     if (!inKitchen) return;
     const str = `rgb(${rgb.join(",")})`;
+    const hex = "#" + rgb.map(v => v.toString(16).padStart(2, "0")).join("");
     document.getElementById("kitchen-view").style.background = str;
     document.documentElement.style.background = str;
     document.body.style.background = str;
-    document.getElementById("kitchen-fade").style.background = `linear-gradient(${str}, rgba(${rgb.join(",")},0))`;
+    const tm = document.getElementById("theme-color-meta");
+    if (tm) tm.setAttribute("content", hex);
+    const fadeEl = document.getElementById("kitchen-fade");
+    if (fadeEl) {
+      fadeEl.style.display = withFade ? "block" : "none";
+      fadeEl.style.background = withFade ? `linear-gradient(${str}, rgba(${rgb.join(",")},0))` : "none";
+    }
   }
 
   function syncCookStageFrame() {
@@ -613,6 +639,7 @@
     document.getElementById("kitchen-view").classList.add("open");
     setScene(scene);
     syncUI();
+    preloadKitchenSceneBgs();
   }
 
   function closeKitchen() {
@@ -626,6 +653,9 @@
     currentScene = sceneKey;
     const spec = BG_SPECS[sceneKey] || BG_SPECS.overview;
     const bg = document.getElementById("kitchen-bg");
+    if (!SKY_TOP_SCENES.has(sceneKey)) {
+      applyKitchenSky(AWNING_BAR_RGB, false);
+    }
     bg.onload = () => measureKitchenTopColor(sceneKey, bg);
     if (!bg.src.endsWith(spec.src)) bg.src = spec.src;
     else if (bg.complete) measureKitchenTopColor(sceneKey, bg);

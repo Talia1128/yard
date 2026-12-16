@@ -1232,7 +1232,7 @@
   width: 100%;
   height: var(--strip-h, 52px);
   flex: 0 0 auto;
-  background-image: url(img/kitchen/cook/bg-stove.webp);
+  background-image: url(img/kitchen/bg-stove.png);
   background-size: 100% var(--bg-h, 860px);
   background-position: center bottom;
   background-repeat: no-repeat;
