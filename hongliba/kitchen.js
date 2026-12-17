@@ -6461,6 +6461,7 @@
 
         const mainTips = raw.filter(v => v.kind === "main");
         const valleys = raw.filter(v => v.kind === "valley");
+        const subTips = raw.filter(v => v.kind === "wing");
 
         // 顶点做极轻圆润倒角（11%–15%），保持清脆雪花棱角与顺畅手绘感
         const dense = [];
@@ -6552,11 +6553,14 @@
           totalLen,
           mainTips,
           valleys,
+          subTips,
           innerArms,
           perfectTipsMin: 6,
           perfectValleysMin: 5,
+          perfectSubTipsMin: 10,
           goodTipsMin: 5,
           goodValleysMin: 4,
+          goodSubTipsMin: 7,
         };
       }
 
@@ -7112,9 +7116,10 @@
         const lastRaw = rawPts[rawPts.length - 1];
         if (uPts[uPts.length - 1] !== lastRaw) uPts.push(lastRaw);
 
-        // 1) 准确率（Precision）：收紧到紧贴水痕走廊，真正考验手指控线稳度
-        const precTol = Math.max(19, geom.R * 0.135);
+        // 1) 准确率（Precision）与平均偏离度（meanErr）：收紧到贴近水痕本身宽度，杜绝整体飘偏混满分
+        const precTol = Math.max(15, geom.R * 0.11);
         let onTrackCount = 0;
+        let errSum = 0;
         for (let i = 0; i < uPts.length; i++) {
           const u = uPts[i];
           let minD = Infinity;
@@ -7123,12 +7128,14 @@
             const d = Math.hypot(u.x - g.x, u.y - g.y);
             if (d < minD) minD = d;
           }
+          errSum += minD;
           if (minD <= precTol) onTrackCount++;
         }
         const precision = onTrackCount / uPts.length;
+        const meanErr = errSum / uPts.length;
 
-        // 2) 覆盖率（Coverage）：不能偷懒切直或漏掉羽毛与流星尾弧
-        const covTol = Math.max(19, geom.R * 0.135);
+        // 2) 覆盖率（Coverage）：不能偷懒切直或漏掉侧翼、羽毛与尾弧
+        const covTol = Math.max(15, geom.R * 0.11);
         let coveredCount = 0;
         const sampleStep = 2;
         const checkedTotal = Math.ceil(geom.N / sampleStep);
@@ -7144,9 +7151,10 @@
         }
         const coverage = coveredCount / checkedTotal;
 
-        // 3) 关键结构核验：主外峰尖与内折谷必须老实拐到位
-        const tipTol = Math.max(22, geom.R * 0.15);
-        const valleyTol = Math.max(23, geom.R * 0.155);
+        // 3) 关键结构核验：主外尖角、内折谷与侧翼小尖角（如雪花 12 侧翼）均需老实拐到位
+        const tipTol = Math.max(17, geom.R * 0.125);
+        const valleyTol = Math.max(18, geom.R * 0.13);
+        const subTipTol = Math.max(16, geom.R * 0.115);
         let tipsHit = 0;
         for (const tp of geom.mainTips) {
           let minD = Infinity;
@@ -7165,6 +7173,16 @@
           }
           if (minD <= valleyTol) valleysHit++;
         }
+        const subTips = Array.isArray(geom.subTips) ? geom.subTips : [];
+        let subTipsHit = 0;
+        for (const sp of subTips) {
+          let minD = Infinity;
+          for (let i = 0; i < uPts.length; i++) {
+            const d = Math.hypot(uPts[i].x - sp.x, uPts[i].y - sp.y);
+            if (d < minD) minD = d;
+          }
+          if (minD <= subTipTol) subTipsHit++;
+        }
 
         // 4) 起终点闭合检查：明显半途松手未画完才轻融重画，否则直接按三档定级
         const closeDist = Math.hypot(lastRaw.x - rawPts[0].x, lastRaw.y - rawPts[0].y);
@@ -7174,31 +7192,41 @@
 
         const pTipsMin = typeof geom.perfectTipsMin === "number" ? geom.perfectTipsMin : geom.mainTips.length;
         const pValMin = typeof geom.perfectValleysMin === "number" ? geom.perfectValleysMin : Math.max(1, geom.valleys.length - 1);
+        const pSubMin = subTips.length > 0
+          ? (typeof geom.perfectSubTipsMin === "number" ? geom.perfectSubTipsMin : Math.ceil(subTips.length * 0.83))
+          : 0;
         const gTipsMin = typeof geom.goodTipsMin === "number" ? geom.goodTipsMin : Math.max(1, geom.mainTips.length - 1);
         const gValMin = typeof geom.goodValleysMin === "number" ? geom.goodValleysMin : Math.max(1, geom.valleys.length - 2);
+        const gSubMin = subTips.length > 0
+          ? (typeof geom.goodSubTipsMin === "number" ? geom.goodSubTipsMin : Math.ceil(subTips.length * 0.58))
+          : 0;
 
         let grade = "oops";
         if (
           precision >= 0.88 &&
-          coverage >= 0.87 &&
+          coverage >= 0.90 &&
+          meanErr <= Math.max(9.5, geom.R * 0.065) &&
           tipsHit >= pTipsMin &&
           valleysHit >= pValMin &&
-          closeDist <= Math.max(46, geom.R * 0.30) &&
-          strokeTotalLen <= geom.totalLen * 1.42
+          subTipsHit >= pSubMin &&
+          closeDist <= Math.max(35, geom.R * 0.24) &&
+          strokeTotalLen <= geom.totalLen * 1.38
         ) {
           grade = "perfect";
         } else if (
           precision >= 0.72 &&
-          coverage >= 0.72 &&
+          coverage >= 0.75 &&
+          meanErr <= Math.max(16, geom.R * 0.11) &&
           tipsHit >= gTipsMin &&
           valleysHit >= gValMin &&
-          closeDist <= Math.max(68, geom.R * 0.45) &&
-          strokeTotalLen <= geom.totalLen * 1.85
+          subTipsHit >= gSubMin &&
+          closeDist <= Math.max(58, geom.R * 0.40) &&
+          strokeTotalLen <= geom.totalLen * 1.75
         ) {
           grade = "good";
         }
 
-        return { status: "graded", grade, coverage, precision, tipsHit, valleysHit };
+        return { status: "graded", grade, coverage, precision, meanErr, tipsHit, valleysHit, subTipsHit };
       }
 
       function summonCrystalSnowflake() {
