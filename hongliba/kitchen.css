@@ -2987,9 +2987,12 @@
 #btn-bgm-garden {
   position: absolute;
   left: 4.0vw;
-  /* 按两图实色底边精确换算：小蜗牛最底部与右侧“去厨房”木牌最底部齐平，双双贴齐海天交界线（--top 下方约 31vw） */
-  top: calc(var(--top, 0px) + 18.9vw);
+  /* 按实测像素对齐：小蜗牛腹底正好贴在海天交界线上爬行（--top 下方 30.43vw） */
+  top: calc(var(--top, 0px) + 18.15vw);
   z-index: 12;
+}
+#btn-bgm-garden .bgm-icon {
+  transform-origin: 50% 91.5%;
 }
 @keyframes bgm-note-sway {
   0%, 100% { transform: rotate(-5deg) scale(1); }
