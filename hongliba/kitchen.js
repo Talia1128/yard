@@ -1802,9 +1802,9 @@
   const SPARKLE_FB_PALETTES = {
     perfect: {
       text: "Perfect!",
-      sizeFactor: 0.104,
-      minSize: 34,
-      maxSize: 46,
+      sizeFactor: 0.088,
+      minSize: 29,
+      maxSize: 40,
       outerMist: "rgba(252, 206, 72, 0.38)",
       outerShadow: "rgba(244, 192, 46, 0.80)",
       mainBand: "rgba(246, 192, 54, 0.92)",
@@ -1816,9 +1816,9 @@
     },
     good: {
       text: "Good!",
-      sizeFactor: 0.095,
-      minSize: 31,
-      maxSize: 42,
+      sizeFactor: 0.081,
+      minSize: 27,
+      maxSize: 36,
       outerMist: "rgba(96, 224, 180, 0.36)",
       outerShadow: "rgba(56, 198, 152, 0.76)",
       mainBand: "rgba(62, 208, 160, 0.92)",
@@ -1830,9 +1830,9 @@
     },
     oops: {
       text: "Oops!",
-      sizeFactor: 0.095,
-      minSize: 31,
-      maxSize: 42,
+      sizeFactor: 0.081,
+      minSize: 27,
+      maxSize: 36,
       outerMist: "rgba(246, 142, 168, 0.38)",
       outerShadow: "rgba(228, 102, 136, 0.78)",
       mainBand: "rgba(238, 122, 154, 0.92)",
@@ -1889,10 +1889,10 @@
     const pal = SPARKLE_FB_PALETTES[gradeKey] || SPARKLE_FB_PALETTES.perfect;
     const text = pal.text;
     const fontStr = `300 ${fontSize}px -apple-system, "PingFang SC", "SF Pro Display", "Hiragino Sans GB", sans-serif`;
-    const tracking = Math.max(1.2, fontSize * 0.045);
+    const tracking = Math.max(1.1, fontSize * 0.044);
 
-    const padX = Math.round(fontSize * 0.95);
-    const padY = Math.round(fontSize * 0.85);
+    const padX = Math.round(fontSize * 0.92);
+    const padY = Math.round(fontSize * 0.84);
 
     const measureCv = document.createElement("canvas");
     const mctx = measureCv.getContext("2d");
@@ -1930,27 +1930,29 @@
       return v - Math.floor(v);
     };
     const glitters = [];
-    const totalGlitters = gradeKey === "perfect" ? 210 : 180;
+    const totalGlitters = gradeKey === "perfect" ? 195 : 168;
+    const maxSpread = Math.max(5.6, fontSize * 0.19);
+    const sizeMul = Math.max(0.80, Math.min(1.06, fontSize / 37));
     if (strokePts.length > 0) {
       for (let i = 0; i < totalGlitters; i++) {
         const ptIdx = Math.floor(sRand(i * 13.7 + 1.3) * strokePts.length);
         const pt = strokePts[ptIdx];
         const ang = sRand(i * 3.17 + 7.1) * Math.PI * 2;
         const u = (sRand(i * 7.31 + 2.9) + sRand(i * 11.13 + 5.3)) * 0.5;
-        const spread = u * u * 8.2;
+        const spread = u * u * maxSpread;
         const isStar = sRand(i * 17.9 + 4.1) > 0.885;
         const cIdx = Math.floor(sRand(i * 23.7 + 9.7) * pal.dust.length);
         glitters.push({
           x: pt[0] + Math.cos(ang) * spread,
           y: pt[1] + Math.sin(ang) * spread,
-          r: isStar ? (2.3 + sRand(i * 29.3) * 2.5) : (0.62 + sRand(i * 31.1) * 1.18),
+          r: (isStar ? (2.15 + sRand(i * 29.3) * 2.25) : (0.58 + sRand(i * 31.1) * 1.08)) * sizeMul,
           isStar,
           color: pal.dust[cIdx],
-          baseA: isStar ? (0.72 + sRand(i * 37.9) * 0.26) : (0.54 + (1 - spread / 9) * 0.42),
+          baseA: isStar ? (0.72 + sRand(i * 37.9) * 0.26) : (0.54 + (1 - spread / (maxSpread + 0.8)) * 0.42),
           phase: sRand(i * 41.3) * Math.PI * 2,
           speed: 0.008 + sRand(i * 47.7) * 0.011,
-          driftX: (sRand(i * 53.1) - 0.5) * (isStar ? 10 : 4),
-          driftY: -(2 + sRand(i * 59.3) * (isStar ? 10 : 4)),
+          driftX: (sRand(i * 53.1) - 0.5) * (isStar ? 9 : 3.6),
+          driftY: -(1.8 + sRand(i * 59.3) * (isStar ? 9 : 3.6)),
         });
       }
     }
@@ -1971,9 +1973,9 @@
     // Layer 1：柔和外光晕（仙女棒雾感）
     bctx.save();
     bctx.strokeStyle = pal.outerMist;
-    bctx.lineWidth = Math.max(7.2, fontSize * 0.22);
+    bctx.lineWidth = Math.max(5.8, fontSize * 0.21);
     bctx.shadowColor = pal.outerShadow;
-    bctx.shadowBlur = 13;
+    bctx.shadowBlur = Math.max(9.5, fontSize * 0.31);
     drawTrackedText(bctx, text, cx, cy, tracking, "stroke");
     bctx.restore();
 
@@ -1981,9 +1983,9 @@
     bctx.save();
     bctx.strokeStyle = pal.mainBand;
     bctx.fillStyle = pal.mainBand;
-    bctx.lineWidth = Math.max(2.6, fontSize * 0.078);
+    bctx.lineWidth = Math.max(2.1, fontSize * 0.075);
     bctx.shadowColor = pal.mainShadow;
-    bctx.shadowBlur = 5.5;
+    bctx.shadowBlur = Math.max(4.2, fontSize * 0.135);
     drawTrackedText(bctx, text, cx, cy, tracking, "stroke");
     drawTrackedText(bctx, text, cx, cy, tracking, "fill");
     bctx.restore();
@@ -1992,15 +1994,15 @@
     bctx.save();
     bctx.fillStyle = pal.coreFill;
     bctx.shadowColor = pal.coreShadow;
-    bctx.shadowBlur = 2.6;
+    bctx.shadowBlur = Math.max(2.0, fontSize * 0.068);
     drawTrackedText(bctx, text, cx, cy, tracking, "fill");
     bctx.shadowBlur = 0;
     bctx.strokeStyle = pal.coreGleam;
-    bctx.lineWidth = 0.85;
+    bctx.lineWidth = 0.78;
     drawTrackedText(bctx, text, cx, cy, tracking, "stroke");
     bctx.restore();
 
-    const asset = { cw, ch, baseCv, glitters };
+    const asset = { cw, ch, textW, baseCv, glitters };
     sparkleFbCache.set(cacheKey, asset);
     return asset;
   }
@@ -2039,7 +2041,10 @@
    *   - x, y: 视口坐标（px）
    *   - targetEl: 参考元素（自动取其中心或按 xRatio/yRatio 定位）
    *   - xRatio, yRatio: 在 targetEl 内的比例（默认 0.5, 0.35）
-   *   - offsetY: 额外纵向偏移（px）
+   *   - offsetX, offsetY: 额外横向/纵向偏移（px）
+   *   - jitterX, jitterY: 灵动随机微漂范围（px，默认 6 / 4）
+   *   - tiltDeg: 轻盈倾斜角度（度；不传则自动生成自然微倾角）
+   *   - tiltJitter: 角度微波动范围（度，默认 2.2）
    *   - scale: 整体缩放系数（默认 1）
    *   - durationMs: 持续时长（默认 940ms）
    *   - slotKey: 同槽位互斥键（新弹会顶掉同槽位旧弹）
@@ -2073,11 +2078,24 @@
         cy = r.top + r.height * (typeof opts.yRatio === "number" ? opts.yRatio : 0.35);
       }
     }
+    if (typeof opts.offsetX === "number") cx += opts.offsetX;
     if (typeof opts.offsetY === "number") cy += opts.offsetY;
-    // 防越界裁切
-    const halfW = asset.cw * 0.42;
+    const jitterX = typeof opts.jitterX === "number" ? opts.jitterX : 6;
+    const jitterY = typeof opts.jitterY === "number" ? opts.jitterY : 4;
+    if (jitterX > 0) cx += (Math.random() * 2 - 1) * jitterX;
+    if (jitterY > 0) cy += (Math.random() * 2 - 1) * jitterY;
+
+    // 自由微倾角：每一步自带俏皮斜度，未指定时自动微倾不呆板
+    const baseTilt = typeof opts.tiltDeg === "number"
+      ? opts.tiltDeg
+      : ((Math.random() < 0.5 ? -1 : 1) * (5.5 + Math.random() * 4.0));
+    const tiltJitter = typeof opts.tiltJitter === "number" ? opts.tiltJitter : 2.2;
+    const tiltDeg = baseTilt + (Math.random() * 2 - 1) * tiltJitter;
+
+    // 精准防越界裁切（保留真实留白位置，同时防止斜角贴边截断）
+    const halfW = Math.max(asset.textW * 0.5 + 18, asset.cw * 0.30);
     cx = Math.max(halfW, Math.min(vw - halfW, cx));
-    cy = Math.max(66, Math.min(vh - 76, cy));
+    cy = Math.max(64, Math.min(vh - 74, cy));
 
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const cv = document.createElement("canvas");
@@ -2102,32 +2120,37 @@
       const elapsed = now - t0;
       const p = Math.min(1, elapsed / dur);
 
-      // 弹入 -> 轻柔悬停微浮 -> 淡雾散去
+      // 弹入 -> 轻柔悬停微浮 -> 淡雾散去（叠加俏皮轻盈微倾）
       let sc = 1;
       let alpha = 1;
       let dy = 0;
+      let rot = tiltDeg;
       if (p < 0.19) {
         const k = p / 0.19;
         const ease = 1 - Math.pow(1 - k, 3);
         sc = 0.68 + 0.38 * ease;
         alpha = Math.min(1, k * 1.45);
         dy = 10 * (1 - ease);
+        rot = tiltDeg + (tiltDeg >= 0 ? -3.2 : 3.2) * (1 - ease);
       } else if (p < 0.30) {
         const k = (p - 0.19) / 0.11;
         sc = 1.06 - 0.06 * k;
         dy = -2 * k;
+        rot = tiltDeg + (tiltDeg >= 0 ? 0.4 : -0.4) * k;
       } else if (p < 0.74) {
         const k = (p - 0.30) / 0.44;
         sc = 1.0 + 0.02 * k;
         dy = -2 - 6 * k;
+        rot = tiltDeg + (tiltDeg >= 0 ? 0.4 + 0.7 * k : -0.4 - 0.7 * k);
       } else {
         const k = (p - 0.74) / 0.26;
         sc = 1.02 + 0.04 * k;
         alpha = Math.max(0, 1 - k * k);
         dy = -8 - 10 * k;
+        rot = tiltDeg + (tiltDeg >= 0 ? 1.1 + 0.9 * k : -1.1 - 0.9 * k);
       }
 
-      cv.style.transform = `translate(-50%, calc(-50% + ${dy.toFixed(1)}px)) scale(${sc.toFixed(3)})`;
+      cv.style.transform = `translate(-50%, calc(-50% + ${dy.toFixed(1)}px)) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
       ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx2d.clearRect(0, 0, asset.cw, asset.ch);
 
@@ -2573,7 +2596,16 @@
           scrubbing = false;
           ctx.washedItems = itemStates.map(x => x.resolved);
           const washGrade = washElapsedSec <= 3.0 ? "perfect" : (washElapsedSec <= 5.0 ? "good" : "oops");
-          showCookFeedback(washGrade, { targetEl: basketEl, yRatio: 0.22, slotKey: "wash" });
+          showCookFeedback(washGrade, {
+            targetEl: basketEl,
+            xRatio: 0.20,
+            yRatio: 0.05,
+            tiltDeg: -9,
+            tiltJitter: 2.2,
+            jitterX: 6,
+            jitterY: 4,
+            slotKey: "wash",
+          });
           window.HONGLIBA && window.HONGLIBA.toast("洗得干干净净，去案板备菜啦！");
           cookState.timers.push(setTimeout(() => {
             if (!cookState) return;
@@ -2965,16 +2997,28 @@
         knifeEl.style.top = (fy + 2.0).toFixed(2) + "%";
       }
 
+      let cutFeedbackIdx = 0;
       function showFeedback(text, kind = "ok", pt) {
         const sr = stage ? stage.getBoundingClientRect() : null;
-        let fx = (window.innerWidth || 390) * 0.46;
-        let fy = (window.innerHeight || 844) * 0.50;
+        const sideLeft = (cutFeedbackIdx++ % 2) === 0;
+        let fx = (window.innerWidth || 390) * (sideLeft ? 0.34 : 0.62);
+        let fy = (window.innerHeight || 844) * 0.48;
         if (sr && sr.width > 0 && sr.height > 0) {
-          const xFrac = (pt && vegGeom) ? Math.max(0.24, Math.min(0.72, pt.x / vegGeom.cw)) : 0.46;
+          const baseFrac = (pt && vegGeom) ? (pt.x / vegGeom.cw) : 0.44;
+          const xFrac = Math.max(0.18, Math.min(0.64, baseFrac + (sideLeft ? -0.10 : 0.04)));
           fx = sr.left + sr.width * xFrac;
-          fy = sr.top - sr.height * 0.04;
+          fy = sr.top - sr.height * (sideLeft ? 0.10 : 0.02);
         }
-        showCookFeedback(kind, { x: fx, y: fy, slotKey: "cut", durationMs: 880 });
+        showCookFeedback(kind, {
+          x: fx,
+          y: fy,
+          tiltDeg: sideLeft ? -9 : 8,
+          tiltJitter: 2.6,
+          jitterX: 11,
+          jitterY: 7,
+          slotKey: "cut",
+          durationMs: 880,
+        });
       }
 
       function deductCutStar(toastMsg) {
@@ -3686,7 +3730,16 @@
           if (sources.every(s => s.left <= 0)) {
             const wrap = document.getElementById("turkey-wrap");
             const grade = missDrops === 0 ? "perfect" : (missDrops === 1 ? "good" : "oops");
-            showCookFeedback(grade, { targetEl: wrap || ring, yRatio: 0.25, slotKey: "drag" });
+            showCookFeedback(grade, {
+              targetEl: wrap || ring,
+              xRatio: 0.27,
+              yRatio: 0.06,
+              tiltDeg: -9,
+              tiltJitter: 2.4,
+              jitterX: 9,
+              jitterY: 6,
+              slotKey: "drag",
+            });
             cookState.timers.push(setTimeout(() => onDone(), 920));
           }
         }
@@ -3784,7 +3837,16 @@
           tray.remove();
           SFX.ding();
           const grade = trayMisses === 0 ? "perfect" : (trayMisses === 1 ? "good" : "oops");
-          showCookFeedback(grade, { targetEl: zone, yRatio: 0.35, slotKey: "drag" });
+          showCookFeedback(grade, {
+            targetEl: zone,
+            xRatio: 0.74,
+            yRatio: 0.05,
+            tiltDeg: 9,
+            tiltJitter: 2.4,
+            jitterX: 9,
+            jitterY: 6,
+            slotKey: "drag",
+          });
           cookState.timers.push(setTimeout(() => onDone(), 900));
         }
       }
@@ -4624,7 +4686,16 @@
         if (!requiredSet.has(spiceName) && !penalizedWrongSet.has(spiceName)) {
           penalizedWrongSet.add(spiceName);
           SFX.bad();
-          showCookFeedback("oops", { targetEl: targetWrap, yRatio: 0.24, slotKey: "season" });
+          showCookFeedback("oops", {
+            targetEl: targetWrap,
+            xRatio: 0.24,
+            yRatio: 0.10,
+            tiltDeg: -10,
+            tiltJitter: 2.4,
+            jitterX: 9,
+            jitterY: 6,
+            slotKey: "season",
+          });
           if (!stepStarDeducted) {
             stepStarDeducted = true;
             cookState.stars = Math.max(1, cookState.stars - 1);
@@ -4899,7 +4970,16 @@
         const seasonGrade = ((fromTimeout && missingReq) || wrongCount >= 2)
           ? "oops"
           : ((wrongCount === 1 || (!fromTimeout && timeLeft <= 1.2)) ? "good" : "perfect");
-        showCookFeedback(seasonGrade, { targetEl: targetWrap, yRatio: 0.24, slotKey: "season" });
+        showCookFeedback(seasonGrade, {
+          targetEl: targetWrap,
+          xRatio: 0.75,
+          yRatio: 0.08,
+          tiltDeg: 9,
+          tiltJitter: 2.4,
+          jitterX: 9,
+          jitterY: 6,
+          slotKey: "season",
+        });
 
         if (fromTimeout && missingReq) {
           SFX.bad();
@@ -5247,12 +5327,21 @@
         }
       }
 
+      let ovenFeedbackIdx = 0;
       function popOvenFeedback(grade) {
         if (stEl) stEl.classList.add("is-hidden");
+        const sideLeft = (ovenFeedbackIdx++ % 2) === 0;
         showCookFeedback(grade, {
           targetEl: stEl,
-          yRatio: 0.5,
-          scale: 0.92,
+          xRatio: 0.5,
+          yRatio: 0.36,
+          offsetX: sideLeft ? -36 : 36,
+          offsetY: -6,
+          tiltDeg: sideLeft ? -8 : 8,
+          tiltJitter: 2.2,
+          jitterX: 7,
+          jitterY: 4,
+          scale: 0.94,
           slotKey: "oven",
           durationMs: 880,
           onEnd: () => {
@@ -6365,9 +6454,15 @@
         activePointerId = null;
         bloomStartT = now;
 
+        const drawLeft = Math.random() < 0.5;
         showCookFeedback(grade, {
           targetEl: overlay,
-          yRatio: 0.27,
+          xRatio: drawLeft ? 0.31 : 0.69,
+          yRatio: 0.24,
+          tiltDeg: drawLeft ? -9 : 9,
+          tiltJitter: 2.5,
+          jitterX: 10,
+          jitterY: 6,
           slotKey: "draw",
           durationMs: 960,
         });
@@ -6851,7 +6946,12 @@
           const verdict = evaluatePlating(placedPieces, stepCfg.scoring);
           showCookFeedback(verdict.grade || (verdict.ok ? "perfect" : "oops"), {
             targetEl: zone,
-            yRatio: 0.36,
+            xRatio: 0.72,
+            yRatio: 0.05,
+            tiltDeg: 9,
+            tiltJitter: 2.4,
+            jitterX: 8,
+            jitterY: 5,
             slotKey: "plate",
             durationMs: 960,
           });
@@ -6979,7 +7079,12 @@
         SFX.bad();
         showCookFeedback("oops", {
           targetEl: zone,
-          yRatio: 0.36,
+          xRatio: 0.26,
+          yRatio: 0.08,
+          tiltDeg: -9,
+          tiltJitter: 2.4,
+          jitterX: 8,
+          jitterY: 5,
           slotKey: "plate",
           durationMs: 960,
         });
