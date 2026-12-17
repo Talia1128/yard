@@ -4596,6 +4596,7 @@
       let lastSoundAt = 0;
       let timerStarted = false;
       let finished = false;
+      let pendingSettleTimer = null;
       let timeLeft = durationSec;
       let lastFrameT = performance.now();
 
@@ -4670,6 +4671,7 @@
             if (finished || !cookState || cookState.suspended) return;
             e.preventDefault();
             e.stopPropagation();
+            cancelPendingSettle();
             el.setPointerCapture(e.pointerId);
             downX = e.clientX;
             downY = e.clientY;
@@ -4706,10 +4708,14 @@
 
           const endDeskDrag = () => {
             if (dragOriginDeskEl !== el) return;
+            const wasDragged = draggedOut;
             el.classList.remove("dragging");
             pointerActive = false;
             dragOriginDeskEl = null;
             floatItem.style.display = "none";
+            if (isAllRequiredDone()) {
+              scheduleSettleAfterLift(wasDragged ? 550 : 1100);
+            }
           };
           el.addEventListener("pointerup", endDeskDrag);
           el.addEventListener("pointercancel", endDeskDrag);
@@ -4722,6 +4728,7 @@
       hitCv.addEventListener("pointerdown", e => {
         if (finished || !cookState || cookState.suspended) return;
         e.preventDefault();
+        cancelPendingSettle();
         if (pickedSpices.size === 0) {
           SFX.pop();
           window.HONGLIBA && window.HONGLIBA.toast("先点右上角「去厨房」，去调料柜拿调料哦～");
@@ -4768,6 +4775,9 @@
         pointerActive = false;
         floatItem.style.display = "none";
         deskTray.querySelectorAll(".season-desk-bottle.dragging").forEach(el => el.classList.remove("dragging"));
+        if (isAllRequiredDone()) {
+          scheduleSettleAfterLift(550);
+        }
       };
       hitCv.addEventListener("pointerup", endHitDrag);
       hitCv.addEventListener("pointercancel", endHitDrag);
@@ -4819,11 +4829,35 @@
         }
       }
 
+      function isAllRequiredDone() {
+        return requiredList.length > 0 && requiredList.every(req => (progressBySpice.get(req) || 0) >= 1);
+      }
+
+      function cancelPendingSettle() {
+        if (pendingSettleTimer) {
+          clearTimeout(pendingSettleTimer);
+          pendingSettleTimer = null;
+        }
+      }
+
+      function scheduleSettleAfterLift(delayMs = 550) {
+        if (finished || pointerActive || !isAllRequiredDone()) return;
+        cancelPendingSettle();
+        // 松手后留半拍缓冲，让最后一批芝士雪/盐晶飘落贴面，也允许她顺手换边或补撒而不被截停
+        pendingSettleTimer = setTimeout(() => {
+          pendingSettleTimer = null;
+          if (!finished && !pointerActive && isAllRequiredDone()) {
+            settleSeasonStep(false);
+          }
+        }, delayMs);
+        if (cookState) cookState.timers.push(pendingSettleTimer);
+      }
+
       function checkAllRequiredDone() {
-        if (finished || requiredList.length === 0) return;
-        const allDone = requiredList.every(req => (progressBySpice.get(req) || 0) >= 1);
-        if (allDone) {
-          settleSeasonStep(false);
+        if (finished || !isAllRequiredDone()) return;
+        // 手指还按着在撒/淋/刷时绝不中途抢瓶截停，等她松手后再顺滑结算
+        if (!pointerActive) {
+          scheduleSettleAfterLift(550);
         }
       }
 
@@ -5334,8 +5368,8 @@
           }
         }
         if (hitCount > 0) {
-          // 约刷满 135px 有效行程即可完成该味酱料/黄油（配合每瓶 3s 倒计时利落顺手）
-          const strokeProgress = Math.max(0.045, Math.min(0.18, (dist + 8) / 135));
+          // 约刷满 210px 有效行程即达标（手感饱满，且手指不松开绝不中途截停）
+          const strokeProgress = Math.max(0.032, Math.min(0.14, (dist + 8) / 210));
           recordSpiceApplication(activeSpice, strokeProgress);
         }
       }
@@ -5417,6 +5451,7 @@
 
       function settleSeasonStep(fromTimeout) {
         if (finished) return;
+        cancelPendingSettle();
         finished = true;
         pointerActive = false;
         dragOriginDeskEl = null;
@@ -5438,7 +5473,7 @@
 
         const seasonGrade = ((fromTimeout && missingReq) || wrongCount >= 2)
           ? "oops"
-          : ((wrongCount === 1 || (!fromTimeout && timeLeft <= 1.2)) ? "good" : "perfect");
+          : (wrongCount === 1 ? "good" : "perfect");
         showCookFeedback(seasonGrade, {
           targetEl: targetWrap,
           xRatio: 0.75,
@@ -5562,7 +5597,7 @@
                   lastPoolAt = now;
                   spawnLiquidPool(localX, localY, spec);
                 }
-                recordSpiceApplication(activeSpice, dt * (overFood ? 1.32 : 1.05));
+                recordSpiceApplication(activeSpice, dt * (overFood ? 0.78 : 0.62));
 
                 // 落到食材或盘面的瞬间跳出两三颗晶莹半透明飞溅珠
                 if (now - lastSplashAt > 58) {
@@ -5605,7 +5640,11 @@
             floatItem.style.transform = `translate(-50%, -50%) rotate(${tiltDeg.toFixed(1)}deg)`;
 
             if (nearFoodArea && tiltDeg < -90 && now - lastSprinkleAt > 24) {
+              const prevSprinkleAt = lastSprinkleAt;
               lastSprinkleAt = now;
+              const sprinkleDt = prevSprinkleAt > 0
+                ? Math.min(0.08, Math.max(0.016, (now - prevSprinkleAt) / 1000))
+                : 0.025;
               const isSnowLike = spec.pType === "shred" || spec.pType === "dust";
               const emitN = spec.pType === "shred" ? 6 : (spec.pType === "dust" ? 4 : 3);
               for (let k = 0; k < emitN; k++) {
@@ -5636,7 +5675,7 @@
                 });
               }
               if (overFood) {
-                recordSpiceApplication(activeSpice, spec.pType === "shred" ? 0.028 : 0.038);
+                recordSpiceApplication(activeSpice, sprinkleDt * (spec.pType === "shred" ? 0.56 : 0.62));
               }
             }
           } else if (spec.kind === "brush") {
@@ -5722,7 +5761,7 @@
             const ly = (pt.y - rect.top) * (wrapH / Math.max(1, rect.height));
             if (isInsideFood(lx, ly, !isWreath)) {
               drawSpiceParticle(pctx, pt.pType, lx, ly, pt.size, pt.rot, pt.color, pt.curve, pt.seed, true);
-              recordSpiceApplication(pt.spiceName, pt.pType === "shred" ? 0.0028 : 0.006);
+              recordSpiceApplication(pt.spiceName, pt.pType === "shred" ? 0.0014 : 0.0022);
               // 芝士雪、海盐、糖霜落到食材上时闪一缕极柔的小雪光
               if ((pt.pType === "shred" || pt.pType === "crystal" || pt.pType === "dust") && Math.random() < 0.34) {
                 airGlints.push({
@@ -5760,6 +5799,7 @@
 
       // 挂载暂离与恢复钩子：去厨房拿调料期间收起浮层并冻结倒计时，点 Done 回来后立即刷新桌台调料架
       cookState.onSuspend = () => {
+        cancelPendingSettle();
         pointerActive = false;
         dragOriginDeskEl = null;
         floatItem.style.display = "none";
