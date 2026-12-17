@@ -6564,7 +6564,7 @@
         };
       }
 
-      // 构建「闭环圆润羽翼流星五角星」一笔画轮廓（微斜飞升五角星＋左右三瓣圆润天使羽翼＋三股圆润星云闭环流星大尾）
+      // 构建「圆润羽翼双星挂坠」一笔画轮廓（保留左右三瓣圆润天使羽翼＋柔圆星冠＋微微斜飞＋底部双线丝带垂坠一大一小两颗圆角小星星）
       function buildWingedStarContour(cx, cy, R) {
         const toPt = (nx, ny) => ({ x: cx + nx * R, y: cy + ny * R });
         const sampleCubic = (p0, c1, c2, p3, steps) => {
@@ -6578,21 +6578,47 @@
           }
           return out;
         };
+        const roundedStarArc = verts => {
+          const out = [];
+          for (let i = 1; i < verts.length - 1; i++) {
+            const p0 = verts[i - 1].pt;
+            const pt = verts[i].pt;
+            const b = verts[i].b;
+            const p2 = verts[i + 1].pt;
+            const pIn = [pt[0] + (p0[0] - pt[0]) * b, pt[1] + (p0[1] - pt[1]) * b];
+            const pOut = [pt[0] + (p2[0] - pt[0]) * b, pt[1] + (p2[1] - pt[1]) * b];
+            for (let s = 0; s <= 8; s++) {
+              const t = s / 8;
+              const u = 1 - t;
+              out.push([
+                u * u * pIn[0] + 2 * u * t * pt[0] + t * t * pOut[0],
+                u * u * pIn[1] + 2 * u * t * pt[1] + t * t * pOut[1],
+              ]);
+            }
+          }
+          return out;
+        };
 
-        const rad = (18 * Math.PI) / 180;
+        // 微微斜飞的飘动倾角（13°），大星微抬居中，底部两颗垂坠小星顺风轻摆
+        const rad = (13 * Math.PI) / 180;
         const cosA = Math.cos(rad);
         const sinA = Math.sin(rad);
-        const DX = -0.07;
-        const DY = 0.06;
-        const sh = p => [p[0] + DX, p[1] + DY];
-        const st = (x, y) => sh([x * cosA - y * sinA + 0.16, x * sinA + y * cosA - 0.28]);
+        const OX = -0.06;
+        const OY = -0.43;
+        const st = (x, y) => [x * cosA - y * sinA + OX, x * sinA + y * cosA + OY];
+        const starPt = (scx, scy, sr, srot, degFromTop, rMult) => {
+          const a = ((-90 + degFromTop) * Math.PI) / 180 + srot;
+          return [scx + Math.cos(a) * sr * rMult, scy + Math.sin(a) * sr * rMult];
+        };
 
-        // 圆润微倾五角星主体 + 左右三瓣圆润小天使翅膀 + 闭环圆润三浪星云流星大尾巴
-        const topL = st(-0.04, -0.69);
-        const topR = st(0.04, -0.69);
-        const topMid = st(0.00, -0.73);
-        const shR = st(0.16, -0.27);
+        // 1) 圆润饱满星冠头部（收宽磨圆，告别细尖角）
+        const shR = st(0.18, -0.27);
+        const shL = st(-0.18, -0.27);
+        const topL = st(-0.095, -0.545);
+        const topR = st(0.095, -0.545);
+        const topMid = st(0.00, -0.628);
 
+        // 2) 原封不动保留左右三瓣圆润天使翅膀
         const rw1 = st(0.94, -0.50);
         const rn1 = st(0.56, -0.18);
         const rw2 = st(0.82, -0.04);
@@ -6600,71 +6626,137 @@
         const rw3 = st(0.63, 0.22);
         const waistR = st(0.25, 0.17);
 
-        const footRa = st(0.42, 0.58);
-        const footRb = st(0.35, 0.63);
-        const footMid = st(0.40, 0.63);
-        const botVal = st(0.06, 0.34);
-
-        const tPlumeLo = sh([0.00, 0.68]);
-        const tIndentLo = sh([-0.24, 0.56]);
-        const tMainTip = sh([-1.00, 0.90]);
-        const tUpperMid = sh([-0.58, 0.52]);
-        const tPuffHi = sh([-0.72, 0.34]);
-        const tPuffIn = sh([-0.36, 0.26]);
-        const waistL = st(-0.26, 0.16);
-
         const lw3 = st(-0.63, 0.22);
         const ln2 = st(-0.45, 0.09);
         const lw2 = st(-0.82, -0.04);
         const ln1 = st(-0.56, -0.18);
         const lw1 = st(-0.94, -0.50);
-        const shL = st(-0.16, -0.27);
+        const waistL = st(-0.25, 0.17);
+
+        // 3) 对称胖胖星脚 ＋ 底部正中双线丝带垂坠口
+        const footRa = st(0.355, 0.425);
+        const footRb = st(0.215, 0.475);
+        const footRTip = st(0.30, 0.47);
+        const footLb = st(-0.215, 0.475);
+        const footLa = st(-0.355, 0.425);
+        const footLTip = st(-0.30, 0.47);
+        const bigNeckR = st(0.064, 0.315);
+        const bigNeckL = st(-0.064, 0.315);
+
+        // 4) 第一颗垂坠中号小星（顺着斜飞气流微微左下方轻摆）
+        const mCx = -0.14, mCy = 0.41, mR = 0.345, mRot = (10 * Math.PI) / 180, mIn = 0.56;
+        const mTopR = starPt(mCx, mCy, mR, mRot, 24, 0.65);
+        const mTopL = starPt(mCx, mCy, mR, mRot, -24, 0.65);
+        const mArmR = starPt(mCx, mCy, mR, mRot, 72, 1.00);
+        const mValR = starPt(mCx, mCy, mR, mRot, 108, mIn);
+        const mLegR = starPt(mCx, mCy, mR, mRot, 144, 0.98);
+        const mBotNeckR = starPt(mCx, mCy, mR, mRot, 162, 0.59);
+        const mBotNeckL = starPt(mCx, mCy, mR, mRot, -162, 0.59);
+        const mLegL = starPt(mCx, mCy, mR, mRot, -144, 0.98);
+        const mValL = starPt(mCx, mCy, mR, mRot, -108, mIn);
+        const mArmL = starPt(mCx, mCy, mR, mRot, -72, 1.00);
+
+        // 5) 第二颗垂坠迷你小星（更小一圈、反向轻倾，形成风铃般的错落飘动感）
+        const sCx = -0.28, sCy = 1.04, sR = 0.255, sRot = (-8 * Math.PI) / 180, sIn = 0.57;
+        const sTopR = starPt(sCx, sCy, sR, sRot, 28, 0.68);
+        const sTopL = starPt(sCx, sCy, sR, sRot, -28, 0.68);
+        const sArmR = starPt(sCx, sCy, sR, sRot, 72, 1.00);
+        const sValR = starPt(sCx, sCy, sR, sRot, 108, sIn);
+        const sLegR = starPt(sCx, sCy, sR, sRot, 144, 0.98);
+        const sBotV = starPt(sCx, sCy, sR, sRot, 180, sIn);
+        const sLegL = starPt(sCx, sCy, sR, sRot, -144, 0.98);
+        const sValL = starPt(sCx, sCy, sR, sRot, -108, sIn);
+        const sArmL = starPt(sCx, sCy, sR, sRot, -72, 1.00);
+
+        const neck1RC1 = [bigNeckR[0] + 0.015, bigNeckR[1] + 0.08];
+        const neck1RC2 = [mTopR[0] + 0.012, mTopR[1] - 0.06];
+        const neck1LC1 = [mTopL[0] - 0.012, mTopL[1] - 0.06];
+        const neck1LC2 = [bigNeckL[0] - 0.015, bigNeckL[1] + 0.08];
+        const neck2RC1 = [mBotNeckR[0] + 0.012, mBotNeckR[1] + 0.06];
+        const neck2RC2 = [sTopR[0] + 0.012, sTopR[1] - 0.05];
+        const neck2LC1 = [sTopL[0] - 0.012, sTopL[1] - 0.05];
+        const neck2LC2 = [mBotNeckL[0] - 0.012, mBotNeckL[1] + 0.06];
+
+        const mRight = roundedStarArc([
+          { pt: neck1RC2, b: 0 },
+          { pt: mTopR, b: 0.30 },
+          { pt: mArmR, b: 0.40 },
+          { pt: mValR, b: 0.30 },
+          { pt: mLegR, b: 0.40 },
+          { pt: mBotNeckR, b: 0.30 },
+          { pt: neck2RC1, b: 0 },
+        ]);
+        const sLoop = roundedStarArc([
+          { pt: neck2RC2, b: 0 },
+          { pt: sTopR, b: 0.28 },
+          { pt: sArmR, b: 0.40 },
+          { pt: sValR, b: 0.30 },
+          { pt: sLegR, b: 0.40 },
+          { pt: sBotV, b: 0.32 },
+          { pt: sLegL, b: 0.40 },
+          { pt: sValL, b: 0.30 },
+          { pt: sArmL, b: 0.40 },
+          { pt: sTopL, b: 0.28 },
+          { pt: neck2LC1, b: 0 },
+        ]);
+        const mLeft = roundedStarArc([
+          { pt: neck2LC2, b: 0 },
+          { pt: mBotNeckL, b: 0.30 },
+          { pt: mLegL, b: 0.40 },
+          { pt: mValL, b: 0.30 },
+          { pt: mArmL, b: 0.40 },
+          { pt: mTopL, b: 0.30 },
+          { pt: neck1LC1, b: 0 },
+        ]);
 
         const denseNorm = [
-          // 顶部圆润星冠 -> 右上星肩
-          ...sampleCubic(topL, st(-0.02, -0.75), st(0.02, -0.75), topR, 10),
-          ...sampleCubic(topR, st(0.09, -0.55), st(0.13, -0.40), shR, 16),
-          // 右翼三瓣圆润羽毛
+          // 顶部柔圆胖星冠 -> 右上星肩
+          ...sampleCubic(topL, st(-0.062, -0.66), st(0.062, -0.66), topR, 14),
+          ...sampleCubic(topR, st(0.145, -0.45), st(0.172, -0.34), shR, 14),
+          // 右翼三瓣圆润羽毛（保持原版优美弧度）
           ...sampleCubic(shR, st(0.38, -0.52), st(0.76, -0.68), rw1, 28),
           ...sampleCubic(rw1, st(1.00, -0.27), st(0.74, -0.20), rn1, 22),
           ...sampleCubic(rn1, st(0.72, -0.16), st(0.87, -0.14), rw2, 18),
           ...sampleCubic(rw2, st(0.78, 0.09), st(0.60, 0.10), rn2, 18),
           ...sampleCubic(rn2, st(0.57, 0.11), st(0.69, 0.15), rw3, 16),
           ...sampleCubic(rw3, st(0.55, 0.33), st(0.38, 0.25), waistR, 18),
-          // 右下圆润五角星脚
-          ...sampleCubic(waistR, st(0.31, 0.34), st(0.41, 0.48), footRa, 16),
-          ...sampleCubic(footRa, st(0.43, 0.65), st(0.39, 0.67), footRb, 10),
-          ...sampleCubic(footRb, st(0.26, 0.56), st(0.16, 0.44), botVal, 16),
-          // 闭环可爱圆润三股星云流星尾（下小尾浪 -> 长弧圆润彗尾尖 -> 上小星云浪 -> 汇回左星腰）
-          ...sampleCubic(botVal, sh([0.08, 0.44]), sh([0.14, 0.60]), tPlumeLo, 20),
-          ...sampleCubic(tPlumeLo, sh([-0.10, 0.74]), sh([-0.18, 0.66]), tIndentLo, 16),
-          ...sampleCubic(tIndentLo, sh([-0.36, 0.78]), sh([-0.68, 0.99]), tMainTip, 30),
-          ...sampleCubic(tMainTip, sh([-1.10, 0.84]), sh([-1.02, 0.70]), sh([-0.84, 0.64]), 16),
-          ...sampleCubic(sh([-0.84, 0.64]), sh([-0.70, 0.60]), sh([-0.64, 0.56]), tUpperMid, 14),
-          ...sampleCubic(tUpperMid, sh([-0.68, 0.48]), sh([-0.82, 0.42]), tPuffHi, 16),
-          ...sampleCubic(tPuffHi, sh([-0.64, 0.25]), sh([-0.46, 0.26]), tPuffIn, 16),
-          ...sampleCubic(tPuffIn, sh([-0.26, 0.26]), sh([-0.24, 0.14]), waistL, 16),
-          // 左翼三瓣圆润羽毛
+          // 右下圆润小星脚 -> 上丝带右沿
+          ...sampleCubic(waistR, st(0.31, 0.28), st(0.39, 0.35), footRa, 14),
+          ...sampleCubic(footRa, st(0.355, 0.525), st(0.27, 0.535), footRb, 12),
+          ...sampleCubic(footRb, st(0.14, 0.42), st(0.09, 0.34), bigNeckR, 12),
+          // 丝带下行 -> 中号小星右半 -> 下丝带 -> 迷你小星整圈 -> 下丝带上行 -> 中号小星左半 -> 上丝带回大星
+          ...sampleCubic(bigNeckR, neck1RC1, neck1RC2, mRight[0], 10),
+          ...mRight,
+          ...sampleCubic(mRight[mRight.length - 1], neck2RC1, neck2RC2, sLoop[0], 10),
+          ...sLoop,
+          ...sampleCubic(sLoop[sLoop.length - 1], neck2LC1, neck2LC2, mLeft[0], 10),
+          ...mLeft,
+          ...sampleCubic(mLeft[mLeft.length - 1], neck1LC1, neck1LC2, bigNeckL, 10),
+          // 上丝带左沿 -> 左下圆润小星脚 -> 左星腰
+          ...sampleCubic(bigNeckL, st(-0.09, 0.34), st(-0.14, 0.42), footLb, 12),
+          ...sampleCubic(footLb, st(-0.27, 0.535), st(-0.355, 0.525), footLa, 12),
+          ...sampleCubic(footLa, st(-0.39, 0.35), st(-0.31, 0.28), waistL, 14),
+          // 左翼三瓣圆润羽毛（保持原版优美弧度）
           ...sampleCubic(waistL, st(-0.38, 0.25), st(-0.55, 0.33), lw3, 18),
           ...sampleCubic(lw3, st(-0.69, 0.15), st(-0.57, 0.11), ln2, 16),
           ...sampleCubic(ln2, st(-0.60, 0.10), st(-0.78, 0.09), lw2, 18),
           ...sampleCubic(lw2, st(-0.87, -0.14), st(-0.72, -0.16), ln1, 18),
           ...sampleCubic(ln1, st(-0.74, -0.20), st(-1.00, -0.27), lw1, 22),
           ...sampleCubic(lw1, st(-0.76, -0.68), st(-0.38, -0.52), shL, 28),
-          // 左上星肩闭回顶星冠
-          ...sampleCubic(shL, st(-0.13, -0.40), st(-0.09, -0.55), topL, 16),
+          // 左上星肩闭回顶部柔圆星冠
+          ...sampleCubic(shL, st(-0.172, -0.34), st(-0.145, -0.45), topL, 14),
         ];
 
         const dense = denseNorm.map(([nx, ny]) => toPt(nx, ny));
 
-        // 按等弧长重采样为 520 点，保证全轮廓均匀精细评分
+        // 按等弧长重采样为 560 点，保证大星、翅膀与两颗垂坠小星都能细腻评分
         const cum = [0];
         for (let i = 1; i <= dense.length; i++) {
           const a = dense[i - 1], b = dense[i % dense.length];
           cum.push(cum[i - 1] + Math.hypot(b.x - a.x, b.y - a.y));
         }
         const totalLen = cum[dense.length];
-        const N = 520;
+        const N = 560;
         const pts = [];
         let j = 0;
         for (let k = 0; k < N; k++) {
@@ -6676,23 +6768,29 @@
           pts.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
         }
 
-        // 11 个关键外峰（顶星尖 + 右翼3羽 + 右下星脚 + 流星3股尾浪 + 左翼3羽）
+        // 主结构外峰（大星冠 + 左右各 3 片羽尖 + 左右星脚 = 9 个）
         const mainTips = [
           topMid,
           rw1, rw2, rw3,
-          footMid,
-          tPlumeLo, tMainTip, tPuffHi,
+          footRTip, footLTip,
           lw3, lw2, lw1,
         ].map(([nx, ny]) => toPt(nx, ny));
 
-        // 12 个关键内折谷（星肩/星腰/底星谷 + 羽凹口 + 尾浪凹口）
+        // 主结构内折谷（星肩/星腰/羽凹口/双星脚底谷与迷你星底谷 = 11 个）
         const valleys = [
           shR, rn1, rn2, waistR,
-          botVal, tIndentLo, tUpperMid, tPuffIn,
+          bigNeckR, sBotV, bigNeckL,
           waistL, ln2, ln1, shL,
         ].map(([nx, ny]) => toPt(nx, ny));
 
-        // 内部极淡扁平水脉：五芒星核放射线 + 翼根星芒暗棱 + 六道弯曲羽脉 + 三道弯弯流星尾光带
+        // 垂坠两颗大小星星的 8 个圆角星尖（纳入通用 subTips 核验，防止偷懒切直跳过挂坠星）
+        const subTips = [
+          mArmR, mLegR,
+          sArmR, sLegR, sLegL, sArmL,
+          mLegL, mArmL,
+        ].map(([nx, ny]) => toPt(nx, ny));
+
+        // 内部极淡扁平水脉：大五芒星核放射线 + 翼根星棱 + 六道弯曲羽脉 + 两颗挂坠小星芒与丝带连光
         const innerArms = [];
         const addPolylineArm = normPts => {
           const segs = [];
@@ -6705,13 +6803,13 @@
         };
 
         const sc = st(0, 0.02);
-        addPolylineArm([sc, st(0, -0.54)]);
-        addPolylineArm([sc, st(0.31, 0.48)]);
-        addPolylineArm([sc, st(-0.32, 0.40)]);
-        addPolylineArm([sc, st(0.42, -0.15)]);
-        addPolylineArm([sc, st(-0.42, -0.15)]);
-        addPolylineArm([shR, st(0.42, -0.15), waistR]);
-        addPolylineArm([shL, st(-0.42, -0.15), waistL]);
+        addPolylineArm([sc, st(0, -0.46)]);
+        addPolylineArm([sc, st(0.25, 0.36)]);
+        addPolylineArm([sc, st(-0.25, 0.36)]);
+        addPolylineArm([sc, st(0.38, -0.14)]);
+        addPolylineArm([sc, st(-0.38, -0.14)]);
+        addPolylineArm([shR, st(0.38, -0.14), waistR]);
+        addPolylineArm([shL, st(-0.38, -0.14), waistL]);
 
         for (const sgn of [1, -1]) {
           addPolylineArm([
@@ -6728,19 +6826,14 @@
           ]);
         }
 
-        // 流星尾内部三缕流光水脉（过关时顺势倾泻流金）
-        addPolylineArm([
-          ...sampleCubic(st(-0.10, 0.24), sh([-0.26, 0.46]), sh([-0.56, 0.70]), sh([-0.88, 0.80]), 14),
-          sh([-0.88, 0.80]),
-        ]);
-        addPolylineArm([
-          ...sampleCubic(st(0.00, 0.30), sh([-0.06, 0.46]), sh([-0.06, 0.56]), sh([-0.04, 0.61]), 8),
-          sh([-0.04, 0.61]),
-        ]);
-        addPolylineArm([
-          ...sampleCubic(st(-0.20, 0.20), sh([-0.40, 0.32]), sh([-0.52, 0.36]), sh([-0.62, 0.36]), 8),
-          sh([-0.62, 0.36]),
-        ]);
+        // 丝带连光脉 + 两颗挂坠小星内部星芒（过关时金光顺势一路点亮两颗垂坠星）
+        addPolylineArm([st(0, 0.22), [mCx, mCy - mR * 0.48]]);
+        addPolylineArm([[mCx, mCy + mR * 0.45], [sCx, sCy - sR * 0.48]]);
+        for (const [scx, scy, sr, srot] of [[mCx, mCy, mR, mRot], [sCx, sCy, sR, sRot]]) {
+          for (let k = 0; k < 5; k++) {
+            addPolylineArm([[scx, scy], starPt(scx, scy, sr, srot, k * 72, 0.58)]);
+          }
+        }
 
         const corePt = toPt(sc[0], sc[1]);
         return {
@@ -6754,11 +6847,14 @@
           totalLen,
           mainTips,
           valleys,
+          subTips,
           innerArms,
-          perfectTipsMin: 10,
-          perfectValleysMin: 10,
-          goodTipsMin: 8,
-          goodValleysMin: 8,
+          perfectTipsMin: 8,
+          perfectValleysMin: 9,
+          perfectSubTipsMin: 7,
+          goodTipsMin: 7,
+          goodValleysMin: 7,
+          goodSubTipsMin: 5,
         };
       }
 
