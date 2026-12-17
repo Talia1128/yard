@@ -1444,7 +1444,7 @@
       const stage = (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || 1;
       const alreadyHarvested = d.harvestedWeek === weekId;
       const canHarvest = (isSunday() || IS_DEMO) && !alreadyHarvested;
-      const harvestYield = stage >= 6 ? 6 : Math.max(2, stage);
+      const harvestYield = stage >= 6 ? 12 : Math.max(4, stage * 2);  // 12.17 翻倍：长满 12，没长满按格数×2、最少 4
 
       let list = [];
       if (basketTab === "veg") list = VEG_SELL_ORDER;
