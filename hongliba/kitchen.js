@@ -223,16 +223,18 @@
           ],
         },
         {
-          type: "tapSpecial",
+          type: "drawShape",
           scene: "plate",
           keepStage: true,
+          shape: "wingedStar",
+          hintText: "顺着水痕，自由一笔画完羽翼飞星",
           orbId: "star-orb",
           orbImg: "img/kitchen/cook/sp-star.webp",
-          orbAlt: "星星",
-          taps: 3,
-          dropPerTap: 2,
-          toastDone: "三颗星光都藏进火鸡肚子啦！",
-          finishDelayMs: 650,
+          orbAlt: "羽翼星星",
+          targetId: "belly-ring",
+          dropPerTap: 6,
+          toastDone: "羽翼星光飞进火鸡肚子啦！",
+          finishDelayMs: 920,
         },
         {
           type: "season",
@@ -6499,7 +6501,179 @@
           innerArms.push({ segs });
         }
 
-        return { pts, cx, cy, R, N, totalLen, mainTips, valleys, innerArms };
+        return {
+          pts,
+          cx,
+          cy,
+          coreX: cx,
+          coreY: cy,
+          R,
+          N,
+          totalLen,
+          mainTips,
+          valleys,
+          innerArms,
+          perfectTipsMin: 6,
+          perfectValleysMin: 5,
+          goodTipsMin: 5,
+          goodValleysMin: 4,
+        };
+      }
+
+      // 构建「羽翼飞星」一笔画轮廓（经典五角星主体＋左右三层舒展天使羽翼，刚柔切换、严丝合缝闭合）
+      function buildWingedStarContour(cx, cy, R) {
+        const toPt = (nx, ny) => ({ x: cx + nx * R, y: cy + ny * R });
+        const sampleCubic = (p0, c1, c2, p3, steps) => {
+          const out = [];
+          for (let i = 0; i < steps; i++) {
+            const t = i / steps;
+            const mt = 1 - t;
+            const x = mt * mt * mt * p0[0] + 3 * mt * mt * t * c1[0] + 3 * mt * t * t * c2[0] + t * t * t * p3[0];
+            const y = mt * mt * mt * p0[1] + 3 * mt * mt * t * c1[1] + 3 * mt * t * t * c2[1] + t * t * t * p3[1];
+            out.push([x, y]);
+          }
+          return out;
+        };
+
+        const topTip = [0.00, -0.84];
+        const shoulderR = [0.17, -0.29];
+        const wing1TipR = [1.14, -0.62];
+        const notch1R = [0.68, -0.22];
+        const wing2TipR = [0.97, -0.10];
+        const notch2R = [0.56, 0.07];
+        const wing3TipR = [0.74, 0.20];
+        const waistR = [0.28, 0.19];
+        const footR = [0.48, 0.76];
+        const botValley = [0.00, 0.41];
+
+        const rightNorm = [
+          // 顶星尖 -> 右上星肩（利落星芒折边）
+          ...sampleCubic(topTip, [0.055, -0.62], [0.115, -0.43], shoulderR, 20),
+          // 右上星肩 -> 主长羽上扬翼弧 -> 第一羽尖
+          ...sampleCubic(shoulderR, [0.42, -0.56], [0.84, -0.82], wing1TipR, 34),
+          // 第一羽尖 -> 纤细羽腹 -> 第一凹口
+          ...sampleCubic(wing1TipR, [1.09, -0.36], [0.87, -0.25], notch1R, 24),
+          // 第一凹口 -> 第二中羽外弧 -> 第二羽尖
+          ...sampleCubic(notch1R, [0.82, -0.21], [0.98, -0.18], wing2TipR, 20),
+          // 第二羽尖 -> 羽腹 -> 第二凹口
+          ...sampleCubic(wing2TipR, [0.91, 0.04], [0.72, 0.07], notch2R, 22),
+          // 第二凹口 -> 第三小尾羽外弧 -> 第三羽尖
+          ...sampleCubic(notch2R, [0.68, 0.09], [0.78, 0.14], wing3TipR, 18),
+          // 第三羽尖 -> 柔和收拢进右下星腰
+          ...sampleCubic(wing3TipR, [0.64, 0.30], [0.45, 0.26], waistR, 22),
+          // 右下星腰 -> 右下星脚（经典五角星下腿）
+          ...sampleCubic(waistR, [0.34, 0.38], [0.42, 0.57], footR, 20),
+          // 右下星脚 -> 底部正中星谷
+          ...sampleCubic(footR, [0.30, 0.63], [0.14, 0.50], botValley, 20),
+          botValley,
+        ];
+
+        // 镜像生成左翼，首尾严丝合缝闭合回顶星尖
+        const leftNorm = [];
+        for (let i = rightNorm.length - 2; i >= 1; i--) {
+          leftNorm.push([-rightNorm[i][0], rightNorm[i][1]]);
+        }
+        const dense = [...rightNorm, ...leftNorm].map(([nx, ny]) => toPt(nx, ny));
+
+        // 按等弧长重采样为 480 点
+        const cum = [0];
+        for (let i = 1; i <= dense.length; i++) {
+          const a = dense[i - 1], b = dense[i % dense.length];
+          cum.push(cum[i - 1] + Math.hypot(b.x - a.x, b.y - a.y));
+        }
+        const totalLen = cum[dense.length];
+        const N = 480;
+        const pts = [];
+        let j = 0;
+        for (let k = 0; k < N; k++) {
+          const target = (k / N) * totalLen;
+          while (j < dense.length - 1 && cum[j + 1] < target) j++;
+          const seg = Math.max(0.0001, cum[j + 1] - cum[j]);
+          const f = (target - cum[j]) / seg;
+          const a = dense[j], b = dense[(j + 1) % dense.length];
+          pts.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+        }
+
+        // 9 个关键外尖角（顶星尖 + 下双星脚 + 左右各 3 片羽尖）
+        const mainTips = [
+          topTip,
+          footR,
+          [-footR[0], footR[1]],
+          wing1TipR,
+          wing2TipR,
+          wing3TipR,
+          [-wing1TipR[0], wing1TipR[1]],
+          [-wing2TipR[0], wing2TipR[1]],
+          [-wing3TipR[0], wing3TipR[1]],
+        ].map(([nx, ny]) => toPt(nx, ny));
+
+        // 9 个关键内折谷（底星谷 + 左右星肩/星腰 + 左右各 2 道羽凹口）
+        const valleys = [
+          botValley,
+          shoulderR,
+          [-shoulderR[0], shoulderR[1]],
+          waistR,
+          [-waistR[0], waistR[1]],
+          notch1R,
+          [-notch1R[0], notch1R[1]],
+          notch2R,
+          [-notch2R[0], notch2R[1]],
+        ].map(([nx, ny]) => toPt(nx, ny));
+
+        // 内部极淡扁平水脉：五芒星核放射光线 + 藏在翼根的左右星芒折线 + 左右各 3 道弯曲天使羽脉
+        const innerArms = [];
+        const addPolylineArm = normPts => {
+          const segs = [];
+          for (let i = 0; i < normPts.length - 1; i++) {
+            const p0 = toPt(normPts[i][0], normPts[i][1]);
+            const p1 = toPt(normPts[i + 1][0], normPts[i + 1][1]);
+            segs.push({ x0: p0.x, y0: p0.y, x1: p1.x, y1: p1.y });
+          }
+          if (segs.length) innerArms.push({ segs, isPolyline: segs.length > 1 });
+        };
+
+        const sc = [0.0, 0.03];
+        addPolylineArm([sc, [0.00, -0.60]]);
+        addPolylineArm([sc, [0.36, 0.56]]);
+        addPolylineArm([sc, [-0.36, 0.56]]);
+        addPolylineArm([sc, [0.50, -0.16]]);
+        addPolylineArm([sc, [-0.50, -0.16]]);
+        // 左右两侧星芒暗棱（让五角星轮廓一目了然）
+        addPolylineArm([[0.17, -0.29], [0.50, -0.16], [0.28, 0.19]]);
+        addPolylineArm([[-0.17, -0.29], [-0.50, -0.16], [-0.28, 0.19]]);
+        // 左右三层羽脉
+        for (const sgn of [1, -1]) {
+          addPolylineArm([
+            ...sampleCubic([sgn * 0.44, -0.32], [sgn * 0.70, -0.50], [sgn * 0.90, -0.57], [sgn * 1.02, -0.54], 10),
+            [sgn * 1.02, -0.54],
+          ]);
+          addPolylineArm([
+            ...sampleCubic([sgn * 0.48, -0.12], [sgn * 0.66, -0.14], [sgn * 0.78, -0.13], [sgn * 0.86, -0.10], 8),
+            [sgn * 0.86, -0.10],
+          ]);
+          addPolylineArm([
+            ...sampleCubic([sgn * 0.40, 0.07], [sgn * 0.52, 0.12], [sgn * 0.60, 0.15], [sgn * 0.65, 0.17], 6),
+            [sgn * 0.65, 0.17],
+          ]);
+        }
+
+        return {
+          pts,
+          cx,
+          cy,
+          coreX: cx,
+          coreY: cy + 0.03 * R,
+          R,
+          N,
+          totalLen,
+          mainTips,
+          valleys,
+          innerArms,
+          perfectTipsMin: 8,
+          perfectValleysMin: 7,
+          goodTipsMin: 6,
+          goodValleysMin: 5,
+        };
       }
 
       // 离屏预渲染底图：粗、完全扁平、零立体感的清水浸湿水痕（清水把纸面微微浸湿浸暗的平水渍）
@@ -6618,8 +6792,13 @@
         if (cv.width !== pw || cv.height !== ph || !geom) {
           cv.width = pw;
           cv.height = ph;
-          const R = Math.min(cw * 0.39, ch * 0.245, 166);
-          geom = buildSnowflakeContour(cw * 0.5, ch * 0.495, R);
+          if (stepCfg.shape === "wingedStar") {
+            const R = Math.min(cw * 0.375, ch * 0.24, 158);
+            geom = buildWingedStarContour(cw * 0.5, ch * 0.495, R);
+          } else {
+            const R = Math.min(cw * 0.39, ch * 0.245, 166);
+            geom = buildSnowflakeContour(cw * 0.5, ch * 0.495, R);
+          }
           buildWaterBaseCanvas(cw, ch, dpr);
         }
         return { cw, ch, dpr };
@@ -6783,28 +6962,51 @@
         const p = Math.min(1, bloomP * 1.35);
         ctx2d.save();
         ctx2d.lineCap = "round";
+        ctx2d.lineJoin = "round";
+        ctx2d.strokeStyle = `rgba(248, 202, 74, ${(0.58 * p).toFixed(3)})`;
+        ctx2d.lineWidth = 2.6;
+        ctx2d.shadowColor = "rgba(255, 218, 92, 0.75)";
+        ctx2d.shadowBlur = 6;
         for (const arm of geom.innerArms) {
-          for (const s of arm.segs) {
-            const ex = s.x0 + (s.x1 - s.x0) * p;
-            const ey = s.y0 + (s.y1 - s.y0) * p;
-            ctx2d.strokeStyle = `rgba(248, 202, 74, ${(0.58 * p).toFixed(3)})`;
-            ctx2d.lineWidth = 2.6;
-            ctx2d.shadowColor = "rgba(255, 218, 92, 0.75)";
-            ctx2d.shadowBlur = 6;
+          if (arm.isPolyline && arm.segs.length > 1) {
+            const scaled = p * arm.segs.length;
+            const fullCount = Math.floor(scaled);
+            const rem = scaled - fullCount;
             ctx2d.beginPath();
-            ctx2d.moveTo(s.x0, s.y0);
-            ctx2d.lineTo(ex, ey);
+            ctx2d.moveTo(arm.segs[0].x0, arm.segs[0].y0);
+            for (let i = 0; i < arm.segs.length; i++) {
+              const s = arm.segs[i];
+              if (i < fullCount) {
+                ctx2d.lineTo(s.x1, s.y1);
+              } else if (i === fullCount && rem > 0.001) {
+                ctx2d.lineTo(s.x0 + (s.x1 - s.x0) * rem, s.y0 + (s.y1 - s.y0) * rem);
+                break;
+              } else {
+                break;
+              }
+            }
             ctx2d.stroke();
+          } else {
+            for (const s of arm.segs) {
+              const ex = s.x0 + (s.x1 - s.x0) * p;
+              const ey = s.y0 + (s.y1 - s.y0) * p;
+              ctx2d.beginPath();
+              ctx2d.moveTo(s.x0, s.y0);
+              ctx2d.lineTo(ex, ey);
+              ctx2d.stroke();
+            }
           }
         }
         ctx2d.shadowBlur = 0;
-        drawGoldStar(geom.cx, geom.cy, 10 * p, "#ffe484", p * 0.95);
+        const coreX = typeof geom.coreX === "number" ? geom.coreX : geom.cx;
+        const coreY = typeof geom.coreY === "number" ? geom.coreY : geom.cy;
+        drawGoldStar(coreX, coreY, 10 * p, "#ffe484", p * 0.95);
         ctx2d.restore();
       }
 
       // 松手后对用户自由画出的整条轨迹做整体贴合度评分：
       // 误触或未画完半圈/明显未闭合 -> 轻融重画；
-      // 只要一笔画完一整圈 -> 直接按准确率/覆盖率/尖角/内谷分 Perfect! / Good! / Oops!(扣1星) 三档并凝结雪花
+      // 只要一笔画完一整圈 -> 直接按准确率/覆盖率/尖角/内谷分 Perfect! / Good! / Oops!(扣1星) 三档并凝结道具
       function evaluateFreehandStroke() {
         if (!geom || rawPts.length < 10 || strokeTotalLen < 35) {
           return { status: "trivial", reason: "" };
@@ -6860,7 +7062,7 @@
         }
         const coverage = coveredCount / checkedTotal;
 
-        // 3) 关键结构核验：6 个主晶尖与 6 个深内谷
+        // 3) 关键结构核验：主外尖角与内折谷
         const tipTol = Math.max(32, geom.R * 0.23);
         const valleyTol = Math.max(34, geom.R * 0.24);
         let tipsHit = 0;
@@ -6888,12 +7090,17 @@
           return { status: "incomplete", reason: "最后首尾接起来合拢一圈就好啦～" };
         }
 
+        const pTipsMin = typeof geom.perfectTipsMin === "number" ? geom.perfectTipsMin : geom.mainTips.length;
+        const pValMin = typeof geom.perfectValleysMin === "number" ? geom.perfectValleysMin : Math.max(1, geom.valleys.length - 1);
+        const gTipsMin = typeof geom.goodTipsMin === "number" ? geom.goodTipsMin : Math.max(1, geom.mainTips.length - 1);
+        const gValMin = typeof geom.goodValleysMin === "number" ? geom.goodValleysMin : Math.max(1, geom.valleys.length - 2);
+
         let grade = "oops";
         if (
           precision >= 0.86 &&
           coverage >= 0.85 &&
-          tipsHit >= 6 &&
-          valleysHit >= 5 &&
+          tipsHit >= pTipsMin &&
+          valleysHit >= pValMin &&
           closeDist <= Math.max(76, geom.R * 0.50) &&
           strokeTotalLen <= geom.totalLen * 1.65
         ) {
@@ -6901,8 +7108,8 @@
         } else if (
           precision >= 0.72 &&
           coverage >= 0.72 &&
-          tipsHit >= 5 &&
-          valleysHit >= 4 &&
+          tipsHit >= gTipsMin &&
+          valleysHit >= gValMin &&
           closeDist <= Math.max(92, geom.R * 0.62) &&
           strokeTotalLen <= geom.totalLen * 2.15
         ) {
@@ -6916,6 +7123,10 @@
         if (!cookState) return;
         state = "summoned";
         if (traceRaf) { cancelAnimationFrame(traceRaf); traceRaf = null; }
+        if (stepCfg.shape === "wingedStar") {
+          const oldTray = document.getElementById("stuff-prep-tray");
+          if (oldTray) oldTray.remove();
+        }
         overlay.classList.add("fade-out");
         cookState.timers.push(setTimeout(() => {
           if (overlay.isConnected) overlay.remove();
@@ -6944,7 +7155,11 @@
           const or = orb.getBoundingClientRect();
           const fx = or.left + or.width * 0.5;
           const fy = or.top + or.height * 0.5;
-          const targetEl = (ctx.circle && ctx.circle.zone) || area;
+          const targetEl =
+            (stepCfg.targetId && document.getElementById(stepCfg.targetId)) ||
+            document.getElementById("belly-ring") ||
+            (ctx.circle && ctx.circle.zone) ||
+            area;
           const tr = targetEl.getBoundingClientRect();
           const tx = tr.left + tr.width * 0.5;
           const ty = tr.top + tr.height * 0.5;
@@ -6966,9 +7181,14 @@
           orb.classList.add("falling-out");
           setTimeout(() => orb.remove(), 280);
 
+          if (stepCfg.toastDone) {
+            window.HONGLIBA && window.HONGLIBA.toast(stepCfg.toastDone);
+          }
           if (stepCfg.transformToImg && ctx.circle && ctx.circle.zone && ctx.circle.zone.isConnected) {
             spawnSteamBurst(tx, ty, 12);
             ctx.circle.zone.innerHTML = `<img class="base-plate" src="${stepCfg.transformToImg}" alt="" style="animation:piece-pop .48s ease;">`;
+          } else {
+            spawnSteamBurst(tx, ty, 6);
           }
           cookState.timers.push(setTimeout(() => onDone(), stepCfg.finishDelayMs || 1150));
         };
