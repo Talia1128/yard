@@ -310,7 +310,7 @@
             name: "西兰花",
             img: "img/kitchen/cook/bit-broccoli.webp?v=1217",
             count: 8,
-            pieceW: 36,
+            pieceW: 29,
             zIndex: 4,
           },
           trayItems: [
@@ -320,14 +320,14 @@
           scoring: { mode: "wreath" },
           // 仅在超时还没摆完时用于自动补齐剩余食材，平时完全自由空盘不显示虚线
           fallbackSlots: [
-            { type: "broccoli", x: 49,   y: 19.5, w: 36, rot: -16 },
-            { type: "broccoli", x: 73.5, y: 28.5, w: 36, rot: 34  },
-            { type: "broccoli", x: 80.5, y: 49.5, w: 36, rot: 82  },
-            { type: "broccoli", x: 73,   y: 71.5, w: 36, rot: 128 },
-            { type: "broccoli", x: 52,   y: 80.5, w: 36, rot: 168 },
-            { type: "broccoli", x: 28,   y: 72.5, w: 36, rot: -136 },
-            { type: "broccoli", x: 19,   y: 49,   w: 36, rot: -80 },
-            { type: "broccoli", x: 26.5, y: 27.5, w: 36, rot: -42 },
+            { type: "broccoli", x: 49,   y: 22.5, w: 29, rot: -16 },
+            { type: "broccoli", x: 71.5, y: 30,   w: 29, rot: 34  },
+            { type: "broccoli", x: 77.5, y: 49.5, w: 29, rot: 82  },
+            { type: "broccoli", x: 71.5, y: 69.5, w: 29, rot: 128 },
+            { type: "broccoli", x: 51,   y: 77,   w: 29, rot: 168 },
+            { type: "broccoli", x: 30,   y: 69.5, w: 29, rot: -136 },
+            { type: "broccoli", x: 22.5, y: 49,   w: 29, rot: -80 },
+            { type: "broccoli", x: 28.5, y: 29.5, w: 29, rot: -42 },
             { type: "tomato",   x: 34,   y: 23,   w: 20, rot: -18 },
             { type: "tomato",   x: 69,   y: 27,   w: 20, rot: 24  },
             { type: "tomato",   x: 81,   y: 44,   w: 20, rot: -12 },
@@ -2266,10 +2266,9 @@
       try { window.onTurkeyServed && window.onTurkeyServed(finalStars); } catch (_) {}
     }
 
-    // 使用汐汐上传的通用贝母结算卡（练习完成／大餐出炉／变炭统一简约版，三星下不放说明文案）
+    // 使用汐汐上传的通用贝母结算卡（练习完成／大餐出炉／变炭统一简约版，无多余文案与底部按钮，右上角×或点背景关闭）
     const resTitle = isCoal ? `变成${recipe.coalName}啦` : (isPractice ? "练习完成" : "大餐出炉");
     const imgSrc = (isCoal ? recipe.imgCoal : recipe.imgDone).replace(/^img\/kitchen\/(dish-[^?.]+)\.png(?:\?.*)?$/, "img/kitchen/cook/$1.webp?v=1217");
-    const actionText = !isPractice && !isCoal ? "回田里看看" : "回厨房";
 
     currentModal = "result";
     const shell = document.getElementById("k-modal-shell");
@@ -2279,19 +2278,16 @@
         <div class="result-pearl-title">${resTitle}</div>
         <div class="result-pearl-hero"><img src="${imgSrc}" alt="${recipe.name}"></div>
         ${isCoal ? "" : `<div class="result-pearl-stars">${starsHtml(finalStars)}</div>`}
-        <button class="result-pearl-action" id="res-ok">${actionText}</button>
       </div>
     `;
     document.getElementById("k-modal-mask").classList.add("show");
 
-    const finishExit = (goGarden) => {
+    const finishExit = () => {
       SFX.pop();
       closeModal();
       stopCook();
-      if (goGarden) closeKitchen();
     };
-    document.getElementById("res-ok").onclick = () => finishExit(!isPractice && !isCoal);
-    document.getElementById("res-x").onclick = () => finishExit(false);
+    document.getElementById("res-x").onclick = finishExit;
   }
 
   // ===== 通用做菜组件库（所有菜谱均由 RECIPES[].steps 纯配置驱动，新增菜谱无需改组件代码） =====
@@ -7257,7 +7253,13 @@
     document.getElementById("k-dock-menu").onclick = () => { SFX.pop(); openModal("menu"); };
     document.getElementById("k-dock-basket").onclick = () => { SFX.pop(); openModal("basket"); };
     document.getElementById("k-dock-market").onclick = () => { SFX.pop(); marketTab = "sell"; openModal("market"); };
-    document.getElementById("k-modal-mask").onclick = e => { if (e.target.id === "k-modal-mask") closeModal(); };
+    document.getElementById("k-modal-mask").onclick = e => {
+      if (e.target.id === "k-modal-mask") {
+        const wasResult = currentModal === "result";
+        closeModal();
+        if (wasResult) stopCook();
+      }
+    };
     const pearlMask = document.getElementById("pearl-mask");
     if (pearlMask) pearlMask.onclick = e => { if (e.target.id === "pearl-mask") { SFX.pop(); closePearlDetail(); } };
     document.getElementById("cook-exit").onclick = () => { SFX.pop(); stopCook(); };
