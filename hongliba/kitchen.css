@@ -18,7 +18,8 @@
 .nav-sign:active { transform: scale(.93); }
 #btn-to-kitchen {
   right: 2.2vw;
-  top: calc(var(--top, 0px) + 21vw);
+  /* 最底部（箭头下尖）精准贴齐海天交界线（--top 下方约 31vw） */
+  top: calc(var(--top, 0px) + 16.3vw);
   width: 24vw;
   aspect-ratio: 400 / 250;
   background-image: url(img/kitchen/ui-sign-right.png);
@@ -2986,8 +2987,8 @@
 #btn-bgm-garden {
   position: absolute;
   left: 4.0vw;
-  /* 按两图实色底边精确换算：小蜗牛最底部与右侧“去厨房”木牌最底部（箭头下尖）水平对齐 */
-  top: calc(var(--top, 0px) + 23.65vw);
+  /* 按两图实色底边精确换算：小蜗牛最底部与右侧“去厨房”木牌最底部齐平，双双贴齐海天交界线（--top 下方约 31vw） */
+  top: calc(var(--top, 0px) + 18.9vw);
   z-index: 12;
 }
 @keyframes bgm-note-sway {
