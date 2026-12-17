@@ -34,12 +34,12 @@
   /* 顶部统一纯色法式浅雾蓝，不盖朦胧渐隐雾 */
   #fade { display:none; }
 
-  /* 顶上三块牌子：贴着状态栏下沿；底下工具栏：贴着屏幕底边。尺寸都按屏幕宽度算 */
-  .hud { position:absolute; top:calc(var(--top, 0px) + 1.5vw); background:center/100% 100% no-repeat;
+  /* 顶上三块牌子：麻绳严丝合缝连着状态栏下沿垂下来；底下工具栏：贴着屏幕底边。尺寸都按屏幕宽度算 */
+  .hud { position:absolute; top:calc(var(--top, 0px) - 2px); clip-path:inset(2px 0 0 0); background:center/100% 100% no-repeat;
     display:flex; align-items:center; justify-content:center; font-family:var(--sign-font),"PingFang SC",sans-serif; color:#4a2a12; font-weight:400; letter-spacing:.05em;  pointer-events:none; }
   #hud-date { left:3vw; width:27vw; aspect-ratio:518/280; background-image:url(img/ui/plaque-date.png);
     font-size:4.3vw; padding-top:6.2vw; }
-  #hud-weather { left:31.5vw; top:calc(var(--top, 0px) + 7.6vw); width:15vw; aspect-ratio:332/148; background-image:url(img/ui/pill.png);
+  #hud-weather { left:31.5vw; top:calc(var(--top, 0px) + 6.1vw); clip-path:none; width:15vw; aspect-ratio:332/148; background-image:url(img/ui/pill.png);
     font-size:3.6vw; }
   #hud-counter { right:3vw; width:27.5vw; aspect-ratio:529/280; background-image:url(img/ui/plaque-counter.png);
     font-size:4vw; padding-top:6.2vw; padding-left:6vw; }
