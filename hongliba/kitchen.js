@@ -2330,7 +2330,6 @@
       const area = document.getElementById("cook-play-area");
       area.innerHTML = `
         <div class="cook-stage-frame" id="cook-stage-frame">
-          <div class="cut-counter-float" id="cut-counter"></div>
           <div class="board-basket-zone" id="board-basket-zone">
             ${tasks.map(t => `
               <div class="basket-veg-item ${tasks.length === 1 ? "single" : ""}" data-task-idx="${t.taskIdx}" data-name="${t.name}">
@@ -2573,18 +2572,38 @@
 
       function showFeedback(text, kind = "ok", pt) {
         if (!fbEl) return;
-        fbEl.textContent = text;
-        fbEl.style.color = kind === "perfect" ? "#ffe680" : (kind === "bad" ? "#ffd2c2" : "#fff7dc");
+        const safeText = String(text || "");
+        const sparksHtml = kind === "perfect"
+          ? `
+            <i class="fb-spark" style="--sx:8%;--sy:18%;--dx:-22px;--dy:-18px;--ss:16px;--sd:0ms;">✦</i>
+            <i class="fb-spark" style="--sx:92%;--sy:16%;--dx:24px;--dy:-20px;--ss:15px;--sd:40ms;">✦</i>
+            <i class="fb-spark" style="--sx:24%;--sy:8%;--dx:-10px;--dy:-26px;--ss:11px;--sd:80ms;">✧</i>
+            <i class="fb-spark" style="--sx:76%;--sy:84%;--dx:18px;--dy:16px;--ss:13px;--sd:55ms;">✦</i>
+            <i class="fb-spark" style="--sx:14%;--sy:82%;--dx:-16px;--dy:14px;--ss:10px;--sd:95ms;">✧</i>
+            <i class="fb-spark" style="--sx:52%;--sy:4%;--dx:4px;--dy:-24px;--ss:12px;--sd:25ms;">✦</i>
+          `
+          : (kind === "ok"
+            ? `
+              <i class="fb-spark" style="--sx:10%;--sy:22%;--dx:-14px;--dy:-12px;--ss:12px;--sd:0ms;">✦</i>
+              <i class="fb-spark" style="--sx:90%;--sy:20%;--dx:16px;--dy:-14px;--ss:11px;--sd:45ms;">✧</i>
+            `
+            : "");
+        fbEl.className = `cut-feedback is-${kind}${safeText.length > 8 ? " is-long" : ""}`;
+        fbEl.innerHTML = `<span class="fb-word" data-text="${safeText}"><span class="fb-fill">${safeText}</span></span>${sparksHtml}`;
         if (pt && vegGeom) {
-          fbEl.style.left = Math.max(18, Math.min(78, (pt.x / vegGeom.cw) * 100)).toFixed(1) + "%";
+          fbEl.style.left = Math.max(24, Math.min(72, (pt.x / vegGeom.cw) * 100)).toFixed(1) + "%";
         } else {
-          fbEl.style.left = "38%";
+          fbEl.style.left = "46%";
         }
-        fbEl.classList.remove("pop");
         void fbEl.offsetWidth;
         fbEl.classList.add("pop");
         clearTimeout(fbEl._t);
-        fbEl._t = setTimeout(() => { if (fbEl) fbEl.textContent = ""; }, 660);
+        fbEl._t = setTimeout(() => {
+          if (fbEl) {
+            fbEl.classList.remove("pop");
+            fbEl.innerHTML = "";
+          }
+        }, 900);
       }
 
       function deductCutStar(toastMsg) {
@@ -2763,7 +2782,7 @@
         phase = "sweeping";
         tapCatcher.classList.add("disabled");
         SFX.bad();
-        showFeedback("时间到啦", "bad");
+        showFeedback("Time's Up!", "bad");
         deductCutStar("切菜超时，扣 1 颗星");
         // 把未切完的剩余份补进备菜盘，避免卡死流程
         const remainCuts = Math.max(0, activeTask.cuts - cutIdx);
@@ -2879,12 +2898,12 @@
         const cs = getCursorState(now);
         const curPt = getCutPoint(cutIdx);
 
-        // 越窄得分越高：零距离/极窄=完美(3分)，较窄=不错(2分)，较宽=偏宽(1分)
-        let pts = 2, label = "不错", kind = "ok";
+        // 越窄得分越高：零距离/极窄=Perfect!(3分)，较窄=Good!(2分)，较宽=Oops!(1分)
+        let pts = 2, label = "Good!", kind = "ok";
         if (cs.ratio <= 0.28) {
-          pts = 3; label = "完美！"; kind = "perfect";
+          pts = 3; label = "Perfect!"; kind = "perfect";
         } else if (cs.ratio > 0.62) {
-          pts = 1; label = "偏宽"; kind = "bad"; wideCount++;
+          pts = 1; label = "Oops!"; kind = "bad"; wideCount++;
         }
         scoreSum += pts;
         scoreCount++;
@@ -4039,23 +4058,12 @@
       const airSplashes = [];  // 倾倒液体落点跳起的 2~3 颗半透明飞溅珠
       const airParticles = []; // 多孔盖扇形飘落的碎粒/短丝/微尘
 
-      // 更新未拿调料时的轻提示（放在右上方空木桌正中，不碰花瓶和餐布）与右上角「去厨房」呼吸微光
+      // 未拿调料时仅保留右上角「去厨房」呼吸微光，不在桌面叠提示字
       function syncEmptyGuide() {
         const tk = document.getElementById("cook-to-kitchen");
-        let hint = document.getElementById("plate-hint");
-        if (pickedSpices.size === 0) {
-          if (tk) tk.classList.add("pulse-guide");
-          if (!hint) {
-            hint = document.createElement("div");
-            hint.className = isTurkey ? "season-empty-hint is-turkey" : "season-empty-hint";
-            hint.id = "plate-hint";
-            frame.appendChild(hint);
-          }
-          hint.innerHTML = "点右上角「去厨房」<br>去调料柜挑调料";
-        } else {
-          if (tk) tk.classList.remove("pulse-guide");
-          if (hint) hint.remove();
-        }
+        const hint = document.getElementById("plate-hint");
+        if (hint) hint.remove();
+        if (tk) tk.classList.toggle("pulse-guide", pickedSpices.size === 0);
       }
 
       function getFloatDimensions(spec) {
@@ -4812,7 +4820,11 @@
       const area = document.getElementById("cook-play-area");
       area.innerHTML = `
         <div class="oven-hud">
-          <div class="oven-status-line" id="oven-status-line">正在放进烤箱…</div>
+          <div class="oven-status-line" id="oven-status-line">
+            <i class="oven-st-star l">✦</i>
+            <span class="oven-st-word" id="oven-st-word" data-text="Ready..."><span class="oven-st-fill" id="oven-st-fill">Ready...</span></span>
+            <i class="oven-st-star r">✦</i>
+          </div>
           <div class="oven-ribbon-stage">
             <img class="oven-ribbon-bg" src="img/kitchen/cook/ui-oven-banner.webp" alt="">
             <div class="oven-lace-zone hidden" id="oven-lace-zone">
@@ -4831,9 +4843,27 @@
       let pass1Done = false;
       let lastT = 0;
       let curRange = [firstStart, firstStart + laceSpan];
+      let lastOvenStatusText = "Ready...";
+      let lastOvenStatusPerfect = false;
 
       const laceEl = document.getElementById("oven-lace-zone");
       const laceHitEl = document.getElementById("oven-lace-hit");
+      const stEl = document.getElementById("oven-status-line");
+      const stWordEl = document.getElementById("oven-st-word");
+      const stFillEl = document.getElementById("oven-st-fill");
+
+      function setOvenStatus(text, isPerfect) {
+        if (!stEl || !stWordEl || !stFillEl) return;
+        if (text !== lastOvenStatusText) {
+          lastOvenStatusText = text;
+          stWordEl.dataset.text = text;
+          stFillEl.textContent = text;
+        }
+        if (isPerfect !== lastOvenStatusPerfect) {
+          lastOvenStatusPerfect = isPerfect;
+          stEl.classList.toggle("perfect", isPerfect);
+        }
+      }
 
       function applyLaceRange(range, animatePop = false) {
         curRange = range;
@@ -4872,7 +4902,6 @@
 
       function updateOvenVisual() {
         const pin = document.getElementById("oven-rose-pin");
-        const st = document.getElementById("oven-status-line");
         const clamped = Math.max(0, Math.min(100, prog));
         if (pin) pin.style.left = (26.5 + clamped * 0.59).toFixed(2) + "%";
 
@@ -4880,17 +4909,12 @@
         const inGold = activeCheck && isInPerfectZone();
         if (laceEl) laceEl.classList.toggle("lit", inGold);
 
-        if (st) {
-          if (pass === 1 && pass1Done) {
-            st.textContent = "等待折返…";
-            st.classList.remove("perfect");
-          } else {
-            const baseText = pass === 1
-              ? `${pass1Cfg.bakingText || "第 1 面烘烤中…"} 戳蕾丝${pass1Cfg.btnText || "翻面"}`
-              : `${pass2Cfg.bakingText || "第 2 面烘烤中…"} 戳蕾丝${pass2Cfg.btnText || "出炉"}`;
-            st.textContent = inGold ? (stepCfg.perfectText || "完美金黄！") : baseText;
-            st.classList.toggle("perfect", inGold);
-          }
+        if (pass === 1 && pass1Done) {
+          setOvenStatus("Turning...", false);
+        } else if (inGold) {
+          setOvenStatus("Perfect!", true);
+        } else {
+          setOvenStatus(pass === 1 ? "Baking..." : "Almost...", false);
         }
 
         // 整趟往返连续上色（0->50 去程，50->100 返程），折返时不跳色
@@ -5078,7 +5102,6 @@
 
       const area = document.getElementById("cook-play-area");
       area.innerHTML = `
-        ${stepCfg.hintText ? `<div class="plate-float-hint" id="plate-hint">${stepCfg.hintText}</div>` : ""}
         <div class="cook-stage-frame" id="cook-stage-frame">
           <div class="wreath-plate-zone" id="wreath-zone">
             <img class="base-plate" src="${stepCfg.plateImg || "img/kitchen/cook/tool-plate.webp"}" alt="">
@@ -5272,12 +5295,6 @@
       if (!zone || !info) { onDone(); return; }
       const { cx, cy, meanR, w, h } = info;
 
-      const hint = document.createElement("div");
-      hint.className = "plate-float-hint";
-      hint.id = "plate-hint";
-      hint.textContent = `${stepCfg.hintLabel || "点放食材"} 0 / ${count}`;
-      area.appendChild(hint);
-
       const angles = [];
       const onTap = e => {
         const r = zone.getBoundingClientRect();
@@ -5297,7 +5314,6 @@
         piece.style.top = (y / h * 100) + "%";
         piece.style.width = pieceWidthPct + "%";
         zone.appendChild(piece);
-        hint.textContent = `${stepCfg.hintLabel || "点放食材"} ${angles.length} / ${count}`;
 
         if (angles.length >= count) {
           zone.removeEventListener("pointerdown", onTap);
@@ -5317,7 +5333,6 @@
           }
           SFX.ding();
           cookState.timers.push(setTimeout(() => {
-            if (hint.isConnected) hint.remove();
             onDone();
           }, 600));
         }
@@ -5339,7 +5354,6 @@
       overlay.className = "trace-veil-overlay";
       overlay.id = "trace-veil-overlay";
       overlay.innerHTML = `
-        <div class="trace-veil-hint" id="trace-veil-hint">${stepCfg.hintText || "顺着水痕，自由一笔画完雪花"}</div>
         <canvas class="trace-veil-canvas" id="trace-veil-cv"></canvas>
       `;
       area.appendChild(overlay);
