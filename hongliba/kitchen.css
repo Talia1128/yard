@@ -2986,7 +2986,8 @@
 #btn-bgm-garden {
   position: absolute;
   left: 4.0vw;
-  top: calc(var(--top, 0px) + 18.0vw);
+  /* 按两图实色底边精确换算：小蜗牛最底部与右侧“去厨房”木牌最底部（箭头下尖）水平对齐 */
+  top: calc(var(--top, 0px) + 23.65vw);
   z-index: 12;
 }
 @keyframes bgm-note-sway {
