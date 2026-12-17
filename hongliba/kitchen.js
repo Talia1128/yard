@@ -4,7 +4,7 @@
 
   const BG_SPECS = {
     overview: { src: "img/kitchen/bg-overview.png",     w: 852, h: 1846, label: "海边厨房总图", tip: "" },
-    board:    { src: "img/kitchen/bg-board.png?v=2",    w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
+    board:    { src: "img/kitchen/bg-board.png?v=1217", w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
     plate:    { src: "img/kitchen/bg-plate.jpeg",       w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
     sink:     { src: "img/kitchen/bg-sink.png",         w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
     stove:    { src: "img/kitchen/bg-stove.png",        w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
@@ -2335,6 +2335,7 @@
       area.innerHTML = `
         <div class="cook-stage-frame" id="cook-stage-frame">
           <div class="board-basket-zone" id="board-basket-zone">
+            <img class="board-basket-bg" src="img/kitchen/wash-basket.png" alt="洗菜篮">
             ${tasks.map(t => `
               <div class="basket-veg-item ${tasks.length === 1 ? "single" : ""}" data-task-idx="${t.taskIdx}" data-name="${t.name}">
                 <img src="${t.cleanImg}" alt="${t.name}">

@@ -1957,14 +1957,15 @@
   100% { transform: translate(-50%, -150%) scale(1.25); opacity: 0; }
 }
 
-/* ===== 案板备菜：左上角竹编篮拖净菜上砧板 → 柔和光带切菜 / 掰菜 → 装花瓣小碗 ===== */
+/* ===== 案板备菜：左上角横向白色洗菜篮拖净菜上砧板 → 柔和光带切菜 / 掰菜 → 装右侧法式盘 ===== */
 .board-basket-zone {
   position: absolute;
-  left: 31.8%;
-  top: 41.0%;
-  width: 36.0%;
-  height: 11.8%;
+  left: 28.5%;
+  top: 42.8%;
+  width: 41.5%;
+  aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
+  padding-top: 2%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1972,9 +1973,21 @@
   z-index: 8;
   pointer-events: none;
 }
+.board-basket-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+  filter: drop-shadow(0 5px 10px rgba(25, 12, 4, .36));
+}
 .basket-veg-item {
   position: relative;
-  width: 51%;
+  z-index: 2;
+  width: 45%;
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
@@ -1982,9 +1995,12 @@
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
-  transition: transform .18s ease, opacity .2s ease;
+  transition: width .22s ease, transform .18s ease, opacity .2s ease;
 }
-.basket-veg-item.single { width: 58%; }
+.basket-veg-item.single { width: 56%; }
+.board-basket-zone:has(.basket-veg-item.done) .basket-veg-item:not(.done) {
+  width: 54%;
+}
 .basket-veg-item img {
   width: 100%;
   height: 100%;
@@ -1994,10 +2010,10 @@
   filter: drop-shadow(0 3px 6px rgba(30, 12, 2, .38));
 }
 .basket-veg-item[data-name="胡萝卜"] img {
-  transform: scale(1.16);
+  transform: scale(1.18);
 }
 .basket-veg-item[data-name="西兰花"] img {
-  transform: translateY(-6%);
+  transform: translateY(-4%);
 }
 .basket-veg-item.ready img {
   animation: basket-veg-glow 2.1s ease-in-out infinite;
@@ -2034,12 +2050,12 @@
   0%, 100% { transform: translate(-50%, -50%) scale(.94); opacity: .72; }
   50% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
 }
-/* 竹编篮右边一只稍大的法式椭圆盘（装切好的 1 堆或 2 堆蔬菜块，切菜与塞料共用坐标） */
+/* 白网洗菜篮右边一只法式椭圆盘（装切好的 1 堆或 2 堆蔬菜块，切菜与塞料共用坐标） */
 .prep-tray-wrap {
   position: absolute;
-  left: 72.5%;
+  left: 72.8%;
   top: 43.2%;
-  width: 36.5%;
+  width: 36.8%;
   aspect-ratio: 1562 / 1007;
   transform: translate(-50%, -50%);
   pointer-events: none;
