@@ -35,11 +35,9 @@
     "草莓":   { display: "奶油草莓", icon: "img/crops/strawberry-6.png",       cat: "veg",  sell: 6,  keepHint: 0 },
     "南瓜":   { display: "贝贝南瓜", icon: "img/crops/pumpkin-6.png",          cat: "veg",  sell: 6,  keepHint: 0 },
     "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png?v=1217",  cat: "meat", buy: 12 },
-    "鱼":     { display: "海鲷鱼",   icon: "img/kitchen/meat-fish.png?v=4",    cat: "meat", buy: 12 },
-    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png?v=1217", cat: "meat", buy: 15 },
-    "蟹":     { display: "鲜青蟹",   icon: "img/kitchen/meat-crab.png?v=4",    cat: "meat", buy: 18 },
+    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png?v=1217", cat: "meat", buy: 15, scale: 1.18 },
     "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=1217",   cat: "meat", buy: 20 },
-    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=1217",    cat: "meat", buy: 20 },
+    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=1217",    cat: "meat", buy: 20, scale: 1.24 },
     "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=1217",  cat: "meat", buy: 24 },
     "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png?v=3",      cat: "sp" },
     "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png?v=3", cat: "sp" },
@@ -62,7 +60,7 @@
   const itemLabel = k => (ITEMS[k] && ITEMS[k].display) || k;
 
   const VEG_SELL_ORDER = ["土豆", "胡萝卜", "西兰花", "小番茄", "草莓", "南瓜"];
-  const MEAT_BUY_ORDER = ["火鸡", "虾", "鱼", "鸡", "蟹", "牛排", "羊排"];
+  const MEAT_BUY_ORDER = ["火鸡", "虾", "鸡", "牛排", "羊排"];
   const SP_ORDER = ["星星", "月光", "雪花", "蜂蜜", "香草"];
   const SPICE_ORDER = [
     "橄榄油", "黄油", "海盐", "黑胡椒",
@@ -3704,10 +3702,12 @@
       targetWrap.appendChild(partCv);
       targetWrap.appendChild(hitCv);
 
-      // 桌台调料架（烤火鸡居中摆在正前方一排，花环沙拉摆在右上方空木桌）
+      // 桌台调料架（烤火鸡、花环沙拉均居中摆在正前方一排，等间距排开）
       const isTurkey = stepCfg.targetType === "turkey";
       const deskTray = document.createElement("div");
-      deskTray.className = isTurkey ? "season-desk-tray is-turkey" : "season-desk-tray";
+      deskTray.className = isTurkey
+        ? "season-desk-tray is-turkey"
+        : (isWreath ? "season-desk-tray is-wreath" : "season-desk-tray");
       deskTray.id = "season-desk-tray";
       frame.appendChild(deskTray);
 

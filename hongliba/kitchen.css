@@ -2880,7 +2880,7 @@
   min-height: 0;
   transform: translate(-50%, -100%);
   flex-wrap: nowrap;
-  gap: 6px 12px;
+  gap: 6px 14px;
   padding: 0 1%;
 }
 .season-desk-tray.is-turkey.dense {
@@ -2892,6 +2892,31 @@
   top: 49.0%;
   flex-wrap: wrap;
   gap: 4px 6px;
+}
+/* 圣诞花环专属：三个调料居中摆在盘子正前方一排，间距完全一致 */
+.season-desk-tray.is-wreath {
+  left: 50%;
+  top: 45.4%;
+  width: 86%;
+  min-height: 0;
+  transform: translate(-50%, -100%);
+  flex-wrap: nowrap;
+  gap: 6px 18px;
+  padding: 0 1%;
+}
+.season-desk-tray.is-wreath.dense {
+  top: 45.8%;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+.season-desk-tray.is-wreath.ultra-dense {
+  top: 46.2%;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+}
+.season-desk-tray.is-turkey .season-desk-bottle,
+.season-desk-tray.is-wreath .season-desk-bottle {
+  min-width: 0;
 }
 .season-empty-hint {
   position: absolute;
