@@ -89,63 +89,78 @@
   // 12 瓶调料的三类手感与视觉参数（倾倒液体 / 倒扣撒粉短丝 / 刷酱抹黄油；薄釉专为 multiply 正片叠底调校）
   const SPICE_FX_SPECS = {
     "橄榄油": {
-      slug: "olive-oil", kind: "pour", aspect: 0.49, floatH: 96, spout: [0.13, 0.15],
-      outerColor: "rgba(232, 204, 72, 0.25)", bodyColor: "rgba(216, 184, 44, 0.56)",
-      dropColor: "rgba(228, 198, 56, 0.70)",
-      glazeInner: "rgba(234, 206, 78, 0.16)", glazeMid: "rgba(230, 200, 68, 0.06)", sheenColor: "rgba(255, 254, 232, 0.18)",
+      slug: "olive-oil", kind: "pour", aspect: 0.49, floatH: 96, spout: [0.13, 0.15], isOil: true,
+      outerColor: "rgba(232, 204, 72, 0.28)", bodyColor: "rgba(216, 184, 44, 0.62)",
+      dropColor: "rgba(228, 198, 56, 0.78)",
+      glazeInner: "rgba(222, 194, 52, 0.22)", glazeMid: "rgba(228, 202, 68, 0.08)",
+      sheenColor: "rgba(255, 248, 196, 0.44)", sheenDot: "rgba(255, 255, 236, 0.92)",
+      poolInner: "rgba(216, 188, 44, 0.34)", poolMid: "rgba(232, 208, 76, 0.18)",
+      poolRim: "rgba(182, 152, 26, 0.34)", beadColor: "rgba(234, 206, 56, 0.62)",
     },
     "酱油": {
       slug: "soy-sauce", kind: "pour", aspect: 0.52, floatH: 94, spout: [0.13, 0.15],
-      outerColor: "rgba(158, 78, 28, 0.26)", bodyColor: "rgba(116, 52, 18, 0.58)",
-      dropColor: "rgba(130, 58, 22, 0.72)",
-      glazeInner: "rgba(134, 62, 26, 0.20)", glazeMid: "rgba(160, 82, 38, 0.08)", sheenColor: "rgba(255, 238, 212, 0.12)",
+      outerColor: "rgba(158, 78, 28, 0.28)", bodyColor: "rgba(116, 52, 18, 0.62)",
+      dropColor: "rgba(130, 58, 22, 0.76)",
+      glazeInner: "rgba(118, 48, 18, 0.26)", glazeMid: "rgba(150, 70, 30, 0.10)",
+      sheenColor: "rgba(255, 232, 202, 0.30)", sheenDot: "rgba(255, 248, 236, 0.78)",
+      poolInner: "rgba(84, 32, 12, 0.48)", poolMid: "rgba(124, 54, 22, 0.26)",
+      poolRim: "rgba(62, 22, 8, 0.40)", beadColor: "rgba(108, 44, 16, 0.54)",
     },
     "香醋": {
       slug: "vinegar", kind: "pour", aspect: 0.62, floatH: 90, spout: [0.13, 0.20],
-      outerColor: "rgba(178, 72, 38, 0.25)", bodyColor: "rgba(136, 46, 24, 0.56)",
-      dropColor: "rgba(148, 52, 28, 0.70)",
-      glazeInner: "rgba(152, 58, 32, 0.18)", glazeMid: "rgba(176, 78, 46, 0.07)", sheenColor: "rgba(255, 242, 224, 0.13)",
+      outerColor: "rgba(178, 72, 38, 0.28)", bodyColor: "rgba(132, 42, 22, 0.62)",
+      dropColor: "rgba(146, 48, 24, 0.76)",
+      glazeInner: "rgba(136, 44, 22, 0.24)", glazeMid: "rgba(166, 66, 36, 0.09)",
+      sheenColor: "rgba(255, 228, 204, 0.32)", sheenDot: "rgba(255, 246, 236, 0.80)",
+      poolInner: "rgba(112, 30, 14, 0.44)", poolMid: "rgba(150, 52, 26, 0.24)",
+      poolRim: "rgba(86, 20, 10, 0.38)", beadColor: "rgba(138, 42, 20, 0.52)",
     },
     "料酒": {
       slug: "cooking-wine", kind: "pour", aspect: 0.57, floatH: 94, spout: [0.14, 0.24],
-      outerColor: "rgba(245, 220, 146, 0.24)", bodyColor: "rgba(230, 196, 104, 0.48)",
-      dropColor: "rgba(238, 208, 120, 0.64)",
-      glazeInner: "rgba(236, 208, 128, 0.14)", glazeMid: "rgba(242, 218, 148, 0.05)", sheenColor: "rgba(255, 254, 242, 0.16)",
+      outerColor: "rgba(245, 220, 146, 0.26)", bodyColor: "rgba(230, 196, 104, 0.54)",
+      dropColor: "rgba(238, 208, 120, 0.70)",
+      glazeInner: "rgba(226, 198, 112, 0.18)", glazeMid: "rgba(238, 214, 138, 0.07)",
+      sheenColor: "rgba(255, 252, 228, 0.38)", sheenDot: "rgba(255, 255, 248, 0.86)",
+      poolInner: "rgba(226, 194, 98, 0.26)", poolMid: "rgba(240, 214, 134, 0.14)",
+      poolRim: "rgba(196, 162, 72, 0.26)", beadColor: "rgba(238, 210, 126, 0.44)",
     },
     "海盐": {
       slug: "sea-salt", kind: "sprinkle", deskCls: "is-salt", aspect: 1.04, floatH: 66, cap: [0.50, 0.12],
-      pType: "crystal", colors: ["rgba(255,255,255,0.90)", "rgba(240,248,255,0.84)", "rgba(225,238,252,0.80)"],
+      pType: "crystal", colors: ["rgba(255,255,255,0.95)", "rgba(244,250,255,0.90)", "rgba(232,243,254,0.86)"],
     },
     "黑胡椒": {
       slug: "black-pepper", kind: "sprinkle", aspect: 0.45, floatH: 88, cap: [0.50, 0.10],
-      pType: "pepper", colors: ["#2c2017", "#4a372a", "#664f3d"],
+      pType: "pepper", colors: ["#281a11", "#3e2b1d", "#5b4230", "#775943"],
     },
     "帕玛森芝士雪": {
       slug: "parmesan", kind: "sprinkle", aspect: 0.53, floatH: 86, cap: [0.47, 0.10],
-      pType: "shred", colors: ["#fff9e2", "#f9ecc0", "#f0da96"],
+      pType: "shred", colors: ["#fffef6", "#fff8e2", "#f9ecc4", "#f3e0a8"],
     },
     "细糖霜": {
       slug: "icing-sugar", kind: "sprinkle", aspect: 0.50, floatH: 90, cap: [0.50, 0.10],
-      pType: "dust", colors: ["rgba(255,255,255,0.88)", "rgba(255,250,245,0.78)"],
+      pType: "dust", colors: ["rgba(255,255,255,0.94)", "rgba(255,252,248,0.86)"],
     },
     "辣椒粉": {
       slug: "chili-powder", kind: "sprinkle", aspect: 0.56, floatH: 84, cap: [0.48, 0.11],
-      pType: "chili", colors: ["#cc2814", "#e24824", "#aa1c0d", "#ef6638"],
+      pType: "chili", colors: ["#c92412", "#df4420", "#a6180c", "#ed6232"],
     },
     "黄油": {
       slug: "butter", kind: "brush", deskCls: "is-wide",
       toolImg: "img/kitchen/cook/tool-butter-block.webp", isButter: true, toolW: 70, anchor: [0.44, 0.72],
-      glazeInner: "rgba(246, 206, 86, 0.18)", glazeMid: "rgba(244, 198, 72, 0.07)", sheenColor: "rgba(255, 253, 232, 0.20)",
+      glazeInner: "rgba(246, 206, 86, 0.18)", glazeMid: "rgba(244, 198, 72, 0.07)",
+      sheenColor: "rgba(255, 250, 212, 0.34)", sheenDot: "rgba(255, 254, 236, 0.76)",
     },
     "烧烤酱": {
       slug: "bbq-sauce", kind: "brush", deskCls: "is-jar",
       toolImg: "img/kitchen/cook/tool-brush-bbq.webp", toolW: 88, anchor: [0.19, 0.88],
-      glazeInner: "rgba(176, 72, 22, 0.24)", glazeMid: "rgba(208, 102, 34, 0.10)", sheenColor: "rgba(255, 224, 178, 0.16)",
+      glazeInner: "rgba(176, 72, 22, 0.24)", glazeMid: "rgba(208, 102, 34, 0.10)",
+      sheenColor: "rgba(255, 226, 186, 0.26)", sheenDot: "rgba(255, 242, 220, 0.68)",
     },
     "豆瓣酱": {
       slug: "doubanjiang", kind: "brush", deskCls: "is-jar",
       toolImg: "img/kitchen/cook/tool-brush-chili.webp", toolW: 90, anchor: [0.19, 0.88], hasChiliSeeds: true,
-      glazeInner: "rgba(194, 42, 20, 0.24)", glazeMid: "rgba(224, 76, 30, 0.10)", sheenColor: "rgba(255, 192, 152, 0.14)",
+      glazeInner: "rgba(194, 42, 20, 0.24)", glazeMid: "rgba(224, 76, 30, 0.10)",
+      sheenColor: "rgba(255, 204, 168, 0.24)", sheenDot: "rgba(255, 234, 214, 0.64)",
     },
   };
 
@@ -315,28 +330,28 @@
           },
           trayItems: [
             { id: "shrimp", name: "虾", img: "img/kitchen/cook/meat-shrimp.webp?v=1217", count: 3, groupCls: "group-shrimp", pieceW: 25, zIndex: 8 },
-            { id: "tomato", name: "小番茄", img: "img/kitchen/cook/bit-tomato.webp?v=1217", count: 6, groupCls: "group-tomato", pieceW: 20, zIndex: 7 },
+            { id: "tomato", name: "小番茄", img: "img/kitchen/cook/veg-tomato.webp?v=1217", count: 6, groupCls: "group-tomato", pieceW: 13.5, zIndex: 7 },
           ],
           scoring: { mode: "wreath" },
           // 仅在超时还没摆完时用于自动补齐剩余食材，平时完全自由空盘不显示虚线
           fallbackSlots: [
-            { type: "broccoli", x: 49,   y: 22.5, w: 29, rot: -16 },
-            { type: "broccoli", x: 71.5, y: 30,   w: 29, rot: 34  },
-            { type: "broccoli", x: 77.5, y: 49.5, w: 29, rot: 82  },
-            { type: "broccoli", x: 71.5, y: 69.5, w: 29, rot: 128 },
-            { type: "broccoli", x: 51,   y: 77,   w: 29, rot: 168 },
-            { type: "broccoli", x: 30,   y: 69.5, w: 29, rot: -136 },
-            { type: "broccoli", x: 22.5, y: 49,   w: 29, rot: -80 },
-            { type: "broccoli", x: 28.5, y: 29.5, w: 29, rot: -42 },
-            { type: "tomato",   x: 34,   y: 23,   w: 20, rot: -18 },
-            { type: "tomato",   x: 69,   y: 27,   w: 20, rot: 24  },
-            { type: "tomato",   x: 81,   y: 44,   w: 20, rot: -12 },
-            { type: "tomato",   x: 64,   y: 76,   w: 20, rot: 34  },
-            { type: "tomato",   x: 43,   y: 80,   w: 20, rot: -26 },
-            { type: "tomato",   x: 20,   y: 44,   w: 20, rot: 14  },
-            { type: "shrimp",   x: 52,   y: 20,   w: 25, rot: -14 },
-            { type: "shrimp",   x: 79,   y: 60,   w: 25, rot: 36  },
-            { type: "shrimp",   x: 24,   y: 66,   w: 25, rot: -40 },
+            { type: "broccoli", x: 49,   y: 22.5, w: 29,   rot: -16 },
+            { type: "broccoli", x: 71.5, y: 30,   w: 29,   rot: 34  },
+            { type: "broccoli", x: 77.5, y: 49.5, w: 29,   rot: 82  },
+            { type: "broccoli", x: 71.5, y: 69.5, w: 29,   rot: 128 },
+            { type: "broccoli", x: 51,   y: 77,   w: 29,   rot: 168 },
+            { type: "broccoli", x: 30,   y: 69.5, w: 29,   rot: -136 },
+            { type: "broccoli", x: 22.5, y: 49,   w: 29,   rot: -80 },
+            { type: "broccoli", x: 28.5, y: 29.5, w: 29,   rot: -42 },
+            { type: "tomato",   x: 36,   y: 26,   w: 13.5, rot: -18 },
+            { type: "tomato",   x: 67,   y: 29,   w: 13.5, rot: 24  },
+            { type: "tomato",   x: 77,   y: 45,   w: 13.5, rot: -12 },
+            { type: "tomato",   x: 63,   y: 74,   w: 13.5, rot: 34  },
+            { type: "tomato",   x: 43,   y: 77,   w: 13.5, rot: -26 },
+            { type: "tomato",   x: 23,   y: 45,   w: 13.5, rot: 14  },
+            { type: "shrimp",   x: 52,   y: 23,   w: 25,   rot: -14 },
+            { type: "shrimp",   x: 76,   y: 59,   w: 25,   rot: 36  },
+            { type: "shrimp",   x: 26,   y: 64,   w: 25,   rot: -40 },
           ],
           goodToast: "摆得和餐单卡一样精致，太有冬日花环的松弛感啦！",
           timeoutToast: "时间到啦，帮你把剩下的摆好，扣 1 颗星～",
@@ -4122,15 +4137,27 @@
       }
       syncCookStageFrame();
 
-      // 清理可能存在的旧调味画布，挂载双层食材质感画布（薄釉油光层 + 颗粒短丝层）与触控层
-      targetWrap.querySelectorAll(".season-glaze-cv, .season-particle-cv, .season-hit-cv").forEach(el => el.remove());
+      // 清理可能存在的旧调味画布，挂载多层真实调味画布（盘底汇汁层 + 薄釉层 + 滤色油光层 + 雪花微粒层）与触控层
+      targetWrap.querySelectorAll(".season-pool-cv, .season-glaze-cv, .season-sheen-cv, .season-particle-cv, .season-hit-cv").forEach(el => el.remove());
+      const poolCv = document.createElement("canvas");
+      poolCv.className = isWreath ? "season-pool-cv" : "season-pool-cv on-pan";
       const glazeCv = document.createElement("canvas");
       glazeCv.className = "season-glaze-cv";
+      const sheenCv = document.createElement("canvas");
+      sheenCv.className = "season-sheen-cv";
       const partCv = document.createElement("canvas");
       partCv.className = "season-particle-cv";
       const hitCv = document.createElement("canvas");
       hitCv.className = "season-hit-cv";
+      if (isWreath) {
+        const basePlate = targetWrap.querySelector("img.base-plate");
+        if (basePlate && basePlate.nextSibling) targetWrap.insertBefore(poolCv, basePlate.nextSibling);
+        else targetWrap.appendChild(poolCv);
+      } else {
+        targetWrap.appendChild(poolCv);
+      }
       targetWrap.appendChild(glazeCv);
+      targetWrap.appendChild(sheenCv);
       targetWrap.appendChild(partCv);
       targetWrap.appendChild(hitCv);
 
@@ -4158,7 +4185,7 @@
       `;
       area.appendChild(timerWrap);
 
-      // 全屏空中动态特效画布（倾倒弯曲流线 + 细白高光丝 + 飞溅微珠 + 扇形飘落碎粒）
+      // 全屏空中动态特效画布（倾倒弯曲流线 + 细白高光丝 + 飞溅微珠 + 雪花微粒 + 落点星闪）
       const fxCv = document.createElement("canvas");
       fxCv.className = "season-fx-canvas";
       document.body.appendChild(fxCv);
@@ -4172,12 +4199,18 @@
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       let wrapW = 260, wrapH = 220;
+      const poolCtx = poolCv.getContext("2d");
+      const poolBaseCv = document.createElement("canvas");
+      const poolBaseCtx = poolBaseCv.getContext("2d");
       const gctx = glazeCv.getContext("2d");
+      const sctxSheen = sheenCv.getContext("2d");
       const pctx = partCv.getContext("2d");
 
-      // 离屏食材精准像素掩膜画布（从火鸡原图 / 花环各食材贴图实时提取真实轮廓，绝不溢到木桌、烤盘和白瓷盘心）
+      // 离屏食材精准像素掩膜画布 + 盘底/烤盘内圈掩膜画布（绝不溢出瓷盘沿或烤盘外）
       const maskCv = document.createElement("canvas");
       const mctx = maskCv.getContext("2d");
+      const wellMaskCv = document.createElement("canvas");
+      const wmctx = wellMaskCv.getContext("2d");
       let maskLookup = null;
       let maskReadyForImg = false;
 
@@ -4364,6 +4397,29 @@
         mctx.restore();
       }
 
+      function buildWellMask() {
+        wmctx.clearRect(0, 0, wrapW, wrapH);
+        wmctx.save();
+        wmctx.filter = "blur(2.4px)";
+        wmctx.fillStyle = "#fff";
+        if (isWreath) {
+          // 精确贴合白瓷盘内凹盘心（rx=32.0%, ry=29.0%），绝不渗出雕花盘沿或木桌
+          wmctx.beginPath();
+          wmctx.ellipse(wrapW * 0.5, wrapH * 0.5, wrapW * 0.32, wrapH * 0.29, 0, 0, Math.PI * 2);
+          wmctx.fill();
+        } else {
+          // 烤火鸡烤盘内底：先填烤盘内腔再扣掉火鸡机身轮廓，让汤汁留在烤盘底缝隙里
+          wmctx.beginPath();
+          wmctx.ellipse(wrapW * 0.50, wrapH * 0.49, wrapW * 0.30, wrapH * 0.23, 0, 0, Math.PI * 2);
+          wmctx.fill();
+          wmctx.filter = "none";
+          wmctx.setTransform(1, 0, 0, 1, 0, 0);
+          wmctx.globalCompositeOperation = "destination-out";
+          wmctx.drawImage(maskCv, 0, 0);
+        }
+        wmctx.restore();
+      }
+
       function rebuildTargetCanvases(forceMask = false) {
         const r = targetWrap.getBoundingClientRect();
         const nw = Math.max(180, Math.round(r.width));
@@ -4372,35 +4428,60 @@
         if (sameSize && !forceMask) return;
         if (sameSize && forceMask) {
           buildFoodPixelMask();
+          buildWellMask();
           clipGlazeToMask();
+          clipSheenToMask();
+          clipPoolToWell(poolBaseCtx);
+          clipPoolToWell(poolCtx);
           return;
         }
         // 保留已有调味痕迹（如旋转或暂离恢复尺寸微调时）
-        let snapG = null, snapP = null;
+        let snapPool = null, snapG = null, snapS = null, snapP = null;
         if (glazeCv.width > 0 && glazeCv.height > 0) {
+          snapPool = document.createElement("canvas");
+          snapPool.width = poolBaseCv.width; snapPool.height = poolBaseCv.height;
+          if (poolBaseCv.width > 0) snapPool.getContext("2d").drawImage(poolBaseCv, 0, 0);
           snapG = document.createElement("canvas");
           snapG.width = glazeCv.width; snapG.height = glazeCv.height;
           snapG.getContext("2d").drawImage(glazeCv, 0, 0);
+          snapS = document.createElement("canvas");
+          snapS.width = sheenCv.width; snapS.height = sheenCv.height;
+          if (sheenCv.width > 0) snapS.getContext("2d").drawImage(sheenCv, 0, 0);
           snapP = document.createElement("canvas");
           snapP.width = partCv.width; snapP.height = partCv.height;
           snapP.getContext("2d").drawImage(partCv, 0, 0);
         }
         wrapW = nw; wrapH = nh;
-        [glazeCv, partCv, maskCv].forEach(c => {
+        [poolCv, poolBaseCv, glazeCv, sheenCv, partCv, maskCv, wellMaskCv].forEach(c => {
           c.width = Math.round(wrapW * dpr);
           c.height = Math.round(wrapH * dpr);
         });
         hitCv.width = wrapW;
         hitCv.height = wrapH;
+        poolCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        poolBaseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sctxSheen.setTransform(dpr, 0, 0, dpr, 0, 0);
         pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        wmctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         buildFoodPixelMask();
+        buildWellMask();
 
+        if (snapPool && snapPool.width > 0) {
+          poolBaseCtx.drawImage(snapPool, 0, 0, wrapW, wrapH);
+          clipPoolToWell(poolBaseCtx);
+          poolCtx.clearRect(0, 0, wrapW, wrapH);
+          poolCtx.drawImage(poolBaseCv, 0, 0, wrapW, wrapH);
+        }
         if (snapG) {
           gctx.drawImage(snapG, 0, 0, wrapW, wrapH);
           clipGlazeToMask();
+        }
+        if (snapS && snapS.width > 0) {
+          sctxSheen.drawImage(snapS, 0, 0, wrapW, wrapH);
+          clipSheenToMask();
         }
         if (snapP) pctx.drawImage(snapP, 0, 0, wrapW, wrapH);
       }
@@ -4425,6 +4506,18 @@
           im.addEventListener("load", () => { if (cookState && !finished) rebuildTargetCanvases(true); }, { once: true });
         }
       });
+
+      function isInsidePlateWell(localX, localY) {
+        if (localX < 0 || localY < 0 || localX >= wrapW || localY >= wrapH) return false;
+        if (isWreath) {
+          const nx = (localX / wrapW - 0.5) / 0.315;
+          const ny = (localY / wrapH - 0.5) / 0.285;
+          return (nx * nx + ny * ny <= 1.0);
+        }
+        const nx = (localX / wrapW - 0.50) / 0.30;
+        const ny = (localY / wrapH - 0.49) / 0.23;
+        return (nx * nx + ny * ny <= 1.0);
+      }
 
       function isInsideFood(localX, localY, strict = false) {
         if (localX < 0 || localY < 0 || localX >= wrapW || localY >= wrapH) return false;
@@ -4468,6 +4561,22 @@
         gctx.restore();
       }
 
+      function clipSheenToMask() {
+        sctxSheen.save();
+        sctxSheen.setTransform(1, 0, 0, 1, 0, 0);
+        sctxSheen.globalCompositeOperation = "destination-in";
+        sctxSheen.drawImage(maskCv, 0, 0);
+        sctxSheen.restore();
+      }
+
+      function clipPoolToWell(ctx2d) {
+        ctx2d.save();
+        ctx2d.setTransform(1, 0, 0, 1, 0, 0);
+        ctx2d.globalCompositeOperation = "destination-in";
+        ctx2d.drawImage(wellMaskCv, 0, 0);
+        ctx2d.restore();
+      }
+
       // 调味状态与评分计数（拿错摆上桌不扣星；真正倒/撒/刷了非正选调料才扣星，整步封顶只扣 1 颗星）
       const progressBySpice = new Map(); // spiceName -> 0..1
       const penalizedWrongSet = new Set();
@@ -4480,6 +4589,7 @@
       let smoothVx = 0;
       let tiltDeg = 0;
       let lastSplashAt = 0;
+      let lastPoolAt = 0;
       let lastSprinkleAt = 0;
       let lastSoundAt = 0;
       let timerStarted = false;
@@ -4488,7 +4598,9 @@
       let lastFrameT = performance.now();
 
       const airSplashes = [];  // 倾倒液体落点跳起的 2~3 颗半透明飞溅珠
-      const airParticles = []; // 多孔盖扇形飘落的碎粒/短丝/微尘
+      const airParticles = []; // 空中轻盈飘落的雪花芝士／海盐晶／现磨胡椒簇
+      const airGlints = [];    // 芝士雪与海盐晶落到食材瞬间闪过的微星光
+      const activePools = [];  // 盘底正在自然摊开的液体汁泊与油珠
 
       // 未拿调料时仅保留右上角「去厨房」呼吸微光，不在桌面叠提示字
       function syncEmptyGuide() {
@@ -4713,83 +4825,257 @@
         }
       }
 
-      // 绘制五类真实颗粒与短丝（海盐菱晶 / 黑胡椒碎渣 / 帕玛森微弯短丝 / 细糖霜柔白微尘 / 辣椒粉红橙细末 + 豆瓣辣椒籽）
-      function drawSpiceParticle(c, pType, x, y, size, rot, color, curve) {
+      // 辅助：画一颗极精致的柔和四角微星光（用于芝士雪／海盐晶落点细闪与盐晶反光）
+      function drawMicroStar(c, x, y, r, color, alpha = 0.9) {
+        c.save();
+        c.globalAlpha = alpha;
+        c.translate(x, y);
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+        g.addColorStop(0.45, color);
+        g.addColorStop(1, "rgba(255, 255, 255, 0)");
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(0, 0, r * 0.65, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "rgba(255, 255, 255, 0.94)";
+        c.beginPath();
+        c.moveTo(0, -r);
+        c.quadraticCurveTo(r * 0.14, -r * 0.14, r, 0);
+        c.quadraticCurveTo(r * 0.14, r * 0.14, 0, r);
+        c.quadraticCurveTo(-r * 0.14, r * 0.14, -r, 0);
+        c.quadraticCurveTo(-r * 0.14, -r * 0.14, 0, -r);
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+
+      // 绘制五类精致手作质感撒料（帕玛森蓬松芝士雪花／晶莹海盐霜晶／现磨烘焙黑胡椒簇／细糖霜柔雪／红椒碎末簇）
+      function drawSpiceParticle(c, pType, x, y, size, rot, color, curve, seed = 0.5, isLanded = true) {
+        const s1 = (seed * 13.7) % 1;
+        const s2 = (seed * 29.3) % 1;
         c.save();
         c.translate(x, y);
         c.rotate(rot);
-        if (pType === "crystal") {
-          // 海盐：半透明亮白斜方小菱晶 + 一侧高光棱线
-          c.fillStyle = color;
+
+        if (pType === "shred") {
+          // 帕玛森芝士雪：彻底告别细白线头，做成初雪落枝般的蓬松雪花绒＋轻柔奶霜微雾
+          if (isLanded) {
+            // 1) 极轻柔的暖奶白雪霜底雾，累积后像芝士雪轻轻落满花环
+            const mistR = size * 2.45;
+            const mg = c.createRadialGradient(0, 0, 0, 0, 0, mistR);
+            mg.addColorStop(0, "rgba(255, 252, 238, 0.22)");
+            mg.addColorStop(0.55, "rgba(252, 243, 212, 0.08)");
+            mg.addColorStop(1, "rgba(255, 252, 238, 0)");
+            c.fillStyle = mg;
+            c.beginPath();
+            c.arc(0, 0, mistR, 0, Math.PI * 2);
+            c.fill();
+          }
+
+          if (!isLanded || seed < 0.38) {
+            // 形态 A：轻盈柔边六瓣微雪花绒（空中飘落与落面星点雪感）
+            const r = size * (isLanded ? 1.18 : 1.48);
+            const halo = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.45);
+            halo.addColorStop(0, "rgba(255, 254, 246, 0.85)");
+            halo.addColorStop(0.45, "rgba(252, 242, 206, 0.36)");
+            halo.addColorStop(1, "rgba(255, 254, 246, 0)");
+            c.fillStyle = halo;
+            c.beginPath();
+            c.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+            c.fill();
+
+            c.strokeStyle = isLanded ? "rgba(255, 252, 238, 0.90)" : "rgba(255, 254, 248, 0.94)";
+            c.lineWidth = Math.max(0.62, size * 0.28);
+            c.lineCap = "round";
+            for (let k = 0; k < 3; k++) {
+              const a = (k * Math.PI) / 3;
+              const dx = Math.cos(a) * r;
+              const dy = Math.sin(a) * r;
+              c.beginPath();
+              c.moveTo(-dx, -dy);
+              c.lineTo(dx, dy);
+              c.stroke();
+            }
+            c.fillStyle = "#fffef8";
+            c.beginPath();
+            c.arc(0, 0, Math.max(0.75, size * 0.42), 0, Math.PI * 2);
+            c.fill();
+          } else if (seed < 0.80) {
+            // 形态 B：蓬松现擦帕玛森芝士雪绒团（3~4 朵柔边叠云微片＋极淡暖影，立体不扁平）
+            const puffs = [
+              { ox: 0, oy: 0, r: size * 0.78 },
+              { ox: size * 0.62, oy: -size * 0.28, r: size * 0.56 },
+              { ox: -size * 0.58, oy: size * 0.26, r: size * 0.52 },
+              { ox: size * 0.16, oy: size * 0.54, r: size * 0.42 },
+            ];
+            // 底部极轻暖影，衬托出浅绿西兰花上的立体积雪
+            c.fillStyle = "rgba(104, 78, 28, 0.16)";
+            for (const pf of puffs) {
+              c.beginPath();
+              c.arc(pf.ox + 0.35, pf.oy + 0.55, pf.r * 1.02, 0, Math.PI * 2);
+              c.fill();
+            }
+            for (let i = 0; i < puffs.length; i++) {
+              const pf = puffs[i];
+              const pg = c.createRadialGradient(pf.ox - pf.r * 0.2, pf.oy - pf.r * 0.2, 0, pf.ox, pf.oy, pf.r * 1.15);
+              pg.addColorStop(0, "#fffef8");
+              pg.addColorStop(0.55, i === 0 ? color : "#fdf4d6");
+              pg.addColorStop(1, "rgba(255, 248, 224, 0)");
+              c.fillStyle = pg;
+              c.beginPath();
+              c.arc(pf.ox, pf.oy, pf.r * 1.15, 0, Math.PI * 2);
+              c.fill();
+            }
+            // 伴随 2 颗极细雪尘点，让边缘蓬松散开
+            c.fillStyle = "rgba(255, 253, 244, 0.84)";
+            c.beginPath();
+            c.arc(size * (1.2 + s1 * 0.6), size * (s2 - 0.5) * 1.3, Math.max(0.5, size * 0.26), 0, Math.PI * 2);
+            c.arc(-size * (1.1 + s2 * 0.5), size * (0.4 - s1) * 1.2, Math.max(0.45, size * 0.22), 0, Math.PI * 2);
+            c.fill();
+          } else {
+            // 形态 C：细腻散落初雪微粒簇
+            const dots = [
+              [0, 0, 0.56],
+              [size * 1.05, -size * 0.55, 0.40],
+              [-size * 0.85, size * 0.65, 0.36],
+              [size * 0.45, size * 0.95, 0.30],
+            ];
+            for (const [dx, dy, ratio] of dots) {
+              const dr = Math.max(0.5, size * ratio);
+              const dg = c.createRadialGradient(dx, dy, 0, dx, dy, dr * 1.5);
+              dg.addColorStop(0, "#fffef8");
+              dg.addColorStop(0.55, color);
+              dg.addColorStop(1, "rgba(255, 252, 240, 0)");
+              c.fillStyle = dg;
+              c.beginPath();
+              c.arc(dx, dy, dr * 1.5, 0, Math.PI * 2);
+              c.fill();
+            }
+          }
+        } else if (pType === "crystal") {
+          // 海盐：晶莹剔透的冰白微霜盐晶（去掉生硬菱形黑框，改半透明柔霜晶粒＋细微雪星反光）
+          const r = size * 0.86;
+          // 柔和微霜光晕
+          const hg = c.createRadialGradient(0, 0, 0, 0, 0, r * 2.1);
+          hg.addColorStop(0, "rgba(255, 255, 255, 0.42)");
+          hg.addColorStop(0.55, "rgba(236, 246, 255, 0.14)");
+          hg.addColorStop(1, "rgba(255, 255, 255, 0)");
+          c.fillStyle = hg;
           c.beginPath();
-          c.moveTo(0, -size * 1.15);
-          c.lineTo(size * 0.95, -size * 0.12);
-          c.lineTo(0, size * 1.12);
-          c.lineTo(-size * 0.95, size * 0.12);
+          c.arc(0, 0, r * 2.1, 0, Math.PI * 2);
+          c.fill();
+
+          // 极轻暖底影，让盐晶在粉嫩鸡皮上立体可见
+          if (isLanded) {
+            c.fillStyle = "rgba(96, 58, 34, 0.16)";
+            c.beginPath();
+            c.ellipse(0.35, 0.5, r * 0.92, r * 0.72, 0.2, 0, Math.PI * 2);
+            c.fill();
+          }
+
+          // 有机圆角半透明海盐晶块
+          const cg = c.createRadialGradient(-r * 0.28, -r * 0.28, 0, 0, 0, r * 1.05);
+          cg.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+          cg.addColorStop(0.55, color);
+          cg.addColorStop(1, "rgba(218, 236, 252, 0.42)");
+          c.fillStyle = cg;
+          c.beginPath();
+          c.moveTo(0, -r * 0.95);
+          c.quadraticCurveTo(r * 0.88, -r * 0.65, r * 0.82, r * 0.18);
+          c.quadraticCurveTo(r * 0.35, r * 0.95, -r * 0.42, r * 0.78);
+          c.quadraticCurveTo(-r * 0.95, r * 0.22, -r * 0.62, -r * 0.68);
           c.closePath();
           c.fill();
-          c.strokeStyle = "rgba(255, 255, 255, 0.96)";
-          c.lineWidth = 0.55;
+
+          // 1~2 颗伴生细盐末
+          c.fillStyle = "rgba(255, 255, 255, 0.82)";
           c.beginPath();
-          c.moveTo(-size * 0.88, size * 0.10);
-          c.lineTo(0, -size * 1.10);
-          c.lineTo(size * 0.88, -size * 0.10);
-          c.stroke();
+          c.arc(r * (1.25 + s1 * 0.5), r * (s2 - 0.5), Math.max(0.45, r * 0.32), 0, Math.PI * 2);
+          c.fill();
+
+          // 约三分之一落面海盐晶带极精致雪晶高光小闪星
+          if (isLanded && seed > 0.64) {
+            drawMicroStar(c, -r * 0.18, -r * 0.22, r * 1.55, "rgba(236, 248, 255, 0.75)", 0.85);
+          }
         } else if (pType === "pepper") {
-          // 黑胡椒：深浅烘焙褐不规则碎粒渣
+          // 黑胡椒：现磨烘焙碎粒簇（1 颗立体主碎粒带暖棕受光面 + 2~3 颗极细现磨胡椒粉尘，摆脱单调黑块）
+          const r = size * 0.82;
+          if (isLanded) {
+            c.fillStyle = "rgba(28, 16, 8, 0.22)";
+            c.beginPath();
+            c.ellipse(0.35, 0.48, r * 0.95, r * 0.78, 0, 0, Math.PI * 2);
+            c.fill();
+          }
+          // 主烘焙碎粒
           c.fillStyle = color;
           c.beginPath();
-          c.moveTo(-size * 0.9, -size * 0.45);
-          c.lineTo(size * 0.25, -size * 1.05);
-          c.lineTo(size * 1.05, -size * 0.15);
-          c.lineTo(size * 0.55, size * 0.95);
-          c.lineTo(-size * 0.75, size * 0.65);
+          c.moveTo(-r * 0.82, -r * 0.32);
+          c.quadraticCurveTo(-r * 0.12, -r * 1.02, r * 0.72, -r * 0.48);
+          c.quadraticCurveTo(r * 1.02, r * 0.25, r * 0.36, r * 0.84);
+          c.quadraticCurveTo(-r * 0.56, r * 0.92, -r * 0.82, -r * 0.32);
           c.closePath();
           c.fill();
-        } else if (pType === "shred") {
-          // 帕玛森芝士雪：跟瓶子里一致的米白微弯细短丝，落在西兰花上像初雪
-          const halfL = size * 2.15;
-          const bend = (curve || 0.35) * size * 1.35;
-          c.lineCap = "round";
-          c.strokeStyle = "rgba(92, 66, 24, 0.20)";
-          c.lineWidth = Math.max(1.25, size * 0.72) + 0.45;
+          // 烘焙果皮暖褐高光微边
+          c.fillStyle = "rgba(156, 122, 92, 0.48)";
           c.beginPath();
-          c.moveTo(-halfL, 0.35);
-          c.quadraticCurveTo(0, bend + 0.35, halfL, 0.35);
-          c.stroke();
+          c.ellipse(-r * 0.18, -r * 0.25, r * 0.38, r * 0.22, -0.4, 0, Math.PI * 2);
+          c.fill();
 
-          c.strokeStyle = color;
-          c.lineWidth = Math.max(1.15, size * 0.68);
-          c.beginPath();
-          c.moveTo(-halfL, 0);
-          c.quadraticCurveTo(0, bend, halfL, 0);
-          c.stroke();
-
-          c.strokeStyle = "rgba(255, 254, 246, 0.75)";
-          c.lineWidth = 0.55;
-          c.beginPath();
-          c.moveTo(-halfL * 0.75, -0.2);
-          c.quadraticCurveTo(0, bend - 0.2, halfL * 0.75, -0.2);
-          c.stroke();
+          // 伴生 2~3 颗极细现磨胡椒微尘（让整体细腻自然）
+          const specks = [
+            [r * (1.2 + s1 * 0.75), -r * (0.45 + s2 * 0.55), r * 0.38, "rgba(62, 42, 28, 0.78)"],
+            [-r * (1.05 + s2 * 0.65), r * (0.55 + s1 * 0.55), r * 0.32, "rgba(98, 72, 50, 0.72)"],
+            [r * (0.35 - s1 * 0.6), r * (1.15 + s2 * 0.45), r * 0.26, "rgba(44, 29, 19, 0.68)"],
+          ];
+          for (const [sx, sy, sr, sc] of specks) {
+            c.fillStyle = sc;
+            c.beginPath();
+            c.arc(sx, sy, Math.max(0.45, sr), 0, Math.PI * 2);
+            c.fill();
+          }
         } else if (pType === "dust") {
-          // 细糖霜：轻飘飘的柔白微尘霜团
-          const rg = c.createRadialGradient(0, 0, 0, 0, 0, size * 1.45);
+          // 细糖霜：如初雪般的柔白微雾霜团 + 细碎白雪点
+          const r = size * 1.65;
+          const rg = c.createRadialGradient(0, 0, 0, 0, 0, r);
           rg.addColorStop(0, color);
-          rg.addColorStop(0.55, "rgba(255, 253, 250, 0.45)");
+          rg.addColorStop(0.45, "rgba(255, 254, 250, 0.52)");
           rg.addColorStop(1, "rgba(255, 253, 250, 0)");
           c.fillStyle = rg;
           c.beginPath();
-          c.arc(0, 0, size * 1.45, 0, Math.PI * 2);
+          c.arc(0, 0, r, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "rgba(255, 255, 255, 0.88)";
+          c.beginPath();
+          c.arc(r * 0.35, -r * 0.25, Math.max(0.45, size * 0.28), 0, Math.PI * 2);
+          c.arc(-r * 0.42, r * 0.30, Math.max(0.4, size * 0.24), 0, Math.PI * 2);
           c.fill();
         } else if (pType === "chili") {
-          // 辣椒粉：红橙细碎扁椒末
+          // 辣椒粉：暖红椒末雾晕 + 亮泽碎红椒片与细末簇
+          const r = size * 0.92;
+          if (isLanded) {
+            const cg = c.createRadialGradient(0, 0, 0, 0, 0, r * 2.0);
+            cg.addColorStop(0, "rgba(216, 56, 24, 0.20)");
+            cg.addColorStop(1, "rgba(216, 56, 24, 0)");
+            c.fillStyle = cg;
+            c.beginPath();
+            c.arc(0, 0, r * 2.0, 0, Math.PI * 2);
+            c.fill();
+          }
           c.fillStyle = color;
           c.beginPath();
-          c.moveTo(-size * 1.1, -size * 0.25);
-          c.lineTo(size * 0.3, -size * 0.85);
-          c.lineTo(size * 1.15, size * 0.20);
-          c.lineTo(-size * 0.25, size * 0.80);
+          c.moveTo(-r * 0.95, -r * 0.22);
+          c.quadraticCurveTo(r * 0.15, -r * 0.90, r * 0.98, r * 0.12);
+          c.quadraticCurveTo(-r * 0.18, r * 0.85, -r * 0.95, -r * 0.22);
           c.closePath();
+          c.fill();
+          c.fillStyle = "rgba(255, 198, 132, 0.46)";
+          c.beginPath();
+          c.arc(-r * 0.15, -r * 0.12, Math.max(0.4, r * 0.25), 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "rgba(186, 36, 16, 0.72)";
+          c.beginPath();
+          c.arc(r * (1.1 + s1 * 0.5), r * (s2 - 0.5), Math.max(0.42, r * 0.30), 0, Math.PI * 2);
           c.fill();
         } else if (pType === "seed") {
           // 豆瓣酱里夹带的淡金黄小扁辣椒籽
@@ -4797,11 +5083,15 @@
           c.beginPath();
           c.ellipse(0, 0, size * 1.05, size * 0.68, 0, 0, Math.PI * 2);
           c.fill();
+          c.fillStyle = "rgba(255, 252, 232, 0.68)";
+          c.beginPath();
+          c.ellipse(-size * 0.25, -size * 0.15, size * 0.34, size * 0.18, -0.2, 0, Math.PI * 2);
+          c.fill();
         }
         c.restore();
       }
 
-      // 在食材薄釉画布上晕开正片叠底通透薄釉（100% 透出原图自带的鸡皮纹理与油光，绝不额外叠加白斑点）
+      // 在食材薄釉画布上晕开正片叠底通透薄釉（保留食材原生纹理）
       function paintGlazeDab(localX, localY, radius, spec, alphaScale = 1) {
         gctx.save();
         gctx.globalAlpha = alphaScale;
@@ -4815,6 +5105,191 @@
         gctx.fill();
         gctx.restore();
         clipGlazeToMask();
+      }
+
+      // 在滤色油光层上绘制食材表面的水润光泽与晶莹油露高光点（让油醋淋到西兰花/番茄/虾/火鸡上明显油亮水灵）
+      function paintSheenDab(localX, localY, radius, spec, alphaScale = 1) {
+        if (!spec || !spec.sheenColor) return;
+        sctxSheen.save();
+        sctxSheen.globalAlpha = alphaScale;
+        const sg = sctxSheen.createRadialGradient(
+          localX - radius * 0.16,
+          localY - radius * 0.16,
+          radius * 0.04,
+          localX,
+          localY,
+          radius * 0.92
+        );
+        sg.addColorStop(0, spec.sheenColor);
+        sg.addColorStop(0.52, spec.sheenColor.replace(/[\d.]+\)$/, "0.10)"));
+        sg.addColorStop(1, "rgba(255, 255, 255, 0)");
+        sctxSheen.fillStyle = sg;
+        sctxSheen.beginPath();
+        sctxSheen.arc(localX, localY, radius * 0.92, 0, Math.PI * 2);
+        sctxSheen.fill();
+
+        // 顺着淋油／刷酱轨迹点缀 1~2 颗极细腻的水润反光小露点
+        if (spec.sheenDot && Math.random() < 0.58) {
+          const dotsN = spec.isOil ? 2 : 1;
+          for (let i = 0; i < dotsN; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const dist = Math.random() * radius * 0.62;
+            const dx = localX + Math.cos(ang) * dist;
+            const dy = localY + Math.sin(ang) * dist;
+            const dr = 0.85 + Math.random() * 1.25;
+            const dg = sctxSheen.createRadialGradient(dx, dy, 0, dx, dy, dr * 1.9);
+            dg.addColorStop(0, spec.sheenDot);
+            dg.addColorStop(0.45, spec.sheenColor);
+            dg.addColorStop(1, "rgba(255, 255, 255, 0)");
+            sctxSheen.fillStyle = dg;
+            sctxSheen.beginPath();
+            sctxSheen.arc(dx, dy, dr * 1.9, 0, Math.PI * 2);
+            sctxSheen.fill();
+          }
+        }
+        sctxSheen.restore();
+        clipSheenToMask();
+      }
+
+      // 在白瓷盘底／烤盘底绘制自然舒展的半透明液体汁泊与油醋微珠（绝不消失、也不溢盘）
+      function drawLiquidPool(c, pool, progress) {
+        const eased = 1 - Math.pow(1 - Math.max(0, Math.min(1, progress)), 3);
+        const curR = pool.r0 + (pool.rMax - pool.r0) * eased;
+        const spec = pool.spec;
+        if (!spec || !spec.poolInner || curR < 2) return;
+
+        c.save();
+        c.translate(pool.x, pool.y);
+        c.rotate(pool.angle);
+        c.scale(pool.sx, pool.sy);
+
+        // 1) 生成平滑有机液体轮廓（8 控制点二次贝塞尔闭合，自然如真实泼洒的油醋汁）
+        const N = pool.lobes.length;
+        const pts = [];
+        for (let i = 0; i < N; i++) {
+          const a = (i / N) * Math.PI * 2;
+          const rr = curR * pool.lobes[i];
+          pts.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr });
+        }
+        c.beginPath();
+        const firstMidX = (pts[N - 1].x + pts[0].x) * 0.5;
+        const firstMidY = (pts[N - 1].y + pts[0].y) * 0.5;
+        c.moveTo(firstMidX, firstMidY);
+        for (let i = 0; i < N; i++) {
+          const cur = pts[i];
+          const nxt = pts[(i + 1) % N];
+          c.quadraticCurveTo(cur.x, cur.y, (cur.x + nxt.x) * 0.5, (cur.y + nxt.y) * 0.5);
+        }
+        c.closePath();
+
+        // 2) 通透液面径向填充（中段清润、边缘自然过渡，叠在白瓷盘上晶莹不脏）
+        const pg = c.createRadialGradient(-curR * 0.14, -curR * 0.14, curR * 0.06, 0, 0, curR * 1.18);
+        pg.addColorStop(0, spec.poolInner);
+        pg.addColorStop(0.68, spec.poolMid);
+        pg.addColorStop(1, spec.poolRim);
+        c.fillStyle = pg;
+        c.fill();
+
+        // 3) 极细表面张力液面边缘线（让液体边缘像真水泊一样有立体液面感）
+        c.strokeStyle = spec.poolRim;
+        c.lineWidth = 0.85;
+        c.globalAlpha = 0.58;
+        c.stroke();
+
+        // 4) 液面左上缘柔亮弧形高光反射（视觉一眼识别为湿润液体）
+        c.globalAlpha = 0.62 * Math.min(1, eased * 1.2);
+        c.strokeStyle = "rgba(255, 255, 252, 0.88)";
+        c.lineWidth = Math.max(1.0, curR * 0.085);
+        c.lineCap = "round";
+        c.beginPath();
+        c.arc(0, 0, curR * 0.64, Math.PI * 1.06, Math.PI * 1.46);
+        c.stroke();
+
+        c.restore();
+
+        // 5) 周围伴生的晶亮小油珠／醋珠（橄榄油在白瓷盘与香醋旁呈现经典油醋珠质感）
+        if (pool.beads && pool.beads.length > 0 && eased > 0.2) {
+          const bScale = Math.min(1, (eased - 0.15) / 0.85);
+          for (const b of pool.beads) {
+            const br = b.r * bScale;
+            if (br < 0.7) continue;
+            const bx = pool.x + b.dx * (0.65 + 0.35 * eased);
+            const by = pool.y + b.dy * (0.65 + 0.35 * eased);
+            c.save();
+            // 极轻底影
+            c.fillStyle = "rgba(86, 56, 16, 0.14)";
+            c.beginPath();
+            c.arc(bx + 0.45, by + 0.65, br, 0, Math.PI * 2);
+            c.fill();
+            // 晶莹油珠主体（带中心折射透亮感）
+            const bg = c.createRadialGradient(bx - br * 0.26, by - br * 0.26, br * 0.1, bx, by, br);
+            bg.addColorStop(0, spec.isOil ? "rgba(255, 248, 178, 0.90)" : "rgba(218, 130, 96, 0.62)");
+            bg.addColorStop(0.55, spec.beadColor);
+            bg.addColorStop(1, spec.poolRim);
+            c.fillStyle = bg;
+            c.beginPath();
+            c.arc(bx, by, br, 0, Math.PI * 2);
+            c.fill();
+            // 珠面左上弯月白高光点
+            c.fillStyle = "rgba(255, 255, 255, 0.94)";
+            c.beginPath();
+            c.ellipse(bx - br * 0.32, by - br * 0.32, br * 0.32, br * 0.19, -0.6, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+          }
+        }
+      }
+
+      function spawnLiquidPool(localX, localY, spec) {
+        if (!spec || !spec.poolInner) return;
+        // 若正淋在食材上，让汁泊往盘心微偏一点，自然从菜叶下渗出来汇进盘底
+        const cx = wrapW * 0.5, cy = wrapH * 0.5;
+        const pull = isWreath ? 0.14 : 0.06;
+        const px = localX + (cx - localX) * pull + (Math.random() - 0.5) * 11;
+        const py = localY + (cy - localY) * pull + (Math.random() - 0.5) * 11;
+        if (!isInsidePlateWell(px, py)) return;
+
+        const rMax = (isWreath ? (11 + Math.random() * 11) : (9 + Math.random() * 8)) * (wrapW / 240);
+        const lobes = [];
+        for (let i = 0; i < 8; i++) {
+          lobes.push(0.80 + Math.random() * 0.36);
+        }
+        const beadCount = spec.isOil ? (3 + Math.floor(Math.random() * 3)) : (1 + Math.floor(Math.random() * 2));
+        const beads = [];
+        for (let i = 0; i < beadCount; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = rMax * (0.85 + Math.random() * 0.72);
+          beads.push({
+            dx: Math.cos(ang) * dist,
+            dy: Math.sin(ang) * dist,
+            r: spec.isOil ? (1.8 + Math.random() * 2.5) : (1.3 + Math.random() * 1.5),
+          });
+        }
+        activePools.push({
+          x: px,
+          y: py,
+          r0: Math.max(3, rMax * 0.26),
+          rMax,
+          angle: Math.random() * Math.PI * 2,
+          sx: 0.88 + Math.random() * 0.28,
+          sy: 0.82 + Math.random() * 0.26,
+          lobes,
+          beads,
+          spec,
+          age: 0,
+          dur: 0.42,
+        });
+      }
+
+      function flushActivePools() {
+        if (activePools.length === 0) return;
+        for (const p of activePools) {
+          drawLiquidPool(poolBaseCtx, p, 1);
+        }
+        activePools.length = 0;
+        clipPoolToWell(poolBaseCtx);
+        poolCtx.clearRect(0, 0, wrapW, wrapH);
+        poolCtx.drawImage(poolBaseCv, 0, 0, wrapW, wrapH);
       }
 
       // 刷酱 / 抹黄油连续轨迹绘制
@@ -4834,6 +5309,7 @@
           if (isInsideFood(lx, ly)) {
             hitCount++;
             paintGlazeDab(lx, ly, rad, spec, 0.82);
+            paintSheenDab(lx, ly, rad * 0.85, spec, 0.14);
             if (spec.hasChiliSeeds && Math.random() < 0.26) {
               const jx = lx + (Math.random() - 0.5) * rad * 0.85;
               const jy = ly + (Math.random() - 0.5) * rad * 0.85;
@@ -4847,7 +5323,9 @@
                   isSeed ? (1.25 + Math.random() * 0.65) : (1.35 + Math.random() * 0.85),
                   Math.random() * Math.PI * 2,
                   isSeed ? "rgba(246, 212, 118, 0.88)" : "rgba(156, 24, 10, 0.82)",
-                  0
+                  0,
+                  Math.random(),
+                  true
                 );
               }
             }
@@ -4887,7 +5365,7 @@
         // 1) 外层透光柔边（上端细连壶嘴、往下顺重力微微收尖）
         for (let i = 0; i < SEG; i++) {
           const p0 = pts[i], p1 = pts[i + 1];
-          const w = 3.35 - p0.t * 1.25;
+          const w = 3.55 - p0.t * 1.25;
           fxCtx.strokeStyle = spec.outerColor;
           fxCtx.lineWidth = w;
           fxCtx.beginPath();
@@ -4899,7 +5377,7 @@
         // 2) 半透明清透液体主线（透过油线仍能隐约看见底下的火鸡肉纹或西兰花菜叶）
         for (let i = 0; i < SEG; i++) {
           const p0 = pts[i], p1 = pts[i + 1];
-          const w = 2.15 - p0.t * 0.82;
+          const w = 2.25 - p0.t * 0.82;
           fxCtx.strokeStyle = spec.bodyColor;
           fxCtx.lineWidth = w;
           fxCtx.beginPath();
@@ -4913,23 +5391,23 @@
           const p0 = pts[i], p1 = pts[i + 1];
           const edgeFade = Math.sin(p0.t * Math.PI);
           const shimmer = 0.62 + 0.24 * Math.sin(now * 0.018 - p0.t * 6.0);
-          const alpha = (0.30 + 0.56 * edgeFade) * shimmer;
+          const alpha = (0.32 + 0.58 * edgeFade) * shimmer;
           fxCtx.strokeStyle = `rgba(255, 255, 252, ${alpha.toFixed(3)})`;
-          fxCtx.lineWidth = 0.82 - p0.t * 0.22;
+          fxCtx.lineWidth = 0.85 - p0.t * 0.22;
           fxCtx.beginPath();
           fxCtx.moveTo(p0.x - 0.56, p0.y);
           fxCtx.lineTo(p1.x - 0.52, p1.y);
           fxCtx.stroke();
         }
 
-        // 落点处极轻柔的水润小波纹点
+        // 落点处轻柔的水润小波纹点
         fxCtx.fillStyle = spec.outerColor;
         fxCtx.beginPath();
-        fxCtx.ellipse(tx, ty, 3.6, 1.9, 0, 0, Math.PI * 2);
+        fxCtx.ellipse(tx, ty, 4.2, 2.2, 0, 0, Math.PI * 2);
         fxCtx.fill();
-        fxCtx.fillStyle = "rgba(255, 255, 252, 0.72)";
+        fxCtx.fillStyle = "rgba(255, 255, 252, 0.78)";
         fxCtx.beginPath();
-        fxCtx.ellipse(tx - 0.9, ty - 0.4, 1.3, 0.65, -0.2, 0, Math.PI * 2);
+        fxCtx.ellipse(tx - 1.0, ty - 0.45, 1.5, 0.72, -0.2, 0, Math.PI * 2);
         fxCtx.fill();
 
         fxCtx.restore();
@@ -4940,6 +5418,7 @@
         finished = true;
         pointerActive = false;
         dragOriginDeskEl = null;
+        flushActivePools();
         if (cookState && cookState.raf) {
           cancelAnimationFrame(cookState.raf);
           cookState.raf = null;
@@ -4993,7 +5472,7 @@
         }
       }
 
-      // 主动画帧循环：更新倒计时、浮动瓶身/刷子姿态、倾倒液体流线、飞溅油珠与扇形撒落碎粒
+      // 主动画帧循环：更新倒计时、浮动瓶身/刷子姿态、倾倒流线、盘底摊开汁泊、水润油光与飘雪微粒
       function frameLoop() {
         if (finished || !cookState) return;
         const now = performance.now();
@@ -5005,7 +5484,7 @@
         const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameT) / 1000));
         lastFrameT = now;
 
-        // 1) 只有第一下碰到食材后才走秒（最后 3 秒变红提醒，避免误以为 bug）
+        // 1) 只有第一下碰到食材／盘内后才走秒（最后 3 秒变红提醒，避免误以为 bug）
         if (timerStarted) {
           timeLeft = Math.max(0, timeLeft - dt);
           const secEl = document.getElementById("sauce-sec");
@@ -5044,6 +5523,7 @@
           const localX = (pointerX - rect.left) * (wrapW / Math.max(1, rect.width));
           const localY = (pointerY - rect.top) * (wrapH / Math.max(1, rect.height));
           const overFood = isInsideFood(localX, localY);
+          const overWell = isInsidePlateWell(localX, localY);
 
           if (spec.kind === "pour") {
             const targetTilt = nearFoodArea ? (-54 + Math.max(-7, Math.min(7, smoothVx * 0.32))) : -20;
@@ -5068,15 +5548,24 @@
               const lagX = Math.max(-16, Math.min(16, -smoothVx * 1.15));
               drawNaturalLiquidStream(spoutX, spoutY, pointerX, pointerY, lagX, spec, now);
 
-              if (overFood) {
-                // 菜面上只晕开一层薄薄的油润亮泽
-                paintGlazeDab(localX, localY, Math.max(14, wrapW * 0.056), spec, 0.34);
-                recordSpiceApplication(activeSpice, dt * 1.32);
+              if (overFood || (isWreath && overWell)) {
+                const radDab = Math.max(15, wrapW * 0.062);
+                if (overFood) {
+                  // 食材表面双层润泽：底层通透薄釉 + 顶层滤色水润油光与晶莹露点
+                  paintGlazeDab(localX, localY, radDab, spec, 0.44);
+                  paintSheenDab(localX, localY, radDab * 0.96, spec, 0.24);
+                }
+                // 液体顺势流进白瓷盘底／烤盘底，缓缓摊开成半透明汁泊与晶亮油珠
+                if (overWell && now - lastPoolAt > 78) {
+                  lastPoolAt = now;
+                  spawnLiquidPool(localX, localY, spec);
+                }
+                recordSpiceApplication(activeSpice, dt * (overFood ? 1.32 : 1.05));
 
-                // 落到火鸡或沙拉上的瞬间跳出两三颗极小的半透明飞溅珠
-                if (now - lastSplashAt > 62) {
+                // 落到食材或盘面的瞬间跳出两三颗晶莹半透明飞溅珠
+                if (now - lastSplashAt > 58) {
                   lastSplashAt = now;
-                  const dropCount = 1 + (Math.random() < 0.55 ? 1 : 0);
+                  const dropCount = 1 + (Math.random() < 0.62 ? 1 : 0);
                   for (let k = 0; k < dropCount; k++) {
                     const ang = -Math.PI * (0.22 + Math.random() * 0.56);
                     const spd = 28 + Math.random() * 38;
@@ -5085,7 +5574,7 @@
                       y: pointerY - 1,
                       vx: Math.cos(ang) * spd + smoothVx * 1.2,
                       vy: Math.sin(ang) * spd - 14,
-                      r: 1.15 + Math.random() * 0.95,
+                      r: 1.25 + Math.random() * 1.05,
                       color: spec.dropColor,
                       age: 0,
                       maxAge: 0.24 + Math.random() * 0.12,
@@ -5113,31 +5602,33 @@
             floatItem.style.top = cy.toFixed(1) + "px";
             floatItem.style.transform = `translate(-50%, -50%) rotate(${tiltDeg.toFixed(1)}deg)`;
 
-            if (nearFoodArea && tiltDeg < -90 && now - lastSprinkleAt > 22) {
+            if (nearFoodArea && tiltDeg < -90 && now - lastSprinkleAt > 24) {
               lastSprinkleAt = now;
-              const emitN = spec.pType === "shred" ? 7 : (spec.pType === "dust" ? 4 : 3);
+              const isSnowLike = spec.pType === "shred" || spec.pType === "dust";
+              const emitN = spec.pType === "shred" ? 6 : (spec.pType === "dust" ? 4 : 3);
               for (let k = 0; k < emitN; k++) {
                 const palette = spec.colors || ["#fff"];
                 const col = palette[Math.floor(Math.random() * palette.length)];
-                const spreadAngle = Math.PI * 0.5 + (Math.random() - 0.5) * (spec.pType === "shred" ? 1.05 : 0.78);
-                const fallSpd = spec.pType === "dust" ? (85 + Math.random() * 45) : (140 + Math.random() * 65);
+                const spreadAngle = Math.PI * 0.5 + (Math.random() - 0.5) * (isSnowLike ? 1.18 : 0.82);
+                const fallSpd = isSnowLike ? (68 + Math.random() * 44) : (132 + Math.random() * 62);
                 const sz = spec.pType === "shred"
-                  ? (1.45 + Math.random() * 0.85)
+                  ? (1.75 + Math.random() * 1.15)
                   : spec.pType === "crystal"
-                    ? (1.60 + Math.random() * 1.05)
-                    : (1.25 + Math.random() * 0.95);
+                    ? (1.45 + Math.random() * 0.95)
+                    : (1.20 + Math.random() * 0.85);
                 airParticles.push({
                   spiceName: activeSpice,
                   pType: spec.pType,
-                  x: capX + (Math.random() - 0.5) * 18,
+                  x: capX + (Math.random() - 0.5) * (isSnowLike ? 22 : 16),
                   y: capY + (Math.random() - 0.5) * 6,
-                  vx: Math.cos(spreadAngle) * (fallSpd * 0.52) + smoothVx * 1.4,
+                  vx: Math.cos(spreadAngle) * (fallSpd * 0.54) + smoothVx * 1.25,
                   vy: Math.sin(spreadAngle) * fallSpd,
-                  targetY: pointerY + (Math.random() - 0.5) * 34,
+                  targetY: pointerY + (Math.random() - 0.5) * 38,
                   size: sz,
                   rot: Math.random() * Math.PI * 2,
-                  vRot: (Math.random() - 0.5) * 7,
+                  vRot: (Math.random() - 0.5) * (isSnowLike ? 3.8 : 6.5),
                   curve: (Math.random() - 0.5) * 0.95,
+                  seed: Math.random(),
                   color: col,
                   flutter: Math.random() * Math.PI * 2,
                 });
@@ -5163,6 +5654,27 @@
           }
         }
 
+        // 1.5) 更新并绘制盘底缓缓摊开的油醋／酱汁泊（摊开后固化进 poolBaseCv，零多余消耗）
+        if (activePools.length > 0) {
+          let settledAny = false;
+          for (let i = activePools.length - 1; i >= 0; i--) {
+            const p = activePools[i];
+            p.age += dt;
+            if (p.age >= p.dur) {
+              drawLiquidPool(poolBaseCtx, p, 1);
+              activePools.splice(i, 1);
+              settledAny = true;
+            }
+          }
+          if (settledAny) clipPoolToWell(poolBaseCtx);
+          poolCtx.clearRect(0, 0, wrapW, wrapH);
+          poolCtx.drawImage(poolBaseCv, 0, 0, wrapW, wrapH);
+          for (const p of activePools) {
+            drawLiquidPool(poolCtx, p, p.age / p.dur);
+          }
+          if (activePools.length > 0) clipPoolToWell(poolCtx);
+        }
+
         // 2) 更新并绘制落点跳起的半透明飞溅微珠
         for (let i = airSplashes.length - 1; i >= 0; i--) {
           const sp = airSplashes[i];
@@ -5181,21 +5693,23 @@
           fxCtx.beginPath();
           fxCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
           fxCtx.fill();
-          fxCtx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          fxCtx.fillStyle = "rgba(255, 255, 255, 0.90)";
           fxCtx.beginPath();
           fxCtx.arc(sp.x - sp.r * 0.3, sp.y - sp.r * 0.3, Math.max(0.45, sp.r * 0.36), 0, Math.PI * 2);
           fxCtx.fill();
           fxCtx.restore();
         }
 
-        // 3) 更新空中扇形飘落的粉粒/短丝，落到菜面上即永久留在 partCv 上
+        // 3) 更新空中轻盈飘落的芝士雪花／海盐晶／现磨胡椒簇，落到菜面上即永久留在 partCv 上
         const rect = targetWrap.getBoundingClientRect();
         for (let i = airParticles.length - 1; i >= 0; i--) {
           const pt = airParticles[i];
-          if (pt.pType === "dust") {
-            pt.vx += Math.sin(now * 0.014 + pt.flutter) * 18 * dt;
+          if (pt.pType === "shred" || pt.pType === "dust") {
+            // 像真雪花一样随微风轻轻左右摇曳下落
+            pt.vx += Math.sin(now * 0.011 + pt.flutter) * 28 * dt;
+            pt.vy += 32 * dt;
           } else {
-            pt.vy += 180 * dt;
+            pt.vy += 170 * dt;
           }
           pt.x += pt.vx * dt;
           pt.y += pt.vy * dt;
@@ -5205,25 +5719,52 @@
             const lx = (pt.x - rect.left) * (wrapW / Math.max(1, rect.width));
             const ly = (pt.y - rect.top) * (wrapH / Math.max(1, rect.height));
             if (isInsideFood(lx, ly, !isWreath)) {
-              drawSpiceParticle(pctx, pt.pType, lx, ly, pt.size, pt.rot, pt.color, pt.curve);
+              drawSpiceParticle(pctx, pt.pType, lx, ly, pt.size, pt.rot, pt.color, pt.curve, pt.seed, true);
               recordSpiceApplication(pt.spiceName, pt.pType === "shred" ? 0.0028 : 0.006);
+              // 芝士雪、海盐、糖霜落到食材上时闪一缕极柔的小雪光
+              if ((pt.pType === "shred" || pt.pType === "crystal" || pt.pType === "dust") && Math.random() < 0.34) {
+                airGlints.push({
+                  x: pt.x,
+                  y: pt.y,
+                  r: 3.0 + Math.random() * 2.8,
+                  age: 0,
+                  maxAge: 0.32 + Math.random() * 0.14,
+                  color: pt.pType === "shred" ? "rgba(255, 246, 206, 0.85)" : "rgba(232, 246, 255, 0.85)",
+                });
+              }
             }
             airParticles.splice(i, 1);
             continue;
           }
-          drawSpiceParticle(fxCtx, pt.pType, pt.x, pt.y, pt.size, pt.rot, pt.color, pt.curve);
+          drawSpiceParticle(fxCtx, pt.pType, pt.x, pt.y, pt.size, pt.rot, pt.color, pt.curve, pt.seed, false);
+        }
+
+        // 4) 更新落面瞬间的微星光细闪
+        for (let i = airGlints.length - 1; i >= 0; i--) {
+          const gl = airGlints[i];
+          gl.age += dt;
+          if (gl.age >= gl.maxAge) {
+            airGlints.splice(i, 1);
+            continue;
+          }
+          const t = gl.age / gl.maxAge;
+          const a = Math.sin(t * Math.PI) * 0.88;
+          const rr = gl.r * (0.65 + 0.55 * Math.sin(t * Math.PI));
+          drawMicroStar(fxCtx, gl.x, gl.y, rr, gl.color, a);
         }
 
         cookState.raf = requestAnimationFrame(frameLoop);
       }
 
-      // 挂载暂离与恢复钩子：去厨房拿调料期间收起浮层并冻结倒计时，点 Done 回来后立即刷新右上方木桌调料架
+      // 挂载暂离与恢复钩子：去厨房拿调料期间收起浮层并冻结倒计时，点 Done 回来后立即刷新桌台调料架
       cookState.onSuspend = () => {
         pointerActive = false;
         dragOriginDeskEl = null;
         floatItem.style.display = "none";
+        flushActivePools();
         airSplashes.length = 0;
         airParticles.length = 0;
+        airGlints.length = 0;
         fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         deskTray.querySelectorAll(".season-desk-bottle.dragging").forEach(el => el.classList.remove("dragging"));
       };
