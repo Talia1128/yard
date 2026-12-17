@@ -6560,7 +6560,7 @@
         };
       }
 
-      // 构建「羽翼飞星」一笔画轮廓（经典五角星主体＋左右三层舒展天使羽翼，刚柔切换、严丝合缝闭合）
+      // 构建「闭环圆润羽翼流星五角星」一笔画轮廓（微斜飞升五角星＋左右三瓣圆润天使羽翼＋三股圆润星云闭环流星大尾）
       function buildWingedStarContour(cx, cy, R) {
         const toPt = (nx, ny) => ({ x: cx + nx * R, y: cy + ny * R });
         const sampleCubic = (p0, c1, c2, p3, steps) => {
@@ -6575,54 +6575,92 @@
           return out;
         };
 
-        const topTip = [0.00, -0.84];
-        const shoulderR = [0.17, -0.29];
-        const wing1TipR = [1.14, -0.62];
-        const notch1R = [0.68, -0.22];
-        const wing2TipR = [0.97, -0.10];
-        const notch2R = [0.56, 0.07];
-        const wing3TipR = [0.74, 0.20];
-        const waistR = [0.28, 0.19];
-        const footR = [0.48, 0.76];
-        const botValley = [0.00, 0.41];
+        const rad = (18 * Math.PI) / 180;
+        const cosA = Math.cos(rad);
+        const sinA = Math.sin(rad);
+        const DX = -0.07;
+        const DY = 0.06;
+        const sh = p => [p[0] + DX, p[1] + DY];
+        const st = (x, y) => sh([x * cosA - y * sinA + 0.16, x * sinA + y * cosA - 0.28]);
 
-        const rightNorm = [
-          // 顶星尖 -> 右上星肩（利落星芒折边）
-          ...sampleCubic(topTip, [0.055, -0.62], [0.115, -0.43], shoulderR, 20),
-          // 右上星肩 -> 主长羽上扬翼弧 -> 第一羽尖
-          ...sampleCubic(shoulderR, [0.42, -0.56], [0.84, -0.82], wing1TipR, 34),
-          // 第一羽尖 -> 纤细羽腹 -> 第一凹口
-          ...sampleCubic(wing1TipR, [1.09, -0.36], [0.87, -0.25], notch1R, 24),
-          // 第一凹口 -> 第二中羽外弧 -> 第二羽尖
-          ...sampleCubic(notch1R, [0.82, -0.21], [0.98, -0.18], wing2TipR, 20),
-          // 第二羽尖 -> 羽腹 -> 第二凹口
-          ...sampleCubic(wing2TipR, [0.91, 0.04], [0.72, 0.07], notch2R, 22),
-          // 第二凹口 -> 第三小尾羽外弧 -> 第三羽尖
-          ...sampleCubic(notch2R, [0.68, 0.09], [0.78, 0.14], wing3TipR, 18),
-          // 第三羽尖 -> 柔和收拢进右下星腰
-          ...sampleCubic(wing3TipR, [0.64, 0.30], [0.45, 0.26], waistR, 22),
-          // 右下星腰 -> 右下星脚（经典五角星下腿）
-          ...sampleCubic(waistR, [0.34, 0.38], [0.42, 0.57], footR, 20),
-          // 右下星脚 -> 底部正中星谷
-          ...sampleCubic(footR, [0.30, 0.63], [0.14, 0.50], botValley, 20),
-          botValley,
+        // 圆润微倾五角星主体 + 左右三瓣圆润小天使翅膀 + 闭环圆润三浪星云流星大尾巴
+        const topL = st(-0.04, -0.69);
+        const topR = st(0.04, -0.69);
+        const topMid = st(0.00, -0.73);
+        const shR = st(0.16, -0.27);
+
+        const rw1 = st(0.94, -0.50);
+        const rn1 = st(0.56, -0.18);
+        const rw2 = st(0.82, -0.04);
+        const rn2 = st(0.45, 0.09);
+        const rw3 = st(0.63, 0.22);
+        const waistR = st(0.25, 0.17);
+
+        const footRa = st(0.42, 0.58);
+        const footRb = st(0.35, 0.63);
+        const footMid = st(0.40, 0.63);
+        const botVal = st(0.06, 0.34);
+
+        const tPlumeLo = sh([0.00, 0.68]);
+        const tIndentLo = sh([-0.24, 0.56]);
+        const tMainTip = sh([-1.00, 0.90]);
+        const tUpperMid = sh([-0.58, 0.52]);
+        const tPuffHi = sh([-0.72, 0.34]);
+        const tPuffIn = sh([-0.36, 0.26]);
+        const waistL = st(-0.26, 0.16);
+
+        const lw3 = st(-0.63, 0.22);
+        const ln2 = st(-0.45, 0.09);
+        const lw2 = st(-0.82, -0.04);
+        const ln1 = st(-0.56, -0.18);
+        const lw1 = st(-0.94, -0.50);
+        const shL = st(-0.16, -0.27);
+
+        const denseNorm = [
+          // 顶部圆润星冠 -> 右上星肩
+          ...sampleCubic(topL, st(-0.02, -0.75), st(0.02, -0.75), topR, 10),
+          ...sampleCubic(topR, st(0.09, -0.55), st(0.13, -0.40), shR, 16),
+          // 右翼三瓣圆润羽毛
+          ...sampleCubic(shR, st(0.38, -0.52), st(0.76, -0.68), rw1, 28),
+          ...sampleCubic(rw1, st(1.00, -0.27), st(0.74, -0.20), rn1, 22),
+          ...sampleCubic(rn1, st(0.72, -0.16), st(0.87, -0.14), rw2, 18),
+          ...sampleCubic(rw2, st(0.78, 0.09), st(0.60, 0.10), rn2, 18),
+          ...sampleCubic(rn2, st(0.57, 0.11), st(0.69, 0.15), rw3, 16),
+          ...sampleCubic(rw3, st(0.55, 0.33), st(0.38, 0.25), waistR, 18),
+          // 右下圆润五角星脚
+          ...sampleCubic(waistR, st(0.31, 0.34), st(0.41, 0.48), footRa, 16),
+          ...sampleCubic(footRa, st(0.43, 0.65), st(0.39, 0.67), footRb, 10),
+          ...sampleCubic(footRb, st(0.26, 0.56), st(0.16, 0.44), botVal, 16),
+          // 闭环可爱圆润三股星云流星尾（下小尾浪 -> 长弧圆润彗尾尖 -> 上小星云浪 -> 汇回左星腰）
+          ...sampleCubic(botVal, sh([0.08, 0.44]), sh([0.14, 0.60]), tPlumeLo, 20),
+          ...sampleCubic(tPlumeLo, sh([-0.10, 0.74]), sh([-0.18, 0.66]), tIndentLo, 16),
+          ...sampleCubic(tIndentLo, sh([-0.36, 0.78]), sh([-0.68, 0.99]), tMainTip, 30),
+          ...sampleCubic(tMainTip, sh([-1.10, 0.84]), sh([-1.02, 0.70]), sh([-0.84, 0.64]), 16),
+          ...sampleCubic(sh([-0.84, 0.64]), sh([-0.70, 0.60]), sh([-0.64, 0.56]), tUpperMid, 14),
+          ...sampleCubic(tUpperMid, sh([-0.68, 0.48]), sh([-0.82, 0.42]), tPuffHi, 16),
+          ...sampleCubic(tPuffHi, sh([-0.64, 0.25]), sh([-0.46, 0.26]), tPuffIn, 16),
+          ...sampleCubic(tPuffIn, sh([-0.26, 0.26]), sh([-0.24, 0.14]), waistL, 16),
+          // 左翼三瓣圆润羽毛
+          ...sampleCubic(waistL, st(-0.38, 0.25), st(-0.55, 0.33), lw3, 18),
+          ...sampleCubic(lw3, st(-0.69, 0.15), st(-0.57, 0.11), ln2, 16),
+          ...sampleCubic(ln2, st(-0.60, 0.10), st(-0.78, 0.09), lw2, 18),
+          ...sampleCubic(lw2, st(-0.87, -0.14), st(-0.72, -0.16), ln1, 18),
+          ...sampleCubic(ln1, st(-0.74, -0.20), st(-1.00, -0.27), lw1, 22),
+          ...sampleCubic(lw1, st(-0.76, -0.68), st(-0.38, -0.52), shL, 28),
+          // 左上星肩闭回顶星冠
+          ...sampleCubic(shL, st(-0.13, -0.40), st(-0.09, -0.55), topL, 16),
         ];
 
-        // 镜像生成左翼，首尾严丝合缝闭合回顶星尖
-        const leftNorm = [];
-        for (let i = rightNorm.length - 2; i >= 1; i--) {
-          leftNorm.push([-rightNorm[i][0], rightNorm[i][1]]);
-        }
-        const dense = [...rightNorm, ...leftNorm].map(([nx, ny]) => toPt(nx, ny));
+        const dense = denseNorm.map(([nx, ny]) => toPt(nx, ny));
 
-        // 按等弧长重采样为 480 点
+        // 按等弧长重采样为 520 点，保证全轮廓均匀精细评分
         const cum = [0];
         for (let i = 1; i <= dense.length; i++) {
           const a = dense[i - 1], b = dense[i % dense.length];
           cum.push(cum[i - 1] + Math.hypot(b.x - a.x, b.y - a.y));
         }
         const totalLen = cum[dense.length];
-        const N = 480;
+        const N = 520;
         const pts = [];
         let j = 0;
         for (let k = 0; k < N; k++) {
@@ -6634,33 +6672,23 @@
           pts.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
         }
 
-        // 9 个关键外尖角（顶星尖 + 下双星脚 + 左右各 3 片羽尖）
+        // 11 个关键外峰（顶星尖 + 右翼3羽 + 右下星脚 + 流星3股尾浪 + 左翼3羽）
         const mainTips = [
-          topTip,
-          footR,
-          [-footR[0], footR[1]],
-          wing1TipR,
-          wing2TipR,
-          wing3TipR,
-          [-wing1TipR[0], wing1TipR[1]],
-          [-wing2TipR[0], wing2TipR[1]],
-          [-wing3TipR[0], wing3TipR[1]],
+          topMid,
+          rw1, rw2, rw3,
+          footMid,
+          tPlumeLo, tMainTip, tPuffHi,
+          lw3, lw2, lw1,
         ].map(([nx, ny]) => toPt(nx, ny));
 
-        // 9 个关键内折谷（底星谷 + 左右星肩/星腰 + 左右各 2 道羽凹口）
+        // 12 个关键内折谷（星肩/星腰/底星谷 + 羽凹口 + 尾浪凹口）
         const valleys = [
-          botValley,
-          shoulderR,
-          [-shoulderR[0], shoulderR[1]],
-          waistR,
-          [-waistR[0], waistR[1]],
-          notch1R,
-          [-notch1R[0], notch1R[1]],
-          notch2R,
-          [-notch2R[0], notch2R[1]],
+          shR, rn1, rn2, waistR,
+          botVal, tIndentLo, tUpperMid, tPuffIn,
+          waistL, ln2, ln1, shL,
         ].map(([nx, ny]) => toPt(nx, ny));
 
-        // 内部极淡扁平水脉：五芒星核放射光线 + 藏在翼根的左右星芒折线 + 左右各 3 道弯曲天使羽脉
+        // 内部极淡扁平水脉：五芒星核放射线 + 翼根星芒暗棱 + 六道弯曲羽脉 + 三道弯弯流星尾光带
         const innerArms = [];
         const addPolylineArm = normPts => {
           const segs = [];
@@ -6672,47 +6700,61 @@
           if (segs.length) innerArms.push({ segs, isPolyline: segs.length > 1 });
         };
 
-        const sc = [0.0, 0.03];
-        addPolylineArm([sc, [0.00, -0.60]]);
-        addPolylineArm([sc, [0.36, 0.56]]);
-        addPolylineArm([sc, [-0.36, 0.56]]);
-        addPolylineArm([sc, [0.50, -0.16]]);
-        addPolylineArm([sc, [-0.50, -0.16]]);
-        // 左右两侧星芒暗棱（让五角星轮廓一目了然）
-        addPolylineArm([[0.17, -0.29], [0.50, -0.16], [0.28, 0.19]]);
-        addPolylineArm([[-0.17, -0.29], [-0.50, -0.16], [-0.28, 0.19]]);
-        // 左右三层羽脉
+        const sc = st(0, 0.02);
+        addPolylineArm([sc, st(0, -0.54)]);
+        addPolylineArm([sc, st(0.31, 0.48)]);
+        addPolylineArm([sc, st(-0.32, 0.40)]);
+        addPolylineArm([sc, st(0.42, -0.15)]);
+        addPolylineArm([sc, st(-0.42, -0.15)]);
+        addPolylineArm([shR, st(0.42, -0.15), waistR]);
+        addPolylineArm([shL, st(-0.42, -0.15), waistL]);
+
         for (const sgn of [1, -1]) {
           addPolylineArm([
-            ...sampleCubic([sgn * 0.44, -0.32], [sgn * 0.70, -0.50], [sgn * 0.90, -0.57], [sgn * 1.02, -0.54], 10),
-            [sgn * 1.02, -0.54],
+            ...sampleCubic(st(sgn * 0.38, -0.27), st(sgn * 0.58, -0.42), st(sgn * 0.74, -0.47), st(sgn * 0.84, -0.44), 10),
+            st(sgn * 0.84, -0.44),
           ]);
           addPolylineArm([
-            ...sampleCubic([sgn * 0.48, -0.12], [sgn * 0.66, -0.14], [sgn * 0.78, -0.13], [sgn * 0.86, -0.10], 8),
-            [sgn * 0.86, -0.10],
+            ...sampleCubic(st(sgn * 0.40, -0.08), st(sgn * 0.55, -0.10), st(sgn * 0.65, -0.09), st(sgn * 0.73, -0.05), 8),
+            st(sgn * 0.73, -0.05),
           ]);
           addPolylineArm([
-            ...sampleCubic([sgn * 0.40, 0.07], [sgn * 0.52, 0.12], [sgn * 0.60, 0.15], [sgn * 0.65, 0.17], 6),
-            [sgn * 0.65, 0.17],
+            ...sampleCubic(st(sgn * 0.34, 0.07), st(sgn * 0.44, 0.11), st(sgn * 0.50, 0.15), st(sgn * 0.56, 0.17), 6),
+            st(sgn * 0.56, 0.17),
           ]);
         }
 
+        // 流星尾内部三缕流光水脉（过关时顺势倾泻流金）
+        addPolylineArm([
+          ...sampleCubic(st(-0.10, 0.24), sh([-0.26, 0.46]), sh([-0.56, 0.70]), sh([-0.88, 0.80]), 14),
+          sh([-0.88, 0.80]),
+        ]);
+        addPolylineArm([
+          ...sampleCubic(st(0.00, 0.30), sh([-0.06, 0.46]), sh([-0.06, 0.56]), sh([-0.04, 0.61]), 8),
+          sh([-0.04, 0.61]),
+        ]);
+        addPolylineArm([
+          ...sampleCubic(st(-0.20, 0.20), sh([-0.40, 0.32]), sh([-0.52, 0.36]), sh([-0.62, 0.36]), 8),
+          sh([-0.62, 0.36]),
+        ]);
+
+        const corePt = toPt(sc[0], sc[1]);
         return {
           pts,
           cx,
           cy,
-          coreX: cx,
-          coreY: cy + 0.03 * R,
+          coreX: corePt.x,
+          coreY: corePt.y,
           R,
           N,
           totalLen,
           mainTips,
           valleys,
           innerArms,
-          perfectTipsMin: 8,
-          perfectValleysMin: 7,
-          goodTipsMin: 6,
-          goodValleysMin: 5,
+          perfectTipsMin: 10,
+          perfectValleysMin: 10,
+          goodTipsMin: 8,
+          goodValleysMin: 8,
         };
       }
 
@@ -6833,8 +6875,8 @@
           cv.width = pw;
           cv.height = ph;
           if (stepCfg.shape === "wingedStar") {
-            const R = Math.min(cw * 0.375, ch * 0.24, 158);
-            geom = buildWingedStarContour(cw * 0.5, ch * 0.495, R);
+            const R = Math.min(cw * 0.385, ch * 0.245, 160);
+            geom = buildWingedStarContour(cw * 0.5, ch * 0.50, R);
           } else {
             const R = Math.min(cw * 0.39, ch * 0.245, 166);
             geom = buildSnowflakeContour(cw * 0.5, ch * 0.495, R);
@@ -7070,8 +7112,8 @@
         const lastRaw = rawPts[rawPts.length - 1];
         if (uPts[uPts.length - 1] !== lastRaw) uPts.push(lastRaw);
 
-        // 1) 准确率（Precision）：用户画的点有多少贴在水痕走廊内
-        const precTol = Math.max(28, geom.R * 0.22);
+        // 1) 准确率（Precision）：收紧到紧贴水痕走廊，真正考验手指控线稳度
+        const precTol = Math.max(19, geom.R * 0.135);
         let onTrackCount = 0;
         for (let i = 0; i < uPts.length; i++) {
           const u = uPts[i];
@@ -7085,8 +7127,8 @@
         }
         const precision = onTrackCount / uPts.length;
 
-        // 2) 覆盖率（Coverage）：水痕轮廓有多少被手绘线覆盖
-        const covTol = Math.max(28, geom.R * 0.21);
+        // 2) 覆盖率（Coverage）：不能偷懒切直或漏掉羽毛与流星尾弧
+        const covTol = Math.max(19, geom.R * 0.135);
         let coveredCount = 0;
         const sampleStep = 2;
         const checkedTotal = Math.ceil(geom.N / sampleStep);
@@ -7102,9 +7144,9 @@
         }
         const coverage = coveredCount / checkedTotal;
 
-        // 3) 关键结构核验：主外尖角与内折谷
-        const tipTol = Math.max(32, geom.R * 0.23);
-        const valleyTol = Math.max(34, geom.R * 0.24);
+        // 3) 关键结构核验：主外峰尖与内折谷必须老实拐到位
+        const tipTol = Math.max(22, geom.R * 0.15);
+        const valleyTol = Math.max(23, geom.R * 0.155);
         let tipsHit = 0;
         for (const tp of geom.mainTips) {
           let minD = Infinity;
@@ -7137,12 +7179,12 @@
 
         let grade = "oops";
         if (
-          precision >= 0.86 &&
-          coverage >= 0.85 &&
+          precision >= 0.88 &&
+          coverage >= 0.87 &&
           tipsHit >= pTipsMin &&
           valleysHit >= pValMin &&
-          closeDist <= Math.max(76, geom.R * 0.50) &&
-          strokeTotalLen <= geom.totalLen * 1.65
+          closeDist <= Math.max(46, geom.R * 0.30) &&
+          strokeTotalLen <= geom.totalLen * 1.42
         ) {
           grade = "perfect";
         } else if (
@@ -7150,8 +7192,8 @@
           coverage >= 0.72 &&
           tipsHit >= gTipsMin &&
           valleysHit >= gValMin &&
-          closeDist <= Math.max(92, geom.R * 0.62) &&
-          strokeTotalLen <= geom.totalLen * 2.15
+          closeDist <= Math.max(68, geom.R * 0.45) &&
+          strokeTotalLen <= geom.totalLen * 1.85
         ) {
           grade = "good";
         }
