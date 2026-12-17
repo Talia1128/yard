@@ -1960,21 +1960,21 @@
 /* ===== 案板备菜：左上角竹编篮拖净菜上砧板 → 柔和光带切菜 / 掰菜 → 装花瓣小碗 ===== */
 .board-basket-zone {
   position: absolute;
-  left: 32.2%;
-  top: 41.6%;
-  width: 34%;
-  height: 11.2%;
+  left: 31.8%;
+  top: 41.0%;
+  width: 36.0%;
+  height: 11.8%;
   transform: translate(-50%, -50%);
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 1.5%;
+  gap: 0;
   z-index: 8;
   pointer-events: none;
 }
 .basket-veg-item {
   position: relative;
-  width: 48%;
+  width: 51%;
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
@@ -1984,7 +1984,7 @@
   touch-action: none;
   transition: transform .18s ease, opacity .2s ease;
 }
-.basket-veg-item.single { width: 56%; }
+.basket-veg-item.single { width: 58%; }
 .basket-veg-item img {
   width: 100%;
   height: 100%;
@@ -1992,6 +1992,12 @@
   display: block;
   pointer-events: none;
   filter: drop-shadow(0 3px 6px rgba(30, 12, 2, .38));
+}
+.basket-veg-item[data-name="胡萝卜"] img {
+  transform: scale(1.16);
+}
+.basket-veg-item[data-name="西兰花"] img {
+  transform: translateY(-6%);
 }
 .basket-veg-item.ready img {
   animation: basket-veg-glow 2.1s ease-in-out infinite;

@@ -1962,8 +1962,14 @@
             <img class="wash-basket-img" src="img/kitchen/cook/wash-basket.webp" alt="洗菜篮">
             ${items.map((it, i) => {
               const p = slotPos[i];
+              const isCarrot = it.name === "胡萝卜";
+              const hasCarrot2 = items.length === 2 && items.some(x => x.name === "胡萝卜");
+              const itemW = isCarrot ? +(p.w * 1.18).toFixed(1) : p.w;
+              const itemL = hasCarrot2
+                ? (i === 0 ? (isCarrot ? 35.0 : 32.5) : (isCarrot ? 65.0 : 67.5))
+                : p.l;
               return `
-                <div class="wash-item" data-wash-idx="${i}" data-name="${it.name}" style="left:${p.l}%;top:${p.t}%;width:${p.w}%;">
+                <div class="wash-item" data-wash-idx="${i}" data-name="${it.name}" style="left:${itemL}%;top:${p.t}%;width:${itemW}%;">
                   <img class="wash-clean-img" src="${it.cleanImg}" alt="${it.name}">
                   <canvas class="wash-dirty-cv" id="wash-dirty-cv-${i}"></canvas>
                 </div>
