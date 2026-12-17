@@ -34,13 +34,13 @@
     "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.png?v=2",       cat: "veg",  sell: 6,  keepHint: 2 },
     "草莓":   { display: "奶油草莓", icon: "img/crops/strawberry-6.png",       cat: "veg",  sell: 6,  keepHint: 0 },
     "南瓜":   { display: "贝贝南瓜", icon: "img/crops/pumpkin-6.png",          cat: "veg",  sell: 6,  keepHint: 0 },
-    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png?v=4",  cat: "meat", buy: 12 },
+    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png?v=1217",  cat: "meat", buy: 12 },
     "鱼":     { display: "海鲷鱼",   icon: "img/kitchen/meat-fish.png?v=4",    cat: "meat", buy: 12 },
-    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png?v=4", cat: "meat", buy: 15 },
+    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png?v=1217", cat: "meat", buy: 15 },
     "蟹":     { display: "鲜青蟹",   icon: "img/kitchen/meat-crab.png?v=4",    cat: "meat", buy: 18 },
-    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=4",   cat: "meat", buy: 20 },
-    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=4",    cat: "meat", buy: 20 },
-    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=6",  cat: "meat", buy: 24 },
+    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=1217",   cat: "meat", buy: 20 },
+    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=1217",    cat: "meat", buy: 20 },
+    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=1217",  cat: "meat", buy: 24 },
     "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png?v=3",      cat: "sp" },
     "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png?v=3", cat: "sp" },
     "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png?v=3", cat: "sp" },
@@ -153,10 +153,10 @@
 
   // 通用食材洗菜/切菜素材注册表（做菜环节全部用轻量高清 WebP，秒加载不卡倒计时）
   const WASH_ASSETS = {
-    "土豆":   { dirty: "img/kitchen/cook/wash-potato-dirty.webp",     clean: "img/kitchen/cook/wash-potato-clean.webp",     whole: "img/kitchen/cook/veg-potato.webp?v=4",   cut: "img/kitchen/cook/cut-potato.webp",   bit: "img/kitchen/cook/bit-potato.webp?v=2" },
-    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp",     clean: "img/kitchen/cook/wash-carrot-clean.webp",     whole: "img/kitchen/cook/veg-carrot.webp?v=4",   cut: "img/kitchen/cook/cut-carrot.webp",   bit: "img/kitchen/cook/bit-carrot.webp?v=2" },
-    "西兰花": { dirty: "img/kitchen/cook/wash-broccoli-dirty.webp",   clean: "img/kitchen/cook/wash-broccoli-clean.webp",   whole: "img/kitchen/cook/veg-broccoli.webp",     cut: "img/kitchen/cook/cut-broccoli.webp", bit: "img/kitchen/cook/bit-broccoli.webp?v=2" },
-    "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp",     clean: "img/kitchen/cook/wash-tomato-clean.webp",     whole: "img/kitchen/cook/veg-tomato.webp?v=3",   cut: "img/kitchen/cook/cut-tomato.webp",   bit: "img/kitchen/cook/bit-tomato.webp?v=2" },
+    "土豆":   { dirty: "img/kitchen/cook/wash-potato-dirty.webp?v=1217",     clean: "img/kitchen/cook/wash-potato-clean.webp?v=1217",     whole: "img/kitchen/cook/veg-potato.webp?v=1217",   cut: "img/kitchen/cook/cut-potato.webp",   bit: "img/kitchen/cook/bit-potato.webp?v=2" },
+    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp?v=1217",     clean: "img/kitchen/cook/wash-carrot-clean.webp?v=1217",     whole: "img/kitchen/cook/veg-carrot.webp?v=1217",   cut: "img/kitchen/cook/cut-carrot.webp",   bit: "img/kitchen/cook/bit-carrot.webp?v=2" },
+    "西兰花": { dirty: "img/kitchen/cook/wash-broccoli-dirty.webp?v=1217",   clean: "img/kitchen/cook/wash-broccoli-clean.webp?v=1217",   whole: "img/kitchen/cook/veg-broccoli.webp?v=1217",     cut: "img/kitchen/cook/cut-broccoli.webp?v=1217", bit: "img/kitchen/cook/bit-broccoli.webp?v=1217" },
+    "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp?v=1217",     clean: "img/kitchen/cook/wash-tomato-clean.webp?v=1217",     whole: "img/kitchen/cook/veg-tomato.webp?v=1217",   cut: "img/kitchen/cook/cut-tomato.webp?v=1217",   bit: "img/kitchen/cook/bit-tomato.webp?v=1217" },
     "草莓":   { dirty: "img/kitchen/cook/wash-strawberry-dirty.webp", clean: "img/kitchen/cook/wash-strawberry-clean.webp", whole: "img/kitchen/cook/veg-strawberry.webp?v=2" },
     "南瓜":   { dirty: "img/kitchen/cook/wash-pumpkin-dirty.webp",    clean: "img/kitchen/cook/wash-pumpkin-clean.webp",    whole: "img/kitchen/cook/wash-pumpkin-clean.webp" },
   };
@@ -175,7 +175,7 @@
       favorite: "桑尼爱吃",
       story: "圣诞夜刚出炉的金黄火鸡，腹中藏着小土豆、胡萝卜与一颗星星。出炉时星光会飞向小金桂。",
       need: { "火鸡": 1, "土豆": 2, "胡萝卜": 2, "星星": 1 },
-      imgDone: "img/kitchen/dish-turkey-done.png?v=2",
+      imgDone: "img/kitchen/dish-turkey-done.png?v=1217",
       imgCoal: "img/kitchen/dish-turkey-coal.png?v=2",
       coalName: "火鸡炭",
       steps: [
@@ -201,7 +201,7 @@
           type: "dragDrop",
           scene: "plate",
           layout: "bowls",
-          targetImg: "img/kitchen/cook/dish-turkey-raw.webp",
+          targetImg: "img/kitchen/cook/dish-turkey-raw.webp?v=1217",
           targetRing: { left: 71, top: 58, width: 30, height: 44 },
           hintToast: "从碗里往火鸡肚子里拖哦～",
           sources: [
@@ -226,15 +226,15 @@
           scene: "plate",
           keepStage: false,
           targetType: "turkey",
-          targetImg: "img/kitchen/cook/dish-turkey-raw.webp",
+          targetImg: "img/kitchen/cook/dish-turkey-raw.webp?v=1217",
           durationSec: 12,
           requiredSpices: ["黄油", "烧烤酱", "海盐", "黑胡椒"],
         },
         {
           type: "oven",
           scene: "oven",
-          rawImg: "img/kitchen/cook/dish-turkey-raw.webp",
-          doneImg: "img/kitchen/cook/dish-turkey-done.webp",
+          rawImg: "img/kitchen/cook/dish-turkey-raw.webp?v=1217",
+          doneImg: "img/kitchen/cook/dish-turkey-done.webp?v=1217",
           coalImg: "img/kitchen/cook/dish-turkey-coal.webp",
           durationSec: 1.5,
           laceWidth: 8,
@@ -259,7 +259,7 @@
       favorite: "汐汐爱吃",
       story: "西兰花围成冬日花环，点缀红彤彤的小番茄与鲜甜虾铃铛。做好挂在红篱笆门上，一直挂到元旦。",
       need: { "西兰花": 3, "小番茄": 2, "虾": 1 },
-      imgDone: "img/kitchen/dish-wreath-done.png?v=2",
+      imgDone: "img/kitchen/dish-wreath-done.png?v=1217",
       imgCoal: "img/kitchen/dish-wreath-coal.png?v=2",
       coalName: "沙拉炭",
       steps: [
@@ -284,8 +284,8 @@
           type: "oven",
           scene: "oven",
           trayImg: "img/kitchen/cook/tool-tray.webp",
-          rawImg: "img/kitchen/cook/wash-tomato-clean.webp",
-          doneImg: "img/kitchen/cook/wash-tomato-clean.webp",
+          rawImg: "img/kitchen/cook/wash-tomato-clean.webp?v=1217",
+          doneImg: "img/kitchen/cook/wash-tomato-clean.webp?v=1217",
           coalImg: "img/kitchen/cook/dish-wreath-coal.webp",
           durationSec: 1.5,
           laceWidth: 8,
@@ -304,20 +304,20 @@
           type: "plateArrange",
           scene: "plate",
           plateImg: "img/kitchen/cook/tool-plate.webp?v=2",
-          refCardImg: "img/kitchen/cook/ui-plating-card.webp",
-          refDishImg: "img/kitchen/cook/dish-wreath-done.webp",
+          refCardImg: "img/kitchen/cook/ui-plating-card.webp?v=1217",
+          refDishImg: "img/kitchen/cook/dish-wreath-done.webp?v=1217",
           durationSec: 30,
           basketItem: {
             id: "broccoli",
             name: "西兰花",
-            img: "img/kitchen/cook/bit-broccoli.webp?v=2",
+            img: "img/kitchen/cook/bit-broccoli.webp?v=1217",
             count: 8,
             pieceW: 36,
             zIndex: 4,
           },
           trayItems: [
-            { id: "shrimp", name: "虾", img: "img/kitchen/cook/meat-shrimp.webp", count: 3, groupCls: "group-shrimp", pieceW: 25, zIndex: 8 },
-            { id: "tomato", name: "小番茄", img: "img/kitchen/cook/bit-tomato.webp?v=2", count: 6, groupCls: "group-tomato", pieceW: 20, zIndex: 7 },
+            { id: "shrimp", name: "虾", img: "img/kitchen/cook/meat-shrimp.webp?v=1217", count: 3, groupCls: "group-shrimp", pieceW: 25, zIndex: 8 },
+            { id: "tomato", name: "小番茄", img: "img/kitchen/cook/bit-tomato.webp?v=1217", count: 6, groupCls: "group-tomato", pieceW: 20, zIndex: 7 },
           ],
           scoring: { mode: "wreath" },
           // 仅在超时还没摆完时用于自动补齐剩余食材，平时完全自由空盘不显示虚线
@@ -361,7 +361,7 @@
           orbImg: "img/kitchen/cook/sp-snowflake.webp",
           orbAlt: "雪花",
           dropPerTap: 7,
-          transformToImg: "img/kitchen/cook/dish-wreath-done.webp",
+          transformToImg: "img/kitchen/cook/dish-wreath-done.webp?v=1217",
           finishDelayMs: 1150,
         },
       ],
@@ -1677,8 +1677,8 @@
       "img/kitchen/cook/ui-oven-banner.webp",
       "img/kitchen/cook/ui-oven-lace.webp",
       "img/kitchen/cook/ui-oven-rose.webp",
-      "img/kitchen/cook/ui-result-pearl.webp?v=2",
-      "img/kitchen/cook/ui-plating-card.webp",
+      "img/kitchen/cook/ui-result-pearl.webp?v=1217",
+      "img/kitchen/cook/ui-plating-card.webp?v=1217",
       "img/kitchen/cook/tool-white-basket.webp",
       "img/kitchen/cook/oven-door.webp",
       "img/kitchen/cook/tool-tray.webp",
@@ -1863,7 +1863,7 @@
 
     // 使用汐汐上传的贝母结算卡（1122×1402 原图无损，全页苹方细体，“回厨房”写在玫瑰花条纹下面）
     const resTitle = isCoal ? `变成${recipe.coalName}啦` : (isPractice ? "练习完成" : "大餐出炉");
-    const imgSrc = (isCoal ? recipe.imgCoal : recipe.imgDone).replace(/^img\/kitchen\/(dish-[^?.]+)\.png(?:\?.*)?$/, "img/kitchen/cook/$1.webp");
+    const imgSrc = (isCoal ? recipe.imgCoal : recipe.imgDone).replace(/^img\/kitchen\/(dish-[^?.]+)\.png(?:\?.*)?$/, "img/kitchen/cook/$1.webp?v=1217");
     const noteHtml = isPractice
       ? `<span>这次练习的手感能拿到 ${finalStars} 颗星！${extraMsg ? " " + extraMsg : ""}</span><span>练习不扣食材、不进图鉴</span>`
       : isCoal
@@ -3685,7 +3685,7 @@
           tw = document.createElement("div");
           tw.className = "stuff-turkey-wrap";
           tw.id = "turkey-wrap";
-          tw.innerHTML = `<img class="turkey-img" src="${stepCfg.targetImg || "img/kitchen/cook/dish-turkey-raw.webp"}" alt="">`;
+          tw.innerHTML = `<img class="turkey-img" src="${stepCfg.targetImg || "img/kitchen/cook/dish-turkey-raw.webp?v=1217"}" alt="">`;
           frame.appendChild(tw);
         }
         targetWrap = tw;
@@ -6658,7 +6658,7 @@
         currentModal = "wreath-info";
         renderDialog("挂在篱笆上的花环沙拉", `
           <div class="result-center">
-            <img class="result-hero" src="img/kitchen/dish-wreath-done.png" alt="">
+            <img class="result-hero" src="img/kitchen/dish-wreath-done.png?v=1217" alt="">
             <div style="margin:1.4vw 0;">${starsHtml(w.stars || 3)}</div>
             <div class="result-note">${w.date || "圣诞节"} 做好的圣诞花环，稳稳挂在咱俩的红篱笆上，一直挂到元旦！</div>
           </div>
