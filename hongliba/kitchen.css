@@ -2684,6 +2684,27 @@
   top: 43.6%;
   gap: 3px 4px;
 }
+/* 烤火鸡专属：调料靠近火鸡，居中摆在火鸡正前方一排 */
+.season-desk-tray.is-turkey {
+  left: 50%;
+  top: 48.6%;
+  width: 86%;
+  min-height: 0;
+  transform: translate(-50%, -100%);
+  flex-wrap: nowrap;
+  gap: 6px 12px;
+  padding: 0 1%;
+}
+.season-desk-tray.is-turkey.dense {
+  top: 48.8%;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+}
+.season-desk-tray.is-turkey.ultra-dense {
+  top: 49.0%;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
 .season-empty-hint {
   position: absolute;
   left: 72.8%;
@@ -2700,6 +2721,10 @@
   pointer-events: none;
   white-space: nowrap;
   z-index: 15;
+}
+.season-empty-hint.is-turkey {
+  left: 50%;
+  top: 44.2%;
 }
 .season-desk-bottle {
   position: relative;

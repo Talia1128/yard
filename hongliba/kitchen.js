@@ -3685,9 +3685,10 @@
       targetWrap.appendChild(partCv);
       targetWrap.appendChild(hitCv);
 
-      // 右上方空木桌调料架
+      // 桌台调料架（烤火鸡居中摆在正前方一排，花环沙拉摆在右上方空木桌）
+      const isTurkey = stepCfg.targetType === "turkey";
       const deskTray = document.createElement("div");
-      deskTray.className = "season-desk-tray";
+      deskTray.className = isTurkey ? "season-desk-tray is-turkey" : "season-desk-tray";
       deskTray.id = "season-desk-tray";
       frame.appendChild(deskTray);
 
@@ -4046,7 +4047,7 @@
           if (tk) tk.classList.add("pulse-guide");
           if (!hint) {
             hint = document.createElement("div");
-            hint.className = "season-empty-hint";
+            hint.className = isTurkey ? "season-empty-hint is-turkey" : "season-empty-hint";
             hint.id = "plate-hint";
             frame.appendChild(hint);
           }
