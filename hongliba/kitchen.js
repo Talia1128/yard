@@ -2266,16 +2266,9 @@
       try { window.onTurkeyServed && window.onTurkeyServed(finalStars); } catch (_) {}
     }
 
-    // 使用汐汐上传的贝母结算卡（1122×1402 原图无损，全页苹方细体，“回厨房”写在玫瑰花条纹下面）
+    // 使用汐汐上传的通用贝母结算卡（练习完成／大餐出炉／变炭统一简约版，三星下不放说明文案）
     const resTitle = isCoal ? `变成${recipe.coalName}啦` : (isPractice ? "练习完成" : "大餐出炉");
     const imgSrc = (isCoal ? recipe.imgCoal : recipe.imgDone).replace(/^img\/kitchen\/(dish-[^?.]+)\.png(?:\?.*)?$/, "img/kitchen/cook/$1.webp?v=1217");
-    const noteHtml = isPractice
-      ? `<span>这次练习的手感能拿到 ${finalStars} 颗星！${extraMsg ? " " + extraMsg : ""}</span><span>练习不扣食材、不进图鉴</span>`
-      : isCoal
-        ? `<span>糊了……这盘炭也记进本子里了</span>`
-        : recipe.id === "wreath"
-          ? `<span>已经稳稳挂到红篱笆上啦</span><span>一直挂到元旦，回田里看看吧</span>`
-          : `<span>星星飞向小金桂啦</span><span>烤火鸡已摆上露台小桌</span>`;
     const actionText = !isPractice && !isCoal ? "回田里看看" : "回厨房";
 
     currentModal = "result";
@@ -2286,7 +2279,6 @@
         <div class="result-pearl-title">${resTitle}</div>
         <div class="result-pearl-hero"><img src="${imgSrc}" alt="${recipe.name}"></div>
         ${isCoal ? "" : `<div class="result-pearl-stars">${starsHtml(finalStars)}</div>`}
-        <div class="result-pearl-note">${noteHtml}</div>
         <button class="result-pearl-action" id="res-ok">${actionText}</button>
       </div>
     `;
