@@ -1739,6 +1739,7 @@
       try { cookState.onSuspend(); } catch (_) {}
     }
     cookState.suspended = true;
+    clearCookFeedbacks();
     cookState.suspendedScene = currentScene;
     const rig = document.getElementById("oven-rig");
     cookState.suspendedOvenRig = !!(rig && rig.classList.contains("show"));
@@ -1790,6 +1791,388 @@
     });
   }
 
+  // ==================================================================
+  // 全厨房统一三档雪花细闪反馈组件（Perfect! / Good! / Oops!）
+  // 复刻画雪花四层全金笔触质感，纯用色系区分三档：
+  //   Perfect! = 纯金细闪（雪花原色）
+  //   Good!    = 薄荷浅金闪
+  //   Oops!    = 蔷薇粉闪
+  // 现有及今后所有做菜步骤通用，无黑粗描边、干净细无衬线＋实时闪烁光粉与微星
+  // ==================================================================
+  const SPARKLE_FB_PALETTES = {
+    perfect: {
+      text: "Perfect!",
+      sizeFactor: 0.104,
+      minSize: 34,
+      maxSize: 46,
+      outerMist: "rgba(252, 206, 72, 0.38)",
+      outerShadow: "rgba(244, 192, 46, 0.80)",
+      mainBand: "rgba(246, 192, 54, 0.92)",
+      mainShadow: "rgba(255, 212, 78, 0.84)",
+      coreFill: "rgba(255, 232, 134, 0.94)",
+      coreShadow: "rgba(255, 224, 110, 0.82)",
+      coreGleam: "rgba(255, 244, 184, 0.78)",
+      dust: ["#d89416", "#e6a622", "#f5bd34", "#ffd352", "#ffe17a", "#fff0aa"],
+    },
+    good: {
+      text: "Good!",
+      sizeFactor: 0.095,
+      minSize: 31,
+      maxSize: 42,
+      outerMist: "rgba(96, 224, 180, 0.36)",
+      outerShadow: "rgba(56, 198, 152, 0.76)",
+      mainBand: "rgba(62, 208, 160, 0.92)",
+      mainShadow: "rgba(104, 232, 188, 0.82)",
+      coreFill: "rgba(202, 252, 234, 0.94)",
+      coreShadow: "rgba(148, 244, 210, 0.80)",
+      coreGleam: "rgba(244, 255, 240, 0.80)",
+      dust: ["#28b286", "#42cc9e", "#6ee5be", "#aef7de", "#e2fff3", "#fff0b4"],
+    },
+    oops: {
+      text: "Oops!",
+      sizeFactor: 0.095,
+      minSize: 31,
+      maxSize: 42,
+      outerMist: "rgba(246, 142, 168, 0.38)",
+      outerShadow: "rgba(228, 102, 136, 0.78)",
+      mainBand: "rgba(238, 122, 154, 0.92)",
+      mainShadow: "rgba(255, 160, 186, 0.82)",
+      coreFill: "rgba(255, 214, 226, 0.94)",
+      coreShadow: "rgba(255, 178, 200, 0.80)",
+      coreGleam: "rgba(255, 240, 244, 0.80)",
+      dust: ["#d6567a", "#ea7294", "#f798b2", "#ffc4d4", "#ffe4ec", "#ffebb8"],
+    },
+  };
+
+  const sparkleFbCache = new Map();
+  const activeSparkleFbs = new Map();
+  let sparkleFbSeq = 0;
+
+  function drawFourPointSparkle(ctx, x, y, r, color, alpha) {
+    if (alpha <= 0.03 || r <= 0.4) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    const inner = r * 0.27;
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * Math.PI) / 4;
+      const rad = i % 2 === 0 ? r : inner;
+      const px = Math.cos(ang) * rad;
+      const py = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTrackedText(ctx, text, cx, cy, tracking, mode) {
+    const chars = Array.from(text);
+    const widths = chars.map(ch => ctx.measureText(ch).width);
+    const totalW = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+    let x = cx - totalW * 0.5;
+    for (let i = 0; i < chars.length; i++) {
+      const chCenter = x + widths[i] * 0.5;
+      if (mode === "stroke") ctx.strokeText(chars[i], chCenter, cy);
+      else ctx.fillText(chars[i], chCenter, cy);
+      x += widths[i] + tracking;
+    }
+  }
+
+  function buildSparkleFeedbackAsset(gradeKey, fontSize) {
+    const cacheKey = `${gradeKey}_${fontSize}`;
+    if (sparkleFbCache.has(cacheKey)) return sparkleFbCache.get(cacheKey);
+
+    const pal = SPARKLE_FB_PALETTES[gradeKey] || SPARKLE_FB_PALETTES.perfect;
+    const text = pal.text;
+    const fontStr = `300 ${fontSize}px -apple-system, "PingFang SC", "SF Pro Display", "Hiragino Sans GB", sans-serif`;
+    const tracking = Math.max(1.2, fontSize * 0.045);
+
+    const padX = Math.round(fontSize * 0.95);
+    const padY = Math.round(fontSize * 0.85);
+
+    const measureCv = document.createElement("canvas");
+    const mctx = measureCv.getContext("2d");
+    mctx.font = fontStr;
+    const chars = Array.from(text);
+    const textW = chars.reduce((s, ch) => s + mctx.measureText(ch).width, 0) + tracking * Math.max(0, chars.length - 1);
+    const cw = Math.ceil(textW + padX * 2);
+    const ch = Math.ceil(fontSize * 1.25 + padY * 2);
+    const cx = cw * 0.5;
+    const cy = ch * 0.5 + fontSize * 0.04;
+
+    // 1) 1x 掩码采样字形真实笔画坐标
+    const maskCv = document.createElement("canvas");
+    maskCv.width = cw;
+    maskCv.height = ch;
+    const mk = maskCv.getContext("2d");
+    mk.font = fontStr;
+    mk.textAlign = "center";
+    mk.textBaseline = "middle";
+    mk.fillStyle = "#ffffff";
+    drawTrackedText(mk, text, cx, cy, tracking, "fill");
+    const imgData = mk.getImageData(0, 0, cw, ch).data;
+    const strokePts = [];
+    for (let y = 0; y < ch; y += 2) {
+      for (let x = 0; x < cw; x += 2) {
+        if (imgData[(y * cw + x) * 4 + 3] > 110) {
+          strokePts.push([x, y]);
+        }
+      }
+    }
+
+    // 确定性伪随机，均匀沿笔画密集撒出细碎光粉与微星
+    const sRand = seed => {
+      const v = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+      return v - Math.floor(v);
+    };
+    const glitters = [];
+    const totalGlitters = gradeKey === "perfect" ? 210 : 180;
+    if (strokePts.length > 0) {
+      for (let i = 0; i < totalGlitters; i++) {
+        const ptIdx = Math.floor(sRand(i * 13.7 + 1.3) * strokePts.length);
+        const pt = strokePts[ptIdx];
+        const ang = sRand(i * 3.17 + 7.1) * Math.PI * 2;
+        const u = (sRand(i * 7.31 + 2.9) + sRand(i * 11.13 + 5.3)) * 0.5;
+        const spread = u * u * 8.2;
+        const isStar = sRand(i * 17.9 + 4.1) > 0.885;
+        const cIdx = Math.floor(sRand(i * 23.7 + 9.7) * pal.dust.length);
+        glitters.push({
+          x: pt[0] + Math.cos(ang) * spread,
+          y: pt[1] + Math.sin(ang) * spread,
+          r: isStar ? (2.3 + sRand(i * 29.3) * 2.5) : (0.62 + sRand(i * 31.1) * 1.18),
+          isStar,
+          color: pal.dust[cIdx],
+          baseA: isStar ? (0.72 + sRand(i * 37.9) * 0.26) : (0.54 + (1 - spread / 9) * 0.42),
+          phase: sRand(i * 41.3) * Math.PI * 2,
+          speed: 0.008 + sRand(i * 47.7) * 0.011,
+          driftX: (sRand(i * 53.1) - 0.5) * (isStar ? 10 : 4),
+          driftY: -(2 + sRand(i * 59.3) * (isStar ? 10 : 4)),
+        });
+      }
+    }
+
+    // 2) 高清预渲染静态三层发光字底（无黑边，与雪花笔触四层结构同源）
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const baseCv = document.createElement("canvas");
+    baseCv.width = Math.round(cw * dpr);
+    baseCv.height = Math.round(ch * dpr);
+    const bctx = baseCv.getContext("2d");
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bctx.font = fontStr;
+    bctx.textAlign = "center";
+    bctx.textBaseline = "middle";
+    bctx.lineJoin = "round";
+    bctx.lineCap = "round";
+
+    // Layer 1：柔和外光晕（仙女棒雾感）
+    bctx.save();
+    bctx.strokeStyle = pal.outerMist;
+    bctx.lineWidth = Math.max(7.2, fontSize * 0.22);
+    bctx.shadowColor = pal.outerShadow;
+    bctx.shadowBlur = 13;
+    drawTrackedText(bctx, text, cx, cy, tracking, "stroke");
+    bctx.restore();
+
+    // Layer 2：饱和纯色主光带（无黑边，清晰托出干净字形）
+    bctx.save();
+    bctx.strokeStyle = pal.mainBand;
+    bctx.fillStyle = pal.mainBand;
+    bctx.lineWidth = Math.max(2.6, fontSize * 0.078);
+    bctx.shadowColor = pal.mainShadow;
+    bctx.shadowBlur = 5.5;
+    drawTrackedText(bctx, text, cx, cy, tracking, "stroke");
+    drawTrackedText(bctx, text, cx, cy, tracking, "fill");
+    bctx.restore();
+
+    // Layer 3：亮灿浅色线芯（干净透亮，不发死白）
+    bctx.save();
+    bctx.fillStyle = pal.coreFill;
+    bctx.shadowColor = pal.coreShadow;
+    bctx.shadowBlur = 2.6;
+    drawTrackedText(bctx, text, cx, cy, tracking, "fill");
+    bctx.shadowBlur = 0;
+    bctx.strokeStyle = pal.coreGleam;
+    bctx.lineWidth = 0.85;
+    drawTrackedText(bctx, text, cx, cy, tracking, "stroke");
+    bctx.restore();
+
+    const asset = { cw, ch, baseCv, glitters };
+    sparkleFbCache.set(cacheKey, asset);
+    return asset;
+  }
+
+  function clearCookFeedbacks(slotKey) {
+    if (slotKey) {
+      const entry = activeSparkleFbs.get(slotKey);
+      if (entry) {
+        if (entry.raf) cancelAnimationFrame(entry.raf);
+        if (entry.cv && entry.cv.isConnected) entry.cv.remove();
+        if (typeof entry.onEnd === "function") {
+          const cb = entry.onEnd;
+          entry.onEnd = null;
+          try { cb(true); } catch (_) {}
+        }
+        activeSparkleFbs.delete(slotKey);
+      }
+      return;
+    }
+    activeSparkleFbs.forEach(entry => {
+      if (entry.raf) cancelAnimationFrame(entry.raf);
+      if (entry.cv && entry.cv.isConnected) entry.cv.remove();
+      if (typeof entry.onEnd === "function") {
+        const cb = entry.onEnd;
+        entry.onEnd = null;
+        try { cb(true); } catch (_) {}
+      }
+    });
+    activeSparkleFbs.clear();
+  }
+
+  /**
+   * 全厨房统一三档雪花细闪英文反馈：
+   * @param {"perfect"|"good"|"oops"|"ok"|"bad"} kind
+   * @param {Object} [opts]
+   *   - x, y: 视口坐标（px）
+   *   - targetEl: 参考元素（自动取其中心或按 xRatio/yRatio 定位）
+   *   - xRatio, yRatio: 在 targetEl 内的比例（默认 0.5, 0.35）
+   *   - offsetY: 额外纵向偏移（px）
+   *   - scale: 整体缩放系数（默认 1）
+   *   - durationMs: 持续时长（默认 940ms）
+   *   - slotKey: 同槽位互斥键（新弹会顶掉同槽位旧弹）
+   *   - onEnd: 结束回调
+   */
+  function showCookFeedback(kind, opts = {}) {
+    const norm = kind === "ok" ? "good" : (kind === "bad" ? "oops" : kind);
+    const gradeKey = SPARKLE_FB_PALETTES[norm] ? norm : "good";
+    const pal = SPARKLE_FB_PALETTES[gradeKey];
+
+    const slotKey = opts.slotKey || `fb_${++sparkleFbSeq}`;
+    if (opts.slotKey) clearCookFeedbacks(opts.slotKey);
+
+    const vw = window.innerWidth || 390;
+    const vh = window.innerHeight || 844;
+    const scaleMul = typeof opts.scale === "number" ? opts.scale : 1;
+    const fontSize = Math.round(
+      Math.max(pal.minSize, Math.min(pal.maxSize, vw * pal.sizeFactor)) * scaleMul
+    );
+    const asset = buildSparkleFeedbackAsset(gradeKey, fontSize);
+
+    let cx = vw * 0.5;
+    let cy = vh * 0.42;
+    if (typeof opts.x === "number" && typeof opts.y === "number") {
+      cx = opts.x;
+      cy = opts.y;
+    } else if (opts.targetEl && typeof opts.targetEl.getBoundingClientRect === "function") {
+      const r = opts.targetEl.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        cx = r.left + r.width * (typeof opts.xRatio === "number" ? opts.xRatio : 0.5);
+        cy = r.top + r.height * (typeof opts.yRatio === "number" ? opts.yRatio : 0.35);
+      }
+    }
+    if (typeof opts.offsetY === "number") cy += opts.offsetY;
+    // 防越界裁切
+    const halfW = asset.cw * 0.42;
+    cx = Math.max(halfW, Math.min(vw - halfW, cx));
+    cy = Math.max(66, Math.min(vh - 76, cy));
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const cv = document.createElement("canvas");
+    cv.className = "cook-sparkle-fb";
+    cv.width = Math.round(asset.cw * dpr);
+    cv.height = Math.round(asset.ch * dpr);
+    cv.style.width = asset.cw + "px";
+    cv.style.height = asset.ch + "px";
+    cv.style.left = cx.toFixed(1) + "px";
+    cv.style.top = cy.toFixed(1) + "px";
+    document.body.appendChild(cv);
+
+    const ctx2d = cv.getContext("2d");
+    const dur = opts.durationMs || 940;
+    const t0 = performance.now();
+    const phaseShift = Math.random() * Math.PI * 2;
+    const entry = { cv, raf: null, onEnd: opts.onEnd || null };
+    activeSparkleFbs.set(slotKey, entry);
+
+    function frame(now) {
+      if (!cv.isConnected || activeSparkleFbs.get(slotKey) !== entry) return;
+      const elapsed = now - t0;
+      const p = Math.min(1, elapsed / dur);
+
+      // 弹入 -> 轻柔悬停微浮 -> 淡雾散去
+      let sc = 1;
+      let alpha = 1;
+      let dy = 0;
+      if (p < 0.19) {
+        const k = p / 0.19;
+        const ease = 1 - Math.pow(1 - k, 3);
+        sc = 0.68 + 0.38 * ease;
+        alpha = Math.min(1, k * 1.45);
+        dy = 10 * (1 - ease);
+      } else if (p < 0.30) {
+        const k = (p - 0.19) / 0.11;
+        sc = 1.06 - 0.06 * k;
+        dy = -2 * k;
+      } else if (p < 0.74) {
+        const k = (p - 0.30) / 0.44;
+        sc = 1.0 + 0.02 * k;
+        dy = -2 - 6 * k;
+      } else {
+        const k = (p - 0.74) / 0.26;
+        sc = 1.02 + 0.04 * k;
+        alpha = Math.max(0, 1 - k * k);
+        dy = -8 - 10 * k;
+      }
+
+      cv.style.transform = `translate(-50%, calc(-50% + ${dy.toFixed(1)}px)) scale(${sc.toFixed(3)})`;
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx2d.clearRect(0, 0, asset.cw, asset.ch);
+
+      ctx2d.save();
+      ctx2d.globalAlpha = alpha;
+      ctx2d.drawImage(asset.baseCv, 0, 0, asset.cw, asset.ch);
+
+      // 实时闪烁的细碎光粉与微星（与画雪花笔触完全同源）
+      const glitters = asset.glitters;
+      for (let i = 0; i < glitters.length; i++) {
+        const gl = glitters[i];
+        const tw = 0.40 + 0.60 * (0.5 + 0.5 * Math.sin(now * gl.speed + gl.phase + phaseShift));
+        const a = Math.min(1, alpha * gl.baseA * tw);
+        if (a <= 0.04) continue;
+        const gx = gl.x + gl.driftX * p;
+        const gy = gl.y + gl.driftY * p;
+        if (gl.isStar) {
+          drawFourPointSparkle(ctx2d, gx, gy, gl.r * (0.76 + tw * 0.40), gl.color, a);
+        } else {
+          ctx2d.globalAlpha = a;
+          ctx2d.fillStyle = gl.color;
+          ctx2d.beginPath();
+          ctx2d.arc(gx, gy, gl.r, 0, Math.PI * 2);
+          ctx2d.fill();
+        }
+      }
+      ctx2d.restore();
+
+      if (p < 1) {
+        entry.raf = requestAnimationFrame(frame);
+      } else {
+        if (cv.isConnected) cv.remove();
+        activeSparkleFbs.delete(slotKey);
+        if (typeof entry.onEnd === "function") {
+          const cb = entry.onEnd;
+          entry.onEnd = null;
+          try { cb(false); } catch (_) {}
+        }
+      }
+    }
+
+    entry.raf = requestAnimationFrame(frame);
+    return entry;
+  }
+
   function clearCookTimers() {
     if (!cookState) return;
     cookState.timers.forEach(t => clearTimeout(t));
@@ -1800,6 +2183,7 @@
 
   function stopCook() {
     clearCookTimers();
+    clearCookFeedbacks();
     cleanupFloatingSeasonDom();
     cookState = null;
     pickedSpices.clear();
@@ -2053,6 +2437,8 @@
       const splashes = [];
       let waterPhase = 0;
       let prevWaterT = performance.now();
+      let washStarted = false;
+      let washElapsedSec = 0;
 
       function syncWaterCanvas() {
         const r = frame.getBoundingClientRect();
@@ -2076,6 +2462,7 @@
         const dt = Math.min(0.05, (now - prevWaterT) / 1000);
         prevWaterT = now;
         waterPhase += dt * 11;
+        if (washStarted && !finishedAll) washElapsedSec += dt;
 
         const { w, h, dpr } = syncWaterCanvas();
         wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2185,12 +2572,14 @@
           finishedAll = true;
           scrubbing = false;
           ctx.washedItems = itemStates.map(x => x.resolved);
+          const washGrade = washElapsedSec <= 3.0 ? "perfect" : (washElapsedSec <= 5.0 ? "good" : "oops");
+          showCookFeedback(washGrade, { targetEl: basketEl, yRatio: 0.22, slotKey: "wash" });
           window.HONGLIBA && window.HONGLIBA.toast("洗得干干净净，去案板备菜啦！");
           cookState.timers.push(setTimeout(() => {
             if (!cookState) return;
             if (cookState.raf) { cancelAnimationFrame(cookState.raf); cookState.raf = null; }
             onDone();
-          }, 880));
+          }, 960));
         }
       }
 
@@ -2282,6 +2671,7 @@
         if (finishedAll) return;
         e.preventDefault();
         basketEl.setPointerCapture(e.pointerId);
+        washStarted = true;
         scrubbing = true;
         lastPtr = { x: e.clientX, y: e.clientY };
         scrubStroke(e.clientX, e.clientY, e.clientX, e.clientY);
@@ -2576,39 +2966,15 @@
       }
 
       function showFeedback(text, kind = "ok", pt) {
-        if (!fbEl) return;
-        const safeText = String(text || "");
-        const sparksHtml = kind === "perfect"
-          ? `
-            <i class="fb-spark" style="--sx:8%;--sy:18%;--dx:-22px;--dy:-18px;--ss:16px;--sd:0ms;">✦</i>
-            <i class="fb-spark" style="--sx:92%;--sy:16%;--dx:24px;--dy:-20px;--ss:15px;--sd:40ms;">✦</i>
-            <i class="fb-spark" style="--sx:24%;--sy:8%;--dx:-10px;--dy:-26px;--ss:11px;--sd:80ms;">✧</i>
-            <i class="fb-spark" style="--sx:76%;--sy:84%;--dx:18px;--dy:16px;--ss:13px;--sd:55ms;">✦</i>
-            <i class="fb-spark" style="--sx:14%;--sy:82%;--dx:-16px;--dy:14px;--ss:10px;--sd:95ms;">✧</i>
-            <i class="fb-spark" style="--sx:52%;--sy:4%;--dx:4px;--dy:-24px;--ss:12px;--sd:25ms;">✦</i>
-          `
-          : (kind === "ok"
-            ? `
-              <i class="fb-spark" style="--sx:10%;--sy:22%;--dx:-14px;--dy:-12px;--ss:12px;--sd:0ms;">✦</i>
-              <i class="fb-spark" style="--sx:90%;--sy:20%;--dx:16px;--dy:-14px;--ss:11px;--sd:45ms;">✧</i>
-            `
-            : "");
-        fbEl.className = `cut-feedback is-${kind}${safeText.length > 8 ? " is-long" : ""}`;
-        fbEl.innerHTML = `<span class="fb-word" data-text="${safeText}"><span class="fb-fill">${safeText}</span></span>${sparksHtml}`;
-        if (pt && vegGeom) {
-          fbEl.style.left = Math.max(24, Math.min(72, (pt.x / vegGeom.cw) * 100)).toFixed(1) + "%";
-        } else {
-          fbEl.style.left = "46%";
+        const sr = stage ? stage.getBoundingClientRect() : null;
+        let fx = (window.innerWidth || 390) * 0.46;
+        let fy = (window.innerHeight || 844) * 0.50;
+        if (sr && sr.width > 0 && sr.height > 0) {
+          const xFrac = (pt && vegGeom) ? Math.max(0.24, Math.min(0.72, pt.x / vegGeom.cw)) : 0.46;
+          fx = sr.left + sr.width * xFrac;
+          fy = sr.top - sr.height * 0.04;
         }
-        void fbEl.offsetWidth;
-        fbEl.classList.add("pop");
-        clearTimeout(fbEl._t);
-        fbEl._t = setTimeout(() => {
-          if (fbEl) {
-            fbEl.classList.remove("pop");
-            fbEl.innerHTML = "";
-          }
-        }, 900);
+        showCookFeedback(kind, { x: fx, y: fy, slotKey: "cut", durationMs: 880 });
       }
 
       function deductCutStar(toastMsg) {
@@ -2787,7 +3153,7 @@
         phase = "sweeping";
         tapCatcher.classList.add("disabled");
         SFX.bad();
-        showFeedback("Time's Up!", "bad");
+        showFeedback("Oops!", "oops");
         deductCutStar("切菜超时，扣 1 颗星");
         // 把未切完的剩余份补进备菜盘，避免卡死流程
         const remainCuts = Math.max(0, activeTask.cuts - cutIdx);
@@ -3264,6 +3630,7 @@
 
         const srcMap = {};
         sources.forEach(s => { srcMap[s.id] = s; });
+        let missDrops = 0;
 
         function updateBowlVisual(key) {
           const b = srcMap[key];
@@ -3317,7 +3684,10 @@
           }, 220));
 
           if (sources.every(s => s.left <= 0)) {
-            cookState.timers.push(setTimeout(() => onDone(), 460));
+            const wrap = document.getElementById("turkey-wrap");
+            const grade = missDrops === 0 ? "perfect" : (missDrops === 1 ? "good" : "oops");
+            showCookFeedback(grade, { targetEl: wrap || ring, yRatio: 0.25, slotKey: "drag" });
+            cookState.timers.push(setTimeout(() => onDone(), 920));
           }
         }
 
@@ -3354,6 +3724,7 @@
             if (overTarget || (dy >= 28 && dist >= 32)) {
               launchIntoTarget(key, e.clientX, e.clientY);
             } else {
+              if (dist >= 12) missDrops++;
               window.HONGLIBA && window.HONGLIBA.toast(stepCfg.hintToast || "往目标里拖哦～");
             }
           }
@@ -3394,6 +3765,7 @@
       area.appendChild(tray);
 
       let placed = 0;
+      let trayMisses = 0;
       function placeTrayItem(el, itemCfg) {
         if (el.classList.contains("used")) return;
         el.classList.add("used");
@@ -3411,7 +3783,9 @@
         if (placed >= flatItems.length) {
           tray.remove();
           SFX.ding();
-          cookState.timers.push(setTimeout(() => onDone(), 360));
+          const grade = trayMisses === 0 ? "perfect" : (trayMisses === 1 ? "good" : "oops");
+          showCookFeedback(grade, { targetEl: zone, yRatio: 0.35, slotKey: "drag" });
+          cookState.timers.push(setTimeout(() => onDone(), 900));
         }
       }
 
@@ -3443,6 +3817,7 @@
           const r = zone.getBoundingClientRect();
           const hit = e.clientX >= r.left - 25 && e.clientX <= r.right + 25 && e.clientY >= r.top - 25 && e.clientY <= r.bottom + 25;
           if (hit || !moved) placeTrayItem(el, itemCfg);
+          else trayMisses++;
         });
       });
     },
@@ -4248,6 +4623,8 @@
 
         if (!requiredSet.has(spiceName) && !penalizedWrongSet.has(spiceName)) {
           penalizedWrongSet.add(spiceName);
+          SFX.bad();
+          showCookFeedback("oops", { targetEl: targetWrap, yRatio: 0.24, slotKey: "season" });
           if (!stepStarDeducted) {
             stepStarDeducted = true;
             cookState.stars = Math.max(1, cookState.stars - 1);
@@ -4512,15 +4889,22 @@
         hitCv.style.pointerEvents = "none";
 
         const missingReq = requiredList.some(req => (progressBySpice.get(req) || 0) < 1);
+        const wrongCount = penalizedWrongSet.size;
         if (missingReq && !stepStarDeducted && cookState) {
           stepStarDeducted = true;
           cookState.stars = Math.max(1, cookState.stars - 1);
           updateCookHud();
         }
 
+        const seasonGrade = ((fromTimeout && missingReq) || wrongCount >= 2)
+          ? "oops"
+          : ((wrongCount === 1 || (!fromTimeout && timeLeft <= 1.2)) ? "good" : "perfect");
+        showCookFeedback(seasonGrade, { targetEl: targetWrap, yRatio: 0.24, slotKey: "season" });
+
         if (fromTimeout && missingReq) {
+          SFX.bad();
           window.HONGLIBA && window.HONGLIBA.toast(
-            stepStarDeducted && penalizedWrongSet.size === 0
+            stepStarDeducted && wrongCount === 0
               ? "时间到啦！还有调料没加齐，扣 1 颗星"
               : "时间到啦，进入下一步～"
           );
@@ -4528,7 +4912,7 @@
           window.HONGLIBA && window.HONGLIBA.toast("调味刚刚好，香气扑鼻！");
         }
 
-        const finishDelay = fromTimeout ? 950 : 520;
+        const finishDelay = 950;
         if (cookState) {
           cookState.timers.push(setTimeout(() => {
             if (deskTray.isConnected) deskTray.remove();
@@ -4828,9 +5212,7 @@
       area.innerHTML = `
         <div class="oven-hud">
           <div class="oven-status-line" id="oven-status-line">
-            <i class="oven-st-star l">✦</i>
-            <span class="oven-st-word" id="oven-st-word" data-text="Ready..."><span class="oven-st-fill" id="oven-st-fill">Ready...</span></span>
-            <i class="oven-st-star r">✦</i>
+            <span class="oven-st-word" id="oven-st-word">Ready...</span>
           </div>
           <div class="oven-ribbon-stage">
             <img class="oven-ribbon-bg" src="img/kitchen/cook/ui-oven-banner.webp" alt="">
@@ -4851,25 +5233,34 @@
       let lastT = 0;
       let curRange = [firstStart, firstStart + laceSpan];
       let lastOvenStatusText = "Ready...";
-      let lastOvenStatusPerfect = false;
 
       const laceEl = document.getElementById("oven-lace-zone");
       const laceHitEl = document.getElementById("oven-lace-hit");
       const stEl = document.getElementById("oven-status-line");
       const stWordEl = document.getElementById("oven-st-word");
-      const stFillEl = document.getElementById("oven-st-fill");
 
-      function setOvenStatus(text, isPerfect) {
-        if (!stEl || !stWordEl || !stFillEl) return;
+      function setOvenStatus(text) {
+        if (!stWordEl) return;
         if (text !== lastOvenStatusText) {
           lastOvenStatusText = text;
-          stWordEl.dataset.text = text;
-          stFillEl.textContent = text;
+          stWordEl.textContent = text;
         }
-        if (isPerfect !== lastOvenStatusPerfect) {
-          lastOvenStatusPerfect = isPerfect;
-          stEl.classList.toggle("perfect", isPerfect);
-        }
+      }
+
+      function popOvenFeedback(grade) {
+        if (stEl) stEl.classList.add("is-hidden");
+        showCookFeedback(grade, {
+          targetEl: stEl,
+          yRatio: 0.5,
+          scale: 0.92,
+          slotKey: "oven",
+          durationMs: 880,
+          onEnd: () => {
+            if (running && stEl && stEl.isConnected) {
+              stEl.classList.remove("is-hidden");
+            }
+          },
+        });
       }
 
       function applyLaceRange(range, animatePop = false) {
@@ -4916,13 +5307,7 @@
         const inGold = activeCheck && isInPerfectZone();
         if (laceEl) laceEl.classList.toggle("lit", inGold);
 
-        if (pass === 1 && pass1Done) {
-          setOvenStatus("Turning...", false);
-        } else if (inGold) {
-          setOvenStatus("Perfect!", true);
-        } else {
-          setOvenStatus(pass === 1 ? "Baking..." : "Almost...", false);
-        }
+        setOvenStatus(running ? "Baking..." : "Ready...");
 
         // 整趟往返连续上色（0->50 去程，50->100 返程），折返时不跳色
         const totalHeat = pass === 1 ? clamped * 0.5 : 50 + (100 - clamped) * 0.5;
@@ -4957,7 +5342,7 @@
           dishEl.className = "";
           dishEl.style.filter = "";
           onDone();
-        }, 900));
+        }, 920));
       }
 
       function enterReturnPass() {
@@ -4986,6 +5371,8 @@
           if (prog >= 100) {
             prog = 100;
             if (!pass1Done) {
+              SFX.bad();
+              popOvenFeedback("oops");
               cookState.stars = Math.max(1, cookState.stars - 1);
               updateCookHud();
               window.HONGLIBA && window.HONGLIBA.toast("错过了第一段蕾丝，扣 1 颗星");
@@ -4998,9 +5385,10 @@
           prog -= delta;
           if (prog <= 0) {
             prog = 0;
-            updateOvenVisual();
             running = false;
             hideLace();
+            SFX.bad();
+            popOvenFeedback("oops");
             if (cookState.isPractice) {
               cookState.stars = Math.max(1, cookState.stars - 1);
               updateCookHud();
@@ -5012,7 +5400,7 @@
               dishEl.style.filter = "none";
               const r = rig.getBoundingClientRect();
               spawnSteamBurst(r.left + r.width / 2, r.top + r.height * 0.4, 8);
-              cookState.timers.push(setTimeout(() => finishCook(true), 850));
+              cookState.timers.push(setTimeout(() => finishCook(true), 920));
             }
             return;
           }
@@ -5025,7 +5413,7 @@
         if (e) e.preventDefault();
         if (!running || !cookState || cookState.suspended) return;
         const inPerfect = isInPerfectZone();
-        const inOk = prog >= curRange[0] - okPad && prog <= curRange[1] + okPad;
+        const inOk = !inPerfect && prog >= curRange[0] - okPad && prog <= curRange[1] + okPad;
 
         if (pass === 1) {
           if (pass1Done) return;
@@ -5038,12 +5426,18 @@
 
           if (inPerfect) {
             SFX.ding();
+            popOvenFeedback("perfect");
             window.HONGLIBA && window.HONGLIBA.toast(pass1Cfg.perfectToast || "第一轮完美金黄！");
+          } else if (inOk) {
+            SFX.pop();
+            popOvenFeedback("good");
+            window.HONGLIBA && window.HONGLIBA.toast("踩中蕾丝边缘，火候不错～");
           } else {
             SFX.bad();
+            popOvenFeedback("oops");
             cookState.stars = Math.max(1, cookState.stars - 1);
             updateCookHud();
-            window.HONGLIBA && window.HONGLIBA.toast(inOk ? "差一点点踩中蕾丝，扣 1 颗星" : "时机偏远啦，扣 1 颗星");
+            window.HONGLIBA && window.HONGLIBA.toast("时机偏远啦，扣 1 颗星");
           }
           // 烤箱内食材轻翻一下，玫瑰针不停继续走到右边尽头再折返
           if (!hasTray) dishEl.classList.toggle("flipped");
@@ -5054,13 +5448,21 @@
         }
 
         // 返程（第 2 次）：直接戳蕾丝出炉结算！
+        running = false;
         if (inPerfect) {
+          SFX.ding();
+          popOvenFeedback("perfect");
           window.HONGLIBA && window.HONGLIBA.toast(pass2Cfg.perfectToast || "完美金黄！出炉！");
+        } else if (inOk) {
+          SFX.pop();
+          popOvenFeedback("good");
+          window.HONGLIBA && window.HONGLIBA.toast("边缘踩中，顺利出炉～");
         } else {
           SFX.bad();
+          popOvenFeedback("oops");
           cookState.stars = Math.max(1, cookState.stars - 1);
           updateCookHud();
-          window.HONGLIBA && window.HONGLIBA.toast(inOk ? "差一点点踩中蕾丝，扣 1 颗星" : "火候偏了点，扣 1 颗星");
+          window.HONGLIBA && window.HONGLIBA.toast("火候偏了点，扣 1 颗星");
         }
         finishOvenSuccess();
       }
@@ -5782,13 +6184,15 @@
         ctx2d.restore();
       }
 
-      // 松手后对用户自由画出的整条轨迹做自然宽容的双向核验（不中途打断、允许自然手抖、拦截乱画/画大圆）
+      // 松手后对用户自由画出的整条轨迹做整体贴合度评分：
+      // 误触或未画完半圈/明显未闭合 -> 轻融重画；
+      // 只要一笔画完一整圈 -> 直接按准确率/覆盖率/尖角/内谷分 Perfect! / Good! / Oops!(扣1星) 三档并凝结雪花
       function evaluateFreehandStroke() {
         if (!geom || rawPts.length < 10 || strokeTotalLen < 35) {
-          return { ok: false, trivial: true, reason: "" };
+          return { status: "trivial", reason: "" };
         }
-        if (strokeTotalLen > geom.totalLen * 2.15) {
-          return { ok: false, trivial: false, reason: "画得太长啦，顺着图案轮廓干脆利落画一圈就好～" };
+        if (strokeTotalLen < geom.totalLen * 0.42) {
+          return { status: "incomplete", reason: "还没画完一整圈呢，顺着水痕一笔画完哦～" };
         }
 
         // 等步长（约 5px）重采样用户自由轨迹
@@ -5806,7 +6210,7 @@
         const lastRaw = rawPts[rawPts.length - 1];
         if (uPts[uPts.length - 1] !== lastRaw) uPts.push(lastRaw);
 
-        // 1) 准确率（Precision）：用户画的点有多少贴在水痕 34px 走廊内（拦截画到外面空白处）
+        // 1) 准确率（Precision）：用户画的点有多少贴在水痕走廊内
         const precTol = Math.max(28, geom.R * 0.22);
         let onTrackCount = 0;
         for (let i = 0; i < uPts.length; i++) {
@@ -5821,14 +6225,7 @@
         }
         const precision = onTrackCount / uPts.length;
 
-        if (precision < 0.72) {
-          return { ok: false, trivial: false, reason: "画到水痕外面啦，顺着湿水痕再试一次～" };
-        }
-        if (strokeTotalLen < geom.totalLen * 0.48) {
-          return { ok: false, trivial: false, reason: "还没画完一整圈呢，顺着水痕一气呵成连着画完哦～" };
-        }
-
-        // 2) 覆盖率（Coverage）：水痕轮廓有多少被手绘线覆盖（32px 宽容手绘带）
+        // 2) 覆盖率（Coverage）：水痕轮廓有多少被手绘线覆盖
         const covTol = Math.max(28, geom.R * 0.21);
         let coveredCount = 0;
         const sampleStep = 2;
@@ -5845,7 +6242,7 @@
         }
         const coverage = coveredCount / checkedTotal;
 
-        // 3) 关键结构核验：6 个主晶尖与 6 个深内谷（手绘自然拐弯轻松过，但随便划个大圆圈直接拦下）
+        // 3) 关键结构核验：6 个主晶尖与 6 个深内谷
         const tipTol = Math.max(32, geom.R * 0.23);
         const valleyTol = Math.max(34, geom.R * 0.24);
         let tipsHit = 0;
@@ -5867,20 +6264,34 @@
           if (minD <= valleyTol) valleysHit++;
         }
 
-        // 4) 起终点闭合检查
+        // 4) 起终点闭合检查：明显半途松手未画完才轻融重画，否则直接按三档定级
         const closeDist = Math.hypot(lastRaw.x - rawPts[0].x, lastRaw.y - rawPts[0].y);
-        const closeLimit = coverage >= 0.84 ? Math.max(84, geom.R * 0.56) : Math.max(66, geom.R * 0.44);
+        if (closeDist > Math.max(115, geom.R * 0.78) && coverage < 0.55) {
+          return { status: "incomplete", reason: "最后首尾接起来合拢一圈就好啦～" };
+        }
 
-        if (valleysHit < 4 || tipsHit < 5) {
-          return { ok: false, trivial: false, reason: "要沿着图案的尖角和凹角画哦，再试一次～" };
+        let grade = "oops";
+        if (
+          precision >= 0.86 &&
+          coverage >= 0.85 &&
+          tipsHit >= 6 &&
+          valleysHit >= 5 &&
+          closeDist <= Math.max(76, geom.R * 0.50) &&
+          strokeTotalLen <= geom.totalLen * 1.65
+        ) {
+          grade = "perfect";
+        } else if (
+          precision >= 0.72 &&
+          coverage >= 0.72 &&
+          tipsHit >= 5 &&
+          valleysHit >= 4 &&
+          closeDist <= Math.max(92, geom.R * 0.62) &&
+          strokeTotalLen <= geom.totalLen * 2.15
+        ) {
+          grade = "good";
         }
-        if (coverage < 0.72) {
-          return { ok: false, trivial: false, reason: "还有几段水痕没画全呢，顺着连成一整圈～" };
-        }
-        if (closeDist > closeLimit) {
-          return { ok: false, trivial: false, reason: "最后首尾接起来合拢一圈就好啦，再试一次～" };
-        }
-        return { ok: true, coverage, precision };
+
+        return { status: "graded", grade, coverage, precision, tipsHit, valleysHit };
       }
 
       function summonCrystalSnowflake() {
@@ -5946,39 +6357,50 @@
         orb.addEventListener("pointerdown", triggerDrop);
       }
 
-      function completeOneStroke() {
+      function completeOneStroke(res) {
         if (!cookState) return;
         const now = performance.now();
+        const grade = (res && res.grade) || "good";
         state = "blooming";
         activePointerId = null;
         bloomStartT = now;
 
-        // 宽容考核：前两次失误不扣星，连续重画 3 次及以上才扣 1 星
-        if (attempts === 0) {
-          window.HONGLIBA && window.HONGLIBA.toast("一气呵成！金光点亮完成！");
-        } else if (attempts <= 2) {
-          window.HONGLIBA && window.HONGLIBA.toast("画得真漂亮！金光凝结啦～");
+        showCookFeedback(grade, {
+          targetEl: overlay,
+          yRatio: 0.27,
+          slotKey: "draw",
+          durationMs: 960,
+        });
+
+        if (grade === "perfect") {
+          SFX.ding();
+          tone(1046, 0.14, "sine", 0.055, 0.02);
+          tone(1318, 0.16, "sine", 0.055, 0.09);
+          tone(1568, 0.22, "sine", 0.06, 0.16);
+          window.HONGLIBA && window.HONGLIBA.toast("一气呵成！轮廓超贴合！");
+        } else if (grade === "good") {
+          SFX.ding();
+          tone(1046, 0.12, "sine", 0.048, 0.02);
+          tone(1318, 0.14, "sine", 0.048, 0.09);
+          window.HONGLIBA && window.HONGLIBA.toast("画得不错！金光凝结啦～");
         } else {
+          SFX.bad();
           cookState.stars = Math.max(1, cookState.stars - 1);
           updateCookHud();
-          window.HONGLIBA && window.HONGLIBA.toast("重画了好几次，扣 1 颗星～");
+          window.HONGLIBA && window.HONGLIBA.toast("轮廓偏得有点多，扣 1 颗星～");
         }
 
         if (hintEl) {
           hintEl.textContent = "金光闪耀凝结啦！";
           hintEl.classList.remove("warn");
         }
-        SFX.ding();
-        tone(1046, 0.14, "sine", 0.055, 0.02);
-        tone(1318, 0.16, "sine", 0.055, 0.09);
-        tone(1568, 0.22, "sine", 0.06, 0.16);
         for (const tp of geom.mainTips) {
-          spawnGoldMotes(tp.x, tp.y, 4, true);
+          spawnGoldMotes(tp.x, tp.y, grade === "oops" ? 2 : 4, true);
         }
 
         cookState.timers.push(setTimeout(() => {
           summonCrystalSnowflake();
-        }, 720));
+        }, 940));
       }
 
       function meltFailedStroke(reasonMsg, countAttempt) {
@@ -6053,9 +6475,9 @@
       const onUp = e => {
         if (state !== "drawing" || e.pointerId !== activePointerId) return;
         const res = evaluateFreehandStroke();
-        if (res.ok) {
-          completeOneStroke();
-        } else if (res.trivial) {
+        if (res.status === "graded") {
+          completeOneStroke(res);
+        } else if (res.status === "trivial") {
           activePointerId = null;
           state = "ready";
           clearUserStroke();
@@ -6064,7 +6486,7 @@
             hintEl.classList.remove("warn");
           }
         } else {
-          meltFailedStroke(res.reason, true);
+          meltFailedStroke(res.reason, false);
         }
       };
       cv.addEventListener("pointerup", onUp);
@@ -6297,16 +6719,16 @@
         return Math.round((Math.random() - 0.5) * 44);
       }
 
-      // 通用构图相似度评分：对照餐单卡成品评估当前盘内自由摆盘
+      // 通用构图相似度评分：对照餐单卡成品评估当前盘内自由摆盘（Perfect! / Good! / Oops!）
       function evaluatePlating(pieces, scoringCfg) {
         const mode = (scoringCfg && scoringCfg.mode) || "wreath";
         if (mode !== "wreath") {
-          return { ok: true, msg: stepCfg.goodToast || "摆盘完成，赏心悦目！" };
+          return { ok: true, grade: "perfect", msg: stepCfg.goodToast || "摆盘完成，赏心悦目！" };
         }
         const brocs = pieces.filter(p => p.type === "broccoli");
         const accents = pieces.filter(p => p.type !== "broccoli");
         if (brocs.length < 6) {
-          return { ok: false, msg: "花环底座没摆齐，扣 1 颗星～" };
+          return { ok: false, grade: "oops", msg: "花环底座没摆齐，扣 1 颗星～" };
         }
 
         // 1. 西兰花花环检测：中空度 + 平均半径 + 圆周 8 扇区覆盖 + 最大角缺口
@@ -6326,13 +6748,14 @@
         }
 
         if (meanR < 19.5 || centerClumpCount >= 3 || ringBandCount < 5) {
-          return { ok: false, msg: "西兰花堆在中间成一坨啦，没围出花环圈，扣 1 颗星～" };
+          return { ok: false, grade: "oops", msg: "西兰花堆在中间成一坨啦，没围出花环圈，扣 1 颗星～" };
         }
         if (sectors.size < 5 || maxGapDeg > 148) {
-          return { ok: false, msg: "西兰花全挤在一边啦，花环缺口太大，扣 1 颗星～" };
+          return { ok: false, grade: "oops", msg: "西兰花全挤在一边啦，花环缺口太大，扣 1 颗星～" };
         }
 
         // 2. 番茄＋虾点缀分布检测：落在环带附近且分散在至少 3 个象限，不能全堆在一角
+        let accentsPerfect = true;
         if (accents.length >= 6) {
           const aRadii = accents.map(p => Math.hypot(p.x - 50, p.y - 50));
           const aOnRing = aRadii.filter(r => r >= 13.5 && r <= 43.5).length;
@@ -6341,11 +6764,22 @@
             return (dx >= 0 ? 1 : 0) + (dy >= 0 ? 2 : 0);
           }));
           if (aOnRing < Math.ceil(accents.length * 0.62) || aQuads.size < 3) {
-            return { ok: false, msg: "小番茄和虾全挤在一块儿啦，照着餐单卡散开点缀会更像花环，扣 1 颗星～" };
+            return { ok: false, grade: "oops", msg: "小番茄和虾全挤在一块儿啦，照着餐单卡散开点缀会更像花环，扣 1 颗星～" };
           }
+          accentsPerfect = aOnRing >= Math.ceil(accents.length * 0.80) && aQuads.size === 4;
         }
 
-        return { ok: true, msg: stepCfg.goodToast || "摆得和餐单卡一样精致，太有冬日花环的松弛感啦！" };
+        const isPerfect =
+          centerClumpCount <= 1 &&
+          ringBandCount >= 7 &&
+          sectors.size >= 7 &&
+          maxGapDeg <= 95 &&
+          accentsPerfect;
+
+        if (isPerfect) {
+          return { ok: true, grade: "perfect", msg: stepCfg.goodToast || "摆得和餐单卡一样精致，太有冬日花环的松弛感啦！" };
+        }
+        return { ok: true, grade: "good", msg: "花环成形啦，疏密再匀一点就更完美咯～" };
       }
 
       function startTimerIfNeeded() {
@@ -6415,19 +6849,25 @@
         if (finished || !cookState) return;
         if (!timedOut) {
           const verdict = evaluatePlating(placedPieces, stepCfg.scoring);
+          showCookFeedback(verdict.grade || (verdict.ok ? "perfect" : "oops"), {
+            targetEl: zone,
+            yRatio: 0.36,
+            slotKey: "plate",
+            durationMs: 960,
+          });
           if (verdict.ok) {
             SFX.ding();
             if (verdict.msg) window.HONGLIBA && window.HONGLIBA.toast(verdict.msg);
-            finalizeStage(560);
+            finalizeStage(960);
           } else {
             cookState.stars = Math.max(1, cookState.stars - 1);
             updateCookHud();
             SFX.bad();
             if (verdict.msg) window.HONGLIBA && window.HONGLIBA.toast(verdict.msg);
-            finalizeStage(950);
+            finalizeStage(980);
           }
         } else {
-          finalizeStage(700);
+          finalizeStage(960);
         }
       }
 
@@ -6537,6 +6977,12 @@
         cookState.stars = Math.max(1, cookState.stars - 1);
         updateCookHud();
         SFX.bad();
+        showCookFeedback("oops", {
+          targetEl: zone,
+          yRatio: 0.36,
+          slotKey: "plate",
+          durationMs: 960,
+        });
         window.HONGLIBA && window.HONGLIBA.toast(stepCfg.timeoutToast || "时间到啦，帮你把剩下的摆好，扣 1 颗星～");
 
         // 统计各类还缺多少个，从 fallbackSlots 自动补齐到盘里，绝不卡死下一步

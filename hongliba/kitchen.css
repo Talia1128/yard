@@ -1360,87 +1360,28 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 1.8vw;
+  min-height: clamp(28px, 8vw, 36px);
   margin-bottom: 1.4vw;
-  transform: rotate(-2deg);
-  transition: transform .14s cubic-bezier(.22, 1.4, .4, 1);
   pointer-events: none;
+  transition: opacity .16s ease;
 }
-.oven-status-line.perfect {
-  transform: rotate(-4deg) scale(1.18);
+.oven-status-line.is-hidden {
+  opacity: 0;
 }
 .oven-st-word {
   position: relative;
   display: inline-block;
-  font-family: "Lobster", Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(22px, 6.8vw, 31px);
-  letter-spacing: .02em;
-  line-height: 1.18;
-  padding: 0;
+  font-family: -apple-system, "PingFang SC", "SF Pro Display", "Hiragino Sans GB", sans-serif;
+  font-weight: 300;
+  font-size: clamp(20px, 5.6vw, 26px);
+  letter-spacing: .10em;
+  line-height: 1.2;
+  color: rgba(255, 250, 238, .92);
+  text-shadow:
+    0 0 8px rgba(255, 240, 206, .72),
+    0 0 18px rgba(246, 214, 152, .42),
+    0 1px 4px rgba(96, 62, 28, .26);
   white-space: nowrap;
-}
-.oven-st-word::before {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  padding: 0 .16em;
-  z-index: 0;
-  color: #5a2409;
-  -webkit-text-stroke: 6px #5a2409;
-  paint-order: stroke fill;
-  text-shadow:
-    0 3px 0 #3d1504,
-    0 0 12px rgba(255, 244, 214, .82),
-    0 4px 10px rgba(36, 12, 2, .48);
-}
-.oven-st-fill {
-  position: relative;
-  z-index: 1;
-  display: block;
-  padding: 0 .16em;
-  background-image: linear-gradient(180deg, #ffffff 0%, #fff6da 42%, #f4cf7c 82%, #e6b355 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.oven-status-line.perfect .oven-st-word::before {
-  color: #5e2206;
-  -webkit-text-stroke: 6.5px #5e2206;
-  text-shadow:
-    0 3.5px 0 #421603,
-    0 0 16px rgba(255, 216, 78, .98),
-    0 0 30px rgba(255, 174, 34, .82),
-    0 5px 12px rgba(42, 14, 2, .52);
-}
-.oven-status-line.perfect .oven-st-fill {
-  background-image:
-    linear-gradient(112deg, transparent 34%, rgba(255, 255, 255, .95) 48%, rgba(255, 252, 224, .7) 54%, transparent 66%),
-    linear-gradient(180deg, #fffef2 0%, #fff1a6 24%, #ffd038 56%, #f49012 86%, #ffe066 100%);
-  background-size: 220% 100%, 100% 100%;
-  background-position: -120% 0, 0 0;
-  animation: fb-gold-sheen .72s ease-out infinite;
-}
-.oven-st-star {
-  font-size: clamp(12px, 3.4vw, 16px);
-  line-height: 1;
-  color: #fff6be;
-  text-shadow: 0 0 6px #ffd23f, 0 0 12px #ff9c1a;
-  opacity: 0;
-  transform: scale(.4) rotate(-18deg);
-  transition: opacity .12s ease, transform .16s cubic-bezier(.22, 1.5, .4, 1);
-}
-.oven-status-line.perfect .oven-st-star {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-  animation: oven-star-twinkle .55s ease-in-out infinite alternate;
-}
-.oven-status-line.perfect .oven-st-star.r {
-  animation-delay: .18s;
-}
-@keyframes oven-star-twinkle {
-  0% { transform: scale(.86) rotate(-10deg); filter: brightness(1); }
-  100% { transform: scale(1.2) rotate(12deg); filter: brightness(1.25); }
 }
 .oven-ribbon-stage {
   position: relative;
@@ -2211,144 +2152,16 @@
   white-space: nowrap;
   z-index: 10;
 }
-.cut-feedback {
-  position: absolute;
-  left: 46%;
-  top: -12%;
-  --tilt: -6deg;
-  transform: translateX(-50%) rotate(var(--tilt));
+/* ===== 全厨房统一三档雪花细闪反馈（Perfect! / Good! / Oops!，Canvas 实时闪烁） ===== */
+.cook-sparkle-fb {
+  position: fixed;
+  z-index: 65;
   pointer-events: none;
-  white-space: nowrap;
-  z-index: 16;
-  opacity: 0;
-}
-.cut-feedback.is-perfect { --tilt: -7deg; }
-.cut-feedback.is-ok      { --tilt: -5deg; }
-.cut-feedback.is-bad     { --tilt: -4deg; }
-.cut-feedback .fb-word {
-  position: relative;
-  display: inline-block;
-  font-family: "Lobster", Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(28px, 8.6vw, 40px);
-  letter-spacing: .02em;
-  line-height: 1.16;
-  padding: 0;
-}
-.cut-feedback.is-perfect .fb-word {
-  font-size: clamp(34px, 10.6vw, 50px);
-}
-.cut-feedback.is-bad.is-long .fb-word {
-  font-size: clamp(25px, 7.6vw, 36px);
-}
-.cut-feedback .fb-word::before {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  padding: 0 .18em;
-  z-index: 0;
-  color: #5b2307;
-  -webkit-text-stroke: 7px #5b2307;
-  paint-order: stroke fill;
-  text-shadow:
-    0 3.5px 0 #3f1603,
-    0 5px 12px rgba(42, 14, 2, .52);
-}
-.cut-feedback .fb-fill {
-  position: relative;
-  z-index: 1;
   display: block;
-  padding: 0 .18em;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
 }
-/* Perfect!：流金蜂蜜渐变 + 扫光金闪 + 暖金光晕 */
-.cut-feedback.is-perfect .fb-word::before {
-  color: #5e2206;
-  -webkit-text-stroke: 8px #5e2206;
-  text-shadow:
-    0 4px 0 #421603,
-    0 0 18px rgba(255, 214, 72, .98),
-    0 0 36px rgba(255, 172, 32, .82),
-    0 6px 14px rgba(46, 16, 2, .54);
-}
-.cut-feedback.is-perfect .fb-fill {
-  background-image:
-    linear-gradient(112deg, transparent 34%, rgba(255, 255, 255, .96) 48%, rgba(255, 252, 224, .75) 54%, transparent 66%),
-    linear-gradient(180deg, #fffef4 0%, #fff09e 22%, #ffd23f 54%, #f49012 86%, #ffe066 100%);
-  background-size: 220% 100%, 100% 100%;
-  background-position: -120% 0, 0 0;
-}
-.cut-feedback.is-perfect.pop .fb-fill {
-  animation: fb-gold-sheen .78s ease-out forwards;
-}
-/* Good!：清新奶白嫩绿渐变 + 深橄榄描边 */
-.cut-feedback.is-ok .fb-word::before {
-  color: #2d4c1a;
-  -webkit-text-stroke: 7px #2d4c1a;
-  text-shadow:
-    0 3.5px 0 #1e3510,
-    0 0 12px rgba(206, 246, 152, .75),
-    0 5px 11px rgba(24, 38, 12, .45);
-}
-.cut-feedback.is-ok .fb-fill {
-  background-image: linear-gradient(180deg, #ffffff 0%, #f0ffd8 34%, #a8e476 74%, #6ec04b 100%);
-}
-/* Oops! / Time's Up!：暖珊瑚橘粉渐变 + 深可可描边 */
-.cut-feedback.is-bad .fb-word::before {
-  color: #5c1e14;
-  -webkit-text-stroke: 7px #5c1e14;
-  text-shadow:
-    0 3.5px 0 #3f120b,
-    0 0 10px rgba(255, 190, 168, .55),
-    0 5px 11px rgba(42, 12, 8, .48);
-}
-.cut-feedback.is-bad .fb-fill {
-  background-image: linear-gradient(180deg, #fff5f0 0%, #ffc8b5 36%, #f28262 78%, #d4523a 100%);
-}
-/* 金光闪星粒子 */
-.cut-feedback .fb-spark {
-  position: absolute;
-  left: var(--sx, 50%);
-  top: var(--sy, 50%);
-  font-style: normal;
-  font-size: var(--ss, 14px);
-  line-height: 1;
-  color: #fffbe0;
-  text-shadow: 0 0 6px #ffd447, 0 0 14px #ff9e1b;
-  pointer-events: none;
-  z-index: 3;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(.2);
-}
-.cut-feedback.is-ok .fb-spark {
-  color: #f6ffdf;
-  text-shadow: 0 0 6px #b5ef7e, 0 0 10px #79c94c;
-}
-.cut-feedback.pop .fb-spark {
-  animation: fb-spark-burst .76s cubic-bezier(.16, .88, .3, 1) var(--sd, 0ms) forwards;
-}
-.cut-feedback.pop {
-  animation: cut-fb-pop .88s cubic-bezier(.2, 1.32, .36, 1) forwards;
-}
-@keyframes cut-fb-pop {
-  0%   { transform: translateX(-50%) translateY(14px) scale(.34) rotate(calc(var(--tilt) - 7deg)); opacity: 0; }
-  22%  { transform: translateX(-50%) translateY(-6px) scale(1.18) rotate(var(--tilt)); opacity: 1; }
-  38%  { transform: translateX(-50%) translateY(-3px) scale(.98) rotate(var(--tilt)); opacity: 1; }
-  74%  { transform: translateX(-50%) translateY(-8px) scale(1.02) rotate(var(--tilt)); opacity: 1; }
-  100% { transform: translateX(-50%) translateY(-22px) scale(1.08) rotate(var(--tilt)); opacity: 0; }
-}
-@keyframes fb-gold-sheen {
-  0%   { background-position: -120% 0, 0 0; }
-  100% { background-position: 185% 0, 0 0; }
-}
-@keyframes fb-spark-burst {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0deg); }
-  22%  { opacity: 1; transform: translate(calc(-50% + var(--dx) * .55), calc(-50% + var(--dy) * .55)) scale(1.22) rotate(32deg); }
-  62%  { opacity: .95; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.92) rotate(68deg); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 1.18), calc(-50% + var(--dy) * 1.18)) scale(.25) rotate(110deg); }
-}
+
 
 /* ===== 练习完成／结算 贝母卡（1122×1402 原图无损，全页苹方细体） ===== */
 .result-pearl-card {
