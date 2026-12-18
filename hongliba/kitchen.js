@@ -6671,6 +6671,16 @@
           innerArms.push({ segs });
         }
 
+        const snapToContour = arr => arr.map(tp => {
+          let best = tp, bestD = Infinity;
+          for (let i = 0; i < pts.length; i++) {
+            const g = pts[i];
+            const d = Math.hypot(tp.x - g.x, tp.y - g.y);
+            if (d < bestD) { bestD = d; best = g; }
+          }
+          return { x: best.x, y: best.y };
+        });
+
         return {
           pts,
           cx,
@@ -6680,16 +6690,16 @@
           R,
           N,
           totalLen,
-          mainTips,
-          valleys,
-          subTips,
+          mainTips: snapToContour(mainTips),
+          valleys: snapToContour(valleys),
+          subTips: snapToContour(subTips),
           innerArms,
           perfectTipsMin: 6,
-          perfectValleysMin: 5,
-          perfectSubTipsMin: 10,
+          perfectValleysMin: 6,
+          perfectSubTipsMin: 11,
           goodTipsMin: 5,
           goodValleysMin: 4,
-          goodSubTipsMin: 7,
+          goodSubTipsMin: 8,
         };
       }
 
@@ -6964,6 +6974,16 @@
           }
         }
 
+        const snapToContour = arr => arr.map(tp => {
+          let best = tp, bestD = Infinity;
+          for (let i = 0; i < pts.length; i++) {
+            const g = pts[i];
+            const d = Math.hypot(tp.x - g.x, tp.y - g.y);
+            if (d < bestD) { bestD = d; best = g; }
+          }
+          return { x: best.x, y: best.y };
+        });
+
         const corePt = toPt(sc[0], sc[1]);
         return {
           pts,
@@ -6974,16 +6994,16 @@
           R,
           N,
           totalLen,
-          mainTips,
-          valleys,
-          subTips,
+          mainTips: snapToContour(mainTips),
+          valleys: snapToContour(valleys),
+          subTips: snapToContour(subTips),
           innerArms,
-          perfectTipsMin: 8,
-          perfectValleysMin: 9,
-          perfectSubTipsMin: 7,
+          perfectTipsMin: 9,
+          perfectValleysMin: 10,
+          perfectSubTipsMin: 8,
           goodTipsMin: 7,
-          goodValleysMin: 7,
-          goodSubTipsMin: 5,
+          goodValleysMin: 8,
+          goodSubTipsMin: 6,
         };
       }
 
@@ -7341,27 +7361,38 @@
         const lastRaw = rawPts[rawPts.length - 1];
         if (uPts[uPts.length - 1] !== lastRaw) uPts.push(lastRaw);
 
-        // 1) 准确率（Precision）与平均偏离度（meanErr）：收紧到贴近水痕本身宽度，杜绝整体飘偏混满分
-        const precTol = Math.max(15, geom.R * 0.11);
+        // 1) 准确率（Precision）、平均偏离度（meanErr）与 92 分位偏离度（p92Err）：
+        //    Perfect 档贴紧水痕本身半宽（~5.8px），杜绝随手飘偏/切角混满分；Good 档保留中度容错，明显乱画掉 Oops 扣星
+        const precTol = Math.max(8.5, geom.R * 0.056);
+        const goodPrecTol = Math.max(12.2, geom.R * 0.080);
         let onTrackCount = 0;
+        let goodOnTrackCount = 0;
         let errSum = 0;
+        const errs = [];
         for (let i = 0; i < uPts.length; i++) {
           const u = uPts[i];
           let minD = Infinity;
-          for (let j = 0; j < geom.N; j += 2) {
+          for (let j = 0; j < geom.N; j++) {
             const g = geom.pts[j];
             const d = Math.hypot(u.x - g.x, u.y - g.y);
             if (d < minD) minD = d;
           }
+          errs.push(minD);
           errSum += minD;
           if (minD <= precTol) onTrackCount++;
+          if (minD <= goodPrecTol) goodOnTrackCount++;
         }
+        errs.sort((a, b) => a - b);
         const precision = onTrackCount / uPts.length;
+        const goodPrecision = goodOnTrackCount / uPts.length;
         const meanErr = errSum / uPts.length;
+        const p92Err = errs[Math.min(errs.length - 1, Math.floor(errs.length * 0.92))];
 
         // 2) 覆盖率（Coverage）：不能偷懒切直或漏掉侧翼、羽毛与尾弧
-        const covTol = Math.max(15, geom.R * 0.11);
+        const covTol = Math.max(9.0, geom.R * 0.060);
+        const goodCovTol = Math.max(12.8, geom.R * 0.084);
         let coveredCount = 0;
+        let goodCoveredCount = 0;
         const sampleStep = 2;
         const checkedTotal = Math.ceil(geom.N / sampleStep);
         for (let j = 0; j < geom.N; j += sampleStep) {
@@ -7373,85 +7404,87 @@
             if (d < minD) minD = d;
           }
           if (minD <= covTol) coveredCount++;
+          if (minD <= goodCovTol) goodCoveredCount++;
         }
         const coverage = coveredCount / checkedTotal;
+        const goodCoverage = goodCoveredCount / checkedTotal;
 
-        // 3) 关键结构核验：主外尖角、内折谷与侧翼小尖角（如雪花 12 侧翼）均需老实拐到位
-        const tipTol = Math.max(17, geom.R * 0.125);
-        const valleyTol = Math.max(18, geom.R * 0.13);
-        const subTipTol = Math.max(16, geom.R * 0.115);
-        let tipsHit = 0;
-        for (const tp of geom.mainTips) {
-          let minD = Infinity;
-          for (let i = 0; i < uPts.length; i++) {
-            const d = Math.hypot(uPts[i].x - tp.x, uPts[i].y - tp.y);
-            if (d < minD) minD = d;
+        // 3) 关键结构核验（锚点已贴合真实可见水痕）：主外尖角、内折谷与侧翼/挂坠小尖角均需老实拐到位
+        const tipTol = Math.max(9.5, geom.R * 0.062);
+        const valleyTol = Math.max(10.0, geom.R * 0.066);
+        const subTipTol = Math.max(9.0, geom.R * 0.060);
+        const goodTipTol = Math.max(13.5, geom.R * 0.088);
+        const goodValleyTol = Math.max(14.0, geom.R * 0.092);
+        const goodSubTipTol = Math.max(13.0, geom.R * 0.085);
+
+        const countHits = (arr, tol) => {
+          let hits = 0;
+          for (const tp of arr) {
+            let minD = Infinity;
+            for (let i = 0; i < uPts.length; i++) {
+              const d = Math.hypot(uPts[i].x - tp.x, uPts[i].y - tp.y);
+              if (d < minD) minD = d;
+            }
+            if (minD <= tol) hits++;
           }
-          if (minD <= tipTol) tipsHit++;
-        }
-        let valleysHit = 0;
-        for (const vp of geom.valleys) {
-          let minD = Infinity;
-          for (let i = 0; i < uPts.length; i++) {
-            const d = Math.hypot(uPts[i].x - vp.x, uPts[i].y - vp.y);
-            if (d < minD) minD = d;
-          }
-          if (minD <= valleyTol) valleysHit++;
-        }
+          return hits;
+        };
+
         const subTips = Array.isArray(geom.subTips) ? geom.subTips : [];
-        let subTipsHit = 0;
-        for (const sp of subTips) {
-          let minD = Infinity;
-          for (let i = 0; i < uPts.length; i++) {
-            const d = Math.hypot(uPts[i].x - sp.x, uPts[i].y - sp.y);
-            if (d < minD) minD = d;
-          }
-          if (minD <= subTipTol) subTipsHit++;
-        }
+        const tipsHit = countHits(geom.mainTips, tipTol);
+        const valleysHit = countHits(geom.valleys, valleyTol);
+        const subTipsHit = countHits(subTips, subTipTol);
+        const goodTipsHit = countHits(geom.mainTips, goodTipTol);
+        const goodValleysHit = countHits(geom.valleys, goodValleyTol);
+        const goodSubTipsHit = countHits(subTips, goodSubTipTol);
 
         // 4) 起终点闭合检查：明显半途松手未画完才轻融重画，否则直接按三档定级
         const closeDist = Math.hypot(lastRaw.x - rawPts[0].x, lastRaw.y - rawPts[0].y);
-        if (closeDist > Math.max(115, geom.R * 0.78) && coverage < 0.55) {
+        if (closeDist > Math.max(115, geom.R * 0.78) && goodCoverage < 0.55) {
           return { status: "incomplete", reason: "最后首尾接起来合拢一圈就好啦～" };
         }
 
         const pTipsMin = typeof geom.perfectTipsMin === "number" ? geom.perfectTipsMin : geom.mainTips.length;
-        const pValMin = typeof geom.perfectValleysMin === "number" ? geom.perfectValleysMin : Math.max(1, geom.valleys.length - 1);
+        const pValMin = typeof geom.perfectValleysMin === "number" ? geom.perfectValleysMin : geom.valleys.length;
         const pSubMin = subTips.length > 0
-          ? (typeof geom.perfectSubTipsMin === "number" ? geom.perfectSubTipsMin : Math.ceil(subTips.length * 0.83))
+          ? (typeof geom.perfectSubTipsMin === "number" ? geom.perfectSubTipsMin : Math.ceil(subTips.length * 0.90))
           : 0;
         const gTipsMin = typeof geom.goodTipsMin === "number" ? geom.goodTipsMin : Math.max(1, geom.mainTips.length - 1);
         const gValMin = typeof geom.goodValleysMin === "number" ? geom.goodValleysMin : Math.max(1, geom.valleys.length - 2);
         const gSubMin = subTips.length > 0
-          ? (typeof geom.goodSubTipsMin === "number" ? geom.goodSubTipsMin : Math.ceil(subTips.length * 0.58))
+          ? (typeof geom.goodSubTipsMin === "number" ? geom.goodSubTipsMin : Math.ceil(subTips.length * 0.65))
           : 0;
 
         let grade = "oops";
         if (
-          precision >= 0.88 &&
-          coverage >= 0.90 &&
-          meanErr <= Math.max(9.5, geom.R * 0.065) &&
+          precision >= 0.93 &&
+          coverage >= 0.93 &&
+          meanErr <= Math.max(4.4, geom.R * 0.030) &&
+          p92Err <= Math.max(8.8, geom.R * 0.058) &&
           tipsHit >= pTipsMin &&
           valleysHit >= pValMin &&
           subTipsHit >= pSubMin &&
-          closeDist <= Math.max(35, geom.R * 0.24) &&
-          strokeTotalLen <= geom.totalLen * 1.38
+          closeDist <= Math.max(18, geom.R * 0.12) &&
+          strokeTotalLen >= geom.totalLen * 0.88 &&
+          strokeTotalLen <= geom.totalLen * 1.16
         ) {
           grade = "perfect";
         } else if (
-          precision >= 0.72 &&
-          coverage >= 0.75 &&
-          meanErr <= Math.max(16, geom.R * 0.11) &&
-          tipsHit >= gTipsMin &&
-          valleysHit >= gValMin &&
-          subTipsHit >= gSubMin &&
-          closeDist <= Math.max(58, geom.R * 0.40) &&
-          strokeTotalLen <= geom.totalLen * 1.75
+          goodPrecision >= 0.80 &&
+          goodCoverage >= 0.80 &&
+          meanErr <= Math.max(7.2, geom.R * 0.048) &&
+          p92Err <= Math.max(14.0, geom.R * 0.092) &&
+          goodTipsHit >= gTipsMin &&
+          goodValleysHit >= gValMin &&
+          goodSubTipsHit >= gSubMin &&
+          closeDist <= Math.max(36, geom.R * 0.24) &&
+          strokeTotalLen >= geom.totalLen * 0.74 &&
+          strokeTotalLen <= geom.totalLen * 1.36
         ) {
           grade = "good";
         }
 
-        return { status: "graded", grade, coverage, precision, meanErr, tipsHit, valleysHit, subTipsHit };
+        return { status: "graded", grade, coverage, precision, meanErr, p92Err, tipsHit, valleysHit, subTipsHit };
       }
 
       function summonCrystalSnowflake() {
