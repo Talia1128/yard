@@ -1446,20 +1446,40 @@
     const d = getData();
     const basket = d.basket || {};
 
-    // 1) 菜单页（手绘 6 格 2×3；右侧布书签切“赏味 / 炭碳”；点菜弹出独立贝母详情卡）
+    // 1) 菜单页（手绘 6 格 2×3；右侧布书签切“赏味 / 炭碳 / 特殊”；点菜弹出独立贝母详情卡）
     if (type === "menu") {
       const isCoalTab = menuFilter === "coal";
-      const list = isCoalTab
-        ? RECIPES.filter(r => {
-            const c = d.cookbook && d.cookbook[r.id] && d.cookbook[r.id].coal;
-            return Array.isArray(c) && c.length > 0;
-          })
-        : RECIPES;
+      const isSpecialTab = menuFilter === "sp";
+      const list = isSpecialTab
+        ? SP_ORDER
+        : isCoalTab
+          ? RECIPES.filter(r => {
+              const c = d.cookbook && d.cookbook[r.id] && d.cookbook[r.id].coal;
+              return Array.isArray(c) && c.length > 0;
+            })
+          : RECIPES;
       const totalPages = Math.max(1, Math.ceil(list.length / 6));
       if (menuPage > totalPages) menuPage = totalPages;
       const pageItems = list.slice((menuPage - 1) * 6, menuPage * 6);
 
       const slotsHtml = BOOK6_SLOTS.map(([l, t, w, h], idx) => {
+        if (isSpecialTab) {
+          const name = pageItems[idx];
+          if (!name) return "";
+          const it = ITEMS[name];
+          const qty = basket[name] || 0;
+          const scStyle = it.scale ? ` style="transform:scale(${it.scale});"` : "";
+          const dimCls = qty === 0 ? "dim" : "";
+          return `
+            <div class="grid6-slot is-sp ${dimCls}" data-spitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+              <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
+              <div class="grid6-pic">
+                <img class="slot-item-fg" src="${it.icon}" alt="${itemLabel(name)}"${scStyle}>
+              </div>
+              <div class="grid6-cap">${itemLabel(name)}×${qty}</div>
+            </div>
+          `;
+        }
         const rec = pageItems[idx];
         if (!rec) {
           return `<div class="menu-slot empty" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;"></div>`;
@@ -1500,8 +1520,9 @@
 
       shell.innerHTML = renderBookChrome("menu", {
         sideTabs: [
-          { key: "all", label: "赏味", active: !isCoalTab },
+          { key: "all", label: "赏味", active: menuFilter === "all" },
           { key: "coal", label: "炭碳", active: isCoalTab },
+          { key: "sp", label: "特殊", active: isSpecialTab },
         ],
         miniStrip,
         slotsHtml,
@@ -1526,6 +1547,16 @@
         };
       });
 
+      shell.querySelectorAll("[data-spitem]").forEach(el => {
+        el.onclick = () => {
+          const name = el.dataset.spitem;
+          SFX.pop();
+          if (name === "小贝壳" && window.SPECIAL_PROPS && window.SPECIAL_PROPS.openShellModal) {
+            window.SPECIAL_PROPS.openShellModal();
+          }
+        };
+      });
+
       shell.querySelectorAll("[data-open-pearl]").forEach(el => {
         el.onclick = () => {
           SFX.pop();
@@ -1537,12 +1568,7 @@
         el.onclick = () => {
           const rec = RECIPES.find(r => r.id === el.dataset.openCoal);
           if (!rec) return;
-          const coalList = (d.cookbook && d.cookbook[rec.id] && d.cookbook[rec.id].coal) || [];
-          const last = coalList[coalList.length - 1];
           SFX.pop();
-          if (last) {
-            window.HONGLIBA && window.HONGLIBA.toast(`${rec.coalName} ×${coalList.length}（最近一次：${last.by} · ${last.date}）`);
-          }
           openPearlDetail(rec.id, false);
         };
       });
@@ -1560,8 +1586,8 @@
       let list = [];
       if (basketTab === "veg") list = VEG_SELL_ORDER;
       else if (basketTab === "meat") list = MEAT_BUY_ORDER;
-      else if (basketTab === "sp") list = [...SP_ORDER, ...SPICE_ORDER];
-      else list = [...VEG_SELL_ORDER, ...MEAT_BUY_ORDER, ...SP_ORDER, ...SPICE_ORDER];
+      else if (basketTab === "sp") list = SPICE_ORDER;
+      else list = [...VEG_SELL_ORDER, ...MEAT_BUY_ORDER, ...SPICE_ORDER];
 
       const totalPages = Math.max(1, Math.ceil(list.length / 6));
       if (basketPage > totalPages) basketPage = totalPages;
@@ -1624,22 +1650,7 @@
 
       shell.querySelectorAll("[data-bitem]").forEach(el => {
         el.onclick = () => {
-          const name = el.dataset.bitem;
-          const it = ITEMS[name] || {};
           SFX.pop();
-          if (it.noQty) return;
-          if (name === "小贝壳" && window.SPECIAL_PROPS && window.SPECIAL_PROPS.openShellModal) {
-            window.SPECIAL_PROPS.openShellModal();
-            return;
-          }
-          let origin = "";
-          if (it.cat === "veg") origin = "红篱笆菜园种的，周日收进篮子";
-          else if (it.cat === "meat") origin = "海边集市用小蜗牛金币买的";
-          else if (name === "彩虹蜗牛壳") origin = "18–20点抓偷偷溜出来的彩虹蜗牛得，一人一个，以后在集市兑换花种";
-          else if (name === "星星") origin = "周一到周六每晚 21–23 点藏在园子里，一人三颗";
-          else if (name === "月光") origin = "周一到周六零点半前开睡眠模式睡着，次日自动多一瓶";
-          else origin = "红篱笆里的稀有特殊食材";
-          window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(name)}：${origin}`);
         };
       });
 

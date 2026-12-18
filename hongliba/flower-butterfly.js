@@ -305,7 +305,7 @@
     const sched = getScheduleState();
     if (!sched.prog.wheelUnlocked) {
       const c = sched.prog.count || 0;
-      window.HONGLIBA && window.HONGLIBA.toast(`本周抓了 ${c}/6 只蝴蝶🦋，抓满 6 只周日才开启花田扑扑哦～`);
+      window.HONGLIBA && window.HONGLIBA.toast(`🦋 ${c}/6`);
       return;
     }
     openHuatianPupu();
@@ -345,13 +345,8 @@
         setTimeout(async () => {
           if (TEST_PROP === "catch") {
             state.testCaughtToday = true;
-            window.HONGLIBA && window.HONGLIBA.toast("扑到啦🦋！（捕虫网验收成功！本周抓满 6 只周日开启花田扑扑）");
           } else if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.recordButterflyCatch) {
-            const res = await window.SPECIAL_PROPS.recordButterflyCatch();
-            const msg = res.count >= 6
-              ? `扑到第 6 只蝴蝶🦋啦！本周花田扑扑钥匙集齐，周日就能开转盘！`
-              : `扑到啦🦋！本周已抓 ${res.count}/6 只蝴蝶（抓满 6 只周日开转盘）`;
-            window.HONGLIBA && window.HONGLIBA.toast(msg);
+            await window.SPECIAL_PROPS.recordButterflyCatch();
           }
           syncVisibility();
         }, 280);

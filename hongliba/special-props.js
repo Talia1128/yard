@@ -365,9 +365,6 @@
           d.basket["月光"] = (d.basket["月光"] || 0) + added;
         }
       }, `红篱笆：零点半前乖乖入睡，自动收下 ${toClaim.length} 瓶月光`);
-      if (window.HONGLIBA && window.HONGLIBA.toast) {
-        window.HONGLIBA.toast(`零点半前乖乖入睡啦，菜篮里多了 ${toClaim.length} 瓶月光🌙`);
-      }
     } catch (_) {
       moonSyncDone = false;
     }
@@ -657,7 +654,6 @@
           spawnBurst(layer, spot.x, spot.y, ["#ffe7d4", "#f8d8ee", "#d8f2f8", "#fff9e4"]);
           if (pendingShell.isTest) {
             state.testCaught.shell = true;
-            window.HONGLIBA && window.HONGLIBA.toast("测试验收：捡到补签小贝壳🐚啦！（打开菜篮「调料/特殊」可看）");
             setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 780);
             return;
           }
@@ -669,7 +665,6 @@
             }
             s.shell.pending = null;
           }, "红篱笆：捡到涨潮冲上岸的补签小贝壳");
-          window.HONGLIBA && window.HONGLIBA.toast("捡到一枚补签小贝壳🐚！去菜篮「调料」栏点它就能补签本周漏格～");
           setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 780);
         };
         layer.appendChild(btn);
@@ -710,7 +705,6 @@
             btn.classList.add("peek");
             if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
             spawnBurst(layer, headPt.x, headPt.y, ["#f4d4f2", "#cef0fa", "#fff4cc"]);
-            window.HONGLIBA && window.HONGLIBA.toast("咦？好像戳到什么软软滑滑的东西，再戳一下！");
             return;
           }
           btn.classList.remove("hidden-camo", "peek", "crawling");
@@ -721,7 +715,6 @@
           if (isTest) {
             state.testCaught.snail = true;
             syncSnailMusic(null);
-            window.HONGLIBA && window.HONGLIBA.toast("测试验收：抓到偷偷溜出来的彩虹蜗牛啦🐌→化作彩虹蜗牛壳！");
             setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 860);
             return;
           }
@@ -731,7 +724,6 @@
             d.basket["彩虹蜗牛壳"] = (d.basket["彩虹蜗牛壳"] || 0) + 1;
           }, `红篱笆：抓到彩虹蜗牛，化作彩虹蜗牛壳 (${slot.dateStr})`);
           syncSnailMusic(null);
-          window.HONGLIBA && window.HONGLIBA.toast("抓到啦🐌！它化作一枚彩虹蜗牛壳收进篮子（本周咱俩一人一个～）");
           setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 860);
         };
         layer.appendChild(btn);
@@ -758,7 +750,6 @@
           spawnBurst(layer, spot.x, spot.y, ["#fff8cc", "#ffe28a", "#ffffff"]);
           if (activeStar.isTest) {
             state.testCaught.star = true;
-            window.HONGLIBA && window.HONGLIBA.toast("测试验收：摘到今晚的小星星⭐啦！");
             setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 760);
             return;
           }
@@ -766,7 +757,6 @@
             s.stars[activeStar.dateStr] = true;
             d.basket["星星"] = (d.basket["星星"] || 0) + 1;
           }, `红篱笆：摘到今晚的小星星 (${activeStar.dateStr})`);
-          window.HONGLIBA && window.HONGLIBA.toast("摘到今晚的小星星啦⭐！已放进菜篮（咱俩一人三颗～）");
           setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 760);
         };
         layer.appendChild(btn);
@@ -775,7 +765,7 @@
   }
 
   // ==========================================================================
-  // 补签小贝壳弹窗（在菜篮点「小贝壳」弹出，列出本周周一～周六未满格日期）
+  // 补签小贝壳弹窗（在菜单「特殊」点「小贝壳」弹出，列出本周周一～周六未满格日期）
   // ==========================================================================
   function ensureShellModal() {
     let mask = document.getElementById("sp-shell-modal");
@@ -817,17 +807,11 @@
     }
 
     let bodyHtml = "";
-    if (qty <= 0) {
-      bodyHtml = `<div class="sp-shell-empty">口袋里还没有小贝壳呢。<br>连着三天六格全亮，第四天早上它会趁涨潮冲上岸，去菜地和厨房角落找找看～</div>`;
-    } else if (isAfterHarvest) {
-      bodyHtml = `<div class="sp-shell-empty">本周已经收过菜啦，小贝壳先留着下周用吧（口袋最多存 2 枚）。</div>`;
-    } else if (!incompleteDays.length) {
-      bodyHtml = `<div class="sp-shell-empty">本周到现在每天都是六格全亮呀，小贝壳先乖乖留在口袋里备用！</div>`;
-    } else {
+    if (qty > 0 && !isAfterHarvest && incompleteDays.length > 0) {
       bodyHtml = `<div class="sp-shell-days">${incompleteDays.map(item => `
         <button type="button" class="sp-shell-day-btn" data-patch-day="${item.dateStr}">
           <span>${formatMD(item.dateStr)}</span>
-          <span class="sp-shell-day-miss">缺：${item.missing.join("、")}</span>
+          <span class="sp-shell-day-miss">${item.missing.join(" · ")}</span>
         </button>
       `).join("")}</div>`;
     }
@@ -835,11 +819,10 @@
     card.innerHTML = `
       <div class="sp-shell-head">
         <img src="img/props/shell.webp" alt="">
-        <div class="sp-shell-title">补签小贝壳（余 ${qty} 枚）</div>
+        <div class="sp-shell-title">补签小贝壳 ×${qty}</div>
       </div>
-      <div class="sp-shell-sub">挑一天本周没按齐的日子补全，地里立刻多长一格（补签那天不计入下一轮连三天）。</div>
       ${bodyHtml}
-      <button type="button" class="sp-shell-close" id="sp-shell-close-btn">先收着</button>
+      <button type="button" class="sp-shell-close" id="sp-shell-close-btn">× 关闭</button>
     `;
 
     card.querySelector("#sp-shell-close-btn").onclick = () => {
@@ -864,7 +847,6 @@
           if (!s.shell.usedDays.includes(targetDay)) s.shell.usedDays.push(targetDay);
         }, `红篱笆：用补签小贝壳补齐 ${targetDay}`);
         closeShellModal();
-        window.HONGLIBA && window.HONGLIBA.toast(`已用小贝壳补齐 ${formatMD(targetDay)}🐚，菜地长高一格啦！`);
         state.lastSig = "";
         refreshAllProps();
       };
