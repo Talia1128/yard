@@ -476,7 +476,7 @@
 
       addTimer(() => {
         sunVeil.classList.remove("flash");
-      }, 520);
+      }, 1050);
 
       // 滑镜接近完成时，蝴蝶顺势从副花花园左侧飞入，停在花园上方等玩家点右上角音符
       addTimer(() => {
@@ -486,7 +486,7 @@
         state.altitude = 0.85;
         state.mode = "enterLeft";
         state.phaseStart = performance.now();
-      }, 860);
+      }, 1720);
     }
 
     // 副花 3 朵选完 → 弹 p3 白蕾丝清单卡（左 3 主花，右 3 副花，重复品种微发光）
@@ -652,8 +652,8 @@
           }
         }
       } else if (state.mode === "exitRight") {
-        // 蝴蝶从第 3 朵主花慢慢起飞，向右前方石矮墙外翩翩飞出（2.3 秒）
-        const t = clamp((now - state.phaseStart) / 2300, 0, 1);
+        // 蝴蝶从第 3 朵主花慢慢起飞，向右前方石矮墙外翩翩飞出（4.6 秒，悠然柔缓）
+        const t = clamp((now - state.phaseStart) / 4600, 0, 1);
         const u = easeInOutSine(t);
         const st = state.exitStartPt;
         const pts = [
@@ -668,22 +668,22 @@
         state.altitude = lerp(0.15, 1.0, smoothstep(0, 0.45, t));
 
         const desiredHeading = Math.atan2(pos.dy, pos.dx) * (180 / Math.PI) + 90;
-        state.heading += shortestAngleDelta(state.heading, desiredHeading) * (1 - Math.exp(-dt * 4.5));
+        state.heading += shortestAngleDelta(state.heading, desiredHeading) * (1 - Math.exp(-dt * 3.8));
 
-        state.wingPhase += dt * 0.92 * Math.PI * 2;
+        state.wingPhase += dt * 0.85 * Math.PI * 2;
         const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.85);
         state.wingAngle = lerp(-2, 64, rawFlap);
         bobPx = -Math.sin(state.wingPhase) * 2.2;
 
-        if (now - state.lastTrailAt > 170) {
+        if (now - state.lastTrailAt > 240) {
           state.lastTrailAt = now;
           spawnTrailDot(state.x, state.y);
         }
 
         if (t >= 1) triggerPanToSub();
       } else if (state.mode === "enterLeft") {
-        // 滑镜切入副花花园后，同一只蓝紫蝴蝶从左缘悠悠飞入上方悬停位（2.1 秒）
-        const t = clamp((now - state.phaseStart) / 2100, 0, 1);
+        // 滑镜切入副花花园后，同一只蓝紫蝴蝶从左缘悠悠飞入上方悬停位（4.2 秒，悠然柔缓）
+        const t = clamp((now - state.phaseStart) / 4200, 0, 1);
         const u = easeInOutSine(t);
         const pts = [
           { x: -18, y: 26 },
@@ -698,15 +698,15 @@
 
         const tangent = Math.atan2(pos.dy, pos.dx) * (180 / Math.PI) + 90;
         const desired = t > 0.65 ? lerp(tangent, -16, smoothstep(0.65, 1.0, t)) : tangent;
-        state.heading += shortestAngleDelta(state.heading, desired) * (1 - Math.exp(-dt * 4.2));
+        state.heading += shortestAngleDelta(state.heading, desired) * (1 - Math.exp(-dt * 3.6));
 
-        const freq = lerp(0.90, 0.58, t);
+        const freq = lerp(0.86, 0.55, t);
         state.wingPhase += dt * freq * Math.PI * 2;
         const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.86);
         state.wingAngle = lerp(4, 58, rawFlap);
         bobPx = -Math.sin(state.wingPhase) * 2.0 * state.altitude;
 
-        if (now - state.lastTrailAt > 200 && t < 0.85) {
+        if (now - state.lastTrailAt > 260 && t < 0.85) {
           state.lastTrailAt = now;
           spawnTrailDot(state.x, state.y);
         }

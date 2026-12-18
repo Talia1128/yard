@@ -62,32 +62,32 @@
 
   const CATALOG_MAP = Object.fromEntries(CATALOG.map(f => [f.id, f]));
 
-  // 大师级法式花艺构图模板（1~5 枝，严格遵循从左到右顺序；全部花朵饱满高于瓶口零裁切，花茎稳稳插进清水）
+  // 大师级法式花艺构图模板（1~5 枝，严格遵循从左到右顺序；高低错落有呼吸感，花瓣零裁切，花茎稳稳插进清水）
   const BOUQUET_PRESETS = {
     1: [
-      { x: 50.0, y: 71.0, angle: -2,  scale: 1.40, z: 2 },
+      { x: 50.0, y: 66.0, angle: -2,  scale: 1.36, z: 2 },
     ],
     2: [
-      { x: 46.8, y: 73.5, angle: -15, scale: 1.32, z: 2 },
-      { x: 53.2, y: 67.5, angle: 14,  scale: 1.38, z: 1 },
+      { x: 46.8, y: 67.5, angle: -15, scale: 1.28, z: 2 },
+      { x: 53.2, y: 61.5, angle: 14,  scale: 1.34, z: 1 },
     ],
     3: [
-      { x: 46.2, y: 75.0, angle: -21, scale: 1.28, z: 3 },
-      { x: 50.0, y: 61.5, angle: -1,  scale: 1.40, z: 1 },
-      { x: 53.8, y: 71.0, angle: 18,  scale: 1.30, z: 2 },
+      { x: 46.2, y: 68.5, angle: -21, scale: 1.24, z: 3 },
+      { x: 50.0, y: 57.5, angle: -1,  scale: 1.36, z: 1 },
+      { x: 53.8, y: 65.0, angle: 18,  scale: 1.26, z: 2 },
     ],
     4: [
-      { x: 45.2, y: 73.5, angle: -25, scale: 1.22, z: 4 },
-      { x: 48.2, y: 61.5, angle: -9,  scale: 1.34, z: 2 },
-      { x: 51.8, y: 64.0, angle: 10,  scale: 1.32, z: 1 },
-      { x: 54.8, y: 72.5, angle: 24,  scale: 1.24, z: 3 },
+      { x: 45.4, y: 67.5, angle: -24, scale: 1.18, z: 4 },
+      { x: 48.2, y: 57.0, angle: -9,  scale: 1.30, z: 2 },
+      { x: 51.8, y: 59.5, angle: 10,  scale: 1.28, z: 1 },
+      { x: 54.6, y: 66.5, angle: 23,  scale: 1.20, z: 3 },
     ],
     5: [
-      { x: 44.6, y: 72.5, angle: -26, scale: 1.18, z: 4 },
-      { x: 47.4, y: 63.0, angle: -12, scale: 1.28, z: 2 },
-      { x: 50.0, y: 56.5, angle: 0,   scale: 1.36, z: 1 },
-      { x: 52.6, y: 64.0, angle: 13,  scale: 1.28, z: 3 },
-      { x: 55.4, y: 72.0, angle: 25,  scale: 1.18, z: 5 },
+      { x: 44.8, y: 66.5, angle: -25, scale: 1.14, z: 4 },
+      { x: 47.5, y: 58.0, angle: -11, scale: 1.24, z: 2 },
+      { x: 50.0, y: 52.5, angle: 0,   scale: 1.32, z: 1 },
+      { x: 52.5, y: 59.0, angle: 12,  scale: 1.24, z: 3 },
+      { x: 55.2, y: 66.0, angle: 24,  scale: 1.14, z: 5 },
     ],
   };
 
@@ -241,6 +241,7 @@
         <div class="fa-stems-full">${stemsHtml}</div>
         <img class="fa-vase-front" src="${v.img}" alt="" aria-hidden="true" draggable="false">
         ${v.transparent ? `<div class="fa-stems-neck">${stemsHtml}</div><div class="fa-stems-under">${stemsHtml}</div>` : ""}
+        <div class="fa-stems-heads">${stemsHtml}</div>
       </div>
     `;
   }

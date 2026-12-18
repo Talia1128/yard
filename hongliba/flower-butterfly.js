@@ -17,7 +17,8 @@
   const TEST_ALLOW_WHEEL_ANYDAY = !FORCE_LIVE_RULE;
 
   const ASSET_BASE = "img/flower/";
-  const PERCH_DURATION_MS = 3000; // 任意物品（花朵 / 瓶中花 / 遮阳篷）每次停留严格 3 秒
+  const FLY_DURATION_MS = 10000;   // 每次自由飞行 10 秒，舒展漫游后再落花
+  const PERCH_DURATION_MS = 4000;  // 任意物品（花朵 / 瓶中花 / 遮阳篷）每次停留严格 4 秒
 
   // 厨房总图 852×1846 静态可停落点：左侧玫瑰花柱 + 左下花丛 + 右下薰衣草 + 条纹遮阳篷檐口/顶面
   const STATIC_PERCH_SPOTS = [
@@ -165,26 +166,28 @@
     }
     if (!target) target = STATIC_PERCH_SPOTS[Math.floor(Math.random() * STATIC_PERCH_SPOTS.length)];
 
-    // 慢慢起飞的斜上扬起点，接着在花园/海风上空画一条舒展的宽弧线落向目标
-    const riseX = clamp(fromPt.x + (target.x >= fromPt.x ? 6 : -6), 12, 88);
-    const riseY = clamp(fromPt.y - 7, 18, 78);
-    const mid = {
-      x: clamp(lerp(riseX, target.x, 0.55) + (Math.random() - 0.5) * 28, 12, 88),
-      y: clamp(lerp(riseY, target.y, 0.50) - 8 + (Math.random() - 0.5) * 14, 18, 76),
+    // 慢慢起飞的斜上扬起点，在厨房海风上空画一条舒展的 10 秒 S 型宽弧线，再悠然落向目标
+    const riseX = clamp(fromPt.x + (target.x >= fromPt.x ? 7 : -7), 12, 88);
+    const riseY = clamp(fromPt.y - 8, 18, 76);
+    const sweepSide = Math.random() < 0.5 ? -1 : 1;
+    const mid1 = {
+      x: clamp(lerp(riseX, target.x, 0.36) + sweepSide * (14 + Math.random() * 14), 12, 88),
+      y: clamp(lerp(riseY, target.y, 0.34) - 9 + (Math.random() - 0.5) * 10, 18, 72),
     };
-
-    const dist = Math.hypot(target.x - fromPt.x, (target.y - fromPt.y) * 1.45);
-    const durationMs = clamp(5600 + dist * 46 + Math.random() * 1200, 6200, 9200);
+    const mid2 = {
+      x: clamp(lerp(riseX, target.x, 0.72) - sweepSide * (12 + Math.random() * 12), 12, 88),
+      y: clamp(lerp(riseY, target.y, 0.68) - 5 + (Math.random() - 0.5) * 10, 20, 76),
+    };
 
     return {
       spotId: target.id,
-      pts: [{ x: fromPt.x, y: fromPt.y }, { x: riseX, y: riseY }, mid, { x: target.x, y: target.y }],
-      durationMs,
+      pts: [{ x: fromPt.x, y: fromPt.y }, { x: riseX, y: riseY }, mid1, mid2, { x: target.x, y: target.y }],
+      durationMs: FLY_DURATION_MS,
       willRest: true,
       restMs: PERCH_DURATION_MS,
       landHeading: target.heading + (Math.random() - 0.5) * 12,
       swayPhase: Math.random() * Math.PI * 2,
-      glideAt: 0.36 + Math.random() * 0.24,
+      glideAt: 0.38 + Math.random() * 0.24,
     };
   }
 
@@ -369,16 +372,16 @@
         state.altitude = 0;
       }
     } else if (state.mode === "rest") {
-      // 停留在花朵 / 瓶中花 / 遮阳篷上整整 3 秒：柔缓从容地一开一合扇动翅膀
+      // 停留在花朵 / 瓶中花 / 遮阳篷上整整 4 秒：柔缓从容地一开一合扇动翅膀
       const elapsed = now - state.phaseStart;
       const p = clamp(elapsed / PERCH_DURATION_MS, 0, 1);
-      if (p < 0.90) {
-        // 3 秒里优雅地完成 1.5 次舒缓开合
-        const cycle = (1 - Math.cos((p / 0.90) * Math.PI * 3)) * 0.5;
+      if (p < 0.92) {
+        // 4 秒里优雅地完成 2 次舒缓开合
+        const cycle = (1 - Math.cos((p / 0.92) * Math.PI * 4)) * 0.5;
         const targetAng = lerp(10, 62, Math.pow(cycle, 0.95));
         state.wingAngle += (targetAng - state.wingAngle) * Math.min(1, dt * 6.0);
       } else {
-        state.wingAngle = lerp(state.wingAngle, 58, (p - 0.90) / 0.10);
+        state.wingAngle = lerp(state.wingAngle, 58, (p - 0.92) / 0.08);
       }
       if (p >= 1) {
         state.mode = "fly";

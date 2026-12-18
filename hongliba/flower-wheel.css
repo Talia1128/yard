@@ -30,7 +30,7 @@
   height: 100%;
   display: flex;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.96s cubic-bezier(0.36, 0.08, 0.22, 1);
+  transition: transform 1.95s cubic-bezier(0.34, 0.08, 0.22, 1);
   will-change: transform;
 }
 
@@ -69,7 +69,7 @@
     rgba(255, 244, 214, 0.38) 48%,
     rgba(255, 240, 218, 0.08) 100%
   );
-  transition: opacity 0.48s ease;
+  transition: opacity 0.95s ease;
 }
 
 .fw-sun-veil.flash {
@@ -318,10 +318,10 @@
    -------------------------------------------------------------------------- */
 .fw-note-btn {
   position: absolute;
-  right: 3.0vw;
-  top: calc(var(--top, 0px) + 2.0vw);
-  width: min(17.4vw, 80px);
-  height: min(19.6vw, 90px);
+  right: 3.4vw;
+  top: calc(var(--top, 0px) + 2.8vw);
+  width: min(11.6vw, 52px);
+  height: min(13.1vw, 59px);
   padding: 0;
   border: none;
   background: transparent;
@@ -332,6 +332,13 @@
   justify-content: center;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.16s ease, opacity 0.28s ease;
+}
+
+.fw-note-btn::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
 }
 
 .fw-note-btn:active {

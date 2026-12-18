@@ -153,6 +153,21 @@
   );
 }
 
+/* 第 5 层：纯花朵前景层（按每枝花自身坐标系保留顶部 0%~45.5% 完整花朵与花萼，
+   即使外侧大花优雅微垂贴近瓶口边缘，也 100% 圆润零平切，同时绝不露出瓶外绿叶） */
+.fa-stems-heads {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.fa-stems-heads .fa-stem-node img {
+  clip-path: inset(0 0 54.5% 0);
+  filter: none;
+}
+
 /* 单枝花节点：以穿瓶支点为旋转中心 */
 .fa-stem-node {
   position: absolute;
@@ -175,8 +190,9 @@
   filter: none;
 }
 
-/* 轻微海风拂过的自然微摆（仅桌面展示） */
-#k-table-vases .fa-stems-full {
+/* 轻微海风拂过的自然微摆（仅桌面展示，花茎与花朵前景层同步微摇） */
+#k-table-vases .fa-stems-full,
+#k-table-vases .fa-stems-heads {
   transform-origin: 50% 14%;
   animation: fa-table-breeze 5.2s ease-in-out infinite;
 }
