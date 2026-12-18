@@ -292,11 +292,16 @@
     state.els.shadow.style.transform =
       `translate3d(${(px + shOffX).toFixed(2)}px, ${(py + shOffY).toFixed(2)}px, 0) rotate(${state.heading.toFixed(2)}deg) scale(${shScale.toFixed(4)})`;
 
-    const ang = state.wingAngle;
-    state.els.wingL.style.transform = `rotateY(${ang.toFixed(2)}deg)`;
-    state.els.wingR.style.transform = `rotateY(${(-ang).toFixed(2)}deg)`;
-    state.els.sWingL.style.transform = `rotateY(${ang.toFixed(2)}deg)`;
-    state.els.sWingR.style.transform = `rotateY(${(-ang).toFixed(2)}deg)`;
+    const clamped = clamp(state.wingAngle, -8, 84);
+    const rad = (clamped * Math.PI) / 180;
+    const tiltDeg = clamped * 0.52;
+    const foldX = Math.max(0.22, Math.cos(rad * 0.84));
+    const shadowFoldX = Math.max(0.16, Math.cos(rad));
+
+    state.els.wingL.style.transform = `perspective(360px) rotateY(${tiltDeg.toFixed(2)}deg) scaleX(${foldX.toFixed(3)})`;
+    state.els.wingR.style.transform = `perspective(360px) rotateY(${(-tiltDeg).toFixed(2)}deg) scaleX(${foldX.toFixed(3)})`;
+    state.els.sWingL.style.transform = `scaleX(${shadowFoldX.toFixed(3)})`;
+    state.els.sWingR.style.transform = `scaleX(${shadowFoldX.toFixed(3)})`;
   }
 
   function tick(now) {
@@ -339,26 +344,25 @@
       const turnRate = 1 - Math.exp(-dt * 4.2);
       state.heading += shortestAngleDelta(state.heading, desired) * turnRate;
 
-      // 扇翅节奏同步大凤蝶绸缎慢舞 (~0.88 Hz，降落缓至 0.52 Hz，不扑哧太快)
-      let freq = 0.88;
-      let maxFold = 64;
-      let minFold = -3;
-      if (t < 0.20) {
-        freq = lerp(1.12, 0.90, t / 0.20);
-      } else if (t > 0.72) {
-        const lt = (t - 0.72) / 0.28;
-        freq = lerp(0.88, 0.52, lt);
-        maxFold = lerp(62, 42, lt);
-        minFold = lerp(-2, 12, lt);
+      // 全程优雅清晰的一开一合（不再滑翔僵硬）：起飞 1.85→1.55 Hz，巡航 1.52 Hz，降落缓至 0.92 Hz
+      let freq = 1.52;
+      let maxFold = 82;
+      let minFold = -5;
+      if (t < 0.18) {
+        freq = lerp(1.85, 1.55, t / 0.18);
+        maxFold = 83;
+        minFold = -6;
+      } else if (t > 0.74) {
+        const lt = (t - 0.74) / 0.26;
+        freq = lerp(1.52, 0.92, lt);
+        maxFold = lerp(82, 74, lt);
+        minFold = lerp(-4, 4, lt);
       }
-      const gDist = Math.abs(t - state.seg.glideAt);
-      const gMix = gDist < 0.09 ? (1 - gDist / 0.09) : 0;
-      freq *= (1 - 0.55 * gMix);
 
       state.wingPhase += dt * freq * Math.PI * 2;
-      const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.86);
-      state.wingAngle = lerp(lerp(minFold, maxFold, rawFlap), 14, gMix * 0.85);
-      bobPx = -Math.sin(state.wingPhase) * 2.0 * state.altitude;
+      const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.92);
+      state.wingAngle = lerp(minFold, maxFold, rawFlap);
+      bobPx = -Math.sin(state.wingPhase) * 2.6 * state.altitude;
 
       if (now - state.lastTrailAt > 260 && state.altitude > 0.4) {
         state.lastTrailAt = now;
@@ -376,12 +380,12 @@
       const elapsed = now - state.phaseStart;
       const p = clamp(elapsed / PERCH_DURATION_MS, 0, 1);
       if (p < 0.92) {
-        // 4 秒里优雅地完成 2 次舒缓开合
+        // 4 秒里优雅地完成 2 次大幅舒缓开合
         const cycle = (1 - Math.cos((p / 0.92) * Math.PI * 4)) * 0.5;
-        const targetAng = lerp(10, 62, Math.pow(cycle, 0.95));
-        state.wingAngle += (targetAng - state.wingAngle) * Math.min(1, dt * 6.0);
+        const targetAng = lerp(4, 76, Math.pow(cycle, 0.95));
+        state.wingAngle += (targetAng - state.wingAngle) * Math.min(1, dt * 8.0);
       } else {
-        state.wingAngle = lerp(state.wingAngle, 58, (p - 0.92) / 0.08);
+        state.wingAngle = lerp(state.wingAngle, 78, (p - 0.92) / 0.08);
       }
       if (p >= 1) {
         state.mode = "fly";
@@ -467,6 +471,11 @@
     const mountEl = ov.querySelector("#huatian-pupu-mount");
     setPaused(true);
 
+    // 同步在点击蝴蝶的手势里切换至「花田扑扑」主题曲 2（兼容 iOS Safari 自动播放策略）
+    if (window.KITCHEN && window.KITCHEN.bgm && window.KITCHEN.bgm.setTrack) {
+      window.KITCHEN.bgm.setTrack("flower", { restart: true });
+    }
+
     if (wheelInstance) {
       wheelInstance.destroy();
       wheelInstance = null;
@@ -501,6 +510,10 @@
   function closeHuatianPupu() {
     const ov = document.getElementById("huatian-pupu-overlay");
     if (ov) ov.classList.remove("open");
+    // 回到海边厨房时切回《Dockside Sunday》主题曲
+    if (window.KITCHEN && window.KITCHEN.bgm && window.KITCHEN.bgm.setTrack) {
+      window.KITCHEN.bgm.setTrack("seaside");
+    }
     setTimeout(() => {
       if (wheelInstance) {
         wheelInstance.destroy();

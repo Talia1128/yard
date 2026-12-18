@@ -398,14 +398,17 @@
       shadowWrap.style.transform =
         `translate3d(${(px + shOffX).toFixed(2)}px, ${(py + shOffY).toFixed(2)}px, 0) rotate(${state.heading.toFixed(2)}deg) scale(${shScale.toFixed(4)})`;
 
-      const bright = (1 + (wingAngleDeg / 75) * 0.06 - 0.02).toFixed(3);
-      wingL.style.transform = `rotateY(${wingAngleDeg.toFixed(2)}deg)`;
-      wingR.style.transform = `rotateY(${(-wingAngleDeg).toFixed(2)}deg)`;
-      wingL.style.filter = `brightness(${bright})`;
-      wingR.style.filter = `brightness(${bright})`;
+      // Safari 100% 可见的真立体一开一合：每片翅膀自带透视 rotateY + 物理余弦折合 scaleX（不受滤镜扁平化影响）
+      const clamped = clamp(wingAngleDeg, -8, 84);
+      const rad = (clamped * Math.PI) / 180;
+      const tiltDeg = clamped * 0.52;
+      const foldX = Math.max(0.22, Math.cos(rad * 0.84));
+      const shadowFoldX = Math.max(0.16, Math.cos(rad));
 
-      sWingL.style.transform = `rotateY(${wingAngleDeg.toFixed(2)}deg)`;
-      sWingR.style.transform = `rotateY(${(-wingAngleDeg).toFixed(2)}deg)`;
+      wingL.style.transform = `perspective(420px) rotateY(${tiltDeg.toFixed(2)}deg) scaleX(${foldX.toFixed(3)})`;
+      wingR.style.transform = `perspective(420px) rotateY(${(-tiltDeg).toFixed(2)}deg) scaleX(${foldX.toFixed(3)})`;
+      sWingL.style.transform = `scaleX(${shadowFoldX.toFixed(3)})`;
+      sWingR.style.transform = `scaleX(${shadowFoldX.toFixed(3)})`;
     }
 
     // 抽花时若同一品种有备选花朵，优先挑另一朵落脚，视觉更灵动
@@ -561,12 +564,12 @@
       let bobPx = 0;
 
       if (state.mode === "wait" || state.mode === "done") {
-        // 悠闲悬停 / 停花呼吸态：极慢柔开合（约 3.8 秒一呼一吸）
-        state.wingPhase += dt * 1.65;
-        const breathe = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 1.35);
-        state.wingAngle = lerp(10, 48, breathe);
+        // 悠闲悬停 / 停花呼吸态：清晰柔缓的大幅度一开一合（约 1.55 秒一拍）
+        state.wingPhase += dt * 0.65 * Math.PI * 2;
+        const breathe = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 1.15);
+        state.wingAngle = lerp(6, 74, breathe);
         if (state.mode === "wait") {
-          bobPx = Math.sin(now * 0.0017) * 3.2;
+          bobPx = Math.sin(now * 0.0022) * 3.6;
         }
       } else if (state.mode === "flying") {
         const elapsed = now - state.phaseStart;
@@ -596,30 +599,25 @@
         const turnRate = 1 - Math.exp(-dt * 4.0);
         state.heading += shortestAngleDelta(state.heading, desiredHeading) * turnRate;
 
-        // 绸缎慢舞扇翅节奏：巡航仅 ~0.85 Hz（约 1.18 秒一拍），起飞 1.15→0.90 Hz，降落 0.85→0.50 Hz
-        let freq = 0.85;
-        let maxFold = 64;
-        let minFold = -3;
-        if (t < 0.22) {
-          freq = lerp(1.15, 0.90, t / 0.22);
-          maxFold = 68;
-          minFold = -5;
-        } else if (t > 0.72) {
-          const lt = (t - 0.72) / 0.28;
-          freq = lerp(0.85, 0.50, lt);
-          maxFold = lerp(62, 42, lt);
-          minFold = lerp(-2, 12, lt);
+        // 全程清晰优雅的一开一合扇翅（不再滑翔定格）：起飞 1.85→1.55 Hz，巡航 1.50 Hz，降落缓至 0.92 Hz
+        let freq = 1.50;
+        let maxFold = 82;
+        let minFold = -5;
+        if (t < 0.20) {
+          freq = lerp(1.85, 1.55, t / 0.20);
+          maxFold = 83;
+          minFold = -6;
+        } else if (t > 0.74) {
+          const lt = (t - 0.74) / 0.26;
+          freq = lerp(1.50, 0.92, lt);
+          maxFold = lerp(82, 74, lt);
+          minFold = lerp(-4, 4, lt);
         }
 
-        const glideDist = Math.abs(t - f.glideWindow);
-        const glideMix = glideDist < 0.09 ? (1 - glideDist / 0.09) : 0;
-        freq *= (1 - 0.55 * glideMix);
-
         state.wingPhase += dt * freq * Math.PI * 2;
-        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.86);
-        const flapAngle = lerp(minFold, maxFold, rawFlap);
-        state.wingAngle = lerp(flapAngle, 14, glideMix * 0.85);
-        bobPx = -Math.sin(state.wingPhase) * 2.2 * state.altitude;
+        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.92);
+        state.wingAngle = lerp(minFold, maxFold, rawFlap);
+        bobPx = -Math.sin(state.wingPhase) * 3.0 * state.altitude;
 
         if (now - state.lastTrailAt > 240 && t > 0.06 && t < 0.94) {
           state.lastTrailAt = now;
@@ -631,13 +629,13 @@
         const elapsed = now - state.phaseStart;
         const p = clamp(elapsed / opts.landMs, 0, 1);
 
-        // 停花 2 秒：从容呼吸开合一次，临起飞轻轻收翼蓄力
-        if (p < 0.84) {
-          const restWave = (1 - Math.cos((p / 0.84) * Math.PI * 2)) * 0.5;
-          const targetAngle = lerp(12, 54, restWave);
-          state.wingAngle += (targetAngle - state.wingAngle) * Math.min(1, dt * 4.5);
+        // 停花 2 秒：从容完成优雅大幅度一开一合，临起飞轻轻合翅蓄力
+        if (p < 0.86) {
+          const restWave = (1 - Math.cos((p / 0.86) * Math.PI * 3)) * 0.5;
+          const targetAngle = lerp(4, 76, restWave);
+          state.wingAngle += (targetAngle - state.wingAngle) * Math.min(1, dt * 8.0);
         } else {
-          state.wingAngle = lerp(state.wingAngle, 54, (p - 0.84) / 0.16);
+          state.wingAngle = lerp(state.wingAngle, 78, (p - 0.86) / 0.14);
         }
 
         if (elapsed >= opts.landMs) {
@@ -652,7 +650,7 @@
           }
         }
       } else if (state.mode === "exitRight") {
-        // 蝴蝶从第 3 朵主花慢慢起飞，向右前方石矮墙外翩翩飞出（4.6 秒，悠然柔缓）
+        // 蝴蝶从第 3 朵主花慢慢起飞，扇翅向右前方石矮墙外翩翩飞出（4.6 秒，悠然柔缓）
         const t = clamp((now - state.phaseStart) / 4600, 0, 1);
         const u = easeInOutSine(t);
         const st = state.exitStartPt;
@@ -670,10 +668,10 @@
         const desiredHeading = Math.atan2(pos.dy, pos.dx) * (180 / Math.PI) + 90;
         state.heading += shortestAngleDelta(state.heading, desiredHeading) * (1 - Math.exp(-dt * 3.8));
 
-        state.wingPhase += dt * 0.85 * Math.PI * 2;
-        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.85);
-        state.wingAngle = lerp(-2, 64, rawFlap);
-        bobPx = -Math.sin(state.wingPhase) * 2.2;
+        state.wingPhase += dt * 1.48 * Math.PI * 2;
+        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.92);
+        state.wingAngle = lerp(-5, 82, rawFlap);
+        bobPx = -Math.sin(state.wingPhase) * 2.8;
 
         if (now - state.lastTrailAt > 240) {
           state.lastTrailAt = now;
@@ -682,7 +680,7 @@
 
         if (t >= 1) triggerPanToSub();
       } else if (state.mode === "enterLeft") {
-        // 滑镜切入副花花园后，同一只蓝紫蝴蝶从左缘悠悠飞入上方悬停位（4.2 秒，悠然柔缓）
+        // 滑镜切入副花花园后，同一只蓝紫蝴蝶扇翅从左缘悠悠飞入上方悬停位（4.2 秒，悠然柔缓）
         const t = clamp((now - state.phaseStart) / 4200, 0, 1);
         const u = easeInOutSine(t);
         const pts = [
@@ -700,11 +698,11 @@
         const desired = t > 0.65 ? lerp(tangent, -16, smoothstep(0.65, 1.0, t)) : tangent;
         state.heading += shortestAngleDelta(state.heading, desired) * (1 - Math.exp(-dt * 3.6));
 
-        const freq = lerp(0.86, 0.55, t);
+        const freq = lerp(1.48, 0.85, t);
         state.wingPhase += dt * freq * Math.PI * 2;
-        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.86);
-        state.wingAngle = lerp(4, 58, rawFlap);
-        bobPx = -Math.sin(state.wingPhase) * 2.0 * state.altitude;
+        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.92);
+        state.wingAngle = lerp(-4, 80, rawFlap);
+        bobPx = -Math.sin(state.wingPhase) * 2.6 * state.altitude;
 
         if (now - state.lastTrailAt > 260 && t < 0.85) {
           state.lastTrailAt = now;

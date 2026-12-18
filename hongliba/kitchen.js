@@ -416,34 +416,45 @@
     coal:   () => { tone(280, 0.18, "sawtooth", 0.05, 0); tone(195, 0.32, "sawtooth", 0.05, 0.15); },
   };
 
-  // ===== 背景音乐（Dockside Sunday 轻柔母带 -28 LUFS：适配 iOS 固定音量，稳让位于操作音效） =====
+  // ===== 背景音乐（多曲目统一轻柔母带 -28 LUFS：适配 iOS 固定音量，稳让位于操作音效） =====
   const BGM = (() => {
     const STORE_KEY = "hlb_bgm_on";
-    const SRC = "audio/bgm-seaside.mp3?v=3";
+    const TRACKS = {
+      seaside: "audio/bgm-seaside.mp3?v=3",
+      flower:  "audio/bgm-flower.mp3?v=1",
+    };
     const VOL_NORMAL = 0.95;
     const VOL_DUCK = 0.65;
 
     let enabled = true;
     try { enabled = localStorage.getItem(STORE_KEY) !== "0"; } catch (_) {}
-    let audio = null;
+    const pool = {};
+    let currentTrack = "seaside";
     let ducked = false;
     let unlocked = false;
     let rampTimer = null;
 
-    function ensureAudio() {
-      if (audio) return audio;
-      audio = new Audio(SRC);
-      audio.loop = true;
-      audio.preload = "auto";
-      audio.playsInline = true;
-      try { audio.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
-      audio.addEventListener("play", syncButtons);
-      audio.addEventListener("pause", syncButtons);
-      return audio;
+    function getAudio(trackName) {
+      const key = TRACKS[trackName] ? trackName : "seaside";
+      if (pool[key]) return pool[key];
+      const a = new Audio(TRACKS[key]);
+      a.loop = true;
+      a.preload = key === "seaside" ? "auto" : "metadata";
+      a.playsInline = true;
+      try { a.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
+      a.addEventListener("play", syncButtons);
+      a.addEventListener("pause", syncButtons);
+      pool[key] = a;
+      return a;
+    }
+
+    function activeAudio() {
+      return pool[currentTrack] || null;
     }
 
     function isPlaying() {
-      return !!(audio && !audio.paused && !audio.ended);
+      const a = activeAudio();
+      return !!(a && !a.paused && !a.ended);
     }
 
     function syncButtons() {
@@ -458,23 +469,24 @@
       });
     }
 
-    function rampTo(target) {
-      if (!audio) return;
+    function rampTo(target, targetAudio) {
+      const a = targetAudio || activeAudio();
+      if (!a) return;
       if (rampTimer) { clearInterval(rampTimer); rampTimer = null; }
-      const start = typeof audio.volume === "number" ? audio.volume : target;
+      const start = typeof a.volume === "number" ? a.volume : target;
       const steps = 10;
       let i = 0;
       rampTimer = setInterval(() => {
         i++;
         const v = start + (target - start) * (i / steps);
-        try { audio.volume = Math.max(0, Math.min(1, v)); } catch (_) {}
+        try { a.volume = Math.max(0, Math.min(1, v)); } catch (_) {}
         if (i >= steps) { clearInterval(rampTimer); rampTimer = null; }
       }, 32);
     }
 
     function tryPlay() {
       if (!enabled || document.visibilityState === "hidden") return;
-      const a = ensureAudio();
+      const a = getAudio(currentTrack);
       try { a.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
       const p = a.play();
       if (p && typeof p.then === "function") {
@@ -486,6 +498,31 @@
         });
       } else {
         unlocked = true;
+        syncButtons();
+      }
+    }
+
+    function setTrack(trackName, opts) {
+      const nextKey = TRACKS[trackName] ? trackName : "seaside";
+      const restart = !!(opts && opts.restart);
+      if (nextKey === currentTrack) {
+        if (enabled && !isPlaying()) tryPlay();
+        return;
+      }
+      // 立刻停掉其他轨，避免两首歌叠加吵闹
+      Object.keys(pool).forEach(k => {
+        if (k !== nextKey && pool[k] && !pool[k].paused) {
+          pool[k].pause();
+        }
+      });
+      currentTrack = nextKey;
+      const nextAudio = getAudio(nextKey);
+      if (restart) {
+        try { nextAudio.currentTime = 0; } catch (_) {}
+      }
+      if (enabled && document.visibilityState !== "hidden") {
+        tryPlay();
+      } else {
         syncButtons();
       }
     }
@@ -508,7 +545,7 @@
       if (enabled) {
         tryPlay();
       } else {
-        if (audio) audio.pause();
+        Object.values(pool).forEach(a => { if (a && !a.paused) a.pause(); });
         syncButtons();
       }
     }
@@ -528,17 +565,25 @@
       document.addEventListener("click", onFirstGesture, { capture: true, passive: true });
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") {
-          if (audio && !audio.paused) audio.pause();
+          Object.values(pool).forEach(a => { if (a && !a.paused) a.pause(); });
         } else if (enabled && unlocked) {
           tryPlay();
         }
       });
       window.addEventListener("pagehide", () => {
-        if (audio && !audio.paused) audio.pause();
+        Object.values(pool).forEach(a => { if (a && !a.paused) a.pause(); });
       });
     }
 
-    return { init, toggle, setDuck, isPlaying, isEnabled: () => enabled };
+    return {
+      init,
+      toggle,
+      setDuck,
+      setTrack,
+      getTrack: () => currentTrack,
+      isPlaying,
+      isEnabled: () => enabled,
+    };
   })();
 
   // ===== 状态管理（支持 ?demo=1 沙盒体验模式，不污染真实仓库） =====

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#659fa3">
 <title>红篱笆 · 花田选种</title>
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
-<link rel="stylesheet" href="flower-wheel.css?v=6">
+<link rel="stylesheet" href="flower-wheel.css?v=7">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -25,15 +25,24 @@
 </head>
 <body>
   <div id="fw-app"></div>
-  <script src="flower-wheel.js?v=7"></script>
+  <script src="flower-wheel.js?v=8"></script>
   <script>
     const fast = new URLSearchParams(location.search).get("fast") === "1";
+    let flowerBgm = null;
     window.fwInstance = window.FLOWER_WHEEL.mount(document.getElementById("fw-app"), {
       mainRounds: 3,
       subRounds: 3,
       flyMs: fast ? 350 : 8000,
       landMs: fast ? 220 : 2000,
       assetBase: "img/flower/",
+      onStartStage: () => {
+        if (!flowerBgm) {
+          flowerBgm = new Audio("audio/bgm-flower.mp3?v=1");
+          flowerBgm.loop = true;
+          flowerBgm.playsInline = true;
+        }
+        if (flowerBgm.paused) flowerBgm.play().catch(() => {});
+      },
     });
   </script>
 </body>
