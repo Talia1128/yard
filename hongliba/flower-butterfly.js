@@ -17,19 +17,62 @@
   const TEST_ALLOW_WHEEL_ANYDAY = !FORCE_LIVE_RULE;
 
   const ASSET_BASE = "img/flower/";
+  const PERCH_DURATION_MS = 3000; // 任意物品（花朵 / 瓶中花 / 遮阳篷）每次停留严格 3 秒
 
-  // 厨房总图 852×1846 内的趣味漫游点（左边玫瑰花柱、海边棚顶微风、右侧小圆桌花束、右下薰衣草）
-  const KITCHEN_POIS = [
-    { x: 10.5, y: 45.0, canRest: true },  // 左边粉玫瑰花柱
-    { x: 12.0, y: 53.5, canRest: true },  // 左下玫瑰花丛
-    { x: 78.5, y: 56.5, canRest: true },  // 雾蓝小圆桌玫瑰花束上方
-    { x: 88.5, y: 74.5, canRest: true },  // 右下薰衣草花丛
-    { x: 26.0, y: 31.0, canRest: false }, // 椰树海风区
-    { x: 52.0, y: 27.5, canRest: false }, // 海面上方晴空
-    { x: 74.0, y: 34.5, canRest: false }, // 远处海滩集市上空
-    { x: 46.0, y: 63.0, canRest: false }, // 草地石板小路
-    { x: 30.0, y: 70.0, canRest: false }, // 藤篮苹果上方
+  // 厨房总图 852×1846 静态可停落点：左侧玫瑰花柱 + 左下花丛 + 右下薰衣草 + 条纹遮阳篷檐口/顶面
+  const STATIC_PERCH_SPOTS = [
+    // 左侧爬柱玫瑰花丛
+    { id: "pillar-1", x: 7.5,  y: 43.2, heading: 28 },
+    { id: "pillar-2", x: 8.2,  y: 46.8, heading: 24 },
+    { id: "pillar-3", x: 7.8,  y: 50.2, heading: 32 },
+    { id: "pillar-4", x: 8.4,  y: 53.6, heading: 20 },
+    // 左下石头旁的粉玫瑰与小白花
+    { id: "corner-rose",   x: 8.2,  y: 82.8, heading: 26 },
+    { id: "corner-white1", x: 14.8, y: 84.5, heading: 18 },
+    { id: "corner-white2", x: 18.6, y: 86.2, heading: 14 },
+    // 右下薰衣草花穗
+    { id: "lav-1", x: 89.2, y: 75.2, heading: -24 },
+    { id: "lav-2", x: 91.2, y: 73.2, heading: -28 },
+    // 条纹遮阳篷顶面与波浪檐口
+    { id: "awning-1", x: 22.5, y: 35.8, heading: 16 },
+    { id: "awning-2", x: 34.0, y: 37.8, heading: 10 },
+    { id: "awning-3", x: 46.5, y: 38.2, heading: -8 },
+    { id: "awning-4", x: 60.0, y: 37.6, heading: -16 },
+    { id: "awning-5", x: 69.2, y: 36.2, heading: -22 },
   ];
+
+  // 实时读取雾蓝小圆桌两只花瓶里此刻真正插着的所有花朵花心坐标（百分比）
+  function getDynamicVaseFlowerSpots() {
+    const spots = [];
+    const host = state.els && state.els.host;
+    const vasesHost = document.getElementById("k-table-vases");
+    if (!host || !vasesHost) return spots;
+    const hRect = host.getBoundingClientRect();
+    if (!hRect.width || !hRect.height) return spots;
+
+    vasesHost.querySelectorAll(".fa-table-slot").forEach(slotEl => {
+      const vaseId = slotEl.dataset.vaseId || "vase";
+      slotEl.querySelectorAll(".fa-stems-full .fa-stem-node").forEach((node, idx) => {
+        const r = node.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        // 花朵主体大致位于单枝花包围盒的上方中心偏 24% 处
+        const cx = r.left + r.width * 0.50;
+        const cy = r.top + r.height * 0.24;
+        const xPct = ((cx - hRect.left) / hRect.width) * 100;
+        const yPct = ((cy - hRect.top) / hRect.height) * 100;
+        if (xPct >= 10 && xPct <= 92 && yPct >= 15 && yPct <= 88) {
+          spots.push({
+            id: `vase-${vaseId}-${idx}`,
+            x: xPct,
+            y: yPct,
+            heading: (xPct < 72 ? 16 : -16) + (Math.random() - 0.5) * 14,
+            isVaseFlower: true,
+          });
+        }
+      });
+    });
+    return spots;
+  }
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -104,45 +147,44 @@
     };
   }
 
-  function buildRoamSegment(fromPt) {
-    // 随机挑一个与当前位置保持舒展距离的目标点（偶尔去花柱/小圆桌停歇片刻）
+  function buildRoamSegment(fromPt, lastSpotId) {
+    // 合并：厨房固定花朵 + 遮阳篷 + 实时小圆桌花瓶里插好的每一朵花
+    const vaseSpots = getDynamicVaseFlowerSpots();
+    // 适当提升瓶中花被选中的自然几率（让它更常飞去亲你亲手插的花）
+    const pool = [...STATIC_PERCH_SPOTS, ...vaseSpots, ...vaseSpots];
+
     let target = null;
-    for (let tries = 0; tries < 10; tries++) {
-      const usePoi = Math.random() < 0.65;
-      const cand = usePoi
-        ? KITCHEN_POIS[Math.floor(Math.random() * KITCHEN_POIS.length)]
-        : { x: 16 + Math.random() * 68, y: 24 + Math.random() * 50, canRest: false };
-      if (Math.hypot(cand.x - fromPt.x, (cand.y - fromPt.y) * 1.4) > 22) {
-        target = {
-          x: clamp(cand.x + (Math.random() - 0.5) * 6, 11, 89),
-          y: clamp(cand.y + (Math.random() - 0.5) * 4, 21, 76),
-          willRest: !!cand.canRest && Math.random() < 0.45,
-        };
+    for (let tries = 0; tries < 14; tries++) {
+      const cand = pool[Math.floor(Math.random() * pool.length)];
+      if (!cand) continue;
+      const dist = Math.hypot(cand.x - fromPt.x, (cand.y - fromPt.y) * 1.4);
+      if (cand.id !== lastSpotId && dist > 18) {
+        target = cand;
         break;
       }
     }
-    if (!target) target = { x: 50, y: 42, willRest: false };
+    if (!target) target = STATIC_PERCH_SPOTS[Math.floor(Math.random() * STATIC_PERCH_SPOTS.length)];
 
-    const mid1 = {
-      x: clamp(lerp(fromPt.x, target.x, 0.35) + (Math.random() - 0.5) * 26, 12, 88),
-      y: clamp(lerp(fromPt.y, target.y, 0.35) + (Math.random() - 0.5) * 16, 20, 76),
-    };
-    const mid2 = {
-      x: clamp(lerp(fromPt.x, target.x, 0.72) + (Math.random() - 0.5) * 24, 12, 88),
-      y: clamp(lerp(fromPt.y, target.y, 0.72) + (Math.random() - 0.5) * 14, 20, 76),
+    // 慢慢起飞的斜上扬起点，接着在花园/海风上空画一条舒展的宽弧线落向目标
+    const riseX = clamp(fromPt.x + (target.x >= fromPt.x ? 6 : -6), 12, 88);
+    const riseY = clamp(fromPt.y - 7, 18, 78);
+    const mid = {
+      x: clamp(lerp(riseX, target.x, 0.55) + (Math.random() - 0.5) * 28, 12, 88),
+      y: clamp(lerp(riseY, target.y, 0.50) - 8 + (Math.random() - 0.5) * 14, 18, 76),
     };
 
-    const dist = Math.hypot(target.x - fromPt.x, (target.y - fromPt.y) * 1.5);
-    const durationMs = clamp(6800 + dist * 68 + Math.random() * 1800, 7200, 10800);
+    const dist = Math.hypot(target.x - fromPt.x, (target.y - fromPt.y) * 1.45);
+    const durationMs = clamp(5600 + dist * 46 + Math.random() * 1200, 6200, 9200);
 
     return {
-      pts: [{ x: fromPt.x, y: fromPt.y }, mid1, mid2, { x: target.x, y: target.y }],
+      spotId: target.id,
+      pts: [{ x: fromPt.x, y: fromPt.y }, { x: riseX, y: riseY }, mid, { x: target.x, y: target.y }],
       durationMs,
-      willRest: target.willRest,
-      restMs: 2200 + Math.random() * 1200,
-      landHeading: (target.x < 50 ? 22 : -22) + (Math.random() - 0.5) * 20,
+      willRest: true,
+      restMs: PERCH_DURATION_MS,
+      landHeading: target.heading + (Math.random() - 0.5) * 12,
       swayPhase: Math.random() * Math.PI * 2,
-      glideAt: 0.35 + Math.random() * 0.3,
+      glideAt: 0.36 + Math.random() * 0.24,
     };
   }
 
@@ -159,6 +201,7 @@
     wingAngle: 20,
     phaseStart: 0,
     seg: null,
+    lastSpotId: null,
     lastTime: 0,
     lastTrailAt: 0,
     rafId: 0,
@@ -265,42 +308,41 @@
 
     if (state.mode === "fly") {
       if (!state.seg) {
-        state.seg = buildRoamSegment({ x: state.x, y: state.y });
+        state.seg = buildRoamSegment({ x: state.x, y: state.y }, state.lastSpotId);
         state.phaseStart = now;
       }
       const t = clamp((now - state.phaseStart) / state.seg.durationMs, 0, 1);
-      // 如果起飞自停歇态，缓起；如果准备停歇，缓刹；否则自然丝滑衔接下一段
-      const u = state.seg.willRest
-        ? easeInOutSine(t)
-        : (t < 0.15 ? t * (0.65 + 0.35 * (t / 0.15)) : t);
+      const u = easeInOutSine(t);
       const pos = evalCatmullRom(state.seg.pts, clamp(u, 0, 1));
       const sway = Math.sin(t * Math.PI * 4 + state.seg.swayPhase) * Math.sin(Math.PI * t) * 1.1;
       const len = Math.hypot(pos.dx, pos.dy) || 1;
-      state.x = clamp(pos.x + (-pos.dy / len) * sway, 9, 91);
-      state.y = clamp(pos.y + (pos.dx / len) * sway, 18, 78);
+      state.x = clamp(pos.x + (-pos.dy / len) * sway, 7, 93);
+      state.y = clamp(pos.y + (pos.dx / len) * sway, 16, 88);
 
-      // 高度起伏
-      if (state.seg.willRest && t > 0.74) {
-        state.altitude = lerp(1.0, 0.08, easeInOutSine((t - 0.74) / 0.26));
-      } else if (t < 0.18 && state.altitude < 0.7) {
-        state.altitude = lerp(state.altitude, 0.95, easeOutCubic(t / 0.18));
+      // 高度起伏：前 24% 慢慢离花抬升，后 28% 轻飘降落
+      if (t < 0.24) {
+        state.altitude = easeInOutSine(t / 0.24);
+      } else if (t > 0.72) {
+        state.altitude = 1 - easeInOutSine((t - 0.72) / 0.28);
       } else {
-        state.altitude = 0.88 + Math.sin(t * Math.PI * 3) * 0.10;
+        state.altitude = 0.94 + Math.sin(t * Math.PI * 3) * 0.06;
       }
 
       // 朝向轻柔追切线
       const tangent = Math.atan2(pos.dy, pos.dx) * (180 / Math.PI) + 90;
-      const desired = (state.seg.willRest && t > 0.78)
+      const desired = t > 0.78
         ? lerp(tangent, state.seg.landHeading, smoothstep(0.78, 1.0, t))
         : tangent;
       const turnRate = 1 - Math.exp(-dt * 4.2);
       state.heading += shortestAngleDelta(state.heading, desired) * turnRate;
 
-      // 扇翅节奏同步放慢至大凤蝶悠闲节奏 (~1.25 Hz，降落收至 0.72 Hz)
+      // 扇翅节奏同步大凤蝶悠闲节奏 (~1.25 Hz，降落收至 0.72 Hz)
       let freq = 1.25;
       let maxFold = 66;
       let minFold = -4;
-      if (state.seg.willRest && t > 0.72) {
+      if (t < 0.20) {
+        freq = lerp(1.60, 1.28, t / 0.20);
+      } else if (t > 0.72) {
         const lt = (t - 0.72) / 0.28;
         freq = lerp(1.25, 0.72, lt);
         maxFold = lerp(64, 44, lt);
@@ -321,28 +363,27 @@
       }
 
       if (t >= 1) {
-        if (state.seg.willRest) {
-          state.mode = "rest";
-          state.phaseStart = now;
-          state.altitude = 0.06;
-        } else {
-          state.seg = buildRoamSegment({ x: state.x, y: state.y });
-          state.phaseStart = now;
-        }
+        state.lastSpotId = state.seg.spotId;
+        state.mode = "rest";
+        state.phaseStart = now;
+        state.altitude = 0;
       }
     } else if (state.mode === "rest") {
+      // 停留在花朵 / 瓶中花 / 遮阳篷上整整 3 秒：清晰温柔地一开一合扇动翅膀
       const elapsed = now - state.phaseStart;
-      const p = clamp(elapsed / (state.seg ? state.seg.restMs : 2400), 0, 1);
-      if (p < 0.84) {
-        const wave = Math.sin(p * Math.PI * 1.6);
-        const targetAng = 18 + Math.max(0, wave) * 38;
-        state.wingAngle += (targetAng - state.wingAngle) * Math.min(1, dt * 4.2);
+      const p = clamp(elapsed / PERCH_DURATION_MS, 0, 1);
+      if (p < 0.90) {
+        // 3 秒里从容优雅地完成 2 次完整的 合拢→舒展 呼吸开合
+        const cycle = (1 - Math.cos(p / 0.90 * Math.PI * 4)) * 0.5;
+        const targetAng = lerp(10, 64, Math.pow(cycle, 0.95));
+        state.wingAngle += (targetAng - state.wingAngle) * Math.min(1, dt * 7.5);
       } else {
-        state.wingAngle = lerp(state.wingAngle, 56, (p - 0.84) / 0.16);
+        // 临起飞前 0.3 秒轻轻收拢蓄力
+        state.wingAngle = lerp(state.wingAngle, 60, (p - 0.90) / 0.10);
       }
       if (p >= 1) {
         state.mode = "fly";
-        state.seg = buildRoamSegment({ x: state.x, y: state.y });
+        state.seg = buildRoamSegment({ x: state.x, y: state.y }, state.lastSpotId);
         state.phaseStart = now;
       }
     }

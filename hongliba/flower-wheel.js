@@ -256,10 +256,6 @@
               </div>
             </div>
           </div>
-          <div class="fw-bottom-bar">
-            <button type="button" class="fw-launch-btn">放飞蝴蝶</button>
-          </div>
-
           <div class="fw-modal-mask" aria-hidden="true">
             <div class="fw-summary-card">
               <div class="fw-card-head">
@@ -291,8 +287,6 @@
     const wingR = bfWrap.querySelector(".fw-bf-wing-r");
     const sWingL = shadowWrap.querySelector(".fw-bf-wing-l");
     const sWingR = shadowWrap.querySelector(".fw-bf-wing-r");
-    const bottomBar = container.querySelector(".fw-bottom-bar");
-    const launchBtn = container.querySelector(".fw-launch-btn");
     const modalMask = container.querySelector(".fw-modal-mask");
     const cardSub = container.querySelector(".fw-card-sub");
     const summaryList = container.querySelector(".fw-summary-list");
@@ -354,6 +348,7 @@
       lastTime: 0,
       lastTrailAt: 0,
       rafId: 0,
+      autoTimer: 0,
       destroyed: false,
     };
 
@@ -458,6 +453,7 @@
     }
 
     function reset(clearStartPos) {
+      clearTimeout(state.autoTimer);
       modalMask.classList.remove("show");
       modalMask.setAttribute("aria-hidden", "true");
       glowMap.forEach(g => g.classList.remove("active"));
@@ -474,18 +470,17 @@
         state.heading = -18;
         state.altitude = 0.35;
       }
-      bottomBar.classList.remove("hidden");
     }
 
     function start() {
       if (state.mode === "flying" || state.mode === "landed") return;
+      clearTimeout(state.autoTimer);
       modalMask.classList.remove("show");
       modalMask.setAttribute("aria-hidden", "true");
       glowMap.forEach(g => g.classList.remove("active"));
       trailLayer.innerHTML = "";
       state.round = 0;
       state.picks = [];
-      bottomBar.classList.add("hidden");
       beginFlightRound(performance.now());
     }
 
@@ -539,9 +534,6 @@
         state.heading += shortestAngleDelta(state.heading, desiredHeading) * turnRate;
 
         // 4. 舒缓扇翅节奏（像真大凤蝶午后慢飞，清晰看见蓝紫金脉一开一合）：
-        //    - 起飞前 ~1.8 秒：1.65 → 1.30 Hz，舒展有力地缓缓托起机身
-        //    - 巡航漫游：1.22 Hz，中途夹带一段顺风微展翅滑翔
-        //    - 降落最后 ~2.2 秒：1.22 → 0.68 Hz，越近花心越轻缓
         let freq = 1.22;
         let maxFold = 66;
         let minFold = -4;
@@ -604,7 +596,6 @@
       state.rafId = requestAnimationFrame(tick);
     }
 
-    launchBtn.addEventListener("click", start);
     retryBtn.addEventListener("click", () => {
       reset(false);
       start();
@@ -613,14 +604,19 @@
       const summary = buildSummary();
       modalMask.classList.remove("show");
       modalMask.setAttribute("aria-hidden", "true");
-      bottomBar.classList.remove("hidden");
-      launchBtn.textContent = "再飞一轮";
       if (typeof opts.onConfirm === "function") {
         opts.onConfirm(summary, state.picks.slice());
       }
     });
 
     state.rafId = requestAnimationFrame(tick);
+
+    // 底部无多余按钮：进花园轻停 0.9 秒后自动起飞开始三轮选花（也可通过 autoStart: false 关闭）
+    if (opts.autoStart !== false) {
+      state.autoTimer = setTimeout(() => {
+        if (!state.destroyed && state.mode === "idle") start();
+      }, 900);
+    }
 
     return {
       start,
@@ -630,6 +626,7 @@
       getSummary: buildSummary,
       destroy() {
         state.destroyed = true;
+        clearTimeout(state.autoTimer);
         cancelAnimationFrame(state.rafId);
         window.removeEventListener("resize", onResize);
         container.innerHTML = "";
