@@ -3,7 +3,7 @@
   "use strict";
 
   const BG_SPECS = {
-    overview: { src: "img/kitchen/bg-overview.png",     w: 852, h: 1846, label: "海边厨房总图", tip: "" },
+    overview: { src: "img/kitchen/bg-overview.png?v=1218", w: 852, h: 1846, label: "海边厨房总图", tip: "" },
     board:    { src: "img/kitchen/bg-board.png?v=1217", w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
     plate:    { src: "img/kitchen/bg-plate.jpeg",       w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
     sink:     { src: "img/kitchen/bg-sink.png",         w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
@@ -843,6 +843,8 @@
     inKitchen = false;
     document.getElementById("kitchen-view").classList.remove("open");
     BGM.setDuck(false);
+    if (window.FLOWER_ARRANGE && window.FLOWER_ARRANGE.setOverviewVisible) window.FLOWER_ARRANGE.setOverviewVisible(false);
+    if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.onViewChange) window.FLOWER_BUTTERFLY.onViewChange({ inKitchen: false, scene: currentScene, isCooking: false });
     if (window.HONGLIBA && window.HONGLIBA.repaint) window.HONGLIBA.repaint();
   }
 
@@ -861,6 +863,8 @@
     const isSuspended = !!(cookState && cookState.suspended);
 
     document.getElementById("k-hotspots").style.display = isOverview && !isCookingActive ? "block" : "none";
+    if (window.FLOWER_ARRANGE && window.FLOWER_ARRANGE.setOverviewVisible) window.FLOWER_ARRANGE.setOverviewVisible(isOverview && !isCookingActive);
+    if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.onViewChange) window.FLOWER_BUTTERFLY.onViewChange({ inKitchen, scene: sceneKey, isCooking: isCookingActive });
     const resumeGlow = document.getElementById("k-resume-glow");
     if (resumeGlow) resumeGlow.classList.toggle("show", isOverview && isSuspended);
 
@@ -961,6 +965,7 @@
     // 如果弹窗或贝母详情浮层开着，刷新内容
     if (currentModal) renderModalContent(currentModal);
     if (activePearlId) openPearlDetail(activePearlId, true);
+    if (window.FLOWER_ARRANGE && window.FLOWER_ARRANGE.renderTableVases) window.FLOWER_ARRANGE.renderTableVases();
   }
 
   // ===== 贝母珠宝盒手账弹窗（Recipes / Pantry / Market：统一 6 格 2×3 浮雕卡槽）＋ 独立贝母详情浮层 =====
@@ -8239,7 +8244,16 @@
     addEventListener("orientationchange", () => setTimeout(() => { if (inKitchen) fitKitchen(); }, 300));
 
     BGM.init();
-    window.KITCHEN = { syncUI, openKitchen, closeKitchen, bgm: BGM };
+    window.KITCHEN = {
+      syncUI,
+      openKitchen,
+      closeKitchen,
+      bgm: BGM,
+      sfx: SFX,
+      getData,
+      saveData,
+      getViewState: () => ({ inKitchen, scene: currentScene, isCooking: !!(cookState && !cookState.suspended) }),
+    };
     syncUI();
 
     if (params.get("view") === "kitchen") openKitchen("overview");

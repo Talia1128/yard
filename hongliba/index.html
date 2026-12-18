@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
 <link rel="stylesheet" href="kitchen.css?v=70">
+<link rel="stylesheet" href="flower-arrange.css?v=1">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -133,7 +134,7 @@
 <!-- ===== 海边厨房视图 ===== -->
 <div id="kitchen-view">
   <div id="kitchen-stage">
-    <img id="kitchen-bg" src="img/kitchen/bg-overview.png" alt="">
+    <img id="kitchen-bg" src="img/kitchen/bg-overview.png?v=1218" alt="">
     <div id="oven-dim"></div>
     <div id="oven-rig">
       <div id="oven-cavity">
@@ -147,6 +148,7 @@
     <div id="spice-shelf-layer"></div>
     <div id="k-resume-glow"></div>
     <div id="k-hotspots"></div>
+    <div id="k-table-vases"></div>
   </div>
   <div id="kitchen-topbar"></div>
   <div id="kitchen-fade"></div>
@@ -542,6 +544,7 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=76"></script>
+<script src="kitchen.js?v=77"></script>
+<script src="flower-arrange.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,157 @@
+/* ==========================================================================
+   红篱笆 · 海边厨房小圆桌花瓶 & 统一花束分层渲染样式
+   ========================================================================== */
+
+#k-table-vases {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  display: none;
+}
+
+#k-table-vases.show {
+  display: block;
+}
+
+/* 桌上的单只花瓶交互锚点（按 852×1846 厨房总图百分比精确定位） */
+.fa-table-slot {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s cubic-bezier(0.22, 1.18, 0.36, 1), filter 0.2s ease;
+}
+
+.fa-table-slot:active {
+  transform: translate(-50%, -100%) scale(0.96);
+}
+
+/* 贴合雾蓝圆桌木纹与日光叶影的接触投影 */
+.fa-table-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -2.2%;
+  width: 82%;
+  height: 12%;
+  transform: translateX(-44%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(36, 52, 64, 0.44) 0%,
+    rgba(36, 52, 64, 0.22) 48%,
+    rgba(36, 52, 64, 0) 80%
+  );
+  filter: blur(1.5px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* --------------------------------------------------------------------------
+   统一花束分层容器（桌面小花瓶 & 插花弹窗大花瓶共用同一百分比坐标系）
+   宽:高 严格保持原图 1024:1536 (2:3)
+   -------------------------------------------------------------------------- */
+.fa-vase-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 第 1 层：花瓶本体原图 */
+.fa-vase-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 2px 3px rgba(38, 48, 56, 0.14));
+}
+
+/* 第 2 层：瓶口前唇以上的清晰花朵与花茎（后唇在茎后、前唇自然截断入瓶处） */
+.fa-stems-above {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.fa-vase-box[data-vase="glass"] .fa-stems-above {
+  clip-path: polygon(-260% -260%, 360% -260%, 360% 13.0%, 66% 13.0%, 50% 14.3%, 34% 13.0%, -260% 13.0%);
+}
+
+.fa-vase-box[data-vase="porcelain"] .fa-stems-above {
+  clip-path: polygon(-260% -260%, 360% -260%, 360% 14.6%, 67% 14.6%, 50% 16.0%, 33% 14.6%, -260% 14.6%);
+}
+
+/* 第 3 层（仅虹彩玻璃瓶）：透过透明玻璃口与水下瓶腹若隐若现的花茎 */
+.fa-stems-neck,
+.fa-stems-under {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: visible;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* 瓶口透明玻璃领（金边下 ~ 金雕环上） */
+.fa-stems-neck {
+  opacity: 0.34;
+  clip-path: polygon(32% 13.8%, 68% 13.8%, 61.5% 20.5%, 38.5% 20.5%);
+}
+
+/* 透明瓶腹与水面下（精确避开金环与雾蓝蝴蝶结，直落瓶底金边之上） */
+.fa-stems-under {
+  opacity: 0.44;
+  filter: saturate(0.86) blur(0.3px);
+  clip-path: polygon(
+    36.5% 32.5%, 63.5% 32.5%,
+    74.5% 47.0%, 80.5% 62.0%, 80.5% 74.5%,
+    73.5% 84.5%, 62.5% 89.2%,
+    37.5% 89.2%, 26.5% 84.5%,
+    19.5% 74.5%, 19.5% 62.0%, 25.5% 47.0%
+  );
+}
+
+/* 单枝花节点：以花茎穿瓶枢纽为旋转中心 */
+.fa-stem-node {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 49.5% 86%;
+  will-change: transform;
+}
+
+.fa-stem-node img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(48, 36, 26, 0.14));
+}
+
+.fa-stems-under .fa-stem-node img,
+.fa-stems-neck .fa-stem-node img {
+  filter: none;
+}
+
+/* 轻微海风拂过的自然微摆（仅在桌面展示时极柔和呼吸） */
+#k-table-vases .fa-stems-above {
+  transform-origin: 50% 14%;
+  animation: fa-table-breeze 5.2s ease-in-out infinite;
+}
+
+@keyframes fa-table-breeze {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(0.9deg); }
+}
