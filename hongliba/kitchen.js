@@ -416,40 +416,72 @@
     coal:   () => { tone(280, 0.18, "sawtooth", 0.05, 0); tone(195, 0.32, "sawtooth", 0.05, 0.15); },
   };
 
-  // ===== 背景音乐（多曲目统一轻柔母带 -28 LUFS：适配 iOS 固定音量，稳让位于操作音效） =====
+  // ===== 背景音乐（主页面双主题曲自动轮播＋花田扑扑专属曲；全轨统一 -28 LUFS 适配 iOS） =====
   const BGM = (() => {
     const STORE_KEY = "hlb_bgm_on";
-    const TRACKS = {
-      seaside: "audio/bgm-seaside.mp3?v=3",
-      flower:  "audio/bgm-flower.mp3?v=1",
-    };
+    const MAIN_PLAYLIST = [
+      "audio/bgm-seaside.mp3?v=3",
+      "audio/bgm-seaside-2.mp3?v=1",
+    ];
+    const FLOWER_SRC = "audio/bgm-flower.mp3?v=2";
     const VOL_NORMAL = 0.95;
     const VOL_DUCK = 0.65;
 
     let enabled = true;
     try { enabled = localStorage.getItem(STORE_KEY) !== "0"; } catch (_) {}
-    const pool = {};
-    let currentTrack = "seaside";
+    let mainAudio = null;
+    let flowerAudio = null;
+    let mainIdx = 0;
+    let currentTrack = "seaside"; // "seaside" | "flower"
     let ducked = false;
     let unlocked = false;
     let rampTimer = null;
 
-    function getAudio(trackName) {
-      const key = TRACKS[trackName] ? trackName : "seaside";
-      if (pool[key]) return pool[key];
-      const a = new Audio(TRACKS[key]);
-      a.loop = true;
-      a.preload = key === "seaside" ? "auto" : "metadata";
-      a.playsInline = true;
-      try { a.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
-      a.addEventListener("play", syncButtons);
-      a.addEventListener("pause", syncButtons);
-      pool[key] = a;
-      return a;
+    function getMainAudio() {
+      if (mainAudio) return mainAudio;
+      mainAudio = new Audio(MAIN_PLAYLIST[mainIdx]);
+      mainAudio.loop = false;
+      mainAudio.preload = "auto";
+      mainAudio.playsInline = true;
+      try { mainAudio.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
+      mainAudio.addEventListener("play", syncButtons);
+      mainAudio.addEventListener("pause", syncButtons);
+      // 复用同一个已解锁的 Audio 实例顺序切下一首，兼容 iOS Safari 不断流轮播
+      mainAudio.addEventListener("ended", () => {
+        mainIdx = (mainIdx + 1) % MAIN_PLAYLIST.length;
+        mainAudio.src = MAIN_PLAYLIST[mainIdx];
+        mainAudio.currentTime = 0;
+        if (enabled && currentTrack === "seaside" && document.visibilityState !== "hidden") {
+          try { mainAudio.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
+          mainAudio.play().catch(() => {});
+        }
+      });
+      return mainAudio;
+    }
+
+    function getFlowerAudio() {
+      if (flowerAudio) return flowerAudio;
+      flowerAudio = new Audio(FLOWER_SRC);
+      flowerAudio.loop = true;
+      flowerAudio.preload = "metadata";
+      flowerAudio.playsInline = true;
+      try { flowerAudio.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
+      flowerAudio.addEventListener("play", syncButtons);
+      flowerAudio.addEventListener("pause", syncButtons);
+      return flowerAudio;
     }
 
     function activeAudio() {
-      return pool[currentTrack] || null;
+      return currentTrack === "flower" ? flowerAudio : mainAudio;
+    }
+
+    function getOrCreateActive() {
+      return currentTrack === "flower" ? getFlowerAudio() : getMainAudio();
+    }
+
+    function pauseAll() {
+      if (mainAudio && !mainAudio.paused) mainAudio.pause();
+      if (flowerAudio && !flowerAudio.paused) flowerAudio.pause();
     }
 
     function isPlaying() {
@@ -486,7 +518,7 @@
 
     function tryPlay() {
       if (!enabled || document.visibilityState === "hidden") return;
-      const a = getAudio(currentTrack);
+      const a = getOrCreateActive();
       try { a.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
       const p = a.play();
       if (p && typeof p.then === "function") {
@@ -503,20 +535,15 @@
     }
 
     function setTrack(trackName, opts) {
-      const nextKey = TRACKS[trackName] ? trackName : "seaside";
+      const nextKey = trackName === "flower" ? "flower" : "seaside";
       const restart = !!(opts && opts.restart);
       if (nextKey === currentTrack) {
         if (enabled && !isPlaying()) tryPlay();
         return;
       }
-      // 立刻停掉其他轨，避免两首歌叠加吵闹
-      Object.keys(pool).forEach(k => {
-        if (k !== nextKey && pool[k] && !pool[k].paused) {
-          pool[k].pause();
-        }
-      });
+      pauseAll();
       currentTrack = nextKey;
-      const nextAudio = getAudio(nextKey);
+      const nextAudio = getOrCreateActive();
       if (restart) {
         try { nextAudio.currentTime = 0; } catch (_) {}
       }
@@ -545,7 +572,7 @@
       if (enabled) {
         tryPlay();
       } else {
-        Object.values(pool).forEach(a => { if (a && !a.paused) a.pause(); });
+        pauseAll();
         syncButtons();
       }
     }
@@ -565,13 +592,13 @@
       document.addEventListener("click", onFirstGesture, { capture: true, passive: true });
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") {
-          Object.values(pool).forEach(a => { if (a && !a.paused) a.pause(); });
+          pauseAll();
         } else if (enabled && unlocked) {
           tryPlay();
         }
       });
       window.addEventListener("pagehide", () => {
-        Object.values(pool).forEach(a => { if (a && !a.paused) a.pause(); });
+        pauseAll();
       });
     }
 
@@ -581,6 +608,7 @@
       setDuck,
       setTrack,
       getTrack: () => currentTrack,
+      getMainIndex: () => mainIdx,
       isPlaying,
       isEnabled: () => enabled,
     };
