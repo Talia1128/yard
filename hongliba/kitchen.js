@@ -167,7 +167,7 @@
   // 通用食材洗菜/切菜素材注册表（做菜环节全部用轻量高清 WebP，秒加载不卡倒计时）
   const WASH_ASSETS = {
     "土豆":   { dirty: "img/kitchen/cook/wash-potato-dirty.webp?v=1217",     clean: "img/kitchen/cook/wash-potato-clean.webp?v=1217",     whole: "img/kitchen/cook/veg-potato.webp?v=1217",   cut: "img/kitchen/cook/cut-potato.webp",   bit: "img/kitchen/cook/bit-potato.webp?v=2" },
-    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp?v=1217",     clean: "img/kitchen/cook/wash-carrot-clean.webp?v=1217",     whole: "img/kitchen/cook/veg-carrot.webp?v=1217",   cut: "img/kitchen/cook/cut-carrot.webp",   bit: "img/kitchen/cook/bit-carrot.webp?v=2" },
+    "胡萝卜": { dirty: "img/kitchen/cook/wash-carrot-dirty.webp?v=1217",     clean: "img/kitchen/cook/wash-carrot-clean.webp?v=1217",     whole: "img/kitchen/cook/veg-carrot.webp?v=1217",   cut: "img/kitchen/cook/cut-carrot.webp",   bit: "img/kitchen/cook/bit-carrot.webp?v=1218" },
     "西兰花": { dirty: "img/kitchen/cook/wash-broccoli-dirty.webp?v=1217",   clean: "img/kitchen/cook/wash-broccoli-clean.webp?v=1217",   whole: "img/kitchen/cook/veg-broccoli.webp?v=1217",     cut: "img/kitchen/cook/cut-broccoli.webp?v=1217", bit: "img/kitchen/cook/bit-broccoli.webp?v=1217" },
     "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp?v=1217",     clean: "img/kitchen/cook/wash-tomato-clean.webp?v=1217",     whole: "img/kitchen/cook/veg-tomato.webp?v=1217",   cut: "img/kitchen/cook/cut-tomato.webp?v=1217",   bit: "img/kitchen/cook/bit-tomato.webp?v=1217" },
     "草莓":   { dirty: "img/kitchen/cook/wash-strawberry-dirty.webp", clean: "img/kitchen/cook/wash-strawberry-clean.webp", whole: "img/kitchen/cook/veg-strawberry.webp?v=2" },
@@ -219,7 +219,7 @@
           hintToast: "从碗里往火鸡肚子里拖哦～",
           sources: [
             { id: "potato", name: "土豆", img: "img/kitchen/cook/cut-potato.webp", flyImg: "img/kitchen/cook/bit-potato.webp?v=2", count: 4, slot: 1 },
-            { id: "carrot", name: "胡萝卜", img: "img/kitchen/cook/cut-carrot.webp", flyImg: "img/kitchen/cook/bit-carrot.webp?v=2", count: 4, slot: 2 },
+            { id: "carrot", name: "胡萝卜", img: "img/kitchen/cook/cut-carrot.webp", flyImg: "img/kitchen/cook/bit-carrot.webp?v=1218", count: 4, slot: 2 },
           ],
         },
         {
