@@ -196,7 +196,7 @@
   position: relative;
   width: min(94vw, calc(89dvh * 0.75), 460px);
   aspect-ratio: 3 / 4;
-  background: url("img/flower/arrange-card.png") center / 100% 100% no-repeat;
+  background: url("img/flower/arrange-card.png?v=2") center / 100% 100% no-repeat;
   filter: drop-shadow(0 18px 38px rgba(24, 28, 32, 0.42));
   animation: fa-card-pop 0.28s cubic-bezier(0.22, 1.18, 0.36, 1);
   touch-action: none;
@@ -227,20 +227,20 @@
 }
 
 /* --------------------------------------------------------------------------
-   选花排顺序舞台（无花瓶！5 枝从左到右自由混搭排成优雅一排）
+   选花排顺序舞台（无花瓶！5 枝从左到右自由混搭排在分界线下方优雅一排）
    -------------------------------------------------------------------------- */
 .fa-lineup-stage {
   position: absolute;
   left: 8%;
   right: 8%;
-  top: 19%;
-  height: 49%;
+  top: 24.5%;
+  height: 42.5%;
   z-index: 6;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: 2.2%;
-  padding-bottom: 3.5%;
+  padding-bottom: 3.0%;
   transition: opacity 0.26s ease, transform 0.26s ease;
 }
 
@@ -320,14 +320,14 @@
 }
 
 /* --------------------------------------------------------------------------
-   Done 之后：程序自动呈现在当前花瓶里的完整成品效果图
+   Done 之后：程序自动呈现在当前花瓶里的完整成品效果图（避开顶部金枝分界线）
    -------------------------------------------------------------------------- */
 .fa-preview-vase {
   position: absolute;
-  left: 48.8%;
-  top: 35.6%;
-  width: 27.6%;
-  height: 31.1%;
+  left: 49.0%;
+  top: 42.8%;
+  width: 22.0%;
+  height: 24.75%;
   transform: translateX(-50%) scale(0.86);
   z-index: 7;
   opacity: 0;

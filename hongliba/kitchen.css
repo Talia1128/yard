@@ -119,9 +119,6 @@
 #kitchen-stage:not(.is-overview) #kitchen-bg-night {
   display: none;
 }
-body.night #kitchen-stage.is-overview #k-table-vases .fa-vase-box {
-  filter: brightness(0.80) saturate(0.90) hue-rotate(-5deg);
-}
 #kitchen-topbar {
   position: absolute;
   left: 0;
