@@ -155,11 +155,4 @@
   display: flex;
 }
 
-#huatian-pupu-overlay .fw-hud-top {
-  left: auto;
-  right: 3vw;
-  top: calc(var(--top, 0px) + 5.0vw);
-  transform: none;
-}
-
 

@@ -35,7 +35,7 @@
 
   const DEFAULT_OPTS = {
     rounds: 3,
-    flyMs: 4000,
+    flyMs: 8000,
     landMs: 2000,
     assetBase: "img/flower/",
     onLand: null,
@@ -99,21 +99,20 @@
     return { x, y, dx, dy };
   }
 
-  // 构建带有“起飞缓起 + 途经某朵花微减速犹豫 + 降落缓刹”的有机时间映射 s(t)
+  // 构建“慢悠悠起飞 + 花间舒缓微停顿 + 悠然慢降落”的有机时间映射 s(t)
   function createOrganicTimeWarp(hesitateAt) {
-    // 通过对速度函数数值积分，保证严格单调递增、首尾速度平滑归零
-    const N = 120;
+    const N = 160;
     const lut = new Float64Array(N + 1);
     let acc = 0;
     for (let i = 0; i <= N; i++) {
       const t = i / N;
-      // 起飞加速：前 16% 从缓慢起步自然提速
-      const takeoff = 0.18 + 0.82 * smoothstep(0.0, 0.18, t);
-      // 降落减速：最后 24% 优雅刹停
-      const landing = 0.10 + 0.90 * (1 - smoothstep(0.74, 1.0, t));
-      // 途经假动作：在 hesitateAt 附近轻微放慢（像凑近闻了一下又飞开）
-      const dH = (t - hesitateAt) / 0.11;
-      const hesitate = 1 - 0.34 * Math.exp(-dH * dH);
+      // 慢起飞：前 26%（约 2.1 秒）极温柔起步加速
+      const takeoff = 0.08 + 0.92 * smoothstep(0.0, 0.26, t);
+      // 慢降落：最后 32%（约 2.5 秒）悠然收速，像羽毛一样缓缓落花
+      const landing = 0.05 + 0.95 * (1 - smoothstep(0.68, 1.0, t));
+      // 途经某朵花上空时轻轻放慢呼吸（假动作悬念）
+      const dH = (t - hesitateAt) / 0.13;
+      const hesitate = 1 - 0.30 * Math.exp(-dH * dH);
       const speed = takeoff * landing * hesitate;
       if (i > 0) acc += speed;
       lut[i] = acc;
@@ -129,49 +128,51 @@
     };
   }
 
-  // 为一次 4 秒飞行生成自由、灵动、不出界的随机花园曲线
+  // 为 8 秒优雅慢飞生成宽缓、舒展、不急转弯的随机花园曲线
   function buildFlightPath(fromPt, targetFlower) {
     const pts = [{ x: fromPt.x, y: fromPt.y }];
 
-    // 1. 起飞抬升点：朝离起点有一点角度的上方/斜上方轻轻扬起，制造“慢慢起飞”的柔和弧线
-    const riseAngle = (-Math.PI / 2) + (Math.random() - 0.5) * 1.4;
-    const riseDist = 9 + Math.random() * 6;
+    // 1. 慢慢起飞的柔和扬升点（不蹿出去，轻轻离花斜向上飘开）
+    const riseAngle = (-Math.PI / 2) + (Math.random() - 0.5) * 1.2;
+    const riseDist = 7 + Math.random() * 4.5;
     pts.push({
-      x: clamp(fromPt.x + Math.cos(riseAngle) * riseDist, 13, 87),
-      y: clamp(fromPt.y + Math.sin(riseAngle) * riseDist * 0.72, 13, 84),
+      x: clamp(fromPt.x + Math.cos(riseAngle) * riseDist, 14, 86),
+      y: clamp(fromPt.y + Math.sin(riseAngle) * riseDist * 0.65, 13, 84),
     });
 
-    // 2. 中途挑 2 朵其他花的上空作为“好奇探访点”，保证与前后点距离充足、跨区域盘旋
+    // 2. 中途挑 2 朵距离适中的花上空作为宽缓漫游弯点（避免跨全屏折返飙速）
     const candidates = FLOWERS.filter(f => f.id !== targetFlower.id);
     let prev = pts[pts.length - 1];
     for (let k = 0; k < 2; k++) {
       let best = null;
-      let bestScore = -1;
-      for (let tries = 0; tries < 10; tries++) {
+      let bestScore = -Infinity;
+      for (let tries = 0; tries < 12; tries++) {
         const c = candidates[Math.floor(Math.random() * candidates.length)];
-        const distPrev = Math.hypot(c.x - prev.x, (c.y - prev.y) * 1.3);
-        const distTarget = Math.hypot(c.x - targetFlower.x, (c.y - targetFlower.y) * 1.3);
-        // 希望每一段飞行跨度适中（既不过短打转，也不贴死目标）
-        const score = Math.min(distPrev, 48) + (k === 1 ? Math.min(distTarget, 42) : 0) + Math.random() * 12;
-        if (distPrev > 18 && distTarget > 14 && score > bestScore) {
+        const dPrev = Math.hypot(c.x - prev.x, (c.y - prev.y) * 1.25);
+        const dTarget = Math.hypot(c.x - targetFlower.x, (c.y - targetFlower.y) * 1.25);
+        // 理想步距控制在 20~42 之间，舒展又不飙车
+        const idealPrev = -Math.abs(dPrev - 30);
+        const idealTarget = k === 1 ? -Math.abs(dTarget - 28) : 0;
+        const score = idealPrev + idealTarget + Math.random() * 8;
+        if (dPrev > 14 && dTarget > 12 && score > bestScore) {
           bestScore = score;
           best = c;
         }
       }
       const chosen = best || candidates[Math.floor(Math.random() * candidates.length)];
       const wp = {
-        x: clamp(chosen.x + (Math.random() - 0.5) * 6, 13, 87),
-        y: clamp(chosen.y - 3 + (Math.random() - 0.5) * 5, 13, 86),
+        x: clamp(chosen.x + (Math.random() - 0.5) * 6, 14, 86),
+        y: clamp(chosen.y - 2.5 + (Math.random() - 0.5) * 4, 14, 85),
       };
       pts.push(wp);
       prev = wp;
     }
 
-    // 3. 降落前切入点：从目标花略偏上方的一侧优雅收束，这样降落时头朝斜上方、不会倒栽葱
+    // 3. 降落前宽柔切入点：离花心近一点，慢慢靠拢，最后优雅落稳
     const side = prev.x < targetFlower.x ? -1 : 1;
     const approach = {
-      x: clamp(targetFlower.x + side * (7 + Math.random() * 5), 11, 89),
-      y: clamp(targetFlower.y + (4 + Math.random() * 4), 14, 91),
+      x: clamp(targetFlower.x + side * (6 + Math.random() * 4), 12, 88),
+      y: clamp(targetFlower.y + (3.5 + Math.random() * 3.5), 14, 90),
     };
     pts.push(approach);
 
@@ -180,11 +181,10 @@
 
     return {
       pts,
-      warp: createOrganicTimeWarp(0.46 + Math.random() * 0.16),
-      // 落稳后的优雅朝向（偏斜上方，像蝴蝶停在花心迎着光）
-      landHeading: (side < 0 ? 18 : -18) + (Math.random() - 0.5) * 18,
+      warp: createOrganicTimeWarp(0.45 + Math.random() * 0.14),
+      landHeading: (side < 0 ? 18 : -18) + (Math.random() - 0.5) * 16,
       swayPhase: Math.random() * Math.PI * 2,
-      glideWindow: 0.34 + Math.random() * 0.18,
+      glideWindow: 0.36 + Math.random() * 0.18,
     };
   }
 
@@ -256,13 +256,6 @@
               </div>
             </div>
           </div>
-          <div class="fw-land-tag"></div>
-
-          <div class="fw-hud-top">
-            <span class="fw-hud-label">花田扑扑</span>
-            <div class="fw-dots"></div>
-          </div>
-
           <div class="fw-bottom-bar">
             <button type="button" class="fw-launch-btn">放飞蝴蝶</button>
           </div>
@@ -298,10 +291,6 @@
     const wingR = bfWrap.querySelector(".fw-bf-wing-r");
     const sWingL = shadowWrap.querySelector(".fw-bf-wing-l");
     const sWingR = shadowWrap.querySelector(".fw-bf-wing-r");
-    const landTag = container.querySelector(".fw-land-tag");
-    const hudTop = container.querySelector(".fw-hud-top");
-    const hudLabel = container.querySelector(".fw-hud-label");
-    const dotsBox = container.querySelector(".fw-dots");
     const bottomBar = container.querySelector(".fw-bottom-bar");
     const launchBtn = container.querySelector(".fw-launch-btn");
     const modalMask = container.querySelector(".fw-modal-mask");
@@ -320,15 +309,6 @@
       glowMap.set(f.id, g);
     });
 
-    // 进度圆点
-    const dotEls = [];
-    for (let i = 0; i < opts.rounds; i++) {
-      const d = document.createElement("span");
-      d.className = "fw-dot";
-      dotsBox.appendChild(d);
-      dotEls.push(d);
-    }
-
     // 舞台尺寸自适配：移动端贴宽等比铺满，宽屏桌面完整竖版居中
     let stageW = STAGE_W;
     let stageH = STAGE_H;
@@ -338,12 +318,10 @@
       const aspect = STAGE_W / STAGE_H;
       let w, h;
       if (cw / ch <= aspect * 1.12) {
-        // 竖屏手机：按 index.html 同样思路填满视野（宽度对齐或等比覆盖）
         const scale = Math.max(cw / STAGE_W, ch / STAGE_H);
         w = STAGE_W * scale;
         h = STAGE_H * scale;
       } else {
-        // 桌面宽屏：完整展示整幅海边花园，居中显示
         h = ch;
         w = h * aspect;
       }
@@ -367,9 +345,9 @@
       x: 50,
       y: 12.5,
       heading: -18,
-      altitude: 0.35, // 0 = 稳停花上, 1 = 高空巡航
+      altitude: 0.35,
       wingPhase: 0,
-      wingAngle: 20,  // 翅膀向背上翻折角度 (度)
+      wingAngle: 20,
       phaseStart: 0,
       flight: null,
       target: null,
@@ -382,22 +360,20 @@
     function spawnTrailDot(xPct, yPct) {
       const dot = document.createElement("div");
       dot.className = "fw-trail-dot";
-      dot.style.left = (xPct + (Math.random() - 0.5) * 1.6) + "%";
-      dot.style.top = (yPct + (Math.random() - 0.5) * 1.0) + "%";
+      dot.style.left = (xPct + (Math.random() - 0.5) * 1.4) + "%";
+      dot.style.top = (yPct + (Math.random() - 0.5) * 0.9) + "%";
       trailLayer.appendChild(dot);
-      setTimeout(() => dot.remove(), 900);
+      setTimeout(() => dot.remove(), 1100);
     }
 
     function applyButterflyTransform(wingAngleDeg, bobPx) {
       const px = (state.x / 100) * stageW;
       const py = (state.y / 100) * stageH + (bobPx || 0);
-      // 高度变化带来柔和的近大远小：落花时略收小贴近花瓣，高飞时略微舒展放大
       const sc = lerp(0.84, 1.06, state.altitude);
 
       bfWrap.style.transform =
         `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) rotate(${state.heading.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
 
-      // 投影随高度向右下偏移拉远、变淡，落花瞬间收拢回身下
       const shOffX = lerp(4, 24, state.altitude) * (stageW / 420);
       const shOffY = lerp(5, 28, state.altitude) * (stageW / 420);
       const shScale = sc * lerp(0.95, 0.84, state.altitude);
@@ -405,8 +381,6 @@
       shadowWrap.style.transform =
         `translate3d(${(px + shOffX).toFixed(2)}px, ${(py + shOffY).toFixed(2)}px, 0) rotate(${state.heading.toFixed(2)}deg) scale(${shScale.toFixed(4)})`;
 
-      // 翅膀 3D 翻折（左翅 +angle，右翅 -angle，向背上方合拢）
-      // 翻折时叠加极细微的光照变化，让蓝紫水彩翼面更有光泽
       const bright = (1 + (wingAngleDeg / 75) * 0.06 - 0.02).toFixed(3);
       wingL.style.transform = `rotateY(${wingAngleDeg.toFixed(2)}deg)`;
       wingR.style.transform = `rotateY(${(-wingAngleDeg).toFixed(2)}deg)`;
@@ -417,42 +391,12 @@
       sWingR.style.transform = `rotateY(${(-wingAngleDeg).toFixed(2)}deg)`;
     }
 
-    function updateHud() {
-      dotEls.forEach((d, i) => {
-        d.classList.remove("flying", "done");
-        if (i < state.picks.length) d.classList.add("done");
-        else if (state.mode === "flying" && i === state.round) d.classList.add("flying");
-      });
-      if (state.mode === "flying") {
-        hudLabel.textContent = `第 ${state.round + 1}/${opts.rounds} 次飞舞中…`;
-      } else if (state.mode === "landed" && state.target) {
-        hudLabel.textContent = `停在了 · ${state.target.name}`;
-      } else if (state.mode === "done") {
-        hudLabel.textContent = `已选完 ${opts.rounds} 朵`;
-      }
-    }
-
-    function showLandTag(flower) {
-      landTag.textContent = flower.name;
-      // 如果花在最顶部（樱花），标签略往下放避免撞顶栏
-      const yOffset = flower.y < 18 ? flower.y + 8.5 : flower.y;
-      landTag.style.left = clamp(flower.x, 18, 82) + "%";
-      landTag.style.top = yOffset + "%";
-      landTag.classList.add("show");
-    }
-
-    function hideLandTag() {
-      landTag.classList.remove("show");
-    }
-
     function beginFlightRound(now) {
       const target = FLOWERS[Math.floor(Math.random() * FLOWERS.length)];
       state.target = target;
       state.flight = buildFlightPath({ x: state.x, y: state.y }, target);
       state.mode = "flying";
       state.phaseStart = now;
-      hideLandTag();
-      updateHud();
     }
 
     function arriveOnFlower(now) {
@@ -469,8 +413,6 @@
         g.classList.add("active");
         triggerLandBurst(g);
       }
-      showLandTag(flower);
-      updateHud();
 
       if (typeof opts.onLand === "function") {
         opts.onLand(flower, state.round);
@@ -488,8 +430,6 @@
 
     function openSummaryModal() {
       state.mode = "done";
-      hideLandTag();
-      updateHud();
 
       const summary = buildSummary();
       const hasDup = summary.some(item => item.count > 1);
@@ -520,7 +460,6 @@
     function reset(clearStartPos) {
       modalMask.classList.remove("show");
       modalMask.setAttribute("aria-hidden", "true");
-      hideLandTag();
       glowMap.forEach(g => g.classList.remove("active"));
       trailLayer.innerHTML = "";
 
@@ -535,9 +474,7 @@
         state.heading = -18;
         state.altitude = 0.35;
       }
-      hudTop.classList.remove("show");
       bottomBar.classList.remove("hidden");
-      updateHud();
     }
 
     function start() {
@@ -548,7 +485,6 @@
       trailLayer.innerHTML = "";
       state.round = 0;
       state.picks = [];
-      hudTop.classList.add("show");
       bottomBar.classList.add("hidden");
       beginFlightRound(performance.now());
     }
@@ -561,23 +497,22 @@
       let bobPx = 0;
 
       if (state.mode === "idle" || state.mode === "done") {
-        // 悠闲停歇/待机呼吸态：缓慢轻柔开合，约 2.8 秒一呼一吸
-        state.wingPhase += dt * 2.2;
+        // 悠闲待机呼吸态：极慢柔开合（约 3.6 秒一呼一吸）
+        state.wingPhase += dt * 1.7;
         const breathe = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 1.35);
-        state.wingAngle = lerp(10, 52, breathe);
+        state.wingAngle = lerp(10, 50, breathe);
         if (state.mode === "idle") {
-          // 待机悬于花园上方微风中，轻轻漂浮
-          bobPx = Math.sin(now * 0.0022) * 3.5;
+          bobPx = Math.sin(now * 0.0018) * 3.0;
         }
       } else if (state.mode === "flying") {
         const elapsed = now - state.phaseStart;
         const t = clamp(elapsed / opts.flyMs, 0, 1);
         const f = state.flight;
 
-        // 1. 位置：有机变速样条 + 飞行中轻微左右飘摆（起飞与降落两端自动收敛为 0）
+        // 1. 位置：8 秒悠闲曲线 + 柔和微摆
         const s = f.warp(t);
         const pos = evalCatmullRom(f.pts, s);
-        const swayAmp = Math.sin(Math.PI * t) * 1.15;
+        const swayAmp = Math.sin(Math.PI * t) * 1.25;
         const sway = Math.sin(t * Math.PI * 5 + f.swayPhase) * swayAmp;
         const len = Math.hypot(pos.dx, pos.dy) || 1;
         const nx = -pos.dy / len;
@@ -586,58 +521,54 @@
         state.x = clamp(pos.x + nx * sway, 8, 92);
         state.y = clamp(pos.y + ny * sway, 8, 93);
 
-        // 2. 高度曲线：前 16% 优雅起飞抬升，中间巡航，后 22% 轻缓下降贴花
-        if (t < 0.16) {
-          state.altitude = easeOutCubic(t / 0.16);
-        } else if (t > 0.78) {
-          state.altitude = 1 - easeInOutSine((t - 0.78) / 0.22);
+        // 2. 高度曲线：前 24%（约 1.9 秒）慢慢离花抬升，后 28%（约 2.2 秒）轻飘缓落
+        if (t < 0.24) {
+          state.altitude = easeInOutSine(t / 0.24);
+        } else if (t > 0.72) {
+          state.altitude = 1 - easeInOutSine((t - 0.72) / 0.28);
         } else {
           state.altitude = 1 + Math.sin(t * Math.PI * 4) * 0.05;
         }
 
-        // 3. 机身朝向：飞行中平滑追踪切线，临近降落时优雅收正到落花朝向
+        // 3. 机身朝向：轻柔追随切线，降落段缓缓顺正到落花朝向
         const tangentHeading = Math.atan2(pos.dy, pos.dx) * (180 / Math.PI) + 90;
-        const desiredHeading = t > 0.84
-          ? lerp(tangentHeading, f.landHeading, smoothstep(0.84, 1.0, t))
+        const desiredHeading = t > 0.80
+          ? lerp(tangentHeading, f.landHeading, smoothstep(0.80, 1.0, t))
           : tangentHeading;
-        const turnRate = 1 - Math.exp(-dt * 8.5);
+        const turnRate = 1 - Math.exp(-dt * 4.5);
         state.heading += shortestAngleDelta(state.heading, desiredHeading) * turnRate;
 
-        // 4. 扇翅节奏：不快不慢、有轻重呼吸
-        //    - 起飞前 0.55s：略有力加快至 ~4.3 Hz
-        //    - 巡航阶段：舒展的 ~3.4 Hz，带一段极自然的 0.35s 滑翔展翅
-        //    - 降落前 0.85s：逐渐放缓至 ~1.9 Hz，柔缓收翅落花
-        let freq = 3.45;
-        let maxFold = 68;
-        let minFold = -6;
+        // 4. 舒缓扇翅节奏（像真大凤蝶午后慢飞，清晰看见蓝紫金脉一开一合）：
+        //    - 起飞前 ~1.8 秒：1.65 → 1.30 Hz，舒展有力地缓缓托起机身
+        //    - 巡航漫游：1.22 Hz，中途夹带一段顺风微展翅滑翔
+        //    - 降落最后 ~2.2 秒：1.22 → 0.68 Hz，越近花心越轻缓
+        let freq = 1.22;
+        let maxFold = 66;
+        let minFold = -4;
 
-        if (t < 0.15) {
-          freq = lerp(4.35, 3.6, t / 0.15);
-          maxFold = 72;
-          minFold = -8;
-        } else if (t > 0.78) {
-          const lt = (t - 0.78) / 0.22;
-          freq = lerp(3.4, 1.85, lt);
-          maxFold = lerp(66, 46, lt);
-          minFold = lerp(-4, 10, lt);
+        if (t < 0.22) {
+          freq = lerp(1.65, 1.28, t / 0.22);
+          maxFold = 70;
+          minFold = -6;
+        } else if (t > 0.72) {
+          const lt = (t - 0.72) / 0.28;
+          freq = lerp(1.22, 0.68, lt);
+          maxFold = lerp(64, 44, lt);
+          minFold = lerp(-2, 12, lt);
         }
 
-        // 巡航中途自然滑翔片刻（短暂停拍微展翅飘过去）
         const glideDist = Math.abs(t - f.glideWindow);
-        const glideMix = glideDist < 0.065 ? (1 - glideDist / 0.065) : 0;
-        freq *= (1 - 0.65 * glideMix);
+        const glideMix = glideDist < 0.085 ? (1 - glideDist / 0.085) : 0;
+        freq *= (1 - 0.58 * glideMix);
 
         state.wingPhase += dt * freq * Math.PI * 2;
-        // 非对称翼拍：下拍饱满有力，上收轻盈
-        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.8);
+        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.82);
         const flapAngle = lerp(minFold, maxFold, rawFlap);
-        state.wingAngle = lerp(flapAngle, 16, glideMix * 0.85);
+        state.wingAngle = lerp(flapAngle, 15, glideMix * 0.85);
 
-        // 每次翅膀下压，机身微浮起一点点
-        bobPx = -Math.sin(state.wingPhase) * 2.6 * state.altitude;
+        bobPx = -Math.sin(state.wingPhase) * 2.4 * state.altitude;
 
-        // 飞行星尘微迹
-        if (now - state.lastTrailAt > 110 && t > 0.06 && t < 0.94) {
+        if (now - state.lastTrailAt > 200 && t > 0.06 && t < 0.94) {
           state.lastTrailAt = now;
           spawnTrailDot(state.x, state.y);
         }
@@ -649,16 +580,14 @@
         const elapsed = now - state.phaseStart;
         const p = clamp(elapsed / opts.landMs, 0, 1);
 
-        // 停在花上的 2 秒：温柔缓慢地合拢再摊开，临起飞前 0.25 秒轻轻蓄力收翼
-        if (p < 0.85) {
-          const restWave = Math.sin(p * Math.PI * 2.1); // 约合拢-舒展-再轻合
-          const targetAngle = 22 + Math.max(0, restWave) * 38;
-          state.wingAngle += (targetAngle - state.wingAngle) * Math.min(1, dt * 6.5);
+        // 停在花上的 2 秒：慢悠悠呼吸开合一次，临起飞前轻收蓄力
+        if (p < 0.84) {
+          const restWave = Math.sin(p * Math.PI * 1.6);
+          const targetAngle = 18 + Math.max(0, restWave) * 38;
+          state.wingAngle += (targetAngle - state.wingAngle) * Math.min(1, dt * 4.2);
         } else {
-          // 临近起飞：微微收拢蓄力，准备优雅离花
-          const prep = (p - 0.85) / 0.15;
-          const targetAngle = lerp(state.wingAngle, 58, prep);
-          state.wingAngle = targetAngle;
+          const prep = (p - 0.84) / 0.16;
+          state.wingAngle = lerp(state.wingAngle, 56, prep);
         }
 
         if (elapsed >= opts.landMs) {

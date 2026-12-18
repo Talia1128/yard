@@ -185,32 +185,6 @@
 }
 
 /* --------------------------------------------------------------------------
-   落花时的轻柔花名浮签（停留 2 秒期间轻浮，绝不破坏画面）
-   -------------------------------------------------------------------------- */
-.fw-land-tag {
-  position: absolute;
-  z-index: 9;
-  pointer-events: none;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: rgba(255, 251, 243, 0.9);
-  border: 1px solid rgba(214, 179, 128, 0.75);
-  box-shadow: 0 6px 18px rgba(72, 46, 20, 0.2), 0 0 14px rgba(255, 236, 178, 0.65);
-  color: #5b3b24;
-  font-size: calc(var(--fw-w, 420px) * 0.036);
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  transform: translate(-50%, -145%) scale(0.88);
-  opacity: 0;
-  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1.15, 0.36, 1);
-}
-
-.fw-land-tag.show {
-  opacity: 1;
-  transform: translate(-50%, -175%) scale(1);
-}
-
-/* --------------------------------------------------------------------------
    蝴蝶骨骼容器（身体 + 左翅 + 右翅，3D 翅根翻折 + 随高度变化投影）
    -------------------------------------------------------------------------- */
 .fw-bf-layer {
@@ -296,7 +270,7 @@
   background: radial-gradient(circle, rgba(255, 250, 224, 0.95), rgba(182, 206, 255, 0.55), transparent);
   transform: translate(-50%, -50%);
   pointer-events: none;
-  animation: fw-trail-fade 0.85s ease-out forwards;
+  animation: fw-trail-fade 1.05s ease-out forwards;
 }
 
 @keyframes fw-trail-fade {
@@ -305,68 +279,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   顶部轻量进度小花瓣（仅在飞舞中轻柔显现）与底部放飞按钮
+   底部放飞按钮（预留后续替换为汐汐新画的按钮图）
    -------------------------------------------------------------------------- */
-.fw-hud-top {
-  position: absolute;
-  left: 50%;
-  top: max(14px, env(safe-area-inset-top, 14px));
-  transform: translateX(-50%);
-  z-index: 12;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 16px;
-  border-radius: 999px;
-  background: rgba(255, 251, 244, 0.82);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(219, 190, 146, 0.65);
-  box-shadow: 0 6px 20px rgba(45, 58, 62, 0.18);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease, transform 0.4s ease;
-}
-
-.fw-hud-top.show {
-  opacity: 1;
-}
-
-.fw-hud-label {
-  font-size: 13px;
-  color: #5a3e28;
-  letter-spacing: 0.06em;
-}
-
-.fw-dots {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.fw-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1.5px solid #c69a68;
-  background: rgba(255, 255, 255, 0.65);
-  transition: all 0.4s cubic-bezier(0.22, 1.25, 0.36, 1);
-}
-
-.fw-dot.flying {
-  border-color: #7b93dc;
-  background: #a8bef8;
-  box-shadow: 0 0 8px rgba(132, 158, 232, 0.85);
-  transform: scale(1.18);
-}
-
-.fw-dot.done {
-  border-color: #d49b4a;
-  background: radial-gradient(circle at 35% 35%, #fff7d4, #eab462);
-  box-shadow: 0 0 8px rgba(240, 195, 108, 0.9);
-}
-
-/* 底部放飞按钮 */
 .fw-bottom-bar {
   position: absolute;
   left: 0;

@@ -133,13 +133,13 @@
     };
 
     const dist = Math.hypot(target.x - fromPt.x, (target.y - fromPt.y) * 1.5);
-    const durationMs = clamp(2800 + dist * 42 + Math.random() * 1100, 3200, 5600);
+    const durationMs = clamp(6800 + dist * 68 + Math.random() * 1800, 7200, 10800);
 
     return {
       pts: [{ x: fromPt.x, y: fromPt.y }, mid1, mid2, { x: target.x, y: target.y }],
       durationMs,
       willRest: target.willRest,
-      restMs: 1800 + Math.random() * 1200,
+      restMs: 2200 + Math.random() * 1200,
       landHeading: (target.x < 50 ? 22 : -22) + (Math.random() - 0.5) * 20,
       swayPhase: Math.random() * Math.PI * 2,
       glideAt: 0.35 + Math.random() * 0.3,
@@ -288,34 +288,34 @@
         state.altitude = 0.88 + Math.sin(t * Math.PI * 3) * 0.10;
       }
 
-      // 朝向平滑追切线
+      // 朝向轻柔追切线
       const tangent = Math.atan2(pos.dy, pos.dx) * (180 / Math.PI) + 90;
-      const desired = (state.seg.willRest && t > 0.82)
-        ? lerp(tangent, state.seg.landHeading, smoothstep(0.82, 1.0, t))
+      const desired = (state.seg.willRest && t > 0.78)
+        ? lerp(tangent, state.seg.landHeading, smoothstep(0.78, 1.0, t))
         : tangent;
-      const turnRate = 1 - Math.exp(-dt * 7.5);
+      const turnRate = 1 - Math.exp(-dt * 4.2);
       state.heading += shortestAngleDelta(state.heading, desired) * turnRate;
 
-      // 扇翅节奏（不快不慢 ~3.3 Hz，夹带自然短暂滑翔）
-      let freq = 3.35;
-      let maxFold = 68;
-      let minFold = -6;
-      if (state.seg.willRest && t > 0.76) {
-        const lt = (t - 0.76) / 0.24;
-        freq = lerp(3.3, 1.8, lt);
-        maxFold = lerp(66, 46, lt);
-        minFold = lerp(-4, 10, lt);
+      // 扇翅节奏同步放慢至大凤蝶悠闲节奏 (~1.25 Hz，降落收至 0.72 Hz)
+      let freq = 1.25;
+      let maxFold = 66;
+      let minFold = -4;
+      if (state.seg.willRest && t > 0.72) {
+        const lt = (t - 0.72) / 0.28;
+        freq = lerp(1.25, 0.72, lt);
+        maxFold = lerp(64, 44, lt);
+        minFold = lerp(-2, 12, lt);
       }
       const gDist = Math.abs(t - state.seg.glideAt);
-      const gMix = gDist < 0.07 ? (1 - gDist / 0.07) : 0;
-      freq *= (1 - 0.65 * gMix);
+      const gMix = gDist < 0.085 ? (1 - gDist / 0.085) : 0;
+      freq *= (1 - 0.58 * gMix);
 
       state.wingPhase += dt * freq * Math.PI * 2;
       const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.82);
       state.wingAngle = lerp(lerp(minFold, maxFold, rawFlap), 15, gMix * 0.85);
-      bobPx = -Math.sin(state.wingPhase) * 2.2 * state.altitude;
+      bobPx = -Math.sin(state.wingPhase) * 2.0 * state.altitude;
 
-      if (now - state.lastTrailAt > 150 && state.altitude > 0.4) {
+      if (now - state.lastTrailAt > 240 && state.altitude > 0.4) {
         state.lastTrailAt = now;
         spawnTrail(state.x, state.y);
       }
@@ -332,14 +332,13 @@
       }
     } else if (state.mode === "rest") {
       const elapsed = now - state.phaseStart;
-      const p = clamp(elapsed / (state.seg ? state.seg.restMs : 2200), 0, 1);
-      if (p < 0.86) {
-        const wave = Math.sin(p * Math.PI * 2.2);
-        const targetAng = 18 + Math.max(0, wave) * 40;
-        state.wingAngle += (targetAng - state.wingAngle) * Math.min(1, dt * 6);
+      const p = clamp(elapsed / (state.seg ? state.seg.restMs : 2400), 0, 1);
+      if (p < 0.84) {
+        const wave = Math.sin(p * Math.PI * 1.6);
+        const targetAng = 18 + Math.max(0, wave) * 38;
+        state.wingAngle += (targetAng - state.wingAngle) * Math.min(1, dt * 4.2);
       } else {
-        // 起飞前轻轻收翼蓄力
-        state.wingAngle = lerp(state.wingAngle, 58, (p - 0.86) / 0.14);
+        state.wingAngle = lerp(state.wingAngle, 56, (p - 0.84) / 0.16);
       }
       if (p >= 1) {
         state.mode = "fly";
@@ -431,7 +430,7 @@
     }
     wheelInstance = window.FLOWER_WHEEL.mount(mountEl, {
       rounds: 3,
-      flyMs: 4000,
+      flyMs: 8000,
       landMs: 2000,
       assetBase: ASSET_BASE,
       onLand: () => {
