@@ -234,7 +234,7 @@
         <div class="fw-stage">
           <div class="fw-world-track">
             <div class="fw-scene fw-scene-main">
-              <img class="fw-bg" src="${base}garden-main.png" alt="主花花园" draggable="false">
+              <img class="fw-bg" src="${base}garden-main.jpeg?v=2" alt="主花花园" draggable="false">
               <div class="fw-glow-layer fw-glow-main"></div>
             </div>
             <div class="fw-scene fw-scene-sub">

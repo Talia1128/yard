@@ -862,6 +862,16 @@
     const isCookingActive = !!(cookState && !cookState.suspended);
     const isSuspended = !!(cookState && cookState.suspended);
 
+    const kStage = document.getElementById("kitchen-stage");
+    if (kStage) kStage.classList.toggle("is-overview", isOverview);
+    const kNight = document.getElementById("kitchen-bg-night");
+    if (kNight) {
+      kNight.classList.toggle("hidden", !isOverview);
+      if (isOverview && window.HONGLIBA && window.HONGLIBA.getNightLevel) {
+        kNight.style.opacity = window.HONGLIBA.getNightLevel();
+      }
+    }
+
     document.getElementById("k-hotspots").style.display = isOverview && !isCookingActive ? "block" : "none";
     if (window.FLOWER_ARRANGE && window.FLOWER_ARRANGE.setOverviewVisible) window.FLOWER_ARRANGE.setOverviewVisible(isOverview && !isCookingActive);
     if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.onViewChange) window.FLOWER_BUTTERFLY.onViewChange({ inKitchen, scene: sceneKey, isCooking: isCookingActive });
