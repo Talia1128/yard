@@ -1,5 +1,5 @@
 /* ==========================================================================
-   红篱笆 · 海边厨房小圆桌花瓶 & 统一花束分层渲染样式
+   红篱笆 · 海边厨房小圆桌花瓶 & 贝母插花弹窗
    ========================================================================== */
 
 #k-table-vases {
@@ -63,8 +63,9 @@
   pointer-events: none;
 }
 
-/* 第 1 层：花瓶本体原图 */
-.fa-vase-img {
+/* 第 1 层：花瓶后壁与底图（使瓶口内腔后壁位于花茎之后） */
+.fa-vase-back,
+.fa-vase-front {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -72,28 +73,43 @@
   display: block;
   object-fit: fill;
   pointer-events: none;
-  z-index: 2;
+}
+
+.fa-vase-back {
+  z-index: 1;
   filter: drop-shadow(0 2px 3px rgba(38, 48, 56, 0.14));
 }
 
-/* 第 2 层：瓶口前唇以上的清晰花朵与花茎（后唇在茎后、前唇自然截断入瓶处） */
-.fa-stems-above {
+/* 第 2 层：完整花束（左右与上方完全不横切，花瓣与垂叶在瓶外自由舒展，仅截断超出瓶底的茎尾） */
+.fa-stems-full {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 2;
   overflow: visible;
   pointer-events: none;
+  clip-path: inset(-260% -260% 10.5% -260%);
 }
 
-.fa-vase-box[data-vase="glass"] .fa-stems-above {
-  clip-path: polygon(-260% -260%, 360% -260%, 360% 13.0%, 66% 13.0%, 50% 14.3%, 34% 13.0%, -260% 13.0%);
+/* 第 3 层：花瓶前唇与瓶身（利用花瓶自身透明通道遮挡瓶内花茎，左右空气完全不遮挡花瓣与叶片） */
+.fa-vase-front {
+  z-index: 3;
 }
 
-.fa-vase-box[data-vase="porcelain"] .fa-stems-above {
-  clip-path: polygon(-260% -260%, 360% -260%, 360% 14.6%, 67% 14.6%, 50% 16.0%, 33% 14.6%, -260% 14.6%);
+.fa-vase-box[data-vase="glass"] .fa-vase-front {
+  clip-path: polygon(
+    0% 10.8%, 27% 10.8%, 35% 12.6%, 50% 13.6%, 65% 12.6%, 73% 10.8%, 100% 10.8%,
+    100% 100%, 0% 100%
+  );
 }
 
-/* 第 3 层（仅虹彩玻璃瓶）：透过透明玻璃口与水下瓶腹若隐若现的花茎 */
+.fa-vase-box[data-vase="porcelain"] .fa-vase-front {
+  clip-path: polygon(
+    0% 10.4%, 25% 10.4%, 34% 13.6%, 50% 15.2%, 66% 13.6%, 75% 10.4%, 100% 10.4%,
+    100% 100%, 0% 100%
+  );
+}
+
+/* 第 4 层（仅虹彩玻璃瓶）：透过透明玻璃口与水下瓶腹若隐若现的花茎 */
 .fa-stems-neck,
 .fa-stems-under {
   position: absolute;
@@ -104,13 +120,11 @@
   mix-blend-mode: multiply;
 }
 
-/* 瓶口透明玻璃领（金边下 ~ 金雕环上） */
 .fa-stems-neck {
   opacity: 0.34;
-  clip-path: polygon(32% 13.8%, 68% 13.8%, 61.5% 20.5%, 38.5% 20.5%);
+  clip-path: polygon(32% 14.0%, 68% 14.0%, 61.5% 20.5%, 38.5% 20.5%);
 }
 
-/* 透明瓶腹与水面下（精确避开金环与雾蓝蝴蝶结，直落瓶底金边之上） */
 .fa-stems-under {
   opacity: 0.44;
   filter: saturate(0.86) blur(0.3px);
@@ -145,8 +159,8 @@
   filter: none;
 }
 
-/* 轻微海风拂过的自然微摆（仅在桌面展示时极柔和呼吸） */
-#k-table-vases .fa-stems-above {
+/* 轻微海风拂过的自然微摆（仅桌面展示） */
+#k-table-vases .fa-stems-full {
   transform-origin: 50% 14%;
   animation: fa-table-breeze 5.2s ease-in-out infinite;
 }
@@ -154,4 +168,336 @@
 @keyframes fa-table-breeze {
   0%, 100% { transform: rotate(0deg); }
   50%      { transform: rotate(0.9deg); }
+}
+
+/* ==========================================================================
+   贝母插花交互弹窗（底图 arrange-card.png 1086×1448，严格 3:4 等比）
+   ========================================================================== */
+#fa-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 12px 16px;
+  background: rgba(34, 42, 46, 0.56);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#fa-modal-mask.show {
+  display: flex;
+}
+
+.fa-modal-card {
+  position: relative;
+  width: min(94vw, calc(84dvh * 0.75), 452px);
+  aspect-ratio: 3 / 4;
+  background: url("img/flower/arrange-card.png") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 18px 38px rgba(24, 28, 32, 0.42));
+  animation: fa-card-pop 0.28s cubic-bezier(0.22, 1.18, 0.36, 1);
+  touch-action: none;
+}
+
+@keyframes fa-card-pop {
+  0%   { opacity: 0; transform: scale(0.92) translateY(14px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 右上角关闭按钮热区（精确覆盖原图 X 钮） */
+.fa-close-btn {
+  position: absolute;
+  left: 84.5%;
+  top: 12.2%;
+  width: 9.2%;
+  height: 7.4%;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 16;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fa-close-btn:active {
+  background: rgba(168, 136, 108, 0.16);
+}
+
+/* 中央大花瓶舞台（稳稳立在蕾丝托垫中心） */
+.fa-stage-vase {
+  position: absolute;
+  left: 48.8%;
+  top: 35.6%;
+  width: 27.6%;
+  height: 31.1%;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* 拖花靠近瓶口时的温柔接引光环 */
+.fa-drop-halo {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  width: 66%;
+  height: 18%;
+  transform: translate(-50%, -50%) scale(0.85);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 246, 206, 0.78) 0%,
+    rgba(255, 224, 168, 0.35) 55%,
+    rgba(255, 224, 168, 0) 100%
+  );
+  box-shadow: 0 0 18px rgba(255, 230, 168, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.fa-stage-vase.drop-hot .fa-drop-halo {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+/* 弹窗内的花枝选中高亮与点击/拖动热区层 */
+.fa-stage-vase .fa-stem-node.selected img {
+  filter: drop-shadow(0 0 7px rgba(255, 226, 146, 0.96)) drop-shadow(0 0 3px rgba(235, 165, 180, 0.85));
+}
+
+.fa-stem-hit-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.fa-stem-hit {
+  position: absolute;
+  transform-origin: 49.5% 86%;
+  pointer-events: none;
+}
+
+/* 仅让花头与上半截叶片可点中拖动，不误触花瓶和空白背景 */
+.fa-stem-hit-head {
+  position: absolute;
+  left: 16%;
+  top: 5%;
+  width: 68%;
+  height: 46%;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.fa-stem-hit-head:active {
+  cursor: grabbing;
+}
+
+/* 选中花枝后的轻盈珍珠微调条（悬浮在贝母卡正上方外缘，零遮挡左上蝴蝶结与花朵） */
+.fa-tweak-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  transform: translateX(-50%) translateY(6px);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 250, 245, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.2px solid rgba(216, 184, 152, 0.85);
+  box-shadow: 0 6px 20px rgba(32, 24, 18, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1.18, 0.36, 1);
+  white-space: nowrap;
+}
+
+.fa-tweak-bar.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.fa-tweak-btn {
+  height: 26px;
+  min-width: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 182, 148, 0.7);
+  background: linear-gradient(180deg, #fffdf9 0%, #f8ece1 100%);
+  color: #6b4933;
+  font-size: 12px;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background 0.14s ease;
+}
+
+.fa-tweak-btn:active {
+  transform: scale(0.92);
+  background: #f2dfd0;
+}
+
+.fa-tweak-btn.danger {
+  color: #b4525c;
+  border-color: rgba(214, 146, 154, 0.72);
+  background: linear-gradient(180deg, #fffafb 0%, #fce8ec 100%);
+}
+
+/* 顶部极轻的温和提示气泡（仅在需要时轻浮两秒） */
+.fa-inline-tip {
+  position: absolute;
+  left: 50%;
+  top: 68.4%;
+  transform: translateX(-50%);
+  z-index: 15;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(255, 250, 244, 0.9);
+  border: 1px solid rgba(218, 186, 154, 0.65);
+  color: #7c5840;
+  font-size: 11px;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.fa-inline-tip.show {
+  opacity: 1;
+}
+
+/* 底部 5 个贝母花瓣槽（仅展示去茎纯花头，四周留出奶油白边） */
+.fa-palette-slots {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.fa-slot-item {
+  position: absolute;
+  top: 79.3%;
+  width: 11.2%;
+  height: 8.4%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  outline: none;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.fa-slot-item:active {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+.fa-slot-item.empty {
+  pointer-events: none;
+}
+
+.fa-slot-item img {
+  max-width: 92%;
+  max-height: 92%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(132, 88, 72, 0.18));
+}
+
+/* 左右翻页箭头热区（精确覆盖原图 < > 图标） */
+.fa-page-arrow {
+  position: absolute;
+  top: 79.3%;
+  width: 6.4%;
+  height: 6.6%;
+  transform: translate(-50%, -50%);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 13;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fa-page-arrow.prev { left: 7.8%; }
+.fa-page-arrow.next { left: 92.2%; }
+
+.fa-page-arrow:active {
+  background: rgba(168, 136, 108, 0.16);
+}
+
+/* 底部 Done 按钮：使用原图 ui-btn-done.png，玲珑不贪大 */
+.fa-done-btn {
+  position: absolute;
+  left: 50%;
+  top: 90.4%;
+  width: 24.8%;
+  transform: translate(-50%, -50%);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  z-index: 14;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.fa-done-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(96, 118, 148, 0.24));
+}
+
+.fa-done-btn:active {
+  transform: translate(-50%, -50%) scale(0.94);
+  filter: brightness(0.97);
+}
+
+/* 拖出格子时跟随手指的完整带花茎原图幽灵层 */
+.fa-drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  pointer-events: none;
+  transform-origin: 50% 24%;
+  will-change: transform;
+  filter: drop-shadow(0 10px 18px rgba(68, 42, 34, 0.28));
+}
+
+.fa-drag-ghost img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
