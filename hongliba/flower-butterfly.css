@@ -114,3 +114,52 @@
   0%   { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -50%) translate(0, 7px) scale(0.2); }
 }
+
+/* ==========================================================================
+   花田扑扑 · 全屏选花转盘浮层（由厨房总图点击蓝紫蝴蝶进入）
+   ========================================================================== */
+#huatian-pupu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  background: #659fa3;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.03);
+  transition: opacity 0.34s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#huatian-pupu-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+#huatian-pupu-mount {
+  position: absolute;
+  inset: 0;
+}
+
+#huatian-pupu-back {
+  position: absolute;
+  left: 2.2vw;
+  top: calc(var(--top, 0px) + 2.6vw);
+  width: 23.5vw;
+  max-width: 112px;
+  aspect-ratio: 400 / 246;
+  background-image: url("img/kitchen/ui-sign-left.png");
+  font-size: min(3.6vw, 17px);
+  padding-left: 3.2vw;
+  padding-bottom: 0.5vw;
+  z-index: 30;
+  display: flex;
+}
+
+#huatian-pupu-overlay .fw-hud-top {
+  left: auto;
+  right: 3vw;
+  top: calc(var(--top, 0px) + 5.0vw);
+  transform: none;
+}
+
+

@@ -393,11 +393,82 @@
     });
   }
 
+  // ==========================================================================
+  // 花田扑扑 · 全屏转盘浮层开关
+  // ==========================================================================
+  let wheelInstance = null;
+
+  function ensureOverlayDom() {
+    let ov = document.getElementById("huatian-pupu-overlay");
+    if (ov) return ov;
+    ov = document.createElement("div");
+    ov.id = "huatian-pupu-overlay";
+    ov.innerHTML = `
+      <div id="huatian-pupu-mount"></div>
+      <div class="nav-sign" id="huatian-pupu-back">回厨房</div>
+    `;
+    document.body.appendChild(ov);
+    ov.querySelector("#huatian-pupu-back").addEventListener("click", e => {
+      e.stopPropagation();
+      if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
+      closeHuatianPupu();
+    });
+    return ov;
+  }
+
+  function openHuatianPupu() {
+    if (!window.FLOWER_WHEEL || typeof window.FLOWER_WHEEL.mount !== "function") {
+      if (window.HONGLIBA && window.HONGLIBA.toast) window.HONGLIBA.toast("花田扑扑正在加载，稍等一下～");
+      return;
+    }
+    const ov = ensureOverlayDom();
+    const mountEl = ov.querySelector("#huatian-pupu-mount");
+    setPaused(true);
+
+    if (wheelInstance) {
+      wheelInstance.destroy();
+      wheelInstance = null;
+    }
+    wheelInstance = window.FLOWER_WHEEL.mount(mountEl, {
+      rounds: 3,
+      flyMs: 4000,
+      landMs: 2000,
+      assetBase: ASSET_BASE,
+      onLand: () => {
+        if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
+      },
+      onComplete: () => {
+        if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
+      },
+      onConfirm: () => {
+        if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
+      },
+    });
+
+    requestAnimationFrame(() => {
+      ov.classList.add("open");
+      if (wheelInstance && wheelInstance.fitStage) wheelInstance.fitStage();
+    });
+  }
+
+  function closeHuatianPupu() {
+    const ov = document.getElementById("huatian-pupu-overlay");
+    if (ov) ov.classList.remove("open");
+    setTimeout(() => {
+      if (wheelInstance) {
+        wheelInstance.destroy();
+        wheelInstance = null;
+      }
+      setPaused(false);
+    }, 340);
+  }
+
   window.FLOWER_BUTTERFLY = {
     getScheduleState,
     onViewChange,
     setPaused,
-    openHuatianPupu: null, // Step 5 接入“花田扑扑”全屏转盘浮层
+    openHuatianPupu,
+    closeHuatianPupu,
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
