@@ -32,7 +32,7 @@
     },
   };
 
-  // 花材目录（预留 role: "main" | "filler"，后续集市配花画好直接加入即可自由混搭）
+  // 花材目录（stripLeft/stripRight 为浸入水下的下层侧叶去叶分界线%，像真实花艺师插瓶前摘掉水下叶）
   const CATALOG = [
     {
       id: "rose-bud",
@@ -41,6 +41,8 @@
       stemImg: "img/flower/stem-rose-bud.png",
       headImg: "img/flower/head-rose-bud.webp",
       scaleAdjust: 1.04,
+      stripLeft: 58,
+      stripRight: 58,
     },
     {
       id: "rose-greeneye",
@@ -49,6 +51,8 @@
       stemImg: "img/flower/stem-rose-greeneye.png",
       headImg: "img/flower/head-rose-greeneye.webp",
       scaleAdjust: 0.98,
+      stripLeft: 53,
+      stripRight: 57,
     },
     {
       id: "rose-cup",
@@ -57,37 +61,40 @@
       stemImg: "img/flower/stem-rose-cup.png",
       headImg: "img/flower/head-rose-cup.webp",
       scaleAdjust: 0.98,
+      stripLeft: 58,
+      stripRight: 58,
     },
   ];
 
   const CATALOG_MAP = Object.fromEntries(CATALOG.map(f => [f.id, f]));
 
-  // 大师级法式花艺构图模板（1~5 枝，严格遵循从左到右顺序；高低错落有呼吸感，花瓣零裁切，花茎稳稳插进清水）
+  // 真实插花物理构图模板（1~5 枝）：以「花瓶口颈部 (nx, ny)」为真实支点旋转交叉入水，
+  // 彻底废除瓶口水平横切线，花瓣与上层叶片自然垂落在瓶口外侧零裁切，水下花茎呈 X 形自然交错
   const BOUQUET_PRESETS = {
     1: [
-      { x: 50.0, y: 66.0, angle: -2,  scale: 1.36, z: 2 },
+      { nx: 50.0, ny: 16.0, at: 0.62, angle: -2,  scale: 1.32, z: 2 },
     ],
     2: [
-      { x: 46.8, y: 67.5, angle: -15, scale: 1.28, z: 2 },
-      { x: 53.2, y: 61.5, angle: 14,  scale: 1.34, z: 1 },
+      { nx: 47.2, ny: 16.2, at: 0.59, angle: -17, scale: 1.26, z: 2 },
+      { nx: 52.8, ny: 15.8, at: 0.65, angle: 16,  scale: 1.30, z: 1 },
     ],
     3: [
-      { x: 46.2, y: 68.5, angle: -21, scale: 1.24, z: 3 },
-      { x: 50.0, y: 57.5, angle: -1,  scale: 1.36, z: 1 },
-      { x: 53.8, y: 65.0, angle: 18,  scale: 1.26, z: 2 },
+      { nx: 46.0, ny: 16.2, at: 0.58, angle: -22, scale: 1.22, z: 3 },
+      { nx: 50.0, ny: 15.5, at: 0.66, angle: -1,  scale: 1.30, z: 1 },
+      { nx: 54.0, ny: 16.2, at: 0.59, angle: 21,  scale: 1.22, z: 2 },
     ],
     4: [
-      { x: 45.4, y: 67.5, angle: -24, scale: 1.18, z: 4 },
-      { x: 48.2, y: 57.0, angle: -9,  scale: 1.30, z: 2 },
-      { x: 51.8, y: 59.5, angle: 10,  scale: 1.28, z: 1 },
-      { x: 54.6, y: 66.5, angle: 23,  scale: 1.20, z: 3 },
+      { nx: 45.4, ny: 16.4, at: 0.56, angle: -25, scale: 1.18, z: 4 },
+      { nx: 48.0, ny: 15.8, at: 0.63, angle: -10, scale: 1.25, z: 2 },
+      { nx: 52.0, ny: 15.8, at: 0.62, angle: 11,  scale: 1.25, z: 1 },
+      { nx: 54.6, ny: 16.4, at: 0.56, angle: 24,  scale: 1.18, z: 3 },
     ],
     5: [
-      { x: 44.8, y: 66.5, angle: -25, scale: 1.14, z: 4 },
-      { x: 47.5, y: 58.0, angle: -11, scale: 1.24, z: 2 },
-      { x: 50.0, y: 52.5, angle: 0,   scale: 1.32, z: 1 },
-      { x: 52.5, y: 59.0, angle: 12,  scale: 1.24, z: 3 },
-      { x: 55.2, y: 66.0, angle: 24,  scale: 1.14, z: 5 },
+      { nx: 45.2, ny: 16.5, at: 0.55, angle: -26, scale: 1.16, z: 4 },
+      { nx: 47.5, ny: 15.8, at: 0.62, angle: -13, scale: 1.23, z: 2 },
+      { nx: 50.0, ny: 15.4, at: 0.68, angle: 0,   scale: 1.30, z: 1 },
+      { nx: 52.5, ny: 15.8, at: 0.61, angle: 13,  scale: 1.23, z: 3 },
+      { nx: 54.8, ny: 16.5, at: 0.55, angle: 25,  scale: 1.16, z: 5 },
     ],
   };
 
@@ -112,7 +119,7 @@
     if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
   }
 
-  // 把从左到右的花材 ID 列表自动编排为法式花艺构图数组
+  // 把从左到右的花材 ID 列表自动编排为瓶颈支点真实插花数组
   function composeBouquet(orderIds) {
     const valid = (orderIds || []).filter(id => !!CATALOG_MAP[id]).slice(0, MAX_PICKS);
     const preset = BOUQUET_PRESETS[valid.length] || [];
@@ -122,8 +129,9 @@
       return {
         uid: `b-${idx}-${flowerId}`,
         flowerId,
-        x: slot.x,
-        y: slot.y,
+        nx: slot.nx,
+        ny: slot.ny,
+        at: slot.at,
         angle: slot.angle,
         scale: +(slot.scale * (item.scaleAdjust || 1)).toFixed(3),
         z: slot.z,
@@ -212,24 +220,32 @@
   }
 
   function stemStyle(stem) {
-    const sc = stem.scale || 1.35;
+    const sc = stem.scale || 1.25;
+    const at = stem.at || 0.60;
     const wPct = sc * 100;
     const hPct = sc * 100;
-    const leftPct = stem.x - wPct * 0.495;
-    const topPct = stem.y - hPct * 0.945;
+    const leftPct = stem.nx - wPct * 0.495;
+    const topPct = stem.ny - hPct * at;
     const z = stem.z || 1;
-    return `left:${leftPct.toFixed(2)}%;top:${topPct.toFixed(2)}%;width:${wPct.toFixed(2)}%;height:${hPct.toFixed(2)}%;z-index:${z};transform:rotate(${(stem.angle || 0).toFixed(1)}deg);`;
+    return `left:${leftPct.toFixed(2)}%;top:${topPct.toFixed(2)}%;width:${wPct.toFixed(2)}%;height:${hPct.toFixed(2)}%;z-index:${z};transform-origin:49.5% ${(at * 100).toFixed(1)}%;transform:rotate(${(stem.angle || 0).toFixed(1)}deg);`;
+  }
+
+  // 每枝花只摘除浸入水下的下层侧叶（保留 42%~58% 干净绿茎入水），花瓣与瓶口上方全部叶片 100% 完整保留
+  function stemImgClip(item) {
+    const yl = item.stripLeft != null ? item.stripLeft : 58;
+    const yr = item.stripRight != null ? item.stripRight : 58;
+    return `clip-path:polygon(0% 0%,100% 0%,100% ${yr}%,58% ${yr}%,58% 100%,42% 100%,42% ${yl}%,0% ${yl}%);`;
   }
 
   function renderStemsHtml(stems) {
     return (stems || []).map(s => {
       const item = CATALOG_MAP[s.flowerId];
       if (!item) return "";
-      return `<div class="fa-stem-node" data-uid="${s.uid || ""}" style="${stemStyle(s)}"><img src="${item.stemImg}" alt="${item.name}" draggable="false"></div>`;
+      return `<div class="fa-stem-node" data-uid="${s.uid || ""}" style="${stemStyle(s)}"><img src="${item.stemImg}" alt="${item.name}" style="${stemImgClip(item)}" draggable="false"></div>`;
     }).join("");
   }
 
-  // 统一分层花束渲染器：桌面小花瓶与 Done 成品效果图共用同一构图与遮罩
+  // 统一分层花束渲染器：桌面小花瓶与 Done 成品效果图共用同一构图与真实透水层
   function renderVaseHtml(vaseId, orderIds) {
     const v = VASES[vaseId];
     if (!v) return "";
@@ -241,7 +257,6 @@
         <div class="fa-stems-full">${stemsHtml}</div>
         <img class="fa-vase-front" src="${v.img}" alt="" aria-hidden="true" draggable="false">
         ${v.transparent ? `<div class="fa-stems-neck">${stemsHtml}</div><div class="fa-stems-under">${stemsHtml}</div>` : ""}
-        <div class="fa-stems-heads">${stemsHtml}</div>
       </div>
     `;
   }

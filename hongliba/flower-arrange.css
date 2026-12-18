@@ -79,34 +79,18 @@
   filter: drop-shadow(0 2px 3px rgba(38, 48, 56, 0.14));
 }
 
-/* 第 2 层：花束主体（瓶口以上左右无限舒展，瓶口以下收进瓶颈内壁，绝不在瓶外露叶） */
+/* 第 2 层：花束主体（彻底取消瓶口水平横切线！花瓣与上层叶片自然垂落于瓶口外侧，
+   只在瓶底 89% 处截止避免花茎穿出桌面） */
 .fa-stems-full {
   position: absolute;
   inset: 0;
   z-index: 2;
   overflow: visible;
   pointer-events: none;
+  clip-path: polygon(-260% -260%, 360% -260%, 360% 89%, -260% 89%);
 }
 
-.fa-vase-box[data-vase="glass"] .fa-stems-full {
-  clip-path: polygon(
-    -260% -260%, 360% -260%,
-    360% 15.8%, 64% 15.8%,
-    64% 89.2%, 36% 89.2%,
-    36% 15.8%, -260% 15.8%
-  );
-}
-
-.fa-vase-box[data-vase="porcelain"] .fa-stems-full {
-  clip-path: polygon(
-    -260% -260%, 360% -260%,
-    360% 17.6%, 64% 17.6%,
-    64% 89.0%, 36% 89.0%,
-    36% 17.6%, -260% 17.6%
-  );
-}
-
-/* 第 3 层：花瓶前唇与瓶身（瓷瓶自然遮住全部瓶内花茎；玻璃瓶作为透水底色） */
+/* 第 3 层：花瓶前唇与瓶身（瓷瓶自然遮住瓶内花茎；玻璃瓶作为透水底色） */
 .fa-vase-front {
   z-index: 3;
 }
@@ -125,7 +109,7 @@
   );
 }
 
-/* 第 4 层（仅虹彩玻璃瓶）：透过透明玻璃口与水面下若隐若现的绿茎（收窄避免低叶影溢边） */
+/* 第 4 层（仅虹彩玻璃瓶）：透过透明玻璃口与水面下若隐若现的交错绿茎 */
 .fa-stems-neck,
 .fa-stems-under {
   position: absolute;
@@ -137,13 +121,13 @@
 }
 
 .fa-stems-neck {
-  opacity: 0.34;
+  opacity: 0.36;
   clip-path: polygon(35% 13.8%, 65% 13.8%, 60% 20.5%, 40% 20.5%);
 }
 
 .fa-stems-under {
-  opacity: 0.42;
-  filter: saturate(0.86) blur(0.3px);
+  opacity: 0.44;
+  filter: saturate(0.88) blur(0.25px);
   clip-path: polygon(
     39.0% 32.8%, 61.0% 32.8%,
     67.5% 47.0%, 71.0% 62.5%, 70.0% 75.0%,
@@ -153,26 +137,10 @@
   );
 }
 
-/* 第 5 层：纯花朵前景层（按每枝花自身坐标系保留顶部 0%~45.5% 完整花朵与花萼，
-   即使外侧大花优雅微垂贴近瓶口边缘，也 100% 圆润零平切，同时绝不露出瓶外绿叶） */
-.fa-stems-heads {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.fa-stems-heads .fa-stem-node img {
-  clip-path: inset(0 0 54.5% 0);
-  filter: none;
-}
-
-/* 单枝花节点：以穿瓶支点为旋转中心 */
+/* 单枝花节点：以瓶颈入水口为真实旋转支点（具体 transform-origin 由 JS 按每枝入水深度精确写入） */
 .fa-stem-node {
   position: absolute;
   pointer-events: none;
-  transform-origin: 49.5% 86%;
   will-change: transform;
 }
 
@@ -190,10 +158,9 @@
   filter: none;
 }
 
-/* 轻微海风拂过的自然微摆（仅桌面展示，花茎与花朵前景层同步微摇） */
-#k-table-vases .fa-stems-full,
-#k-table-vases .fa-stems-heads {
-  transform-origin: 50% 14%;
+/* 轻微海风拂过的自然微摆（仅桌面展示） */
+#k-table-vases .fa-stems-full {
+  transform-origin: 50% 16%;
   animation: fa-table-breeze 5.2s ease-in-out infinite;
 }
 
