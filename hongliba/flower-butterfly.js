@@ -336,28 +336,28 @@
       const turnRate = 1 - Math.exp(-dt * 4.2);
       state.heading += shortestAngleDelta(state.heading, desired) * turnRate;
 
-      // 扇翅节奏同步大凤蝶悠闲节奏 (~1.25 Hz，降落收至 0.72 Hz)
-      let freq = 1.25;
-      let maxFold = 66;
-      let minFold = -4;
+      // 扇翅节奏同步大凤蝶绸缎慢舞 (~0.88 Hz，降落缓至 0.52 Hz，不扑哧太快)
+      let freq = 0.88;
+      let maxFold = 64;
+      let minFold = -3;
       if (t < 0.20) {
-        freq = lerp(1.60, 1.28, t / 0.20);
+        freq = lerp(1.12, 0.90, t / 0.20);
       } else if (t > 0.72) {
         const lt = (t - 0.72) / 0.28;
-        freq = lerp(1.25, 0.72, lt);
-        maxFold = lerp(64, 44, lt);
+        freq = lerp(0.88, 0.52, lt);
+        maxFold = lerp(62, 42, lt);
         minFold = lerp(-2, 12, lt);
       }
       const gDist = Math.abs(t - state.seg.glideAt);
-      const gMix = gDist < 0.085 ? (1 - gDist / 0.085) : 0;
-      freq *= (1 - 0.58 * gMix);
+      const gMix = gDist < 0.09 ? (1 - gDist / 0.09) : 0;
+      freq *= (1 - 0.55 * gMix);
 
       state.wingPhase += dt * freq * Math.PI * 2;
-      const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.82);
-      state.wingAngle = lerp(lerp(minFold, maxFold, rawFlap), 15, gMix * 0.85);
+      const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.86);
+      state.wingAngle = lerp(lerp(minFold, maxFold, rawFlap), 14, gMix * 0.85);
       bobPx = -Math.sin(state.wingPhase) * 2.0 * state.altitude;
 
-      if (now - state.lastTrailAt > 240 && state.altitude > 0.4) {
+      if (now - state.lastTrailAt > 260 && state.altitude > 0.4) {
         state.lastTrailAt = now;
         spawnTrail(state.x, state.y);
       }
@@ -369,17 +369,16 @@
         state.altitude = 0;
       }
     } else if (state.mode === "rest") {
-      // 停留在花朵 / 瓶中花 / 遮阳篷上整整 3 秒：清晰温柔地一开一合扇动翅膀
+      // 停留在花朵 / 瓶中花 / 遮阳篷上整整 3 秒：柔缓从容地一开一合扇动翅膀
       const elapsed = now - state.phaseStart;
       const p = clamp(elapsed / PERCH_DURATION_MS, 0, 1);
       if (p < 0.90) {
-        // 3 秒里从容优雅地完成 2 次完整的 合拢→舒展 呼吸开合
-        const cycle = (1 - Math.cos(p / 0.90 * Math.PI * 4)) * 0.5;
-        const targetAng = lerp(10, 64, Math.pow(cycle, 0.95));
-        state.wingAngle += (targetAng - state.wingAngle) * Math.min(1, dt * 7.5);
+        // 3 秒里优雅地完成 1.5 次舒缓开合
+        const cycle = (1 - Math.cos((p / 0.90) * Math.PI * 3)) * 0.5;
+        const targetAng = lerp(10, 62, Math.pow(cycle, 0.95));
+        state.wingAngle += (targetAng - state.wingAngle) * Math.min(1, dt * 6.0);
       } else {
-        // 临起飞前 0.3 秒轻轻收拢蓄力
-        state.wingAngle = lerp(state.wingAngle, 60, (p - 0.90) / 0.10);
+        state.wingAngle = lerp(state.wingAngle, 58, (p - 0.90) / 0.10);
       }
       if (p >= 1) {
         state.mode = "fly";
@@ -470,18 +469,23 @@
       wheelInstance = null;
     }
     wheelInstance = window.FLOWER_WHEEL.mount(mountEl, {
-      rounds: 3,
+      mainRounds: 3,
+      subRounds: 3,
       flyMs: 8000,
       landMs: 2000,
       assetBase: ASSET_BASE,
+      onStartStage: () => {
+        if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
+      },
       onLand: () => {
         if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
       },
       onComplete: () => {
         if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
       },
-      onConfirm: () => {
-        if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
+      onCollect: () => {
+        if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
+        closeHuatianPupu();
       },
     });
 

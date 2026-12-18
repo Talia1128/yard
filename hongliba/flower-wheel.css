@@ -1,6 +1,5 @@
 /* ==========================================================================
-   红篱笆 · 花田选种（蝴蝶落花转盘）
-   独立样式模块：可单独预览，也可直接接入主站（不改动 index.html / kitchen.js）
+   红篱笆 · 花田扑扑（双花园两段式选花 + 蝴蝶玫瑰音符 + p3 白蕾丝铭牌清单）
    ========================================================================== */
 
 .fw-root {
@@ -12,16 +11,39 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  font-family: "ZhuYuan", -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
 }
 
-/* 等比舞台：按原图 852 × 1760 比例铺设，保证 18 朵花坐标零偏移 */
+/* 等比舞台：按主/副花园原图比例铺设，保证 12+6 朵花坐标零偏移 */
 .fw-stage {
   position: absolute;
   overflow: hidden;
   transform-origin: top left;
   background: #659fa3;
   box-shadow: 0 18px 60px rgba(18, 46, 52, 0.35);
+}
+
+/* 双花园平推滑镜轨道（左屏：主花 12 种；右屏：副花 6 种） */
+.fw-world-track {
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  height: 100%;
+  display: flex;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.96s cubic-bezier(0.36, 0.08, 0.22, 1);
+  will-change: transform;
+}
+
+.fw-world-track.in-sub {
+  transform: translate3d(-50%, 0, 0);
+}
+
+.fw-scene {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
 .fw-bg {
@@ -34,8 +56,28 @@
   pointer-events: none;
 }
 
+/* 主花 → 副花平推瞬间的奶油日光柔光薄雾 */
+.fw-sun-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at 65% 42%,
+    rgba(255, 250, 232, 0.72) 0%,
+    rgba(255, 244, 214, 0.38) 48%,
+    rgba(255, 240, 218, 0.08) 100%
+  );
+  transition: opacity 0.48s ease;
+}
+
+.fw-sun-veil.flash {
+  opacity: 1;
+}
+
 /* --------------------------------------------------------------------------
-   被选中的花朵光芒层
+   被选中的花朵光芒层（分别附在主花 / 副花各自场景内）
    -------------------------------------------------------------------------- */
 .fw-glow-layer {
   position: absolute;
@@ -56,7 +98,6 @@
   opacity: 1;
 }
 
-/* 底层暖金柔光（screen 混合：提亮花瓣，不糊白斑） */
 .fw-glow-aura {
   position: absolute;
   inset: -18%;
@@ -69,10 +110,9 @@
     rgba(255, 198, 218, 0.22) 64%,
     rgba(255, 224, 152, 0) 100%
   );
-  animation: fw-aura-breathe 2.6s ease-in-out infinite;
+  animation: fw-aura-breathe 2.8s ease-in-out infinite;
 }
 
-/* 内核软光 */
 .fw-glow-core {
   position: absolute;
   inset: 14%;
@@ -84,10 +124,9 @@
     rgba(255, 236, 178, 0.45) 45%,
     rgba(255, 236, 178, 0) 100%
   );
-  animation: fw-core-pulse 1.9s ease-in-out infinite alternate;
+  animation: fw-core-pulse 2.1s ease-in-out infinite alternate;
 }
 
-/* 细碎旋转十字星芒 */
 .fw-sparkle {
   position: absolute;
   width: 16%;
@@ -95,7 +134,7 @@
   left: var(--sx);
   top: var(--sy);
   transform: translate(-50%, -50%);
-  animation: fw-sparkle-twinkle var(--sd, 2.1s) ease-in-out var(--sdelay, 0s) infinite;
+  animation: fw-sparkle-twinkle var(--sd, 2.2s) ease-in-out var(--sdelay, 0s) infinite;
 }
 
 .fw-sparkle::before,
@@ -132,7 +171,6 @@
   );
 }
 
-/* 落花瞬间涟漪与飞散微尘 */
 .fw-ripple {
   position: absolute;
   inset: -6%;
@@ -141,7 +179,7 @@
   box-shadow: 0 0 14px rgba(255, 232, 150, 0.8), inset 0 0 10px rgba(255, 248, 210, 0.5);
   opacity: 0;
   transform: scale(0.35);
-  animation: fw-ripple-burst 1.15s cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
+  animation: fw-ripple-burst 1.2s cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
 }
 
 .fw-mote {
@@ -154,7 +192,7 @@
   background: #fff9dc;
   box-shadow: 0 0 8px 2px rgba(255, 226, 140, 0.95);
   opacity: 0;
-  animation: fw-mote-float 1.35s cubic-bezier(0.2, 0.75, 0.35, 1) forwards;
+  animation: fw-mote-float 1.4s cubic-bezier(0.2, 0.75, 0.35, 1) forwards;
 }
 
 @keyframes fw-aura-breathe {
@@ -185,7 +223,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   蝴蝶骨骼容器（身体 + 左翅 + 右翅，3D 翅根翻折 + 随高度变化投影）
+   蝴蝶骨骼容器（身体 + 左翅 + 右翅，3D 翅根柔缓扇翅 + 随高度变化投影）
    -------------------------------------------------------------------------- */
 .fw-bf-layer {
   position: absolute;
@@ -236,19 +274,16 @@
   will-change: transform;
 }
 
-/* 左翅：铰链精确对齐身体左肩中轴（原图 1254×1254 中线 x=625/1254=49.84%） */
 .fw-bf-wing-l {
   z-index: 1;
   transform-origin: 49.84% 48%;
 }
 
-/* 右翅：铰链精确对齐身体右肩中轴 */
 .fw-bf-wing-r {
   z-index: 1;
   transform-origin: 50.16% 48%;
 }
 
-/* 身体叠在最上方，并沿 Z 轴微抬，避免 3D 翻折时翅膀切入身体 */
 .fw-bf-body {
   z-index: 3;
   transform: translateZ(2px);
@@ -270,7 +305,7 @@
   background: radial-gradient(circle, rgba(255, 250, 224, 0.95), rgba(182, 206, 255, 0.55), transparent);
   transform: translate(-50%, -50%);
   pointer-events: none;
-  animation: fw-trail-fade 1.05s ease-out forwards;
+  animation: fw-trail-fade 1.15s ease-out forwards;
 }
 
 @keyframes fw-trail-fade {
@@ -279,22 +314,95 @@
 }
 
 /* --------------------------------------------------------------------------
-   三次飞完后的法式珍珠清算弹窗
+   右上角「蝴蝶玫瑰音符」放飞按钮（主花与副花页面均有，点后摇摆起舞）
    -------------------------------------------------------------------------- */
-.fw-modal-mask {
+.fw-note-btn {
   position: absolute;
-  inset: 0;
-  z-index: 20;
+  right: 3.0vw;
+  top: calc(var(--top, 0px) + 2.0vw);
+  width: min(17.4vw, 80px);
+  height: min(19.6vw, 90px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 25;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: rgba(34, 42, 38, 0.42);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease, opacity 0.28s ease;
+}
+
+.fw-note-btn:active {
+  transform: scale(0.9);
+}
+
+.fw-note-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  transform-origin: 42% 84%;
+  filter: drop-shadow(0 3px 6px rgba(28, 42, 68, 0.46));
+  transition: filter 0.25s ease;
+}
+
+/* 等待点击时的柔光呼吸提示 */
+.fw-note-btn.ready img {
+  animation: fw-note-invite 2.6s ease-in-out infinite;
+}
+
+/* 点下后：像音符一样轻快摇摆直到当前花园选完 3 朵 */
+.fw-note-btn.swinging {
+  cursor: default;
+}
+
+.fw-note-btn.swinging img {
+  animation: fw-note-sway 2.2s ease-in-out infinite;
+  filter: drop-shadow(0 3px 7px rgba(28, 42, 68, 0.46)) drop-shadow(0 0 9px rgba(255, 246, 204, 0.85));
+}
+
+/* 转场或弹清单时柔和收隐 */
+.fw-note-btn.hidden {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+}
+
+@keyframes fw-note-invite {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 3px 6px rgba(28, 42, 68, 0.44)) drop-shadow(0 0 5px rgba(255, 248, 220, 0.55));
+  }
+  50% {
+    transform: scale(1.055) rotate(-3deg);
+    filter: drop-shadow(0 4px 8px rgba(28, 42, 68, 0.48)) drop-shadow(0 0 12px rgba(255, 242, 192, 0.92));
+  }
+}
+
+@keyframes fw-note-sway {
+  0%, 100% { transform: rotate(-9deg) translateY(0); }
+  50%      { transform: rotate(9deg) translateY(-2.5px); }
+}
+
+/* --------------------------------------------------------------------------
+   p3 珠光白蕾丝清单卡（summary-card.png 1122×1402，左 3 主花 + 右 3 副花 6 块铭牌）
+   -------------------------------------------------------------------------- */
+.fw-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(34, 42, 46, 0.48);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease;
 }
 
 .fw-modal-mask.show {
@@ -303,172 +411,82 @@
 }
 
 .fw-summary-card {
-  width: min(86%, 340px);
-  border-radius: 26px;
-  padding: 24px 22px 20px;
-  background:
-    radial-gradient(circle at 20% 0%, rgba(255, 236, 242, 0.72), transparent 55%),
-    radial-gradient(circle at 88% 100%, rgba(226, 236, 255, 0.65), transparent 55%),
-    linear-gradient(180deg, #fffdf9 0%, #fcf4ec 100%);
-  border: 2px solid rgba(220, 192, 152, 0.85);
-  box-shadow:
-    0 20px 48px rgba(34, 24, 18, 0.32),
-    inset 0 0 0 4px rgba(255, 255, 255, 0.8),
-    inset 0 0 0 5px rgba(226, 198, 160, 0.35);
-  color: #5b3b24;
-  transform: translateY(16px) scale(0.94);
-  transition: transform 0.42s cubic-bezier(0.22, 1.18, 0.36, 1);
+  position: relative;
+  width: min(92vw, calc(86dvh * 0.8), 430px);
+  aspect-ratio: 1122 / 1402;
+  background: url("img/flower/summary-card.png") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 20px 44px rgba(28, 24, 22, 0.38));
+  transform: translateY(14px) scale(0.93);
+  transition: transform 0.46s cubic-bezier(0.22, 1.16, 0.36, 1);
 }
 
 .fw-modal-mask.show .fw-summary-card {
   transform: translateY(0) scale(1);
 }
 
-.fw-card-head {
-  text-align: center;
-  margin-bottom: 14px;
+/* 6 块铭牌层：左列 3 块主花，右列 3 块副花（严格贴合白蕾丝圆环内 6 条位置线） */
+.fw-plates-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.fw-card-kicker {
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  color: #a68466;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-  font-family: -apple-system, "PingFang SC", sans-serif;
+.fw-plate-item {
+  position: absolute;
+  width: 31.4%;
+  transform: translate(-50%, -50%) scale(0.86);
+  opacity: 0;
+  animation: fw-plate-in 0.42s cubic-bezier(0.22, 1.18, 0.36, 1) var(--pdelay, 0s) forwards;
 }
 
-.fw-card-title {
-  font-size: 20px;
-  letter-spacing: 0.08em;
-  color: #583822;
-  margin: 0;
-  font-weight: 400;
+.fw-plate-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(96, 76, 62, 0.24));
 }
 
-.fw-card-sub {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #93745b;
-  font-family: -apple-system, "PingFang SC", sans-serif;
+/* 重复品种的铭牌散发柔和淡金呼吸微光（提示可用彩虹蜗牛壳去集市兑换） */
+.fw-plate-item.is-dup img {
+  animation: fw-plate-dup-glow 2.4s ease-in-out infinite;
 }
 
-.fw-card-divider {
-  height: 1px;
-  margin: 12px 0 14px;
-  background: linear-gradient(90deg, transparent, rgba(212, 178, 134, 0.7), transparent);
+@keyframes fw-plate-in {
+  0%   { opacity: 0; transform: translate(-50%, -50%) translateY(8px) scale(0.86); }
+  100% { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(1); }
 }
 
-.fw-summary-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
+@keyframes fw-plate-dup-glow {
+  0%, 100% {
+    filter:
+      drop-shadow(0 2px 4px rgba(132, 102, 54, 0.22))
+      drop-shadow(0 0 7px rgba(255, 228, 138, 0.85));
+  }
+  50% {
+    filter:
+      drop-shadow(0 2px 4px rgba(132, 102, 54, 0.18))
+      drop-shadow(0 0 13px rgba(255, 218, 106, 0.98))
+      drop-shadow(0 0 24px rgba(255, 242, 184, 0.88));
+  }
 }
 
-.fw-summary-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(226, 200, 166, 0.65);
-  box-shadow: 0 2px 8px rgba(132, 96, 56, 0.06);
-}
-
-.fw-summary-item.is-dup {
-  background: linear-gradient(90deg, rgba(255, 251, 240, 0.95), rgba(255, 241, 245, 0.92));
-  border-color: rgba(219, 170, 126, 0.85);
-}
-
-.fw-item-left {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.fw-item-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  box-shadow: 0 0 8px currentColor;
-  flex-shrink: 0;
-}
-
-.fw-item-name {
-  font-size: 16px;
-  letter-spacing: 0.06em;
-  color: #4f311c;
-}
-
-.fw-item-count {
-  font-family: -apple-system, "PingFang SC", sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 3px 10px;
+/* 覆盖原图底部 Collect 牌子的透明点击热区 */
+.fw-collect-btn {
+  position: absolute;
+  left: 34.8%;
+  top: 83.1%;
+  width: 28.4%;
+  height: 7.4%;
+  border: none;
+  background: transparent;
   border-radius: 999px;
-  background: rgba(236, 214, 176, 0.45);
-  color: #7c5228;
-}
-
-.fw-summary-item.is-dup .fw-item-count {
-  background: linear-gradient(135deg, #f3d28e, #e9b2b8);
-  color: #5b321a;
-}
-
-.fw-order-strip {
-  margin-top: 13px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: rgba(246, 236, 224, 0.6);
-  font-family: -apple-system, "PingFang SC", sans-serif;
-  font-size: 11.5px;
-  color: #8c6d54;
-  text-align: center;
-  line-height: 1.5;
-}
-
-.fw-dup-hint {
-  margin-top: 8px;
-  font-family: -apple-system, "PingFang SC", sans-serif;
-  font-size: 11.5px;
-  color: #a46a52;
-  text-align: center;
-}
-
-.fw-card-actions {
-  margin-top: 16px;
-  display: flex;
-  gap: 10px;
-}
-
-.fw-btn {
-  flex: 1;
   cursor: pointer;
-  border-radius: 999px;
-  padding: 10px 12px;
-  font-family: inherit;
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  transition: transform 0.14s ease, filter 0.18s ease;
+  z-index: 12;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.16s ease;
 }
 
-.fw-btn:active {
-  transform: scale(0.96);
-}
-
-.fw-btn-ghost {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1.5px solid rgba(206, 174, 134, 0.8);
-  color: #6b492e;
-}
-
-.fw-btn-primary {
-  background: linear-gradient(180deg, #98b4d4 0%, #7396bc 100%);
-  border: 1.5px solid rgba(102, 135, 172, 0.9);
-  color: #fffdf9;
-  box-shadow: 0 6px 16px rgba(96, 130, 168, 0.34);
+.fw-collect-btn:active {
+  background: rgba(255, 240, 200, 0.26);
 }

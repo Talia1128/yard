@@ -1,46 +1,66 @@
 /* ==========================================================================
-   红篱笆 · 花田选种（蝴蝶落花转盘）
-   独立核心模块：window.FLOWER_WHEEL
-   - 蝴蝶由身体 + 左翅 + 右翅三张原图骨骼拼合，3D 翅根丝滑扇翅 + 随高度变化投影
-   - 随机自由飞 4 秒 → 优雅降落停花 2 秒（花朵亮起柔和星芒），连续 3 次
-   - 全部飞完后自动弹出法式清单清算页，统计抽到的品种与数量
+   红篱笆 · 花田扑扑（双花园两段式选花转盘）
+   - 阶段 1：主花花园（12 种），点击右上角蝴蝶玫瑰音符 → 音符摇摆 → 蝴蝶慢飞 8 秒停花 2 秒 × 3 次
+   - 电影感转场：主花选完后蝴蝶向右飞出石矮墙 → 镜头柔光右滑切入副花小径 → 蝴蝶从左侧飞入悬停
+   - 阶段 2：副花花园（6 种），再次点击右上角蝴蝶玫瑰音符 → 音符摇摆 → 蝴蝶慢飞 8 秒停花 2 秒 × 3 次
+   - 结算：浮出 p3 珠光白蕾丝清单卡，左 3 主花＋右 3 副花共 6 块铭牌，重复品种微发光，点 Collect 收下
    ========================================================================== */
 (function () {
   "use strict";
 
   const STAGE_W = 852;
-  const STAGE_H = 1760;
+  const STAGE_H = 1750;
 
-  // 18 种花在 wheel-garden.png (852×1760) 上的精确花心坐标 (%)、光晕半径 (% 宽度) 与代表色
-  const FLOWERS = [
-    { id: "sakura",          name: "樱花",       x: 18.5, y: 14.8, r: 12.2, color: "#f6b2c2" },
-    { id: "osmanthus",       name: "桂花",       x: 85.0, y: 22.0, r: 11.2, color: "#f2c95c" },
-    { id: "rose",            name: "玫瑰",       x: 14.2, y: 28.8, r: 9.0,  color: "#ef8d96" },
-    { id: "dahlia",          name: "大丽花",     x: 44.2, y: 28.8, r: 9.8,  color: "#f2a072" },
-    { id: "camellia",        name: "山茶花",     x: 81.8, y: 30.2, r: 8.8,  color: "#f5dec4" },
-    { id: "lotus",           name: "荷花",       x: 34.0, y: 40.3, r: 9.8,  color: "#f497b0" },
-    { id: "waterlily",       name: "睡莲",       x: 62.2, y: 46.2, r: 8.4,  color: "#7fb4f2" },
-    { id: "gardenia",        name: "栀子花",     x: 84.8, y: 49.8, r: 7.8,  color: "#f7f1db" },
-    { id: "lily",            name: "百合",       x: 17.2, y: 48.2, r: 9.8,  color: "#f4edd2" },
-    { id: "peony",           name: "芍药",       x: 42.2, y: 56.2, r: 11.8, color: "#f6adb8" },
-    { id: "ranunculus",      name: "洋牡丹",     x: 66.5, y: 60.8, r: 8.8,  color: "#f4b487" },
-    { id: "waxflower",       name: "澳洲腊梅",   x: 87.5, y: 61.5, r: 10.2, color: "#e996a8" },
-    { id: "tulip",           name: "郁金香",     x: 17.5, y: 64.0, r: 8.6,  color: "#f6dc7a" },
-    { id: "hyacinth",        name: "风信子",     x: 52.8, y: 70.2, r: 9.8,  color: "#e6b4c8" },
-    { id: "grape_hyacinth",  name: "葡萄风信子", x: 74.8, y: 69.8, r: 8.6,  color: "#7f9ae8" },
-    { id: "lily_of_valley",  name: "铃兰",       x: 19.5, y: 81.2, r: 9.6,  color: "#f2f4e8" },
-    { id: "forget_me_not",   name: "勿忘我",     x: 49.5, y: 88.2, r: 11.6, color: "#78b4f0" },
-    { id: "daisy",           name: "小雏菊",     x: 79.5, y: 84.8, r: 11.0, color: "#f6e596" },
+  // 主花 12 种（garden-main.png 实测花心坐标，多朵同品种支持备用花心）
+  const MAIN_FLOWERS = [
+    { id: "rose",           name: "玫瑰",       plate: "plates/rose.webp",           x: 14.2, y: 23.0, r: 10.6, alts: [[19.0, 32.5]] },
+    { id: "sunflower",      name: "向日葵",     plate: "plates/sunflower.webp",      x: 46.8, y: 26.8, r: 12.2, alts: [[32.5, 21.8], [59.8, 23.2]] },
+    { id: "osmanthus",      name: "桂花",       plate: "plates/osmanthus.webp",      x: 85.5, y: 20.5, r: 11.8, alts: [] },
+    { id: "camellia",       name: "山茶花",     plate: "plates/camellia.webp",       x: 80.8, y: 30.2, r: 9.8,  alts: [[88.0, 36.2]] },
+    { id: "lotus",          name: "荷花",       plate: "plates/lotus.webp",          x: 32.8, y: 40.5, r: 11.2, alts: [] },
+    { id: "waterlily",      name: "睡莲",       plate: "plates/waterlily.webp",      x: 56.8, y: 49.0, r: 8.8,  alts: [[64.2, 46.5]] },
+    { id: "lily",           name: "百合",       plate: "plates/lily.webp",           x: 18.5, y: 49.2, r: 11.2, alts: [[15.2, 58.0]] },
+    { id: "gardenia",       name: "栀子花",     plate: "plates/gardenia.webp",       x: 88.2, y: 49.2, r: 9.2,  alts: [[81.5, 55.5]] },
+    { id: "ranunculus",     name: "洋牡丹",     plate: "plates/ranunculus.webp",     x: 59.5, y: 66.8, r: 10.8, alts: [[65.2, 60.8]] },
+    { id: "tulip",          name: "郁金香",     plate: "plates/tulip.webp",          x: 19.8, y: 68.2, r: 10.2, alts: [[10.2, 71.2], [27.5, 71.0]] },
+    { id: "hyacinth",       name: "风信子",     plate: "plates/hyacinth.webp",       x: 40.5, y: 75.2, r: 10.8, alts: [[52.8, 79.0]] },
+    { id: "grape_hyacinth", name: "葡萄风信子", plate: "plates/grape_hyacinth.webp", x: 80.8, y: 75.5, r: 11.0, alts: [] },
   ];
 
+  // 副花 6 种（garden-sub.jpeg 实测花心坐标）
+  const SUB_FLOWERS = [
+    { id: "babys_breath",   name: "满天星", plate: "plates/babys_breath.webp",   x: 66.5, y: 26.5, r: 13.5, alts: [[52.0, 31.2]] },
+    { id: "calla_lily",     name: "马蹄莲", plate: "plates/calla_lily.webp",     x: 23.5, y: 41.2, r: 11.5, alts: [[13.8, 44.8], [28.2, 48.2]] },
+    { id: "velvet_flower",  name: "天鹅绒", plate: "plates/velvet_flower.webp",  x: 72.5, y: 45.8, r: 12.2, alts: [[61.5, 51.8], [86.8, 52.0]] },
+    { id: "lily_of_valley", name: "铃兰",   plate: "plates/lily_of_valley.webp", x: 14.5, y: 65.5, r: 12.0, alts: [] },
+    { id: "daisy",          name: "小雏菊", plate: "plates/daisy.webp",          x: 76.8, y: 75.8, r: 13.5, alts: [] },
+    { id: "forget_me_not",  name: "勿忘我", plate: "plates/forget_me_not.webp",  x: 33.5, y: 81.8, r: 14.0, alts: [] },
+  ];
+
+  // 清单卡 6 块铭牌精确坐标（左列 3 主花，右列 3 副花，对应汐汐画的 6 条红线）
+  const PLATE_COORDS = {
+    main: [
+      { left: 32.5, top: 39.2 },
+      { left: 32.5, top: 52.5 },
+      { left: 32.5, top: 65.8 },
+    ],
+    sub: [
+      { left: 66.0, top: 39.2 },
+      { left: 66.0, top: 52.5 },
+      { left: 66.0, top: 65.8 },
+    ],
+  };
+
   const DEFAULT_OPTS = {
-    rounds: 3,
+    mainRounds: 3,
+    subRounds: 3,
     flyMs: 8000,
     landMs: 2000,
     assetBase: "img/flower/",
+    onStartStage: null,
     onLand: null,
     onComplete: null,
-    onConfirm: null,
+    onCollect: null,
   };
 
   // --- 数学工具 ---
@@ -50,39 +70,31 @@
     const t = clamp((x - e0) / (e1 - e0), 0, 1);
     return t * t * (3 - 2 * t);
   };
-  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
   const easeInOutSine = t => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
 
   function shortestAngleDelta(fromDeg, toDeg) {
-    let d = ((toDeg - fromDeg + 180) % 360 + 360) % 360 - 180;
-    return d;
+    return ((toDeg - fromDeg + 180) % 360 + 360) % 360 - 180;
   }
 
-  // Catmull-Rom 样条插值：给定点列和进度 u ∈ [0, 1]，返回平滑位置与切线
   function evalCatmullRom(pts, u) {
     const n = pts.length - 1;
     if (n <= 0) return { x: pts[0].x, y: pts[0].y, dx: 0, dy: -1 };
     const scaled = clamp(u, 0, 1) * n;
     const idx = Math.min(n - 1, Math.floor(scaled));
     const t = scaled - idx;
-
     const p0 = pts[Math.max(0, idx - 1)];
     const p1 = pts[idx];
     const p2 = pts[Math.min(n, idx + 1)];
     const p3 = pts[Math.min(n, idx + 2)];
-
     const t2 = t * t;
     const t3 = t2 * t;
-
     const x = 0.5 * (
-      (2 * p1.x) +
-      (-p0.x + p2.x) * t +
+      (2 * p1.x) + (-p0.x + p2.x) * t +
       (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
       (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3
     );
     const y = 0.5 * (
-      (2 * p1.y) +
-      (-p0.y + p2.y) * t +
+      (2 * p1.y) + (-p0.y + p2.y) * t +
       (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
       (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3
     );
@@ -99,20 +111,17 @@
     return { x, y, dx, dy };
   }
 
-  // 构建“慢悠悠起飞 + 花间舒缓微停顿 + 悠然慢降落”的有机时间映射 s(t)
   function createOrganicTimeWarp(hesitateAt) {
     const N = 160;
     const lut = new Float64Array(N + 1);
     let acc = 0;
     for (let i = 0; i <= N; i++) {
       const t = i / N;
-      // 慢起飞：前 26%（约 2.1 秒）极温柔起步加速
+      // 极轻柔起飞 + 途经花上略停顿 + 悠然慢降落
       const takeoff = 0.08 + 0.92 * smoothstep(0.0, 0.26, t);
-      // 慢降落：最后 32%（约 2.5 秒）悠然收速，像羽毛一样缓缓落花
       const landing = 0.05 + 0.95 * (1 - smoothstep(0.68, 1.0, t));
-      // 途经某朵花上空时轻轻放慢呼吸（假动作悬念）
       const dH = (t - hesitateAt) / 0.13;
-      const hesitate = 1 - 0.30 * Math.exp(-dH * dH);
+      const hesitate = 1 - 0.28 * Math.exp(-dH * dH);
       const speed = takeoff * landing * hesitate;
       if (i > 0) acc += speed;
       lut[i] = acc;
@@ -128,32 +137,26 @@
     };
   }
 
-  // 为 8 秒优雅慢飞生成宽缓、舒展、不急转弯的随机花园曲线
-  function buildFlightPath(fromPt, targetFlower) {
+  function buildFlightPath(fromPt, targetSpot, pool) {
     const pts = [{ x: fromPt.x, y: fromPt.y }];
 
-    // 1. 慢慢起飞的柔和扬升点（不蹿出去，轻轻离花斜向上飘开）
-    const riseAngle = (-Math.PI / 2) + (Math.random() - 0.5) * 1.2;
-    const riseDist = 7 + Math.random() * 4.5;
+    const riseAngle = (-Math.PI / 2) + (Math.random() - 0.5) * 1.1;
+    const riseDist = 7 + Math.random() * 4;
     pts.push({
       x: clamp(fromPt.x + Math.cos(riseAngle) * riseDist, 14, 86),
       y: clamp(fromPt.y + Math.sin(riseAngle) * riseDist * 0.65, 13, 84),
     });
 
-    // 2. 中途挑 2 朵距离适中的花上空作为宽缓漫游弯点（避免跨全屏折返飙速）
-    const candidates = FLOWERS.filter(f => f.id !== targetFlower.id);
+    const candidates = pool.filter(f => f.id !== targetSpot.id);
     let prev = pts[pts.length - 1];
     for (let k = 0; k < 2; k++) {
       let best = null;
       let bestScore = -Infinity;
-      for (let tries = 0; tries < 12; tries++) {
+      for (let tries = 0; tries < 10; tries++) {
         const c = candidates[Math.floor(Math.random() * candidates.length)];
         const dPrev = Math.hypot(c.x - prev.x, (c.y - prev.y) * 1.25);
-        const dTarget = Math.hypot(c.x - targetFlower.x, (c.y - targetFlower.y) * 1.25);
-        // 理想步距控制在 20~42 之间，舒展又不飙车
-        const idealPrev = -Math.abs(dPrev - 30);
-        const idealTarget = k === 1 ? -Math.abs(dTarget - 28) : 0;
-        const score = idealPrev + idealTarget + Math.random() * 8;
+        const dTarget = Math.hypot(c.x - targetSpot.x, (c.y - targetSpot.y) * 1.25);
+        const score = -Math.abs(dPrev - 30) + (k === 1 ? -Math.abs(dTarget - 28) : 0) + Math.random() * 8;
         if (dPrev > 14 && dTarget > 12 && score > bestScore) {
           bestScore = score;
           best = c;
@@ -168,16 +171,12 @@
       prev = wp;
     }
 
-    // 3. 降落前宽柔切入点：离花心近一点，慢慢靠拢，最后优雅落稳
-    const side = prev.x < targetFlower.x ? -1 : 1;
-    const approach = {
-      x: clamp(targetFlower.x + side * (6 + Math.random() * 4), 12, 88),
-      y: clamp(targetFlower.y + (3.5 + Math.random() * 3.5), 14, 90),
-    };
-    pts.push(approach);
-
-    // 4. 终点：目标花心
-    pts.push({ x: targetFlower.x, y: targetFlower.y });
+    const side = prev.x < targetSpot.x ? -1 : 1;
+    pts.push({
+      x: clamp(targetSpot.x + side * (6 + Math.random() * 4), 12, 88),
+      y: clamp(targetSpot.y + (3.5 + Math.random() * 3.5), 14, 90),
+    });
+    pts.push({ x: targetSpot.x, y: targetSpot.y });
 
     return {
       pts,
@@ -188,34 +187,30 @@
     };
   }
 
-  // 创建单朵花的发光节点
-  function createGlowEl(flower) {
+  function createGlowEl(x, y, r) {
     const el = document.createElement("div");
     el.className = "fw-flower-glow";
-    el.dataset.flowerId = flower.id;
-    el.style.left = flower.x + "%";
-    el.style.top = flower.y + "%";
-    el.style.width = (flower.r * 2) + "%";
+    el.style.left = x + "%";
+    el.style.top = y + "%";
+    el.style.width = (r * 2) + "%";
     el.style.aspectRatio = "1 / 1";
-
     el.innerHTML = `
       <div class="fw-glow-aura"></div>
       <div class="fw-glow-core"></div>
-      <div class="fw-sparkle" style="--sx:22%;--sy:26%;--sd:2.1s;--sdelay:-0.2s"></div>
-      <div class="fw-sparkle" style="--sx:78%;--sy:30%;--sd:2.5s;--sdelay:-0.9s"></div>
-      <div class="fw-sparkle" style="--sx:68%;--sy:78%;--sd:1.9s;--sdelay:-1.4s"></div>
-      <div class="fw-sparkle" style="--sx:28%;--sy:74%;--sd:2.3s;--sdelay:-0.6s"></div>
-      <div class="fw-sparkle" style="--sx:50%;--sy:14%;--sd:2.7s;--sdelay:-1.1s"></div>
+      <div class="fw-sparkle" style="--sx:22%;--sy:26%;--sd:2.2s;--sdelay:-0.2s"></div>
+      <div class="fw-sparkle" style="--sx:78%;--sy:30%;--sd:2.6s;--sdelay:-0.9s"></div>
+      <div class="fw-sparkle" style="--sx:68%;--sy:78%;--sd:2.0s;--sdelay:-1.4s"></div>
+      <div class="fw-sparkle" style="--sx:28%;--sy:74%;--sd:2.4s;--sdelay:-0.6s"></div>
+      <div class="fw-sparkle" style="--sx:50%;--sy:14%;--sd:2.8s;--sdelay:-1.1s"></div>
     `;
     return el;
   }
 
-  // 触发落花瞬间的涟漪与微尘
   function triggerLandBurst(glowEl) {
     const ripple = document.createElement("div");
     ripple.className = "fw-ripple";
     glowEl.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 1250);
+    setTimeout(() => ripple.remove(), 1300);
 
     for (let i = 0; i < 7; i++) {
       const m = document.createElement("div");
@@ -226,7 +221,7 @@
       m.style.setProperty("--my", (Math.sin(ang) * dist - 10).toFixed(1) + "px");
       m.style.animationDelay = (i * 0.045) + "s";
       glowEl.appendChild(m);
-      setTimeout(() => m.remove(), 1500);
+      setTimeout(() => m.remove(), 1550);
     }
   }
 
@@ -237,41 +232,46 @@
     container.innerHTML = `
       <div class="fw-root">
         <div class="fw-stage">
-          <img class="fw-bg" src="${base}wheel-garden.png" alt="海边花田">
-          <div class="fw-glow-layer"></div>
+          <div class="fw-world-track">
+            <div class="fw-scene fw-scene-main">
+              <img class="fw-bg" src="${base}garden-main.png" alt="主花花园" draggable="false">
+              <div class="fw-glow-layer fw-glow-main"></div>
+            </div>
+            <div class="fw-scene fw-scene-sub">
+              <img class="fw-bg" src="${base}garden-sub.jpeg" alt="副花花园" draggable="false">
+              <div class="fw-glow-layer fw-glow-sub"></div>
+            </div>
+          </div>
+
+          <div class="fw-sun-veil"></div>
           <div class="fw-trail-layer"></div>
+
           <div class="fw-bf-layer">
             <div class="fw-bf-shadow-wrap">
               <div class="fw-bf-rig">
-                <img class="fw-bf-part fw-bf-wing-l" src="${base}butterfly-wing-left.png" alt="">
-                <img class="fw-bf-part fw-bf-wing-r" src="${base}butterfly-wing-right.png" alt="">
-                <img class="fw-bf-part fw-bf-body"   src="${base}butterfly-body.png" alt="">
+                <img class="fw-bf-part fw-bf-wing-l" src="${base}butterfly-wing-left.png" alt="" draggable="false">
+                <img class="fw-bf-part fw-bf-wing-r" src="${base}butterfly-wing-right.png" alt="" draggable="false">
+                <img class="fw-bf-part fw-bf-body"   src="${base}butterfly-body.png" alt="" draggable="false">
               </div>
             </div>
             <div class="fw-bf-wrap">
               <div class="fw-bf-rig">
-                <img class="fw-bf-part fw-bf-wing-l" src="${base}butterfly-wing-left.png" alt="">
-                <img class="fw-bf-part fw-bf-wing-r" src="${base}butterfly-wing-right.png" alt="">
-                <img class="fw-bf-part fw-bf-body"   src="${base}butterfly-body.png" alt="">
+                <img class="fw-bf-part fw-bf-wing-l" src="${base}butterfly-wing-left.png" alt="" draggable="false">
+                <img class="fw-bf-part fw-bf-wing-r" src="${base}butterfly-wing-right.png" alt="" draggable="false">
+                <img class="fw-bf-part fw-bf-body"   src="${base}butterfly-body.png" alt="" draggable="false">
               </div>
             </div>
           </div>
-          <div class="fw-modal-mask" aria-hidden="true">
-            <div class="fw-summary-card">
-              <div class="fw-card-head">
-                <div class="fw-card-kicker">HUATIAN PUPU</div>
-                <h2 class="fw-card-title">花田扑扑 · 选中的花</h2>
-                <div class="fw-card-sub"></div>
-              </div>
-              <div class="fw-card-divider"></div>
-              <ul class="fw-summary-list"></ul>
-              <div class="fw-order-strip"></div>
-              <div class="fw-dup-hint"></div>
-              <div class="fw-card-actions">
-                <button type="button" class="fw-btn fw-btn-ghost" data-fw-retry>再飞一次</button>
-                <button type="button" class="fw-btn fw-btn-primary" data-fw-confirm>收下花种</button>
-              </div>
-            </div>
+        </div>
+
+        <button type="button" class="fw-note-btn ready" aria-label="放飞蝴蝶">
+          <img src="${base}btn-bf-note.webp" alt="放飞蝴蝶" draggable="false">
+        </button>
+
+        <div class="fw-modal-mask" aria-hidden="true">
+          <div class="fw-summary-card">
+            <div class="fw-plates-layer"></div>
+            <button type="button" class="fw-collect-btn" aria-label="Collect"></button>
           </div>
         </div>
       </div>
@@ -279,7 +279,10 @@
 
     const rootEl = container.querySelector(".fw-root");
     const stageEl = container.querySelector(".fw-stage");
-    const glowLayer = container.querySelector(".fw-glow-layer");
+    const worldTrack = container.querySelector(".fw-world-track");
+    const glowMainLayer = container.querySelector(".fw-glow-main");
+    const glowSubLayer = container.querySelector(".fw-glow-sub");
+    const sunVeil = container.querySelector(".fw-sun-veil");
     const trailLayer = container.querySelector(".fw-trail-layer");
     const bfWrap = container.querySelector(".fw-bf-wrap");
     const shadowWrap = container.querySelector(".fw-bf-shadow-wrap");
@@ -287,23 +290,12 @@
     const wingR = bfWrap.querySelector(".fw-bf-wing-r");
     const sWingL = shadowWrap.querySelector(".fw-bf-wing-l");
     const sWingR = shadowWrap.querySelector(".fw-bf-wing-r");
+    const noteBtn = container.querySelector(".fw-note-btn");
     const modalMask = container.querySelector(".fw-modal-mask");
-    const cardSub = container.querySelector(".fw-card-sub");
-    const summaryList = container.querySelector(".fw-summary-list");
-    const orderStrip = container.querySelector(".fw-order-strip");
-    const dupHint = container.querySelector(".fw-dup-hint");
-    const retryBtn = container.querySelector("[data-fw-retry]");
-    const confirmBtn = container.querySelector("[data-fw-confirm]");
+    const platesLayer = container.querySelector(".fw-plates-layer");
+    const collectBtn = container.querySelector(".fw-collect-btn");
 
-    // 预建 18 朵花的光芒层
-    const glowMap = new Map();
-    FLOWERS.forEach(f => {
-      const g = createGlowEl(f);
-      glowLayer.appendChild(g);
-      glowMap.set(f.id, g);
-    });
-
-    // 舞台尺寸自适配：移动端贴宽等比铺满，宽屏桌面完整竖版居中
+    // 舞台尺寸自适配
     let stageW = STAGE_W;
     let stageH = STAGE_H;
     function fitStage() {
@@ -331,34 +323,64 @@
     const onResize = () => fitStage();
     window.addEventListener("resize", onResize);
 
-    // --- 蝴蝶实时状态 ---
+    // --- 状态机 ---
+    // stage: "main" | "sub"
+    // mode:  "wait" | "flying" | "landed" | "exitRight" | "panToSub" | "enterLeft" | "done"
     const state = {
-      mode: "idle", // idle | flying | landed | done
+      stage: "main",
+      mode: "wait",
       round: 0,
-      picks: [],
+      picks: { main: [], sub: [] },
+      usedSpotKeys: new Set(),
       x: 50,
       y: 12.5,
       heading: -18,
-      altitude: 0.35,
+      altitude: 0.42,
       wingPhase: 0,
       wingAngle: 20,
       phaseStart: 0,
       flight: null,
       target: null,
+      targetSpot: null,
+      exitStartPt: null,
       lastTime: 0,
       lastTrailAt: 0,
       rafId: 0,
-      autoTimer: 0,
+      timers: [],
       destroyed: false,
     };
+
+    function addTimer(fn, ms) {
+      const id = setTimeout(() => {
+        if (!state.destroyed) fn();
+      }, ms);
+      state.timers.push(id);
+      return id;
+    }
+
+    function clearAllTimers() {
+      state.timers.forEach(clearTimeout);
+      state.timers = [];
+    }
+
+    function updateNoteButton() {
+      noteBtn.classList.remove("ready", "swinging", "hidden");
+      if (state.mode === "wait") {
+        noteBtn.classList.add("ready");
+      } else if (state.mode === "flying" || state.mode === "landed") {
+        noteBtn.classList.add("swinging");
+      } else {
+        noteBtn.classList.add("hidden");
+      }
+    }
 
     function spawnTrailDot(xPct, yPct) {
       const dot = document.createElement("div");
       dot.className = "fw-trail-dot";
-      dot.style.left = (xPct + (Math.random() - 0.5) * 1.4) + "%";
+      dot.style.left = (xPct + (Math.random() - 0.5) * 1.3) + "%";
       dot.style.top = (yPct + (Math.random() - 0.5) * 0.9) + "%";
       trailLayer.appendChild(dot);
-      setTimeout(() => dot.remove(), 1100);
+      setTimeout(() => dot.remove(), 1200);
     }
 
     function applyButterflyTransform(wingAngleDeg, bobPx) {
@@ -372,7 +394,7 @@
       const shOffX = lerp(4, 24, state.altitude) * (stageW / 420);
       const shOffY = lerp(5, 28, state.altitude) * (stageW / 420);
       const shScale = sc * lerp(0.95, 0.84, state.altitude);
-      shadowWrap.style.opacity = lerp(0.32, 0.13, state.altitude).toFixed(3);
+      shadowWrap.style.opacity = lerp(0.30, 0.12, state.altitude).toFixed(3);
       shadowWrap.style.transform =
         `translate3d(${(px + shOffX).toFixed(2)}px, ${(py + shOffY).toFixed(2)}px, 0) rotate(${state.heading.toFixed(2)}deg) scale(${shScale.toFixed(4)})`;
 
@@ -386,104 +408,151 @@
       sWingR.style.transform = `rotateY(${(-wingAngleDeg).toFixed(2)}deg)`;
     }
 
+    // 抽花时若同一品种有备选花朵，优先挑另一朵落脚，视觉更灵动
+    function pickFlowerAndSpot(pool) {
+      const flower = pool[Math.floor(Math.random() * pool.length)];
+      const allSpots = [[flower.x, flower.y], ...(flower.alts || [])];
+      let chosen = allSpots[0];
+      for (const sp of allSpots) {
+        const key = `${flower.id}:${sp[0]},${sp[1]}`;
+        if (!state.usedSpotKeys.has(key)) {
+          chosen = sp;
+          state.usedSpotKeys.add(key);
+          break;
+        }
+      }
+      return {
+        flower,
+        spot: { id: flower.id, x: chosen[0], y: chosen[1], r: flower.r },
+      };
+    }
+
     function beginFlightRound(now) {
-      const target = FLOWERS[Math.floor(Math.random() * FLOWERS.length)];
-      state.target = target;
-      state.flight = buildFlightPath({ x: state.x, y: state.y }, target);
+      const pool = state.stage === "main" ? MAIN_FLOWERS : SUB_FLOWERS;
+      const { flower, spot } = pickFlowerAndSpot(pool);
+      state.target = flower;
+      state.targetSpot = spot;
+      state.flight = buildFlightPath({ x: state.x, y: state.y }, spot, pool);
       state.mode = "flying";
       state.phaseStart = now;
+      updateNoteButton();
     }
 
     function arriveOnFlower(now) {
       const flower = state.target;
+      const spot = state.targetSpot;
       state.mode = "landed";
       state.phaseStart = now;
-      state.x = flower.x;
-      state.y = flower.y;
+      state.x = spot.x;
+      state.y = spot.y;
       state.altitude = 0;
-      state.picks.push(flower);
+      state.picks[state.stage].push(flower);
 
-      const g = glowMap.get(flower.id);
-      if (g) {
-        g.classList.add("active");
-        triggerLandBurst(g);
-      }
+      const layer = state.stage === "main" ? glowMainLayer : glowSubLayer;
+      const glowEl = createGlowEl(spot.x, spot.y, spot.r);
+      layer.appendChild(glowEl);
+      requestAnimationFrame(() => glowEl.classList.add("active"));
+      triggerLandBurst(glowEl);
 
       if (typeof opts.onLand === "function") {
-        opts.onLand(flower, state.round);
+        opts.onLand(flower, state.stage, state.round);
       }
     }
 
-    function buildSummary() {
-      const map = new Map();
-      state.picks.forEach(f => {
-        if (!map.has(f.id)) map.set(f.id, { flower: f, count: 0 });
-        map.get(f.id).count += 1;
-      });
-      return Array.from(map.values());
+    // 主花 3 朵选完 → 蝴蝶向右飞出石矮墙 → 镜头柔光右滑 → 蝴蝶从左侧飞入副花花园悬停等待
+    function startTransitionToSub(now) {
+      state.mode = "exitRight";
+      state.phaseStart = now;
+      state.exitStartPt = { x: state.x, y: state.y };
+      updateNoteButton();
     }
 
+    function triggerPanToSub() {
+      state.mode = "panToSub";
+      state.stage = "sub";
+      state.round = 0;
+      sunVeil.classList.add("flash");
+      worldTrack.classList.add("in-sub");
+
+      addTimer(() => {
+        sunVeil.classList.remove("flash");
+      }, 520);
+
+      // 滑镜接近完成时，蝴蝶顺势从副花花园左侧飞入，停在花园上方等玩家点右上角音符
+      addTimer(() => {
+        state.x = -18;
+        state.y = 26;
+        state.heading = 78;
+        state.altitude = 0.85;
+        state.mode = "enterLeft";
+        state.phaseStart = performance.now();
+      }, 860);
+    }
+
+    // 副花 3 朵选完 → 弹 p3 白蕾丝清单卡（左 3 主花，右 3 副花，重复品种微发光）
     function openSummaryModal() {
       state.mode = "done";
+      updateNoteButton();
 
-      const summary = buildSummary();
-      const hasDup = summary.some(item => item.count > 1);
-      cardSub.textContent = `本次共采得 ${state.picks.length} 份花种 · ${summary.length} 个品种`;
+      const renderColumn = (list, coords) => {
+        const seen = new Map();
+        return list.map((flower, idx) => {
+          const count = (seen.get(flower.id) || 0) + 1;
+          seen.set(flower.id, count);
+          const isDup = count >= 2;
+          const pos = coords[idx] || { left: 50, top: 50 };
+          const delay = (idx * 0.11 + (coords === PLATE_COORDS.sub ? 0.16 : 0)).toFixed(2);
+          return `
+            <div class="fw-plate-item${isDup ? " is-dup" : ""}"
+              style="left:${pos.left}%;top:${pos.top}%;--pdelay:${delay}s;">
+              <img src="${base}${flower.plate}" alt="${flower.name}" draggable="false">
+            </div>
+          `;
+        }).join("");
+      };
 
-      summaryList.innerHTML = summary.map(({ flower, count }) => `
-        <li class="fw-summary-item ${count > 1 ? "is-dup" : ""}">
-          <span class="fw-item-left">
-            <span class="fw-item-dot" style="background:${flower.color};color:${flower.color}"></span>
-            <span class="fw-item-name">${flower.name}</span>
-          </span>
-          <span class="fw-item-count">× ${count}</span>
-        </li>
-      `).join("");
-
-      orderStrip.textContent = "落花顺序：" + state.picks.map(f => f.name).join("  →  ");
-      dupHint.textContent = hasDup ? "有重复品种，之后可用彩虹蜗牛壳换一种新花" : "";
-      dupHint.style.display = hasDup ? "block" : "none";
+      platesLayer.innerHTML =
+        renderColumn(state.picks.main, PLATE_COORDS.main) +
+        renderColumn(state.picks.sub, PLATE_COORDS.sub);
 
       modalMask.setAttribute("aria-hidden", "false");
       modalMask.classList.add("show");
 
       if (typeof opts.onComplete === "function") {
-        opts.onComplete(summary, state.picks.slice());
+        opts.onComplete({
+          main: state.picks.main.slice(),
+          sub: state.picks.sub.slice(),
+        });
       }
     }
 
-    function reset(clearStartPos) {
-      clearTimeout(state.autoTimer);
-      modalMask.classList.remove("show");
-      modalMask.setAttribute("aria-hidden", "true");
-      glowMap.forEach(g => g.classList.remove("active"));
-      trailLayer.innerHTML = "";
-
-      state.mode = "idle";
+    // 点击右上角蝴蝶玫瑰音符按钮：放飞蝴蝶（主花 / 副花各自点一次）
+    function onNoteClick() {
+      if (state.mode !== "wait") return;
+      if (typeof opts.onStartStage === "function") opts.onStartStage(state.stage);
       state.round = 0;
-      state.picks = [];
-      state.target = null;
-      state.flight = null;
-      if (clearStartPos !== false) {
-        state.x = 50;
-        state.y = 12.5;
-        state.heading = -18;
-        state.altitude = 0.35;
-      }
-    }
-
-    function start() {
-      if (state.mode === "flying" || state.mode === "landed") return;
-      clearTimeout(state.autoTimer);
-      modalMask.classList.remove("show");
-      modalMask.setAttribute("aria-hidden", "true");
-      glowMap.forEach(g => g.classList.remove("active"));
-      trailLayer.innerHTML = "";
-      state.round = 0;
-      state.picks = [];
       beginFlightRound(performance.now());
     }
 
+    noteBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      onNoteClick();
+    });
+
+    collectBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const result = {
+        main: state.picks.main.slice(),
+        sub: state.picks.sub.slice(),
+      };
+      modalMask.classList.remove("show");
+      modalMask.setAttribute("aria-hidden", "true");
+      if (typeof opts.onCollect === "function") {
+        opts.onCollect(result);
+      }
+    });
+
+    // --- 主动画循环（柔和缓慢绸缎扇翅，绝不扑哧太快） ---
     function tick(now) {
       if (state.destroyed) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - (state.lastTime || now)) / 1000));
@@ -491,32 +560,27 @@
 
       let bobPx = 0;
 
-      if (state.mode === "idle" || state.mode === "done") {
-        // 悠闲待机呼吸态：极慢柔开合（约 3.6 秒一呼一吸）
-        state.wingPhase += dt * 1.7;
+      if (state.mode === "wait" || state.mode === "done") {
+        // 悠闲悬停 / 停花呼吸态：极慢柔开合（约 3.8 秒一呼一吸）
+        state.wingPhase += dt * 1.65;
         const breathe = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 1.35);
-        state.wingAngle = lerp(10, 50, breathe);
-        if (state.mode === "idle") {
-          bobPx = Math.sin(now * 0.0018) * 3.0;
+        state.wingAngle = lerp(10, 48, breathe);
+        if (state.mode === "wait") {
+          bobPx = Math.sin(now * 0.0017) * 3.2;
         }
       } else if (state.mode === "flying") {
         const elapsed = now - state.phaseStart;
         const t = clamp(elapsed / opts.flyMs, 0, 1);
         const f = state.flight;
 
-        // 1. 位置：8 秒悠闲曲线 + 柔和微摆
         const s = f.warp(t);
         const pos = evalCatmullRom(f.pts, s);
-        const swayAmp = Math.sin(Math.PI * t) * 1.25;
+        const swayAmp = Math.sin(Math.PI * t) * 1.2;
         const sway = Math.sin(t * Math.PI * 5 + f.swayPhase) * swayAmp;
         const len = Math.hypot(pos.dx, pos.dy) || 1;
-        const nx = -pos.dy / len;
-        const ny = pos.dx / len;
+        state.x = clamp(pos.x + (-pos.dy / len) * sway, 8, 92);
+        state.y = clamp(pos.y + (pos.dx / len) * sway, 8, 93);
 
-        state.x = clamp(pos.x + nx * sway, 8, 92);
-        state.y = clamp(pos.y + ny * sway, 8, 93);
-
-        // 2. 高度曲线：前 24%（约 1.9 秒）慢慢离花抬升，后 28%（约 2.2 秒）轻飘缓落
         if (t < 0.24) {
           state.altitude = easeInOutSine(t / 0.24);
         } else if (t > 0.72) {
@@ -525,70 +589,131 @@
           state.altitude = 1 + Math.sin(t * Math.PI * 4) * 0.05;
         }
 
-        // 3. 机身朝向：轻柔追随切线，降落段缓缓顺正到落花朝向
         const tangentHeading = Math.atan2(pos.dy, pos.dx) * (180 / Math.PI) + 90;
-        const desiredHeading = t > 0.80
-          ? lerp(tangentHeading, f.landHeading, smoothstep(0.80, 1.0, t))
+        const desiredHeading = t > 0.78
+          ? lerp(tangentHeading, f.landHeading, smoothstep(0.78, 1.0, t))
           : tangentHeading;
-        const turnRate = 1 - Math.exp(-dt * 4.5);
+        const turnRate = 1 - Math.exp(-dt * 4.0);
         state.heading += shortestAngleDelta(state.heading, desiredHeading) * turnRate;
 
-        // 4. 舒缓扇翅节奏（像真大凤蝶午后慢飞，清晰看见蓝紫金脉一开一合）：
-        let freq = 1.22;
-        let maxFold = 66;
-        let minFold = -4;
-
+        // 绸缎慢舞扇翅节奏：巡航仅 ~0.85 Hz（约 1.18 秒一拍），起飞 1.15→0.90 Hz，降落 0.85→0.50 Hz
+        let freq = 0.85;
+        let maxFold = 64;
+        let minFold = -3;
         if (t < 0.22) {
-          freq = lerp(1.65, 1.28, t / 0.22);
-          maxFold = 70;
-          minFold = -6;
+          freq = lerp(1.15, 0.90, t / 0.22);
+          maxFold = 68;
+          minFold = -5;
         } else if (t > 0.72) {
           const lt = (t - 0.72) / 0.28;
-          freq = lerp(1.22, 0.68, lt);
-          maxFold = lerp(64, 44, lt);
+          freq = lerp(0.85, 0.50, lt);
+          maxFold = lerp(62, 42, lt);
           minFold = lerp(-2, 12, lt);
         }
 
         const glideDist = Math.abs(t - f.glideWindow);
-        const glideMix = glideDist < 0.085 ? (1 - glideDist / 0.085) : 0;
-        freq *= (1 - 0.58 * glideMix);
+        const glideMix = glideDist < 0.09 ? (1 - glideDist / 0.09) : 0;
+        freq *= (1 - 0.55 * glideMix);
 
         state.wingPhase += dt * freq * Math.PI * 2;
-        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.82);
+        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.86);
         const flapAngle = lerp(minFold, maxFold, rawFlap);
-        state.wingAngle = lerp(flapAngle, 15, glideMix * 0.85);
+        state.wingAngle = lerp(flapAngle, 14, glideMix * 0.85);
+        bobPx = -Math.sin(state.wingPhase) * 2.2 * state.altitude;
 
-        bobPx = -Math.sin(state.wingPhase) * 2.4 * state.altitude;
+        if (now - state.lastTrailAt > 240 && t > 0.06 && t < 0.94) {
+          state.lastTrailAt = now;
+          spawnTrailDot(state.x, state.y);
+        }
 
-        if (now - state.lastTrailAt > 200 && t > 0.06 && t < 0.94) {
+        if (t >= 1) arriveOnFlower(now);
+      } else if (state.mode === "landed") {
+        const elapsed = now - state.phaseStart;
+        const p = clamp(elapsed / opts.landMs, 0, 1);
+
+        // 停花 2 秒：从容呼吸开合一次，临起飞轻轻收翼蓄力
+        if (p < 0.84) {
+          const restWave = (1 - Math.cos((p / 0.84) * Math.PI * 2)) * 0.5;
+          const targetAngle = lerp(12, 54, restWave);
+          state.wingAngle += (targetAngle - state.wingAngle) * Math.min(1, dt * 4.5);
+        } else {
+          state.wingAngle = lerp(state.wingAngle, 54, (p - 0.84) / 0.16);
+        }
+
+        if (elapsed >= opts.landMs) {
+          const maxRounds = state.stage === "main" ? opts.mainRounds : opts.subRounds;
+          if (state.round + 1 < maxRounds) {
+            state.round += 1;
+            beginFlightRound(now);
+          } else if (state.stage === "main") {
+            startTransitionToSub(now);
+          } else {
+            openSummaryModal();
+          }
+        }
+      } else if (state.mode === "exitRight") {
+        // 蝴蝶从第 3 朵主花慢慢起飞，向右前方石矮墙外翩翩飞出（2.3 秒）
+        const t = clamp((now - state.phaseStart) / 2300, 0, 1);
+        const u = easeInOutSine(t);
+        const st = state.exitStartPt;
+        const pts = [
+          { x: st.x, y: st.y },
+          { x: clamp(st.x + 14, 15, 88), y: clamp(st.y - 12, 16, 78) },
+          { x: 90, y: 24 },
+          { x: 118, y: 22 },
+        ];
+        const pos = evalCatmullRom(pts, u);
+        state.x = pos.x;
+        state.y = pos.y;
+        state.altitude = lerp(0.15, 1.0, smoothstep(0, 0.45, t));
+
+        const desiredHeading = Math.atan2(pos.dy, pos.dx) * (180 / Math.PI) + 90;
+        state.heading += shortestAngleDelta(state.heading, desiredHeading) * (1 - Math.exp(-dt * 4.5));
+
+        state.wingPhase += dt * 0.92 * Math.PI * 2;
+        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.85);
+        state.wingAngle = lerp(-2, 64, rawFlap);
+        bobPx = -Math.sin(state.wingPhase) * 2.2;
+
+        if (now - state.lastTrailAt > 170) {
+          state.lastTrailAt = now;
+          spawnTrailDot(state.x, state.y);
+        }
+
+        if (t >= 1) triggerPanToSub();
+      } else if (state.mode === "enterLeft") {
+        // 滑镜切入副花花园后，同一只蓝紫蝴蝶从左缘悠悠飞入上方悬停位（2.1 秒）
+        const t = clamp((now - state.phaseStart) / 2100, 0, 1);
+        const u = easeInOutSine(t);
+        const pts = [
+          { x: -18, y: 26 },
+          { x: 14,  y: 22 },
+          { x: 36,  y: 16 },
+          { x: 50,  y: 13.5 },
+        ];
+        const pos = evalCatmullRom(pts, u);
+        state.x = pos.x;
+        state.y = pos.y;
+        state.altitude = lerp(0.95, 0.42, smoothstep(0.55, 1.0, t));
+
+        const tangent = Math.atan2(pos.dy, pos.dx) * (180 / Math.PI) + 90;
+        const desired = t > 0.65 ? lerp(tangent, -16, smoothstep(0.65, 1.0, t)) : tangent;
+        state.heading += shortestAngleDelta(state.heading, desired) * (1 - Math.exp(-dt * 4.2));
+
+        const freq = lerp(0.90, 0.58, t);
+        state.wingPhase += dt * freq * Math.PI * 2;
+        const rawFlap = Math.pow((1 - Math.cos(state.wingPhase)) * 0.5, 0.86);
+        state.wingAngle = lerp(4, 58, rawFlap);
+        bobPx = -Math.sin(state.wingPhase) * 2.0 * state.altitude;
+
+        if (now - state.lastTrailAt > 200 && t < 0.85) {
           state.lastTrailAt = now;
           spawnTrailDot(state.x, state.y);
         }
 
         if (t >= 1) {
-          arriveOnFlower(now);
-        }
-      } else if (state.mode === "landed") {
-        const elapsed = now - state.phaseStart;
-        const p = clamp(elapsed / opts.landMs, 0, 1);
-
-        // 停在花上的 2 秒：慢悠悠呼吸开合一次，临起飞前轻收蓄力
-        if (p < 0.84) {
-          const restWave = Math.sin(p * Math.PI * 1.6);
-          const targetAngle = 18 + Math.max(0, restWave) * 38;
-          state.wingAngle += (targetAngle - state.wingAngle) * Math.min(1, dt * 4.2);
-        } else {
-          const prep = (p - 0.84) / 0.16;
-          state.wingAngle = lerp(state.wingAngle, 56, prep);
-        }
-
-        if (elapsed >= opts.landMs) {
-          if (state.round + 1 < opts.rounds) {
-            state.round += 1;
-            beginFlightRound(now);
-          } else {
-            openSummaryModal();
-          }
+          state.mode = "wait";
+          updateNoteButton();
         }
       }
 
@@ -596,37 +721,16 @@
       state.rafId = requestAnimationFrame(tick);
     }
 
-    retryBtn.addEventListener("click", () => {
-      reset(false);
-      start();
-    });
-    confirmBtn.addEventListener("click", () => {
-      const summary = buildSummary();
-      modalMask.classList.remove("show");
-      modalMask.setAttribute("aria-hidden", "true");
-      if (typeof opts.onConfirm === "function") {
-        opts.onConfirm(summary, state.picks.slice());
-      }
-    });
-
+    updateNoteButton();
     state.rafId = requestAnimationFrame(tick);
 
-    // 底部无多余按钮：进花园轻停 0.9 秒后自动起飞开始三轮选花（也可通过 autoStart: false 关闭）
-    if (opts.autoStart !== false) {
-      state.autoTimer = setTimeout(() => {
-        if (!state.destroyed && state.mode === "idle") start();
-      }, 900);
-    }
-
     return {
-      start,
-      reset,
+      triggerStart: onNoteClick,
       fitStage,
-      getPicks: () => state.picks.slice(),
-      getSummary: buildSummary,
+      getPicks: () => ({ main: state.picks.main.slice(), sub: state.picks.sub.slice() }),
       destroy() {
         state.destroyed = true;
-        clearTimeout(state.autoTimer);
+        clearAllTimers();
         cancelAnimationFrame(state.rafId);
         window.removeEventListener("resize", onResize);
         container.innerHTML = "";
@@ -635,7 +739,8 @@
   }
 
   window.FLOWER_WHEEL = {
-    FLOWERS,
+    MAIN_FLOWERS,
+    SUB_FLOWERS,
     mount,
   };
 })();
