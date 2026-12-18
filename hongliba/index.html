@@ -17,7 +17,8 @@
 <link rel="stylesheet" href="kitchen.css?v=72">
 <link rel="stylesheet" href="flower-arrange.css?v=6">
 <link rel="stylesheet" href="flower-wheel.css?v=7">
-<link rel="stylesheet" href="flower-butterfly.css?v=7">
+<link rel="stylesheet" href="flower-butterfly.css?v=8">
+<link rel="stylesheet" href="special-props.css?v=1">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -111,6 +112,7 @@
     <div class="char" id="chick"><img class="body" src="img/ui/chick.png" alt=""></div>
     <div id="garden-wreath"><img src="img/kitchen/dish-wreath-done.png?v=1217" alt="花环沙拉"></div>
     <div id="table-dish"><img src="" alt="露台小桌菜"></div>
+    <div id="g-butterfly-layer"></div>
   </div>
   <div id="fade"></div>
   <div class="hud" id="hud-date"></div>
@@ -523,6 +525,8 @@ function render(data, layout) {
     el.textContent = data.rows[i].crop || "？";
     box.appendChild(el);
   });
+  if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.refresh) window.SPECIAL_PROPS.refresh();
+  if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.syncVisibility) window.FLOWER_BUTTERFLY.syncVisibility();
 }
 
 window.HONGLIBA = {
@@ -551,9 +555,10 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=80"></script>
+<script src="kitchen.js?v=81"></script>
 <script src="flower-arrange.js?v=5"></script>
 <script src="flower-wheel.js?v=8"></script>
-<script src="flower-butterfly.js?v=7"></script>
+<script src="special-props.js?v=1"></script>
+<script src="flower-butterfly.js?v=8"></script>
 </body>
 </html>

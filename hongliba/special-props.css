@@ -1,0 +1,337 @@
+/* ==========================================================================
+   红篱笆 · T0 特殊道具系统（补签小贝壳、彩虹蜗牛＋极淡珠光爬痕、夜晚小星星、补签小卡）
+   ========================================================================== */
+
+.sp-prop-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  overflow: hidden;
+}
+
+.sp-trail-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   1) 补签小贝壳（不发光、纯找茬，安静贴地藏在角落，点到才闪珠光飞起）
+   -------------------------------------------------------------------------- */
+.sp-shell-btn {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  width: 6.4%;
+  aspect-ratio: 1.52 / 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 3;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.25s ease, opacity 0.35s ease;
+}
+
+.sp-shell-btn::before {
+  content: "";
+  position: absolute;
+  inset: -42%;
+  border-radius: 50%;
+}
+
+.sp-shell-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  /* 极克制的贴地接触阴影，绝不发光，保持真实找茬手感 */
+  filter: drop-shadow(0 1px 2px rgba(28, 34, 38, 0.38)) brightness(0.94);
+}
+
+body.night .sp-shell-btn img {
+  filter: drop-shadow(0 1px 2px rgba(8, 12, 24, 0.55)) brightness(0.84);
+}
+
+.sp-shell-btn.collected {
+  pointer-events: none;
+  animation: sp-pop-fly 0.72s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+}
+
+/* --------------------------------------------------------------------------
+   2) 彩虹蜗牛（出巡态看得见慢爬；躲藏态几乎融进背景，顺淡彩虹痕点点点戳出来）
+   -------------------------------------------------------------------------- */
+.sp-snail-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 9.2%;
+  aspect-ratio: 1.25 / 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sp-snail-btn::before {
+  content: "";
+  position: absolute;
+  inset: -44%;
+  border-radius: 50%;
+}
+
+.sp-snail-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 2px 3px rgba(26, 22, 38, 0.34));
+  transition: opacity 0.35s ease, transform 0.3s ease, filter 0.3s ease;
+}
+
+/* 出巡爬行时的软绵绵蠕动呼吸 */
+.sp-snail-btn.crawling img {
+  animation: sp-snail-creep 2.6s ease-in-out infinite;
+}
+
+.sp-snail-btn.flip-x img {
+  transform: scaleX(-1);
+}
+
+.sp-snail-btn.crawling.flip-x img {
+  animation: sp-snail-creep-flip 2.6s ease-in-out infinite;
+}
+
+/* 躲藏态：伪装融进背景，极淡几乎看不见，顺着淡彩虹痕“点点点”戳中 */
+.sp-snail-btn.hidden-camo img {
+  opacity: 0.045;
+  filter: saturate(0.45) contrast(0.7);
+}
+
+.sp-snail-btn.hidden-camo.peek img {
+  opacity: 0.36;
+  filter: drop-shadow(0 0 8px rgba(232, 208, 255, 0.85));
+  animation: sp-snail-wiggle 0.36s ease;
+}
+
+.sp-snail-btn.revealed img {
+  opacity: 1;
+  filter: drop-shadow(0 0 12px rgba(255, 232, 186, 0.95)) drop-shadow(0 0 22px rgba(196, 228, 255, 0.85));
+  animation: sp-pop-fly 0.82s cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
+}
+
+@keyframes sp-snail-creep {
+  0%, 100% { transform: scaleX(1) scaleY(1); }
+  50%      { transform: scaleX(1.06) scaleY(0.95); }
+}
+
+@keyframes sp-snail-creep-flip {
+  0%, 100% { transform: scaleX(-1) scaleY(1); }
+  50%      { transform: scaleX(-1.06) scaleY(0.95); }
+}
+
+@keyframes sp-snail-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25%      { transform: rotate(-10deg) scale(1.08); }
+  75%      { transform: rotate(10deg) scale(1.08); }
+}
+
+/* --------------------------------------------------------------------------
+   3) 夜晚小星星（21:00–23:00 藏在角落，克制的微光呼吸找茬）
+   -------------------------------------------------------------------------- */
+.sp-star-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 6.2%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sp-star-btn::before {
+  content: "";
+  position: absolute;
+  inset: -48%;
+  border-radius: 50%;
+}
+
+.sp-star-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  animation: sp-star-twinkle 3.2s ease-in-out infinite;
+}
+
+.sp-star-btn.collected {
+  pointer-events: none;
+  animation: sp-pop-fly 0.72s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+}
+
+@keyframes sp-star-twinkle {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.92) rotate(-4deg);
+    filter: drop-shadow(0 0 4px rgba(255, 240, 178, 0.55));
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05) rotate(5deg);
+    filter: drop-shadow(0 0 11px rgba(255, 232, 146, 0.92));
+  }
+}
+
+@keyframes sp-pop-fly {
+  0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  35%  { transform: translate(-50%, -76%) scale(1.26); opacity: 1; }
+  100% { transform: translate(-50%, -150%) scale(0.5); opacity: 0; }
+}
+
+/* 拾取 / 戳蜗牛时的星尘光点爆发 */
+.sp-burst-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9;
+  transform: translate(-50%, -50%);
+  animation: sp-burst-fly 0.85s cubic-bezier(0.18, 0.82, 0.32, 1) forwards;
+}
+
+@keyframes sp-burst-fly {
+  0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.6); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0.15); }
+}
+
+/* --------------------------------------------------------------------------
+   4) 补签小贝壳法式奶油补签弹窗（从菜篮点小贝壳弹出）
+   -------------------------------------------------------------------------- */
+#sp-shell-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(34, 42, 48, 0.52);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+#sp-shell-modal.show {
+  display: flex;
+}
+
+.sp-shell-card {
+  width: min(88vw, 356px);
+  background: linear-gradient(180deg, #fffdf8 0%, #fbf3e8 100%);
+  border: 2px solid #e7d5be;
+  border-radius: 22px;
+  padding: 20px 18px 18px;
+  box-shadow: 0 20px 44px rgba(24, 30, 36, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #5a4638;
+  font-family: "ZhuYuan", -apple-system, BlinkMacSystemFont, sans-serif;
+  text-align: center;
+}
+
+.sp-shell-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sp-shell-head img {
+  width: 34px;
+  height: auto;
+  filter: drop-shadow(0 2px 4px rgba(140, 100, 72, 0.22));
+}
+
+.sp-shell-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #5b4335;
+}
+
+.sp-shell-sub {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #8b7262;
+  margin-bottom: 14px;
+}
+
+.sp-shell-days {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sp-shell-day-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  border: 1.5px solid #e6d4bf;
+  background: #fffaf2;
+  color: #5b4335;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.sp-shell-day-btn:active {
+  transform: scale(0.97);
+  background: #f8ebd8;
+}
+
+.sp-shell-day-miss {
+  font-size: 12px;
+  color: #b47864;
+}
+
+.sp-shell-empty {
+  padding: 16px 10px;
+  font-size: 13.5px;
+  color: #8f7766;
+  background: rgba(255, 250, 242, 0.72);
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+
+.sp-shell-close {
+  border: none;
+  background: #e9d9c4;
+  color: #5b4335;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 26px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.sp-shell-close:active {
+  transform: scale(0.95);
+}

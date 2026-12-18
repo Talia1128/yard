@@ -2,7 +2,8 @@
    红篱笆 · 海边厨房自由飞蓝紫蝴蝶（花田扑扑入口）
    ========================================================================== */
 
-#k-butterfly-layer {
+#k-butterfly-layer,
+#g-butterfly-layer {
   position: absolute;
   inset: 0;
   z-index: 9;
@@ -11,8 +12,58 @@
   display: none;
 }
 
-#k-butterfly-layer.show {
+#k-butterfly-layer.show,
+#g-butterfly-layer.show {
   display: block;
+}
+
+/* 捕虫网捕捉态：允许在画布上挥网扑捉（仅在抓蝴蝶模式开启） */
+#k-butterfly-layer.catch-ready,
+#g-butterfly-layer.catch-ready {
+  pointer-events: auto;
+}
+
+/* 两帧木柄金框捕虫网（net-1 抬网蓄势 → net-2 向下扣网罩住蝴蝶） */
+.kb-net-fx {
+  position: absolute;
+  width: 36%;
+  aspect-ratio: 1 / 1.1;
+  pointer-events: none;
+  z-index: 14;
+  transform-origin: 78% 88%;
+  transform: translate(-36%, -32%) rotate(22deg) scale(0.86);
+  opacity: 0;
+  transition: transform 0.14s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.14s ease;
+}
+
+.kb-net-fx.raise {
+  opacity: 1;
+  transform: translate(-36%, -36%) rotate(16deg) scale(0.96);
+}
+
+.kb-net-fx.swoop {
+  opacity: 1;
+  transform: translate(-44%, -26%) rotate(-18deg) scale(1.04);
+}
+
+.kb-net-fx.fade {
+  opacity: 0;
+  transform: translate(-46%, -22%) rotate(-24deg) scale(0.94);
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+.kb-net-fx img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(26, 22, 16, 0.32));
+}
+
+.kb-bf-btn.caught {
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  opacity: 0;
 }
 
 /* 蝴蝶本体与投影容器（秀气比例随厨房舞台宽度 --kw 等比缩放） */

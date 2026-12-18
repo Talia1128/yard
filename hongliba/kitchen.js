@@ -39,11 +39,13 @@
     "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=1217",   cat: "meat", buy: 20 },
     "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=1217",    cat: "meat", buy: 20, scale: 1.24 },
     "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=1217",  cat: "meat", buy: 24 },
-    "星星":   { display: "小星星",   icon: "img/kitchen/sp-star.png?v=3",      cat: "sp" },
-    "月光":   { display: "一瓶月光", icon: "img/kitchen/sp-moonlight.png?v=3", cat: "sp" },
-    "雪花":   { display: "初雪霜",   icon: "img/kitchen/sp-snowflake.png?v=3", cat: "sp" },
-    "蜂蜜":   { display: "槐花蜜",   icon: "img/kitchen/sp-honey.png?v=3",     cat: "sp" },
-    "香草":   { display: "迷迭香",   icon: "img/kitchen/sp-herbs.png?v=3",     cat: "sp" },
+    "星星":       { display: "小星星",     icon: "img/kitchen/sp-star.png?v=3",      cat: "sp" },
+    "月光":       { display: "一瓶月光",   icon: "img/kitchen/sp-moonlight.png?v=3", cat: "sp" },
+    "小贝壳":     { display: "补签小贝壳", icon: "img/props/shell.webp",             cat: "sp", scale: 1.06 },
+    "彩虹蜗牛壳": { display: "彩虹蜗牛壳", icon: "img/props/snail.webp",             cat: "sp", scale: 1.06 },
+    "雪花":       { display: "初雪霜",     icon: "img/kitchen/sp-snowflake.png?v=3", cat: "sp" },
+    "蜂蜜":       { display: "槐花蜜",     icon: "img/kitchen/sp-honey.png?v=3",     cat: "sp" },
+    "香草":       { display: "迷迭香",     icon: "img/kitchen/sp-herbs.png?v=3",     cat: "sp" },
     "橄榄油":       { display: "橄榄油",       icon: "img/kitchen/spice-olive-oil.png",     cat: "spice", noQty: true, scale: 1.12 },
     "黄油":         { display: "黄油",         icon: "img/kitchen/spice-butter.png",        cat: "spice", noQty: true, scale: 0.88 },
     "海盐":         { display: "海盐",         icon: "img/kitchen/spice-sea-salt.png",      cat: "spice", noQty: true, scale: 0.96 },
@@ -61,7 +63,7 @@
 
   const VEG_SELL_ORDER = ["土豆", "胡萝卜", "西兰花", "小番茄", "草莓", "南瓜"];
   const MEAT_BUY_ORDER = ["火鸡", "虾", "鸡", "牛排", "羊排"];
-  const SP_ORDER = ["星星", "月光", "雪花", "蜂蜜", "香草"];
+  const SP_ORDER = ["小贝壳", "彩虹蜗牛壳", "星星", "月光", "雪花", "蜂蜜", "香草"];
   const SPICE_ORDER = [
     "橄榄油", "黄油", "海盐", "黑胡椒",
     "烧烤酱", "帕玛森芝士雪", "细糖霜", "酱油",
@@ -416,7 +418,7 @@
     coal:   () => { tone(280, 0.18, "sawtooth", 0.05, 0); tone(195, 0.32, "sawtooth", 0.05, 0.15); },
   };
 
-  // ===== 背景音乐（主页面双主题曲自动轮播＋花田扑扑专属曲；全轨统一 -28 LUFS 适配 iOS） =====
+  // ===== 背景音乐（主页面双主题曲自动轮播＋花田扑扑专属曲＋彩虹蜗牛出巡曲；全轨统一 -28 LUFS） =====
   const BGM = (() => {
     const STORE_KEY = "hlb_bgm_on";
     const MAIN_PLAYLIST = [
@@ -424,6 +426,7 @@
       "audio/bgm-seaside-2.mp3?v=1",
     ];
     const FLOWER_SRC = "audio/bgm-flower.mp3?v=2";
+    const SNAIL_SRC = "audio/bgm-snail.mp3?v=1";
     const VOL_NORMAL = 0.95;
     const VOL_DUCK = 0.65;
 
@@ -431,8 +434,9 @@
     try { enabled = localStorage.getItem(STORE_KEY) !== "0"; } catch (_) {}
     let mainAudio = null;
     let flowerAudio = null;
+    let snailAudio = null;
     let mainIdx = 0;
-    let currentTrack = "seaside"; // "seaside" | "flower"
+    let currentTrack = "seaside"; // "seaside" | "flower" | "snail"
     let ducked = false;
     let unlocked = false;
     let rampTimer = null;
@@ -471,17 +475,34 @@
       return flowerAudio;
     }
 
+    function getSnailAudio() {
+      if (snailAudio) return snailAudio;
+      snailAudio = new Audio(SNAIL_SRC);
+      snailAudio.loop = true;
+      snailAudio.preload = "metadata";
+      snailAudio.playsInline = true;
+      try { snailAudio.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
+      snailAudio.addEventListener("play", syncButtons);
+      snailAudio.addEventListener("pause", syncButtons);
+      return snailAudio;
+    }
+
     function activeAudio() {
-      return currentTrack === "flower" ? flowerAudio : mainAudio;
+      if (currentTrack === "flower") return flowerAudio;
+      if (currentTrack === "snail") return snailAudio;
+      return mainAudio;
     }
 
     function getOrCreateActive() {
-      return currentTrack === "flower" ? getFlowerAudio() : getMainAudio();
+      if (currentTrack === "flower") return getFlowerAudio();
+      if (currentTrack === "snail") return getSnailAudio();
+      return getMainAudio();
     }
 
     function pauseAll() {
       if (mainAudio && !mainAudio.paused) mainAudio.pause();
       if (flowerAudio && !flowerAudio.paused) flowerAudio.pause();
+      if (snailAudio && !snailAudio.paused) snailAudio.pause();
     }
 
     function isPlaying() {
@@ -535,7 +556,7 @@
     }
 
     function setTrack(trackName, opts) {
-      const nextKey = trackName === "flower" ? "flower" : "seaside";
+      const nextKey = (trackName === "flower" || trackName === "snail") ? trackName : "seaside";
       const restart = !!(opts && opts.restart);
       if (nextKey === currentTrack) {
         if (enabled && !isPlaying()) tryPlay();
@@ -918,6 +939,7 @@
     BGM.setDuck(false);
     if (window.FLOWER_ARRANGE && window.FLOWER_ARRANGE.setOverviewVisible) window.FLOWER_ARRANGE.setOverviewVisible(false);
     if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.onViewChange) window.FLOWER_BUTTERFLY.onViewChange({ inKitchen: false, scene: currentScene, isCooking: false });
+    if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.refresh) window.SPECIAL_PROPS.refresh();
     if (window.HONGLIBA && window.HONGLIBA.repaint) window.HONGLIBA.repaint();
   }
 
@@ -948,6 +970,7 @@
     document.getElementById("k-hotspots").style.display = isOverview && !isCookingActive ? "block" : "none";
     if (window.FLOWER_ARRANGE && window.FLOWER_ARRANGE.setOverviewVisible) window.FLOWER_ARRANGE.setOverviewVisible(isOverview && !isCookingActive);
     if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.onViewChange) window.FLOWER_BUTTERFLY.onViewChange({ inKitchen, scene: sceneKey, isCooking: isCookingActive });
+    if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.refresh) window.SPECIAL_PROPS.refresh();
     const resumeGlow = document.getElementById("k-resume-glow");
     if (resumeGlow) resumeGlow.classList.toggle("show", isOverview && isSuspended);
 
@@ -1605,10 +1628,17 @@
           const it = ITEMS[name] || {};
           SFX.pop();
           if (it.noQty) return;
+          if (name === "小贝壳" && window.SPECIAL_PROPS && window.SPECIAL_PROPS.openShellModal) {
+            window.SPECIAL_PROPS.openShellModal();
+            return;
+          }
           let origin = "";
           if (it.cat === "veg") origin = "红篱笆菜园种的，周日收进篮子";
           else if (it.cat === "meat") origin = "海边集市用小蜗牛金币买的";
-          else origin = name === "月光" ? "零点半前开睡眠模式睡着得" : "周日菜园冒出的稀有食材";
+          else if (name === "彩虹蜗牛壳") origin = "18–20点抓偷偷溜出来的彩虹蜗牛得，一人一个，以后在集市兑换花种";
+          else if (name === "星星") origin = "周一到周六每晚 21–23 点藏在园子里，一人三颗";
+          else if (name === "月光") origin = "周一到周六零点半前开睡眠模式睡着，次日自动多一瓶";
+          else origin = "红篱笆里的稀有特殊食材";
           window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(name)}：${origin}`);
         };
       });
