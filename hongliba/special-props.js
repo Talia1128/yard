@@ -206,7 +206,7 @@
   // 12.19 桑尼改（她定的）：蜗牛哪儿都能爬——地面、树、篱笆、作物、远处沙滩都行，只要不是天空和海；
   // 爬痕很短，大约“Claude”这个词那么长，要定睛找。位置按每只蜗牛的编号随机定，刷新不变。
   // 判断能不能爬：读这一页的白天底图，偏蓝的像素（天空、海）不爬；顶上牌子和底下工具栏那一带也不爬。
-  const SNAIL_BG = { garden: "img/day.png", kitchen: "img/kitchen/bg-overview.png?v=1218" };
+  const SNAIL_BG = { garden: "img/day-1219.png", kitchen: "img/kitchen/bg-overview.png?v=1218" };
   const SNAIL_ZONE = {                        // 百分比：只在这个框里挑，避开顶上牌子和底下工具栏
     garden:  { x0: 4, x1: 96, y0: 14, y1: 85 },
     kitchen: { x0: 4, x1: 96, y0: 12, y1: 84 },

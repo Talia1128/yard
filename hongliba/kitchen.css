@@ -62,8 +62,8 @@
 /* 放在露台小桌上的成品菜 */
 #table-dish {
   position: absolute;
-  left: 66%;
-  top: 69.5%;
+  left: 85.5%;
+  top: 71.6%;
   width: 16%;
   transform: translate(-50%, -50%);
   z-index: 6;

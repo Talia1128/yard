@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=76">
+<link rel="stylesheet" href="kitchen.css?v=77">
 <link rel="stylesheet" href="flower-arrange.css?v=6">
 <link rel="stylesheet" href="flower-wheel.css?v=7">
 <link rel="stylesheet" href="flower-butterfly.css?v=9">
@@ -141,8 +141,16 @@
 <body>
 <div id="viewport">
   <div id="stage">
-    <img class="layer" id="day" src="img/day.png" alt="">
-    <img class="layer" id="night" src="img/night.png" alt="">
+    <img class="layer" id="day" src="img/day-1219.png" alt="">
+    <img class="layer" id="night" alt="">
+    <script>
+      // 12.19 换上没有日记本的底图（旧 day.png / night.png 归档不删）；12.20 到元旦夜里挂圣诞装，白天照常（她定：节日气氛晚上才看得出）
+      (function () {
+        var bj = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+        var xmas = bj >= "2026-12-20" && bj <= "2027-01-01";
+        document.getElementById("night").src = xmas ? "img/night-xmas.png" : "img/night-1219.png";
+      })();
+    </script>
     <div id="crops"></div>
     <div id="stakes"></div>
     <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
@@ -825,7 +833,7 @@ Promise.all([
 <script src="kitchen.js?v=91"></script>
 <script src="flower-arrange.js?v=5"></script>
 <script src="flower-wheel.js?v=9"></script>
-<script src="special-props.js?v=8"></script>
+<script src="special-props.js?v=9"></script>
 <script src="flower-butterfly.js?v=12"></script>
 <script src="garden-fx.js?v=2"></script>
 </body>
