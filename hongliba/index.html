@@ -64,7 +64,7 @@
   @keyframes pop { 0% { transform:translate(-50%,-52%) scale(.8); } 100% { transform:translate(-50%,-52%) scale(1); } }
   /* 两个小人站在露台上，脚踩的位置量自效果图；站着会轻轻一呼一吸。
      脚下有一小团贴地的接触阴影（身体投影、夜里变暗变冷都试过，她不要，撤了） */
-  #xmas-gifts { position:absolute; z-index:3; display:none; left:58%; top:76.4%; width:12%; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(20,10,4,.4)); }
+  #xmas-gifts { position:absolute; z-index:3; display:none; left:55.5%; top:76.4%; width:12%; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(20,10,4,.4)); }
   #xmas-gifts.show { display:block; }
   .night #xmas-gifts { filter:drop-shadow(0 4px 6px rgba(20,10,4,.4)) brightness(.82); }
   .char { position:absolute; transform:translateX(-50%); pointer-events:none; --night:0; }
@@ -400,6 +400,8 @@ document.getElementById("keylater").onclick = () => document.getElementById("key
 // 脚底中心 [x, y] 和身高，单位是底图像素（852×1846）
 const CHAR = { chick: { feet: [150, 1398], h: 300 }, robot: { feet: [392, 1390], h: 345 } };
 // 圣诞新衣那两张图四周留了透明边（脚底下空着一截），按看得见的部分摆，脚才落在影子上（12.20 桑尼加；原图不裁）
+// 圣诞新衣比旧衣服宽（斗篷、帽子），按原来的站位会离得远，穿新衣时两人各往中间靠一点
+const XMAS_FEET = { chick: [166, 1398], robot: [372, 1390] };
 const TRIM = { "chick-xmas": [139 / 1179, 67 / 1334, 1035 / 1179, 1205 / 1334], "robot-xmas": [103 / 1110, 73 / 1417, 907 / 1110, 1296 / 1417] };
 function placeChars() {
   for (const [id, c] of Object.entries(CHAR)) {
@@ -408,8 +410,11 @@ function placeChars() {
     const tr = TRIM[(img.getAttribute("src") || "").split("/").pop().replace(/\.png.*$/, "")];
     const ratio = tr ? nat * (tr[2] - tr[0]) / (tr[3] - tr[1]) : nat;
     const h = c.h * (c.k || 1), w = h * ratio;
-    el.style.left = pct(c.feet[0], W); el.style.top = pct(c.feet[1] - h, H);
+    const feet = (tr && XMAS_FEET[id]) || c.feet;
+    el.style.left = pct(feet[0], W); el.style.top = pct(feet[1] - h, H);
     el.style.width = pct(w, W);
+    // 换了图、改了大小以后重启一下呼吸动画，让 iPhone 按新大小重新画，不然会拿旧的小图放大、看着糊
+    img.style.animation = "none"; void img.offsetWidth; img.style.animation = "";
     if (tr) {
       const iw = 100 / (tr[2] - tr[0]);            // 整张图宽，占人物框宽的百分比
       el.style.height = pct(h, H);
