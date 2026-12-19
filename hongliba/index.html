@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=78">
+<link rel="stylesheet" href="kitchen.css?v=79">
 <link rel="stylesheet" href="flower-arrange.css?v=6">
 <link rel="stylesheet" href="flower-wheel.css?v=7">
 <link rel="stylesheet" href="flower-butterfly.css?v=9">
@@ -147,7 +147,7 @@
       // 12.19 换上没有日记本的底图（旧 day.png / night.png 归档不删）；12.20 到元旦夜里挂圣诞装，白天照常（她定：节日气氛晚上才看得出）
       (function () {
         var bj = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-        var xmas = bj >= "2026-12-20" && bj <= "2027-01-01";
+        var xmas = (bj >= "2026-12-20" && bj <= "2027-01-01") || /[?&]xmas=1/.test(location.search);
         document.getElementById("night").src = xmas ? "img/night-xmas.png" : "img/night-1219.png";
       })();
     </script>
@@ -156,7 +156,6 @@
     <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
     <div class="char" id="robot"><img class="body" src="img/ui/robot.png" alt=""></div>
     <div class="char" id="chick"><img class="body" src="img/ui/chick.png" alt=""></div>
-    <div id="garden-wreath"><img src="img/kitchen/dish-wreath-done.webp" alt=""></div>
     <div id="table-dish"><img src="" alt="露台小桌菜"></div>
     <div id="g-butterfly-layer"></div>
   </div>
@@ -185,7 +184,12 @@
 <div id="kitchen-view">
   <div id="kitchen-stage">
     <img id="kitchen-bg" src="img/kitchen/bg-overview.png?v=1218" alt="">
-    <img id="kitchen-bg-night" src="img/kitchen/bg-overview-night.png?v=1218" alt="">
+    <img id="kitchen-bg-night" alt="">
+    <script>
+      // 12.20 到元旦，厨房夜里也挂圣诞装（她 12.19 画的），白天照常
+      window.HL_XMAS = (function () { var bj = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); return (bj >= "2026-12-20" && bj <= "2027-01-01") || /[?&]xmas=1/.test(location.search); })();
+      document.getElementById("kitchen-bg-night").src = window.HL_XMAS ? "img/kitchen/bg-overview-night-xmas.png" : "img/kitchen/bg-overview-night.png?v=1218";
+    </script>
     <div id="oven-dim"></div>
     <div id="oven-rig">
       <div id="oven-cavity">
@@ -200,6 +204,8 @@
     <div id="k-resume-glow"></div>
     <div id="k-hotspots"></div>
     <div id="k-table-vases"></div>
+    <!-- 12.19 汐汐找到的位置：花环沙拉挂在厨房门口那块空着的小黑板上 -->
+    <div id="k-overview-deco"><div id="garden-wreath"><img src="img/kitchen/dish-wreath-done.webp" alt=""></div></div>
     <div id="k-butterfly-layer"></div>
   </div>
   <div id="kitchen-topbar"></div>
@@ -830,7 +836,7 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=92"></script>
+<script src="kitchen.js?v=93"></script>
 <script src="flower-arrange.js?v=6"></script>
 <script src="flower-wheel.js?v=10"></script>
 <script src="special-props.js?v=10"></script>

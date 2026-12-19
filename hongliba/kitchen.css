@@ -39,11 +39,14 @@
 }
 
 /* 挂在红篱笆上的花环沙拉 */
+#k-overview-deco { position: absolute; inset: 0; z-index: 6; pointer-events: none; display: none; }
+#k-overview-deco.show { display: block; }
 #garden-wreath {
+  pointer-events: auto;
   position: absolute;
-  left: 14.6%;
-  top: 25.4%;
-  width: 15%;
+  left: 73.3%;
+  top: 55.3%;
+  width: 9.8%;
   transform: translate(-50%, -50%);
   z-index: 5;
   cursor: pointer;

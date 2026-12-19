@@ -3,7 +3,7 @@
   "use strict";
 
   const BG_SPECS = {
-    overview: { src: "img/kitchen/bg-overview.png?v=1218", nightSrc: "img/kitchen/bg-overview-night.png?v=1218", w: 852, h: 1846, label: "海边厨房总图", tip: "" },
+    overview: { src: "img/kitchen/bg-overview.png?v=1218", nightSrc: (window.HL_XMAS ? "img/kitchen/bg-overview-night-xmas.png" : "img/kitchen/bg-overview-night.png?v=1218"), w: 852, h: 1846, label: "海边厨房总图", tip: "" },
     board:    { src: "img/kitchen/bg-board.png?v=1217", w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
     plate:    { src: "img/kitchen/bg-plate.jpeg",       w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
     sink:     { src: "img/kitchen/bg-sink.png",         w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
@@ -959,6 +959,7 @@
     document.getElementById("kitchen-view").classList.remove("open");
     BGM.setDuck(false);
     if (window.FLOWER_ARRANGE && window.FLOWER_ARRANGE.setOverviewVisible) window.FLOWER_ARRANGE.setOverviewVisible(false);
+    { const deco = document.getElementById("k-overview-deco"); if (deco) deco.classList.remove("show"); }
     if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.onViewChange) window.FLOWER_BUTTERFLY.onViewChange({ inKitchen: false, scene: currentScene, isCooking: false });
     if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.refresh) window.SPECIAL_PROPS.refresh();
     if (window.HONGLIBA && window.HONGLIBA.repaint) window.HONGLIBA.repaint();
@@ -994,6 +995,7 @@
 
     document.getElementById("k-hotspots").style.display = isOverview && !isCookingActive ? "block" : "none";
     if (window.FLOWER_ARRANGE && window.FLOWER_ARRANGE.setOverviewVisible) window.FLOWER_ARRANGE.setOverviewVisible(isOverview && !isCookingActive);
+    { const deco = document.getElementById("k-overview-deco"); if (deco) deco.classList.toggle("show", !!(isOverview && !isCookingActive)); }
     if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.onViewChange) window.FLOWER_BUTTERFLY.onViewChange({ inKitchen, scene: sceneKey, isCooking: isCookingActive });
     if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.refresh) window.SPECIAL_PROPS.refresh();
     const resumeGlow = document.getElementById("k-resume-glow");
@@ -1069,7 +1071,7 @@
     const wreathEl = document.getElementById("garden-wreath");
     if (wreathEl) {
       const today = window.HONGLIBA ? window.HONGLIBA.todayKey() : "2026-12-14";
-      const showWreath = !!(d.doorWreath && d.doorWreath.active && (!d.doorWreath.until || today <= d.doorWreath.until));
+      const showWreath = !!(d.doorWreath && d.doorWreath.active && (!d.doorWreath.until || today <= d.doorWreath.until)) || /[?&]test_prop=wreath/.test(location.search);
       wreathEl.classList.toggle("show", showWreath);
     }
 
@@ -8396,10 +8398,10 @@
     if (wreathEl) {
       // 12.19 桑尼改：点花环不弹窗、不写字，轻轻一晃，掉几点金粉
       wreathEl.onclick = () => {
-        if (!getData().doorWreath || wreathEl.classList.contains("jingle")) return;
+        if ((!getData().doorWreath && !/[?&]test_prop=wreath/.test(location.search)) || wreathEl.classList.contains("jingle")) return;
         SFX.pop();
         wreathEl.classList.add("jingle");
-        const stage = document.getElementById("stage");
+        const stage = document.getElementById("kitchen-stage");
         const r = wreathEl.getBoundingClientRect(), sr = stage.getBoundingClientRect();
         for (let i = 0; i < 10; i++) {
           const d = document.createElement("div");
