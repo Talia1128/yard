@@ -1077,7 +1077,7 @@
     const tableEl = document.getElementById("table-dish");
     if (tableEl) {
       const td = d.tableDish;
-      if (td && td.img) {
+      if (td && td.img && td.by === "桑尼") {
         tableEl.querySelector("img").src = td.img;
         tableEl.classList.add("show");
       } else {
@@ -2466,18 +2466,14 @@
         const cb = data.cookbook[recipe.id] || (data.cookbook[recipe.id] = { bestStars: 0, count: 0, coal: [] });
         if (isCoal) {
           cb.coal.push({ date: today, by: "汐汐" });
-          if (recipe.id === "turkey") {
-            data.tableDish = { name: recipe.coalName, img: recipe.imgCoal, stars: 0, isCoal: true, by: "汐汐", date: today, note: "烤过头啦，火鸡炭委屈巴巴看着你呢。" };
-          }
         } else {
           if (!cb.firstDate) { cb.firstDate = today; cb.firstBy = "汐汐"; }
           cb.count = (cb.count || 0) + 1;
           cb.bestStars = Math.max(cb.bestStars || 0, finalStars);
           if (recipe.id === "wreath") {
             data.doorWreath = { active: true, stars: finalStars, date: today, until: "2027-01-01" };
-          } else {
-            data.tableDish = { name: recipe.name, img: recipe.imgDone, stars: finalStars, isCoal: false, by: "汐汐", date: today, note: "刚出炉的圣诞烤火鸡，肚子里的星星已经飞去小金桂啦！" };
           }
+          // 12.19 定：她做的菜不上菜园桌（她天天做菜，不用摆出来）；那块空位只摆桑尼做的，话写去小院子
         }
       }, `红篱笆厨房：${isPractice ? "练习" : "完成"}《${recipe.name}》${isCoal ? "（变炭）" : `（${finalStars}星）`}`);
     }
@@ -8415,25 +8411,16 @@
 
     const tableEl = document.getElementById("table-dish");
     if (tableEl) {
-      tableEl.onclick = () => {
+      // 12.19 桑尼改：桌上是桑尼做的菜，她点一下就是吃掉了。不弹窗、不写字，「啊呜」一声，盘子一抖就没了
+      tableEl.onclick = async () => {
         const td = getData().tableDish;
-        if (!td) return;
+        if (!td || tableEl.classList.contains("eaten")) return;
         SFX.pop();
-        currentModal = "eat-dish";
-        renderDialog(td.name, `
-          <div class="result-center">
-            <img class="result-hero" src="${td.img}" alt="">
-            ${td.isCoal ? "" : `<div style="margin:1.4vw 0;">${starsHtml(td.stars || 3)}</div>`}
-            <div class="result-note">${td.by || "汐汐"} · ${td.date || ""}<br>${td.note || "刚端上露台小桌，趁热吃掉吧！"}</div>
-            <button class="k-btn" id="eat-dish-btn">啊呜一口吃掉！</button>
-          </div>
-        `);
-        document.getElementById("eat-dish-btn").onclick = async () => {
-          SFX.win();
-          await saveData(data => { data.tableDish = null; }, `红篱笆：吃掉了露台小桌上的《${td.name}》`);
-          closeModal();
-          window.HONGLIBA && window.HONGLIBA.toast("吃光光啦，美味已记进图鉴！");
-        };
+        tableEl.classList.add("eaten");
+        setTimeout(() => SFX.win(), 260);
+        await new Promise(r => setTimeout(r, 1050));   // 等吃完的动画走完再收盘子
+        await saveData(data => { data.tableDish = null; }, `红篱笆：鸡鸡吃掉了机机做的《${td.name}》`);
+        setTimeout(() => tableEl.classList.remove("eaten"), 1300);
       };
     }
   }
