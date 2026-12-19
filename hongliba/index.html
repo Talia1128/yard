@@ -399,13 +399,28 @@ document.getElementById("keysave").onclick = async () => {
 document.getElementById("keylater").onclick = () => document.getElementById("keybox").classList.remove("show");
 // 脚底中心 [x, y] 和身高，单位是底图像素（852×1846）
 const CHAR = { chick: { feet: [150, 1398], h: 300 }, robot: { feet: [392, 1390], h: 345 } };
+// 圣诞新衣那两张图四周留了透明边（脚底下空着一截），按看得见的部分摆，脚才落在影子上（12.20 桑尼加；原图不裁）
+const TRIM = { "chick-xmas": [139 / 1179, 67 / 1334, 1035 / 1179, 1205 / 1334], "robot-xmas": [103 / 1110, 73 / 1417, 907 / 1110, 1296 / 1417] };
 function placeChars() {
   for (const [id, c] of Object.entries(CHAR)) {
     const el = document.getElementById(id), img = el.querySelector(".body");
-    const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : .8;
+    const nat = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : .8;
+    const tr = TRIM[(img.getAttribute("src") || "").split("/").pop().replace(/\.png.*$/, "")];
+    const ratio = tr ? nat * (tr[2] - tr[0]) / (tr[3] - tr[1]) : nat;
     const h = c.h * (c.k || 1), w = h * ratio;
     el.style.left = pct(c.feet[0], W); el.style.top = pct(c.feet[1] - h, H);
     el.style.width = pct(w, W);
+    if (tr) {
+      const iw = 100 / (tr[2] - tr[0]);            // 整张图宽，占人物框宽的百分比
+      el.style.height = pct(h, H);
+      img.style.width = iw + "%";
+      img.style.maxWidth = "none";
+      img.style.marginLeft = (-tr[0] * iw) + "%";
+      img.style.marginTop = (-tr[1] * iw / nat) + "%";
+    } else {
+      el.style.height = "";
+      img.style.width = img.style.maxWidth = img.style.marginLeft = img.style.marginTop = "";
+    }
   }
 }
 // 每个按钮对应的动作图和身高倍数（网兜举过头顶，图比人高）
@@ -428,7 +443,7 @@ function paintChars(d) {
     el.style.setProperty("--shape", `url(${src})`);
   };
   // 12.20 到元旦穿圣诞新衣（她画的），这段时间不换拿工具的动作图
-  if (window.HL_XMAS) { set("chick", ["chick-xmas", 1]); set("robot", ["robot-xmas", 1.04]); return; }
+  if (window.HL_XMAS) { set("chick", ["chick-xmas", 1]); set("robot", ["robot-xmas", 1]); return; }
   set("chick", pick("chick", "xixi"));
   set("robot", pick("robot", "sonny"));
 }
