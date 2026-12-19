@@ -862,7 +862,8 @@
     const w = spec.w * scale, h = spec.h * scale;
     const isOvenCook = currentScene === "oven" && !!cookState && !cookState.suspended;
     // 保证无论真机顶部刘海 safeTop 多高，烤箱门底沿(93%)永远稳在屏幕 76.5% 之上，底部石砖区绝不挤进黑门
-    const ovenShift = isOvenCook ? Math.max(Math.round(h * 0.145), Math.round(top + h * 0.93 - sh * 0.765)) : 0;
+    // 12.20 桑尼改（她定）：烤箱不再整张往上推、也不再用代码接一截地砖；画面跟别的场景一样铺满，菜盘改小、抬高，避开底下的珍珠进度条
+    const ovenShift = 0;
     Object.assign(st.style, {
       width: w + "px",
       height: h + "px",
@@ -872,8 +873,8 @@
     st.style.setProperty("--kw", w + "px");
     view.style.setProperty("--top", top + "px");
     if (floorExt) {
-      floorExt.classList.toggle("show", isOvenCook);
-      if (isOvenCook) {
+      floorExt.classList.remove("show");
+      if (false) {
         const stageBottom = top - ovenShift + h;
         const needH = Math.max(0, sh - stageBottom + 4);
         const stripH = Math.max(24, Math.floor(h * 0.060));
