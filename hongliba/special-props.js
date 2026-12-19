@@ -203,19 +203,75 @@
     if (window.KITCHEN && window.KITCHEN.syncUI) window.KITCHEN.syncUI();
   }
 
-  // 12.19 桑尼加：每只蜗牛在底子路线上随机变一变（可能倒着爬、每个拐点挪一挪），
-  // 同一只蜗牛刷新后路线不变，不同的蜗牛不会总爬同一条线
-  function varySnailPath(pts, seedKey) {
-    if (!seedKey) return pts;
-    const h0 = hashStr("snail-vary:" + seedKey);
-    let out = pts.map((p, i) => {
-      const h = hashStr(`snail-vary:${seedKey}:${i}`);
-      const dx = ((h % 1000) / 1000 - 0.5) * 9;          // 左右挪 ±4.5%
-      const dy = (((h >>> 10) % 1000) / 1000 - 0.5) * 6;  // 上下挪 ±3%
-      return [Math.min(94, Math.max(6, p[0] + dx)), Math.min(92, Math.max(8, p[1] + dy))];
-    });
-    if (h0 % 2 === 1) out = out.reverse();                 // 一半的蜗牛倒着爬
-    return out;
+  // 12.19 桑尼改（她定的）：蜗牛哪儿都能爬——地面、树、篱笆、作物、远处沙滩都行，只要不是天空和海；
+  // 爬痕很短，大约“Claude”这个词那么长，要定睛找。位置按每只蜗牛的编号随机定，刷新不变。
+  // 判断能不能爬：读这一页的白天底图，偏蓝的像素（天空、海）不爬；顶上牌子和底下工具栏那一带也不爬。
+  const SNAIL_BG = { garden: "img/day.png", kitchen: "img/kitchen/bg-overview.png?v=1218" };
+  const SNAIL_ZONE = {                        // 百分比：只在这个框里挑，避开顶上牌子和底下工具栏
+    garden:  { x0: 4, x1: 96, y0: 14, y1: 85 },
+    kitchen: { x0: 4, x1: 96, y0: 12, y1: 84 },
+  };
+  const SNAIL_AVOID = {                       // 百分比框：小鸡和机器人站的地方不爬
+    garden: [{ x0: 0, x1: 58, y0: 68, y1: 82 }],
+    kitchen: [],
+  };
+  const snailPix = {};                        // scene -> { w, h, data } | "loading" | "fail"
+  const snailPathCache = {};
+  function loadSnailPix(scene) {
+    if (snailPix[scene]) return;
+    snailPix[scene] = "loading";
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = im.naturalWidth; c.height = im.naturalHeight;
+        const g = c.getContext("2d");
+        g.drawImage(im, 0, 0);
+        snailPix[scene] = { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
+      } catch (e) { snailPix[scene] = "fail"; }
+      state.lastSig = "";
+      refreshAllProps();
+    };
+    im.onerror = () => { snailPix[scene] = "fail"; state.lastSig = ""; refreshAllProps(); };
+    im.src = SNAIL_BG[scene];
+  }
+  function crawlable(scene, xp, yp) {
+    const z = SNAIL_ZONE[scene];
+    if (xp < z.x0 || xp > z.x1 || yp < z.y0 || yp > z.y1) return false;
+    if (SNAIL_AVOID[scene].some(a => xp >= a.x0 && xp <= a.x1 && yp >= a.y0 && yp <= a.y1)) return false;
+    const P = snailPix[scene];
+    const px = Math.floor(xp / 100 * P.w), py = Math.floor(yp / 100 * P.h);
+    const o = (py * P.w + px) * 4, r = P.data[o], g = P.data[o + 1], b = P.data[o + 2];
+    if (b > r + 18 && b >= g - 6) return false;           // 偏蓝：天空、海
+    if (r > 225 && g > 225 && b > 225) return false;       // 白云
+    return true;
+  }
+  function snailPathFor(slot) {
+    if (snailPathCache[slot.id]) return snailPathCache[slot.id];
+    const scene = slot.scene;
+    if (!snailPix[scene]) loadSnailPix(scene);
+    const P = snailPix[scene];
+    if (P === "loading") return null;
+    if (P === "fail") return SNAIL_PATHS[scene][slot.pathIdx] || SNAIL_PATHS[scene][0];
+    const R = n => (hashStr(`snail-spot:${slot.id}:${n}`) % 100000) / 100000;
+    const aspect = P.h / P.w;                              // 纵向 1% 比横向 1% 长这么多倍
+    const LEN = 12;                                        // 爬痕总长 ≈ 屏宽 12%，大约“Claude”一个词
+    for (let n = 0; n < 600; n++) {
+      const sx = R(n * 7 + 1) * 100, sy = R(n * 7 + 2) * 100;
+      const th = R(n * 7 + 3) * Math.PI * 2;
+      const bend = (R(n * 7 + 4) - 0.5) * 0.9;             // 轻轻弯一下
+      const pts = [];
+      let ok = true;
+      for (let k = 0; k <= 4; k++) {
+        const t = k / 4, a = th + bend * (t - 0.5);
+        const dx = Math.cos(a) * LEN * t, dy = Math.sin(a) * LEN * t / aspect;
+        const x = sx + dx, y = sy + dy;
+        if (!crawlable(scene, x, y)) { ok = false; break; }
+        pts.push([x, y]);
+      }
+      if (ok) { snailPathCache[slot.id] = pts; return pts; }
+    }
+    return SNAIL_PATHS[scene][slot.pathIdx] || SNAIL_PATHS[scene][0];
   }
 
   // --- 每周随机选 2 天 18:00–20:00 蜗牛出巡日程（确定性、每回一致） ---
@@ -457,7 +513,7 @@
 
   function buildTrailSparkles(samples, seedKey) {
     const list = [];
-    const total = Math.min(28, Math.max(12, Math.floor(samples.length * 0.42)));
+    const total = Math.min(9, Math.max(5, Math.floor(samples.length * 0.12)));   // 12.19 短痕只留几粒微光
     for (let i = 0; i < total; i++) {
       const h = hashStr(`${seedKey}:sp:${i}`);
       const idx = Math.floor(((h % 1000) / 1000) * (samples.length - 1));
@@ -513,9 +569,10 @@
 
         const isNight = document.body.classList.contains("night");
         // 躲藏态压到极淡（几乎融进石板泥土），需要定睛寻找；出巡态稍微清晰一点
-        const baseAlpha = isHideMode ? (isNight ? 0.145 : 0.115) : (isNight ? 0.22 : 0.18);
-        const outerW = Math.max(4.5, tw * 0.017);
-        const innerW = Math.max(2.0, tw * 0.0075);
+        // 12.19 她要不明显的痕：整体再压淡、压细
+        const baseAlpha = isHideMode ? (isNight ? 0.09 : 0.07) : (isNight ? 0.14 : 0.11);
+        const outerW = Math.max(3.0, tw * 0.011);
+        const innerW = Math.max(1.4, tw * 0.005);
 
         // 1) 极淡扁平珠光水渍晕边
         for (let i = 0; i < samples.length - 1; i++) {
@@ -681,8 +738,8 @@
     if (activeSnail) {
       const { mode, slot, progress, isTest } = activeSnail;
       const layer = ensureLayer(slot.scene);
-      if (layer) {
-        const rawPts = varySnailPath(SNAIL_PATHS[slot.scene][slot.pathIdx] || SNAIL_PATHS[slot.scene][0], isTest ? null : slot.id);
+      const rawPts = snailPathFor(slot);   // 测试模式也走随机位置，方便预览
+      if (layer && rawPts) {
         const fullSamples = sampleSpline(rawPts, 72);
         const visibleCount = mode === "crawl"
           ? Math.max(4, Math.floor(fullSamples.length * progress))
