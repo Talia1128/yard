@@ -23,41 +23,59 @@
   pointer-events: auto;
 }
 
-/* 两帧木柄金框捕虫网（net-1 抬网蓄势 → net-2 向下扣网罩住蝴蝶） */
-.kb-net-fx {
+/* 捕蝴蝶时按住才有网，别让页面跟着手指滑 */
+#k-butterfly-layer.catch-ready,
+#g-butterfly-layer.catch-ready {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 12.19 桑尼改：手里的捕虫网。容器原点＝网柄尾巴的木球＝指尖，绕它转就是手腕在甩 */
+.kb-net-hand {
   position: absolute;
-  width: 36%;
-  aspect-ratio: 1 / 1.1;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
   pointer-events: none;
   z-index: 14;
-  transform-origin: 78% 88%;
-  transform: translate(-36%, -32%) rotate(22deg) scale(0.86);
-  opacity: 0;
-  transition: transform 0.14s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.14s ease;
+  will-change: transform;
 }
 
-.kb-net-fx.raise {
-  opacity: 1;
-  transform: translate(-36%, -36%) rotate(16deg) scale(0.96);
-}
-
-.kb-net-fx.swoop {
-  opacity: 1;
-  transform: translate(-44%, -26%) rotate(-18deg) scale(1.04);
-}
-
-.kb-net-fx.fade {
-  opacity: 0;
-  transform: translate(-46%, -22%) rotate(-24deg) scale(0.94);
-  transition: transform 0.28s ease, opacity 0.28s ease;
-}
-
-.kb-net-fx img {
+.kb-net-hand img {
+  position: absolute;
   display: block;
-  width: 100%;
-  height: 100%;
+  max-width: none;
   object-fit: contain;
-  filter: drop-shadow(0 6px 12px rgba(26, 22, 16, 0.32));
+  filter: drop-shadow(0 5px 9px rgba(26, 22, 16, 0.30));
+  transform-origin: 0 0;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.12s ease, transform 0.16s ease;
+}
+
+.kb-net-hand.in-hand img { opacity: 1; transform: scale(1); }
+.kb-net-hand.in-hand img.off { opacity: 0; transition: opacity 0.05s linear; }
+.kb-net-hand.quick img { transition: none; }
+
+/* 一扬一扣：扬起来慢一点，扣下去快 */
+.kb-net-hand.swing { transition: transform 0.09s ease-out; }
+.kb-net-hand.chop  { transition: transform 0.10s cubic-bezier(0.55, 0, 0.9, 0.5); }
+
+/* 罩住以后压着网轻轻晃 */
+.kb-net-hand.pinning img:not(.off) { animation: kb-net-pin 0.5s ease-in-out infinite alternate; }
+@keyframes kb-net-pin {
+  from { transform: scale(1) rotate(0deg); }
+  to   { transform: scale(1.01) rotate(-0.8deg); }
+}
+
+/* 提网收走 */
+.kb-net-hand.lift img:not(.off) {
+  animation: none;
+  opacity: 0;
+  transform: translate(4%, -10%) rotate(-6deg) scale(0.96);
+  transition: opacity 0.38s ease, transform 0.38s ease;
 }
 
 .kb-bf-btn.caught {

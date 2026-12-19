@@ -745,7 +745,7 @@
           spawnBurst(layer, spot.x, spot.y, ["#ffe7d4", "#f8d8ee", "#d8f2f8", "#fff9e4"]);
           if (pendingShell.isTest) {
             state.testCaught.shell = true;
-            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 780);
+            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
             return;
           }
           await saveSpecialMutation((d, s) => {
@@ -756,7 +756,7 @@
             }
             s.shell.pending = null;
           }, "红篱笆：捡到涨潮冲上岸的补签小贝壳");
-          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 780);
+          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
         };
         layer.appendChild(btn);
       }
@@ -806,7 +806,7 @@
           if (isTest) {
             state.testCaught.snail = true;
             syncSnailMusic(null);
-            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 860);
+            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
             return;
           }
 
@@ -815,7 +815,7 @@
             d.basket["彩虹蜗牛壳"] = (d.basket["彩虹蜗牛壳"] || 0) + 1;
           }, `红篱笆：抓到彩虹蜗牛，化作彩虹蜗牛壳 (${slot.dateStr})`);
           syncSnailMusic(null);
-          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 860);
+          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
         };
         layer.appendChild(btn);
       }
@@ -841,14 +841,14 @@
           spawnBurst(layer, spot.x, spot.y, ["#fff8cc", "#ffe28a", "#ffffff"]);
           if (activeStar.isTest) {
             state.testCaught.star = true;
-            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 760);
+            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
             return;
           }
           await saveSpecialMutation((d, s) => {
             s.stars[activeStar.dateStr] = true;
             d.basket["星星"] = (d.basket["星星"] || 0) + 1;
           }, `红篱笆：摘到今晚的小星星 (${activeStar.dateStr})`);
-          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 760);
+          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
         };
         layer.appendChild(btn);
       }
@@ -874,14 +874,14 @@
           spawnBurst(layer, spot.x, spot.y, ["#f6e6ff", "#d4ecff", "#ffe8f2", "#ffffff"]);
           if (activeMoonFruit.isTest) {
             state.testCaught.moonfruit = true;
-            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 780);
+            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
             return;
           }
           await saveSpecialMutation((d, s) => {
             s.moonFruitPicked = true;
             d.basket["月光"] = (d.basket["月光"] || 0) + 1;
           }, `红篱笆：周日夜摘下月光果，收下一瓶月光 (${activeMoonFruit.weekId})`);
-          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 780);
+          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
         };
         layer.appendChild(btn);
       }

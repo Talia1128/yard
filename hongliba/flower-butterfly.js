@@ -285,27 +285,18 @@
       sWingR: host.querySelector(".kb-shadow-wrap .kb-wing-r"),
     };
 
-    // 直接点中蝴蝶
+    // 直接点中蝴蝶：只在周日转盘模式下有用；捕蝴蝶模式交给下面的「手里的网」
     els.btn.addEventListener("click", e => {
       e.stopPropagation();
-      if (state.action === "catch") {
-        swingNetAt(sceneName, state.x, state.y, true);
-      } else {
-        handleWheelEntry();
-      }
+      if (state.action === "catch") return;
+      handleWheelEntry();
     });
 
-    // 捕捉模式下，点画布任意位置也能顺手挥动捕虫网去扑蝴蝶
-    host.addEventListener("click", e => {
-      if (state.action !== "catch") return;
-      if (e.target.closest(".kb-bf-btn")) return;
-      const rect = host.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const tapX = ((e.clientX - rect.left) / rect.width) * 100;
-      const tapY = ((e.clientY - rect.top) / rect.height) * 100;
-      const dist = Math.hypot(tapX - state.x, (tapY - state.y) * 1.6);
-      swingNetAt(sceneName, tapX, tapY, dist <= 18);
-    });
+    // 12.19 桑尼改：捕蝴蝶＝手指就是握网柄的手。按住举网、拖着追、松手扣下；轻点一下就直接朝点的地方扣
+    host.addEventListener("pointerdown", e => onNetDown(sceneName, e));
+    host.addEventListener("pointermove", e => onNetMove(sceneName, e));
+    host.addEventListener("pointerup", e => onNetUp(sceneName, e));
+    host.addEventListener("pointercancel", () => dropNet(true));
 
     state.hosts[sceneName] = els;
     return els;
@@ -322,59 +313,209 @@
     openHuatianPupu();
   }
 
-  // 两帧木柄金框捕虫网挥网动画（net-1 抬网 → net-2 向下扣网罩住蝴蝶）
-  function swingNetAt(sceneName, xPct, yPct, hit) {
-    if (state.swinging) return;
+  // ==========================================================================
+  // 手里的捕虫网（12.19 桑尼重写）
+  // 网柄尾巴（木球）在指尖，网圈斜伸在左上方，手指挡不住网口；松手时网圈扣到刚才瞄的地方。
+  // net-1 举网帧、net-2 扣网帧两张原图不改，只按原图里木球与网圈的位置算转轴。
+  // ==========================================================================
+  const NET_W_FRAC = 0.27;                  // net-1 宽度占画面宽 27%（原来 36%）
+  const NET1 = { w: 1075, h: 1349, grip: [936, 1250], hoop: [424, 360] };
+  const NET2 = { w: 1282, h: 1178, grip: [1152, 1088], hoop: [316, 448] };
+  const SWOOP_DEG = -4;                     // 扣网帧原样平扣，只微微往前压一点
+  const HOLD_DELAY_MS = 130;                // 按住超过这个时间才算「举着网」，否则算轻点
+  const NETTED_MS = 1500;                   // 罩住后在网里扑腾给她看
+  const LEAVE_MS = 1500;                    // 网提起后蝴蝶飞走
+
+  const net = { el: null, img1: null, img2: null, scene: null, pointerId: null,
+                downAt: 0, downX: 0, downY: 0, gx: 0, gy: 0, held: false, holdTimer: 0,
+                rot: 0, dy: 0 };
+
+  function netScale(host) { return (host.clientWidth * NET_W_FRAC) / NET1.w; }
+
+  function hoopOffset(def, s, deg) {
+    const vx = (def.hoop[0] - def.grip[0]) * s;
+    const vy = (def.hoop[1] - def.grip[1]) * s;
+    const r = deg * Math.PI / 180;
+    return { x: vx * Math.cos(r) - vy * Math.sin(r), y: vx * Math.sin(r) + vy * Math.cos(r) };
+  }
+
+  function localPt(host, e) {
+    const rect = host.getBoundingClientRect();
+    const k = host.clientWidth / (rect.width || 1);   // 画面被等比缩放时换回本地像素
+    return { x: (e.clientX - rect.left) * k, y: (e.clientY - rect.top) * k };
+  }
+
+  function buildNet(host) {
+    const s = netScale(host);
+    const el = document.createElement("div");
+    el.className = "kb-net-hand";
+    const mk = (def, src) => {
+      const img = document.createElement("img");
+      img.src = PROP_BASE + src;
+      img.alt = "";
+      img.draggable = false;
+      img.style.width = (def.w * s) + "px";
+      img.style.height = (def.h * s) + "px";
+      img.style.left = (-def.grip[0] * s) + "px";
+      img.style.top = (-def.grip[1] * s) + "px";
+      img.style.transformOrigin = `${def.grip[0] * s}px ${def.grip[1] * s}px`;
+      el.appendChild(img);
+      return img;
+    };
+    net.img1 = mk(NET1, "net-1.webp");
+    net.img2 = mk(NET2, "net-2.webp");
+    net.img2.classList.add("off");
+    host.appendChild(el);
+    net.el = el;
+  }
+
+  function placeNet() {
+    if (!net.el) return;
+    net.el.style.transform = `translate3d(${net.gx.toFixed(1)}px, ${(net.gy + net.dy).toFixed(1)}px, 0) rotate(${net.rot.toFixed(2)}deg)`;
+  }
+
+  function dropNet(instant) {
+    clearTimeout(net.holdTimer);
+    const el = net.el;
+    net.el = null; net.held = false; net.pointerId = null;
+    if (!el) return;
+    if (instant) { el.remove(); return; }
+    el.classList.add("lift");
+    setTimeout(() => el.remove(), 420);
+  }
+
+  function onNetDown(sceneName, e) {
+    if (state.action !== "catch" || state.swinging || net.pointerId !== null) return;
     const els = state.hosts[sceneName];
     if (!els) return;
+    e.preventDefault();
+    try { els.host.setPointerCapture(e.pointerId); } catch (_) {}
+    const p = localPt(els.host, e);
+    net.scene = sceneName;
+    net.pointerId = e.pointerId;
+    net.downAt = performance.now();
+    net.downX = p.x; net.downY = p.y;
+    net.gx = p.x; net.gy = p.y;
+    net.rot = 0; net.dy = 0;
+    net.held = false;
+    clearTimeout(net.holdTimer);
+    net.holdTimer = setTimeout(() => {
+      if (net.pointerId === null || state.swinging) return;
+      buildNet(els.host);
+      net.held = true;
+      placeNet();
+      requestAnimationFrame(() => net.el && net.el.classList.add("in-hand"));
+    }, HOLD_DELAY_MS);
+  }
+
+  function onNetMove(sceneName, e) {
+    if (net.pointerId !== e.pointerId || net.scene !== sceneName) return;
+    const els = state.hosts[sceneName];
+    if (!els) return;
+    const p = localPt(els.host, e);
+    net.gx = p.x; net.gy = p.y;
+    if (net.held) placeNet();
+  }
+
+  function onNetUp(sceneName, e) {
+    if (net.pointerId !== e.pointerId || net.scene !== sceneName) return;
+    clearTimeout(net.holdTimer);
+    const els = state.hosts[sceneName];
+    if (!els) { dropNet(true); return; }
+    const p = localPt(els.host, e);
+    net.pointerId = null;
+    const s = netScale(els.host);
+    if (!net.held) {
+      // 轻点：网直接从指尖朝点的地方扣下去（网圈落在点的位置）
+      const v = hoopOffset(NET1, s, 0);
+      net.gx = p.x - v.x; net.gy = p.y - v.y;
+      buildNet(els.host);
+      net.el.classList.add("in-hand", "quick");
+      placeNet();
+    } else {
+      net.gx = p.x; net.gy = p.y;
+    }
+    swingNet(sceneName);
+  }
+
+  function swingNet(sceneName) {
+    const els = state.hosts[sceneName];
+    if (!els || !net.el) return;
     state.swinging = true;
+    const s = netScale(els.host);
+    const W = els.host.clientWidth;
+    // 瞄准点＝举网时网圈的中心
+    const v1 = hoopOffset(NET1, s, 0);
+    const aim = { x: net.gx + v1.x, y: net.gy + v1.y };
 
-    if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
-
-    const netEl = document.createElement("div");
-    netEl.className = "kb-net-fx";
-    netEl.style.left = xPct + "%";
-    netEl.style.top = yPct + "%";
-    const img = document.createElement("img");
-    img.src = PROP_BASE + "net-1.webp";
-    img.alt = "捕虫网";
-    img.draggable = false;
-    netEl.appendChild(img);
-    els.host.appendChild(netEl);
-
-    requestAnimationFrame(() => netEl.classList.add("raise"));
+    // ① 手腕往后一扬（网圈抬起）
+    net.el.classList.add("swing");
+    net.rot = 11; placeNet();
 
     setTimeout(() => {
-      img.src = PROP_BASE + "net-2.webp";
-      netEl.classList.remove("raise");
-      netEl.classList.add("swoop");
+      if (!net.el) { state.swinging = false; return; }
+      if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
+      // ② 换扣网帧，往下一扣，网圈落在瞄的地方稍下一点
+      net.img1.classList.add("off");
+      net.img2.classList.remove("off");
+      // 网圈要落在瞄的地方稍下一点：扣下去时手（网柄尾巴）顺势往前送一截
+      const v2 = hoopOffset(NET2, s, SWOOP_DEG);
+      net.gx = aim.x - v2.x;
+      net.gy = aim.y - v2.y;
+      net.rot = SWOOP_DEG;
+      net.dy = W * 0.02;
+      net.el.classList.add("chop");
+      placeNet();
+
+      const hoop = { x: net.gx + v2.x, y: net.gy + net.dy + v2.y };
+      const bx = (state.x / 100) * els.host.clientWidth;
+      const by = (state.y / 100) * els.host.clientHeight;
+      const hit = Math.hypot(bx - hoop.x, by - hoop.y) <= W * 0.095 ||
+                  Math.hypot(bx - aim.x, by - aim.y) <= W * 0.085;
 
       if (hit) {
         if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
-        els.btn.classList.add("caught");
-        spawnCatchSparkles(els.host, state.x, state.y);
-        setTimeout(async () => {
-          if (TEST_PROP === "catch") {
-            state.testCaughtToday = true;
-          } else if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.recordButterflyCatch) {
-            await window.SPECIAL_PROPS.recordButterflyCatch();
-          }
-          syncVisibility();
-        }, 280);
+        state.mode = "netted";
+        state.phaseStart = performance.now();
+        state.netPos = {
+          x: (hoop.x / els.host.clientWidth) * 100,
+          y: ((hoop.y - W * 0.004) / els.host.clientHeight) * 100,
+        };
+        state.netFrom = { x: state.x, y: state.y };
+        // 罩住以后网轻轻压着晃两下，给她看蝴蝶在网里扑腾
+        setTimeout(() => net.el && net.el.classList.add("pinning"), 160);
+        setTimeout(() => {
+          // ③ 网提起来，蝴蝶从网口飞走（去花田等周日）
+          state.mode = "leave";
+          state.phaseStart = performance.now();
+          state.leaveFrom = { x: state.x, y: state.y };
+          spawnCatchSparkles(els.host, state.x, state.y);
+          dropNet(false);
+          setTimeout(async () => {
+            els.btn.classList.add("caught");
+            if (TEST_PROP === "catch") {
+              state.testCaughtToday = true;
+            } else if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.recordButterflyCatch) {
+              await window.SPECIAL_PROPS.recordButterflyCatch();
+            }
+            state.swinging = false;
+            state.mode = "fly";
+            state.seg = null;
+            syncVisibility();
+          }, LEAVE_MS);
+        }, NETTED_MS);
       } else {
-        // 挥空：蝴蝶受惊敏捷一拐弯飞开继续飞
+        // 扣空：网在地上停一下，蝴蝶受惊一拐飞开，网再慢慢提起来
         state.mode = "fly";
         state.seg = buildRoamSegment(sceneName, els.host, { x: state.x, y: state.y }, state.lastSpotId);
         state.seg.durationMs = 5800;
         state.phaseStart = performance.now();
+        setTimeout(() => {
+          dropNet(false);
+          setTimeout(() => { state.swinging = false; }, 380);
+        }, 420);
       }
-    }, 150);
-
-    setTimeout(() => netEl.classList.add("fade"), 460);
-    setTimeout(() => {
-      netEl.remove();
-      state.swinging = false;
-    }, 760);
+    }, 95);
   }
 
   function spawnCatchSparkles(host, xPct, yPct) {
@@ -504,6 +645,31 @@
         state.phaseStart = now;
         state.altitude = 0;
       }
+    } else if (state.mode === "netted") {
+      // 在网里扑腾：翅膀扇得急，身子在网圈里小幅乱撞
+      const el = now - state.phaseStart;
+      const k = smoothstep(0, 160, el);
+      const jx = Math.sin(now / 95) * 0.9 + Math.sin(now / 37) * 0.4;
+      const jy = Math.cos(now / 110) * 0.5 + Math.sin(now / 53) * 0.3;
+      state.x = lerp(state.netFrom.x, state.netPos.x, k) + jx * k;
+      state.y = lerp(state.netFrom.y, state.netPos.y, k) + jy * k;
+      state.altitude = 0.45;
+      state.heading += shortestAngleDelta(state.heading, Math.sin(now / 180) * 28) * (1 - Math.exp(-dt * 6));
+      state.wingPhase += dt * 3.4 * Math.PI * 2;
+      state.wingAngle = lerp(-4, 82, (1 - Math.cos(state.wingPhase)) * 0.5);
+    } else if (state.mode === "leave") {
+      // 网一提，蝴蝶从网口往上飞出画面
+      const t = clamp((now - state.phaseStart) / LEAVE_MS, 0, 1);
+      const u = t * t * (3 - 2 * t);
+      const f = state.leaveFrom;
+      state.x = f.x + u * 12 + Math.sin(t * Math.PI * 3) * 3 * (1 - t);
+      state.y = f.y - u * (f.y + 12);
+      state.altitude = Math.min(1, 0.3 + t * 2);
+      state.heading += shortestAngleDelta(state.heading, 14) * (1 - Math.exp(-dt * 5));
+      state.wingPhase += dt * 2.2 * Math.PI * 2;
+      state.wingAngle = lerp(-5, 83, (1 - Math.cos(state.wingPhase)) * 0.5);
+      bobPx = -Math.sin(state.wingPhase) * 2.4;
+      if (now - state.lastTrailAt > 160) { state.lastTrailAt = now; spawnTrail(els, state.x, state.y); }
     } else if (state.mode === "rest") {
       const elapsed = now - state.phaseStart;
       const p = clamp(elapsed / PERCH_DURATION_MS, 0, 1);
