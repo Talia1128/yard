@@ -64,17 +64,14 @@
   @keyframes pop { 0% { transform:translate(-50%,-52%) scale(.8); } 100% { transform:translate(-50%,-52%) scale(1); } }
   /* 两个小人站在露台上，脚踩的位置量自效果图；站着会轻轻一呼一吸。
      脚下有一小团贴地的接触阴影（身体投影、夜里变暗变冷都试过，她不要，撤了） */
-  #xmas-gifts { position:absolute; z-index:3; display:none; left:55.5%; top:76.4%; width:12%; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(20,10,4,.4)); }
-  #xmas-gifts.show { display:block; }
-  .night #xmas-gifts { filter:drop-shadow(0 4px 6px rgba(20,10,4,.4)) brightness(.82); }
   .char { position:absolute; transform:translateX(-50%); pointer-events:none; --night:0; }
   .char .body { position:relative; z-index:1; display:block; width:100%; transform-origin:50% 100%; animation:breathe 3.2s ease-in-out infinite; }
   #robot .body { animation-delay:-1.6s; }
   /* 接触阴影：脚底贴地的那一小团，最深 */
-  .char::before { content:""; position:absolute; left:10%; right:10%; bottom:-3%; height:8%; border-radius:50%; z-index:0;
+  .char::before { content:""; position:absolute; left:var(--sl,10%); right:var(--sr,10%); bottom:var(--sb,-3%); height:var(--sh,8%); border-radius:50%; z-index:0;
     background:rgba(40,18,4,.55); filter:blur(1.5px); }
   /* 夜里地板是深蓝灰的，棕色影子会看不见：换成更深的夜色，稍微大一点 */
-  .night .char::before { background:rgba(4,8,22,.78); left:7%; right:7%; height:9%; }
+  .night .char::before { background:rgba(4,8,22,.78); left:var(--nl,7%); right:var(--nr,7%); height:var(--nh,9%); }
   @keyframes breathe { 0%,100% { transform:scale(1,1); } 50% { transform:scale(1.015,.985); } }
   .label { position:absolute; top:79%; width:23.5%; text-align:center; font-family:var(--sign-font),"PingFang SC",sans-serif; font-weight:400; font-size:3.5vw; color:#4a2a12; letter-spacing:.05em;  pointer-events:none; }
   /* 作物层：按远近透视种在垄上，底部中心对准土面 */
@@ -157,12 +154,13 @@
     </script>
     <div id="crops"></div>
     <div id="stakes"></div>
-    <!-- 12.20 到元旦：我们俩脚下的圣诞礼物盒（她画的），在两个人身后，被身子挡一点 -->
-    <img id="xmas-gifts" src="img/ui/gifts-xmas.png" alt="">
-    <script>if (window.HL_XMAS) document.getElementById("xmas-gifts").classList.add("show");</script>
     <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
     <div class="char" id="robot"><img class="body" src="img/ui/robot.png" alt=""></div>
     <div class="char" id="chick"><img class="body" src="img/ui/chick.png" alt=""></div>
+    <script>
+      // 圣诞期间一开始就用新衣服的图，不先加载旧图再换（换图会让 iPhone 拿旧尺寸的画面放大、发糊）
+      if (window.HL_XMAS) { document.querySelector("#chick .body").src = "img/ui/chick-xmas.png"; document.querySelector("#robot .body").src = "img/ui/robot-xmas.png"; }
+    </script>
     <div id="table-dish"><img src="" alt="露台小桌菜"></div>
     <div id="g-butterfly-layer"></div>
   </div>
@@ -408,24 +406,26 @@ function placeChars() {
     const el = document.getElementById(id), img = el.querySelector(".body");
     const nat = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : .8;
     const tr = TRIM[(img.getAttribute("src") || "").split("/").pop().replace(/\.png.*$/, "")];
-    const ratio = tr ? nat * (tr[2] - tr[0]) / (tr[3] - tr[1]) : nat;
-    const h = c.h * (c.k || 1), w = h * ratio;
     const feet = (tr && XMAS_FEET[id]) || c.feet;
-    el.style.left = pct(feet[0], W); el.style.top = pct(feet[1] - h, H);
-    el.style.width = pct(w, W);
-    // 换了图、改了大小以后重启一下呼吸动画，让 iPhone 按新大小重新画，不然会拿旧的小图放大、看着糊
-    img.style.animation = "none"; void img.offsetWidth; img.style.animation = "";
-    if (tr) {
-      const iw = 100 / (tr[2] - tr[0]);            // 整张图宽，占人物框宽的百分比
-      el.style.height = pct(h, H);
-      img.style.width = iw + "%";
-      img.style.maxWidth = "none";
-      img.style.marginLeft = (-tr[0] * iw) + "%";
-      img.style.marginTop = (-tr[1] * iw / nat) + "%";
-    } else {
-      el.style.height = "";
-      img.style.width = img.style.maxWidth = img.style.marginLeft = img.style.marginTop = "";
+    const h = c.h * (c.k || 1);
+    if (!tr) {
+      const w = h * nat;
+      el.style.left = pct(feet[0], W); el.style.top = pct(feet[1] - h, H); el.style.width = pct(w, W);
+      ["--sl", "--sr", "--sb", "--sh", "--nl", "--nr", "--nh"].forEach(k => el.style.removeProperty(k));
+      img.style.transformOrigin = "";
+      continue;
     }
+    // 12.20 改：图片原样（宽度 100%，不放大不挪），整张图按“看得见的人”有多高来定大小，
+    // 再把整张图往下挪，让看得见的脚底对准站位；影子也按看得见的脚底摆
+    const vw = tr[2] - tr[0], vh = tr[3] - tr[1];
+    const fullH = h / vh, fullW = fullH * nat;
+    const cx = feet[0] - ((tr[0] + tr[2]) / 2 - 0.5) * fullW;   // 让看得见的身子居中在站位上
+    el.style.left = pct(cx, W); el.style.top = pct(feet[1] - h - tr[1] * fullH, H); el.style.width = pct(fullW, W);
+    const P = v => (v * 100).toFixed(2) + "%";
+    el.style.setProperty("--sl", P(tr[0] + .10 * vw)); el.style.setProperty("--sr", P(1 - tr[2] + .10 * vw));
+    el.style.setProperty("--sb", P((1 - tr[3]) - .03 * vh)); el.style.setProperty("--sh", P(.08 * vh));
+    el.style.setProperty("--nl", P(tr[0] + .07 * vw)); el.style.setProperty("--nr", P(1 - tr[2] + .07 * vw)); el.style.setProperty("--nh", P(.09 * vh));
+    img.style.transformOrigin = "50% " + P(tr[3]);                // 呼吸时脚底不动
   }
 }
 // 每个按钮对应的动作图和身高倍数（网兜举过头顶，图比人高）
