@@ -832,7 +832,7 @@
         btn.setAttribute("aria-label", "小星星");
         btn.style.left = spot.x + "%";
         btn.style.top = spot.y + "%";
-        btn.innerHTML = `<img src="img/kitchen/sp-star.png?v=3" alt="小星星" draggable="false">`;
+        btn.innerHTML = `<img src="img/kitchen/cook/sp-star.webp" alt="小星星" draggable="false">`;
         btn.onclick = async e => {
           e.stopPropagation();
           if (btn.classList.contains("collected")) return;

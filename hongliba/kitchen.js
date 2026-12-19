@@ -8394,18 +8394,24 @@
   function setupGardenInteractions() {
     const wreathEl = document.getElementById("garden-wreath");
     if (wreathEl) {
+      // 12.19 桑尼改：点花环不弹窗、不写字，轻轻一晃，掉几点金粉
       wreathEl.onclick = () => {
-        const w = getData().doorWreath;
-        if (!w) return;
+        if (!getData().doorWreath || wreathEl.classList.contains("jingle")) return;
         SFX.pop();
-        currentModal = "wreath-info";
-        renderDialog("挂在篱笆上的花环沙拉", `
-          <div class="result-center">
-            <img class="result-hero" src="img/kitchen/dish-wreath-done.png?v=1217" alt="">
-            <div style="margin:1.4vw 0;">${starsHtml(w.stars || 3)}</div>
-            <div class="result-note">${w.date || "圣诞节"} 做好的圣诞花环，稳稳挂在咱俩的红篱笆上，一直挂到元旦！</div>
-          </div>
-        `);
+        wreathEl.classList.add("jingle");
+        const stage = document.getElementById("stage");
+        const r = wreathEl.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+        for (let i = 0; i < 10; i++) {
+          const d = document.createElement("div");
+          d.className = "wreath-dust";
+          d.style.left = (((r.left + r.width * (0.25 + Math.random() * 0.5)) - sr.left) / sr.width * 100) + "%";
+          d.style.top = (((r.top + r.height * (0.55 + Math.random() * 0.35)) - sr.top) / sr.height * 100) + "%";
+          d.style.animationDelay = (Math.random() * 0.35).toFixed(2) + "s";
+          d.style.setProperty("--dx", ((Math.random() - 0.5) * 24).toFixed(1) + "px");
+          stage.appendChild(d);
+          setTimeout(() => d.remove(), 1700);
+        }
+        setTimeout(() => wreathEl.classList.remove("jingle"), 1200);
       };
     }
 

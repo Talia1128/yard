@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
 <link rel="stylesheet" href="fonts/KuaiLe.css">
-<link rel="stylesheet" href="kitchen.css?v=77">
+<link rel="stylesheet" href="kitchen.css?v=78">
 <link rel="stylesheet" href="flower-arrange.css?v=6">
 <link rel="stylesheet" href="flower-wheel.css?v=7">
 <link rel="stylesheet" href="flower-butterfly.css?v=9">
@@ -49,7 +49,7 @@
     font-size:4vw; padding-top:6.2vw; padding-left:6vw; }
   #toolbar { position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 2vw);
     display:flex; justify-content:center; gap:1.2vw; }
-  .panel { position:relative; width:47.6vw; aspect-ratio:1549/912; background:url(img/ui/panel.png) center/100% 100% no-repeat; }
+  .panel { position:relative; width:47.6vw; aspect-ratio:1549/912; background:url(img/ui/panel.webp) center/100% 100% no-repeat; }
   .panel .avatar { position:absolute; left:50%; top:20.2%; width:18.6%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; }
   .slot { position:absolute; top:38%; width:23.5%; aspect-ratio:1; background:url(img/ui/slot-off.png) center/100% 100% no-repeat; cursor:pointer;
     transition:transform .12s ease; }
@@ -156,7 +156,7 @@
     <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
     <div class="char" id="robot"><img class="body" src="img/ui/robot.png" alt=""></div>
     <div class="char" id="chick"><img class="body" src="img/ui/chick.png" alt=""></div>
-    <div id="garden-wreath"><img src="img/kitchen/dish-wreath-done.png?v=1217" alt="花环沙拉"></div>
+    <div id="garden-wreath"><img src="img/kitchen/dish-wreath-done.webp" alt=""></div>
     <div id="table-dish"><img src="" alt="露台小桌菜"></div>
     <div id="g-butterfly-layer"></div>
   </div>
@@ -830,11 +830,11 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=91"></script>
-<script src="flower-arrange.js?v=5"></script>
-<script src="flower-wheel.js?v=9"></script>
-<script src="special-props.js?v=9"></script>
-<script src="flower-butterfly.js?v=12"></script>
+<script src="kitchen.js?v=92"></script>
+<script src="flower-arrange.js?v=6"></script>
+<script src="flower-wheel.js?v=10"></script>
+<script src="special-props.js?v=10"></script>
+<script src="flower-butterfly.js?v=13"></script>
 <script src="garden-fx.js?v=2"></script>
 </body>
 </html>

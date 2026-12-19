@@ -249,16 +249,16 @@
           <div class="fw-bf-layer">
             <div class="fw-bf-shadow-wrap">
               <div class="fw-bf-rig">
-                <img class="fw-bf-part fw-bf-wing-l" src="${base}butterfly-wing-left.png" alt="" draggable="false">
-                <img class="fw-bf-part fw-bf-wing-r" src="${base}butterfly-wing-right.png" alt="" draggable="false">
-                <img class="fw-bf-part fw-bf-body"   src="${base}butterfly-body.png" alt="" draggable="false">
+                <img class="fw-bf-part fw-bf-wing-l" src="${base}butterfly-wing-left.webp" alt="" draggable="false">
+                <img class="fw-bf-part fw-bf-wing-r" src="${base}butterfly-wing-right.webp" alt="" draggable="false">
+                <img class="fw-bf-part fw-bf-body"   src="${base}butterfly-body.webp" alt="" draggable="false">
               </div>
             </div>
             <div class="fw-bf-wrap">
               <div class="fw-bf-rig">
-                <img class="fw-bf-part fw-bf-wing-l" src="${base}butterfly-wing-left.png" alt="" draggable="false">
-                <img class="fw-bf-part fw-bf-wing-r" src="${base}butterfly-wing-right.png" alt="" draggable="false">
-                <img class="fw-bf-part fw-bf-body"   src="${base}butterfly-body.png" alt="" draggable="false">
+                <img class="fw-bf-part fw-bf-wing-l" src="${base}butterfly-wing-left.webp" alt="" draggable="false">
+                <img class="fw-bf-part fw-bf-wing-r" src="${base}butterfly-wing-right.webp" alt="" draggable="false">
+                <img class="fw-bf-part fw-bf-body"   src="${base}butterfly-body.webp" alt="" draggable="false">
               </div>
             </div>
           </div>

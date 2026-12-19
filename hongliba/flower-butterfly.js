@@ -260,16 +260,16 @@
       <div class="kb-trail-layer"></div>
       <div class="kb-shadow-wrap">
         <div class="kb-rig">
-          <img class="kb-part kb-wing-l" src="${ASSET_BASE}butterfly-wing-left.png" alt="" draggable="false">
-          <img class="kb-part kb-wing-r" src="${ASSET_BASE}butterfly-wing-right.png" alt="" draggable="false">
-          <img class="kb-part kb-body"   src="${ASSET_BASE}butterfly-body.png" alt="" draggable="false">
+          <img class="kb-part kb-wing-l" src="${ASSET_BASE}butterfly-wing-left.webp" alt="" draggable="false">
+          <img class="kb-part kb-wing-r" src="${ASSET_BASE}butterfly-wing-right.webp" alt="" draggable="false">
+          <img class="kb-part kb-body"   src="${ASSET_BASE}butterfly-body.webp" alt="" draggable="false">
         </div>
       </div>
       <button type="button" class="kb-bf-btn" aria-label="花田扑扑蝴蝶">
         <div class="kb-rig">
-          <img class="kb-part kb-wing-l" src="${ASSET_BASE}butterfly-wing-left.png" alt="" draggable="false">
-          <img class="kb-part kb-wing-r" src="${ASSET_BASE}butterfly-wing-right.png" alt="" draggable="false">
-          <img class="kb-part kb-body"   src="${ASSET_BASE}butterfly-body.png" alt="" draggable="false">
+          <img class="kb-part kb-wing-l" src="${ASSET_BASE}butterfly-wing-left.webp" alt="" draggable="false">
+          <img class="kb-part kb-wing-r" src="${ASSET_BASE}butterfly-wing-right.webp" alt="" draggable="false">
+          <img class="kb-part kb-body"   src="${ASSET_BASE}butterfly-body.webp" alt="" draggable="false">
         </div>
       </button>
     `;

@@ -41,9 +41,9 @@
 /* 挂在红篱笆上的花环沙拉 */
 #garden-wreath {
   position: absolute;
-  left: 49.5%;
-  top: 25.5%;
-  width: 17.5%;
+  left: 14.6%;
+  top: 25.4%;
+  width: 15%;
   transform: translate(-50%, -50%);
   z-index: 5;
   cursor: pointer;
@@ -57,6 +57,26 @@
 @keyframes wreath-sway {
   0%, 100% { transform: translate(-50%, -50%) rotate(-2deg); }
   50% { transform: translate(-50%, -50%) rotate(2deg); }
+}
+
+#garden-wreath.jingle { animation: wreath-jingle 1.1s ease-out; }
+@keyframes wreath-jingle {
+  0%   { transform: translate(-50%, -50%) rotate(0deg); }
+  18%  { transform: translate(-50%, -50%) rotate(-9deg); }
+  38%  { transform: translate(-50%, -50%) rotate(7deg); }
+  58%  { transform: translate(-50%, -50%) rotate(-4deg); }
+  78%  { transform: translate(-50%, -50%) rotate(2deg); }
+  100% { transform: translate(-50%, -50%) rotate(0deg); }
+}
+.wreath-dust {
+  position: absolute; width: 5px; height: 5px; border-radius: 50%;
+  background: #ffe39a; box-shadow: 0 0 6px #ffd56a; pointer-events: none; z-index: 6;
+  opacity: 0; animation: wreath-dust-fall 1.2s ease-in forwards;
+}
+@keyframes wreath-dust-fall {
+  0%   { opacity: 0; transform: translate(0, 0) scale(1); }
+  15%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), 46px) scale(0.4); }
 }
 
 /* 放在露台小桌上的成品菜 */
@@ -227,7 +247,7 @@
   z-index: 12;
   width: 47.6vw;
   aspect-ratio: 1549 / 912;
-  background: url(img/ui/panel.png) center / 100% 100% no-repeat;
+  background: url(img/ui/panel.webp) center / 100% 100% no-repeat;
 }
 #k-dock.hidden { display: none; }
 #k-coin-pill {
