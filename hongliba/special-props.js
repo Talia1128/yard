@@ -5,7 +5,7 @@
    - 🐌 彩虹蜗牛壳：周一～周六每周随机两天 18:00–20:00 出门爬 1 小时（切《Dewdrop Walk》），
                     点中化作彩虹蜗牛壳；错过则躲进背景留极淡珍珠母贝虹彩微闪爬痕，点点点戳出来
    - ⭐ 星星：周一～周六每晚 21:00–23:00 藏在菜地或厨房随机角落一颗，点到入篮，23:00 消失
-   - 🌙 月光：周一～周六零点半前睡着（xixi.sun 亮），次日早上自动多一瓶进菜篮
+   - 🌙 月光（12.19 改定）：废除旧“睡着自动发”规则（保留已有库存）；改为前六天 6 格全满时，周日 18:00–24:00 菜园随机长出一株月光果，摘下「一瓶月光」+1，可催熟单株植物
    - 调试预览：带 ?test_prop=shell | snail | snail_hide | star | catch | wheel 可即时验货
    ========================================================================== */
 (function () {
@@ -325,49 +325,10 @@
     return { dateStr: now.calDate, scene, spotIdx, isTest: false };
   }
 
-  // 检查自动发放的月光（周一～周六零点半前睡着，次日早上自动多一瓶进篮子）
-  let moonSyncDone = false;
-  async function syncPendingMoonlight() {
-    if (moonSyncDone) return;
-    const data = getStoreData();
-    if (!data) return;
-    const H = window.HONGLIBA;
-    const canWrite = IS_DEMO || (H && H.getKey && H.getKey() && H.store && H.store.data);
-    if (!canWrite) return;
-
-    const now = getBJNow();
-    const sp = ensureSpecialPropsObj(data, now.weekId);
-    const claimed = sp.moonClaimed || {};
-    const toClaim = [];
-
-    for (let offset = 0; offset <= 5; offset++) {
-      const dStr = addDays(now.weekId, offset);
-      if (dStr >= now.gameDate) break; // 必须等次日早上 5:00 后才发
-      if (claimed[dStr]) continue;
-      const rec = getDayRecord(dStr);
-      if (rec["xixi.sun"]) toClaim.push(dStr);
-    }
-    if (!toClaim.length) {
-      moonSyncDone = true;
-      return;
-    }
-    moonSyncDone = true;
-    try {
-      await saveSpecialMutation((d, s) => {
-        let added = 0;
-        toClaim.forEach(dStr => {
-          if (!s.moonClaimed[dStr]) {
-            s.moonClaimed[dStr] = true;
-            added++;
-          }
-        });
-        if (added > 0) {
-          d.basket["月光"] = (d.basket["月光"] || 0) + added;
-        }
-      }, `红篱笆：零点半前乖乖入睡，自动收下 ${toClaim.length} 瓶月光`);
-    } catch (_) {
-      moonSyncDone = false;
-    }
+  // 12.19 改定：废除“零点半前睡着次日自动发一瓶月光”的旧规则（现有库存原样保留不删）；
+  // 新规则改为：前六天 6 格全满时，周日 18:00–24:00 菜园随机长出月光果，摘下「一瓶月光」+1（待月光果与桌台拖瓶浇花素材到位后接上）
+  function syncPendingMoonlight() {
+    // no-op: old auto-grant disabled per 12.19 rule change
   }
 
   // --- Catmull-Rom 采样路径（供蜗牛爬行与极淡珍珠母贝爬痕 Canvas 使用） ---

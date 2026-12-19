@@ -1414,7 +1414,7 @@
         } else if (it.cat === "veg") {
           window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(k)}还在菜园里长，周日收菜～`);
         } else {
-          const how = k === "月光" ? "零点半前开睡眠模式睡着得" : "周日菜园收菜时会冒出来～";
+          const how = k === "月光" ? "前六天全满、周日 18:00–24:00 菜园摘月光果得" : "周日菜园收菜时会冒出来～";
           window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(k)}（缺 ${need - have}）：${how}`);
         }
       };
