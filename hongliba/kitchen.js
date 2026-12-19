@@ -6077,6 +6077,24 @@
         </div>
       `;
 
+      // 12.20 桑尼改：珍珠进度条不按屏幕底边摆（iPhone 底部安全区会把它顶进烤箱门里），
+      // 而是对齐烤箱门的下沿：让长条正好横在烤箱和地砖交界那一道上，换什么手机都一样
+      function alignOvenRibbon() {
+        const hud = area.querySelector(".oven-hud");
+        const bar = area.querySelector(".oven-ribbon-bg");
+        const rigEl = document.getElementById("oven-rig");
+        if (!hud || !bar || !rigEl || !hud.isConnected) return;
+        const rr = rigEl.getBoundingClientRect(), br = bar.getBoundingClientRect();
+        if (!rr.height || !br.height) return;
+        const lineY = rr.bottom;                       // 烤箱门下沿
+        const barMid = br.top + br.height * 0.5;
+        const cur = parseFloat(getComputedStyle(hud).bottom) || 0;
+        hud.style.bottom = Math.max(0, cur + (barMid - lineY)) + "px";
+      }
+      requestAnimationFrame(() => requestAnimationFrame(alignOvenRibbon));
+      setTimeout(alignOvenRibbon, 400);
+      window.addEventListener("resize", alignOvenRibbon);
+
       let pass = 1; // 1 = 往右(0->100), 2 = 返回往左(100->0)
       let prog = 0;
       let running = false;

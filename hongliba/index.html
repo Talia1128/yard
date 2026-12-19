@@ -64,7 +64,7 @@
   @keyframes pop { 0% { transform:translate(-50%,-52%) scale(.8); } 100% { transform:translate(-50%,-52%) scale(1); } }
   /* 两个小人站在露台上，脚踩的位置量自效果图；站着会轻轻一呼一吸。
      脚下有一小团贴地的接触阴影（身体投影、夜里变暗变冷都试过，她不要，撤了） */
-  #xmas-gifts { position:absolute; z-index:3; display:none; left:31%; top:76.2%; width:15.5%; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(20,10,4,.4)); }
+  #xmas-gifts { position:absolute; z-index:3; display:none; left:58%; top:76.4%; width:12%; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(20,10,4,.4)); }
   #xmas-gifts.show { display:block; }
   .night #xmas-gifts { filter:drop-shadow(0 4px 6px rgba(20,10,4,.4)) brightness(.82); }
   .char { position:absolute; transform:translateX(-50%); pointer-events:none; --night:0; }
@@ -846,7 +846,7 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=94"></script>
+<script src="kitchen.js?v=95"></script>
 <script src="flower-arrange.js?v=6"></script>
 <script src="flower-wheel.js?v=10"></script>
 <script src="special-props.js?v=10"></script>
