@@ -616,7 +616,45 @@
     return ov;
   }
 
+  // 12.19 桑尼加：花田扑扑结果存进 garden.json 的 flowerSpins[本周周一].xixi
+  // （桑尼那一轮由 Opus/红篱笆/butterfly.py 写进 flowerSpins[本周周一].sonny，格式相同）
+  // 只有真正的周日那一轮算数；平时试玩不存、不锁。周日放过一轮，这周就不再开。
+  function hlGameNow() { return new Date(Date.now() + 8 * 3600e3 - 5 * 3600e3); }
+  function hlIsSunday() { return hlGameNow().getUTCDay() === 0; }
+  function hlWeekId() {
+    const now = hlGameNow();
+    const mon = new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 864e5);
+    return mon.toISOString().slice(0, 10);
+  }
+  function hlMySpinThisWeek() {
+    const K = window.KITCHEN;
+    const d = K && K.getData && K.getData();
+    const wk = hlWeekId();
+    return !!(d && d.flowerSpins && d.flowerSpins[wk] && d.flowerSpins[wk].xixi);
+  }
+  function hlSaveSpin(result) {
+    const K = window.KITCHEN;
+    if (!hlIsSunday() || !K || !K.saveData || !result) return;
+    const ids = list => (list || []).map(f => (f && f.id) || f);
+    const names = list => (list || []).map(f => (f && f.name) || f).join("、");
+    const wk = hlWeekId();
+    const p = n => String(n).padStart(2, "0");
+    const t = new Date(Date.now() + 8 * 3600e3);
+    const at = `${t.getUTCFullYear()}-${p(t.getUTCMonth() + 1)}-${p(t.getUTCDate())} ${p(t.getUTCHours())}:${p(t.getUTCMinutes())}`;
+    K.saveData(d => {
+      d.flowerSpins = d.flowerSpins || {};
+      d.flowerSpins[wk] = d.flowerSpins[wk] || {};
+      if (d.flowerSpins[wk].xixi) return;
+      d.flowerSpins[wk].xixi = { main: ids(result.main), sub: ids(result.sub), at };
+    }, `红篱笆：鸡鸡放了花田扑扑的蝴蝶，主花 ${names(result.main)}｜副花 ${names(result.sub)}`);
+  }
+
   function openHuatianPupu() {
+    // 周日已经放过这周的一轮：蝴蝶只“噗”一声，不再开花田（无文案）
+    if (hlIsSunday() && hlMySpinThisWeek()) {
+      if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
+      return;
+    }
     if (!window.FLOWER_WHEEL || typeof window.FLOWER_WHEEL.mount !== "function") {
       if (window.HONGLIBA && window.HONGLIBA.toast) window.HONGLIBA.toast("花田扑扑正在加载，稍等一下～");
       return;
@@ -648,8 +686,9 @@
       onComplete: () => {
         if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
       },
-      onCollect: () => {
+      onCollect: (result) => {
         if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
+        hlSaveSpin(result);
         closeHuatianPupu();
       },
     });
