@@ -39,7 +39,10 @@
 
   // ---------- 天气 ----------
   let wx = -1;
-  const isSnow = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+  const isSnow0 = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+  // 12.20、12.21 这两天她要一直下雪（不管真实天气）
+  const SNOW_DAYS = ["2026-12-20", "2026-12-21"];
+  const isSnow = c => isSnow0(c) || SNOW_DAYS.includes(new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10));
   const isRain = c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
   function loadWx() {
     fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&current=weather_code&timezone=Asia%2FShanghai")
@@ -81,25 +84,40 @@
   }
 
   // ---------- 雪 ----------
+  // 12.20 她要的：白得淡一点、飘得慢一点、大小颗都有。按远近分：远处的小、淡、慢，近处的大、软、稍快
   const flakes = [];
+  const DOT = (() => {                       // 一颗边缘发虚的雪，画一次反复用
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.45, "rgba(255,255,255,.85)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c;
+  })();
   function makeFlake(top) {
-    return { x: rnd(0, BW), y: top ? rnd(-60, -5) : rnd(0, BH), r: rnd(3.2, 7.5), vy: rnd(40, 90), sway: rnd(10, 26), ph: rnd(0, 6.28), a: rnd(0.55, 0.95) };
+    const z = Math.pow(Math.random(), 1.8);  // 大多数在远处，少数在眼前
+    return {
+      x: rnd(0, BW), y: top ? rnd(-40, -5) : rnd(0, BH), z,
+      r: 3 + z * 10,                           // 远处小粒，近处大片
+      vy: 12 + z * 30 + rnd(0, 6),             // 慢慢落
+      sway: 6 + z * 18, swSp: rnd(0.35, 0.8), ph: rnd(0, 6.28),
+      a: 0.42 + z * 0.4,                       // 比原来淡一点，但看得见
+    };
   }
   function drawSnow(ctx, kk, arr, dt, on) {
-    const want = on ? 90 : 0;
+    const want = on ? 170 : 0;
     while (arr.length < want) arr.push(makeFlake(false));
     for (let i = arr.length - 1; i >= 0; i--) {
       const f = arr[i];
       f.y += f.vy * dt / 1000;
-      f.ph += dt / 1000;
-      if (f.y > BH + 10) {
+      f.ph += f.swSp * dt / 1000;
+      if (f.y > BH + 20) {
         if (arr.length > want) { arr.splice(i, 1); continue; }
         Object.assign(f, makeFlake(true));
       }
-      const x = (f.x + Math.sin(f.ph) * f.sway) * kk, y = f.y * kk;
-      ctx.fillStyle = `rgba(255,255,255,${f.a})`;
-      ctx.beginPath(); ctx.arc(x, y, f.r * kk, 0, 6.2832); ctx.fill();
+      const x = (f.x + Math.sin(f.ph) * f.sway) * kk, y = f.y * kk, d = f.r * 2 * kk;
+      ctx.globalAlpha = f.a;
+      ctx.drawImage(DOT, x - d / 2, y - d / 2, d, d);
     }
+    ctx.globalAlpha = 1;
   }
 
   // ---------- 萤火虫 ----------
