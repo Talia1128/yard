@@ -3,14 +3,14 @@
   "use strict";
 
   const BG_SPECS = {
-    overview: { src: "img/kitchen/bg-overview.png?v=1218", w: 852, h: 1846, label: "海边厨房总图", tip: "" },
+    overview: { src: "img/kitchen/bg-overview.png?v=1218", nightSrc: "img/kitchen/bg-overview-night.png?v=1218", w: 852, h: 1846, label: "海边厨房总图", tip: "" },
     board:    { src: "img/kitchen/bg-board.png?v=1217", w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
     plate:    { src: "img/kitchen/bg-plate.jpeg",       w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
     sink:     { src: "img/kitchen/bg-sink.png",         w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
     stove:    { src: "img/kitchen/bg-stove.png",        w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
     oven:     { src: "img/kitchen/bg-stove.png",        w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
     brick:    { src: "img/kitchen/bg-brick.jpeg",       w: 852, h: 1846, label: "砖砌烤炉", tip: "海边柴火砖窑：留着以后做窑烤披萨和海边烧烤" },
-    spice:    { src: "img/kitchen/bg-spice.png",        w: 852, h: 1720, label: "调料柜", tip: "" },
+    spice:    { src: "img/kitchen/bg-spice.png",        nightSrc: "img/kitchen/bg-spice-night.png?v=1219", w: 852, h: 1720, label: "调料柜", tip: "" },
   };
 
   // 总图热区（按 852×1846 像素量取；spice 置于 menu 前，确保黑板左下小角不冲突）
@@ -982,9 +982,13 @@
     if (kStage) kStage.classList.toggle("is-overview", isOverview);
     const kNight = document.getElementById("kitchen-bg-night");
     if (kNight) {
-      kNight.classList.toggle("hidden", !isOverview);
-      if (isOverview && window.HONGLIBA && window.HONGLIBA.getNightLevel) {
-        kNight.style.opacity = window.HONGLIBA.getNightLevel();
+      const hasNight = !!spec.nightSrc;
+      kNight.classList.toggle("hidden", !hasNight);
+      if (hasNight) {
+        if (!kNight.src.endsWith(spec.nightSrc)) kNight.src = spec.nightSrc;
+        if (window.HONGLIBA && window.HONGLIBA.getNightLevel) {
+          kNight.style.opacity = window.HONGLIBA.getNightLevel();
+        }
       }
     }
 
