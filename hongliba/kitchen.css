@@ -1305,8 +1305,8 @@
 #oven-tray {
   position: absolute;
   left: 50%;
-  top: 40%;
-  width: 50%;
+  top: 56%;
+  width: 64%;
   height: auto;
   transform: translate(-50%, -50%);
   display: none;
@@ -1319,18 +1319,14 @@
 #oven-turkey {
   position: relative;
   z-index: 2;
-  width: 68%;
-  translate: 0 -10%;
+  width: 82%;
   height: auto;
   display: block;
   transition: transform .45s cubic-bezier(.3, 1.3, .4, 1);
 }
 #oven-content.has-tray #oven-turkey {
-  position: absolute;
-  left: 50%;
-  top: 34%;
-  translate: -50% -50%;
-  width: 31%;
+  width: 40%;
+  transform: translateY(-4%);
   filter: drop-shadow(0 3px 6px rgba(32, 12, 4, .38));
 }
 #oven-turkey.flipped { transform: scaleX(-1); }
@@ -1385,7 +1381,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 6.2vw);
+  bottom: calc(env(safe-area-inset-bottom) + 10vw);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1425,11 +1421,11 @@
 }
 .oven-ribbon-stage {
   position: relative;
-  width: 108vw;
-  max-width: 470px;
+  width: 84vw;
+  max-width: 366px;
   aspect-ratio: 2172 / 724;
-  margin-top: -7.8vw;
-  margin-bottom: -7.6vw;
+  margin-top: -6.1vw;
+  margin-bottom: -5.9vw;
   pointer-events: none;
   z-index: 2;
 }
