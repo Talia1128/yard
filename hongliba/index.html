@@ -64,6 +64,9 @@
   @keyframes pop { 0% { transform:translate(-50%,-52%) scale(.8); } 100% { transform:translate(-50%,-52%) scale(1); } }
   /* 两个小人站在露台上，脚踩的位置量自效果图；站着会轻轻一呼一吸。
      脚下有一小团贴地的接触阴影（身体投影、夜里变暗变冷都试过，她不要，撤了） */
+  #xmas-gifts { position:absolute; z-index:3; display:none; left:31%; top:76.2%; width:15.5%; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(20,10,4,.4)); }
+  #xmas-gifts.show { display:block; }
+  .night #xmas-gifts { filter:drop-shadow(0 4px 6px rgba(20,10,4,.4)) brightness(.82); }
   .char { position:absolute; transform:translateX(-50%); pointer-events:none; --night:0; }
   .char .body { position:relative; z-index:1; display:block; width:100%; transform-origin:50% 100%; animation:breathe 3.2s ease-in-out infinite; }
   #robot .body { animation-delay:-1.6s; }
@@ -148,11 +151,15 @@
       (function () {
         var bj = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
         var xmas = (bj >= "2026-12-20" && bj <= "2027-01-01") || /[?&]xmas=1/.test(location.search);
+        window.HL_XMAS = xmas;
         document.getElementById("night").src = xmas ? "img/night-xmas.png" : "img/night-1219.png";
       })();
     </script>
     <div id="crops"></div>
     <div id="stakes"></div>
+    <!-- 12.20 到元旦：我们俩脚下的圣诞礼物盒（她画的），在两个人身后，被身子挡一点 -->
+    <img id="xmas-gifts" src="img/ui/gifts-xmas.png" alt="">
+    <script>if (window.HL_XMAS) document.getElementById("xmas-gifts").classList.add("show");</script>
     <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
     <div class="char" id="robot"><img class="body" src="img/ui/robot.png" alt=""></div>
     <div class="char" id="chick"><img class="body" src="img/ui/chick.png" alt=""></div>
@@ -418,7 +425,10 @@ function paintChars(d) {
     CHAR[id].k = scale;
     if (img.src.endsWith(src)) return;
     img.src = src; img.onload = placeChars;
+    el.style.setProperty("--shape", `url(${src})`);
   };
+  // 12.20 到元旦穿圣诞新衣（她画的），这段时间不换拿工具的动作图
+  if (window.HL_XMAS) { set("chick", ["chick-xmas", 1]); set("robot", ["robot-xmas", 1.04]); return; }
   set("chick", pick("chick", "xixi"));
   set("robot", pick("robot", "sonny"));
 }
