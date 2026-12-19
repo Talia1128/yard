@@ -3,7 +3,8 @@
    - 露台桌上小黄杯：一直冒几缕热气
    - 杭州真在下雪（天气牌的编号是雪）：菜园里飘雪
    - 天黑以后、没下雪没下雨：菜园里有萤火虫
-   只在菜园页面画；进厨房、切到后台就停，省电。样子不对，她说了算，改这里的数字就行。
+   - 厨房总图：下雪时也飘雪（近景做菜时不下）
+   菜园的只在菜园页画；进厨房换成厨房的雪；切到后台就停，省电。样子不对，她说了算，改这里的数字就行。
    ========================================================================== */
 (function () {
   "use strict";
@@ -84,20 +85,20 @@
   function makeFlake(top) {
     return { x: rnd(0, BW), y: top ? rnd(-60, -5) : rnd(0, BH), r: rnd(3.2, 7.5), vy: rnd(40, 90), sway: rnd(10, 26), ph: rnd(0, 6.28), a: rnd(0.55, 0.95) };
   }
-  function drawSnow(dt, on) {
+  function drawSnow(ctx, kk, arr, dt, on) {
     const want = on ? 90 : 0;
-    while (flakes.length < want) flakes.push(makeFlake(false));
-    for (let i = flakes.length - 1; i >= 0; i--) {
-      const f = flakes[i];
+    while (arr.length < want) arr.push(makeFlake(false));
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const f = arr[i];
       f.y += f.vy * dt / 1000;
       f.ph += dt / 1000;
       if (f.y > BH + 10) {
-        if (flakes.length > want) { flakes.splice(i, 1); continue; }
+        if (arr.length > want) { arr.splice(i, 1); continue; }
         Object.assign(f, makeFlake(true));
       }
-      const x = (f.x + Math.sin(f.ph) * f.sway) * k, y = f.y * k;
-      g.fillStyle = `rgba(255,255,255,${f.a})`;
-      g.beginPath(); g.arc(x, y, f.r * k, 0, 6.2832); g.fill();
+      const x = (f.x + Math.sin(f.ph) * f.sway) * kk, y = f.y * kk;
+      ctx.fillStyle = `rgba(255,255,255,${f.a})`;
+      ctx.beginPath(); ctx.arc(x, y, f.r * kk, 0, 6.2832); ctx.fill();
     }
   }
 
@@ -136,16 +137,44 @@
   }
 
   // ---------- 主循环 ----------
-  function inKitchen() {
+  function viewState() {
     const K = window.KITCHEN;
-    return !!(K && K.getViewState && K.getViewState().inKitchen);
+    return (K && K.getViewState && K.getViewState()) || {};
+  }
+
+  // ---------- 厨房总图也下雪（只在总图，近景做菜时不下）----------
+  const kstage = document.getElementById("kitchen-stage");
+  let kcv = null, kg = null, kk = 1, kflakes = [];
+  if (kstage) {
+    kcv = document.createElement("canvas");
+    kcv.id = "k-fx";
+    Object.assign(kcv.style, { position: "absolute", left: "0", top: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: "10" });
+    kstage.appendChild(kcv);
+    kg = kcv.getContext("2d");
+  }
+  function kresize() {
+    const r = kstage.getBoundingClientRect();
+    kcv.width = Math.max(1, Math.round(r.width * dpr));
+    kcv.height = Math.max(1, Math.round(r.height * dpr));
+    kk = kcv.width / BW;                     // 厨房总图也是 852 宽
+  }
+  function drawKitchen(dt) {
+    if (!kcv) return;
+    const v = viewState();
+    const want = FORCE === "snow" || (FORCE !== "fireflies" && isSnow(wx));
+    const on = want && v.scene === "overview" && !v.isCooking;
+    if (kcv.width !== Math.round(kstage.getBoundingClientRect().width * dpr)) kresize();
+    kg.clearRect(0, 0, kcv.width, kcv.height);
+    if (on || kflakes.length) drawSnow(kg, kk, kflakes, dt, on);
+    if (!on) kflakes.length = 0;
   }
   let last = 0;
   function tick(now) {
     requestAnimationFrame(tick);
     const dt = last ? Math.min(100, now - last) : 16;
     last = now;
-    if (document.hidden || inKitchen()) return;
+    if (document.hidden) return;
+    if (viewState().inKitchen) { drawKitchen(dt); return; }
     if (cv.width !== Math.round(stage.getBoundingClientRect().width * dpr)) resize();
     g.clearRect(0, 0, cw, ch);
     const lvl = FORCE === "fireflies" ? 1 : nightLvl();
@@ -153,7 +182,7 @@
     const fliesOn = FORCE === "fireflies" || (lvl > 0.5 && wx >= 0 && !snowing && !isRain(wx));
     drawFlies(dt, lvl, fliesOn);
     drawSteam(dt);
-    drawSnow(dt, snowing);
+    drawSnow(g, k, flakes, dt, snowing);
   }
   requestAnimationFrame(tick);
 })();
