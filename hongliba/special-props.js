@@ -274,6 +274,34 @@
     return SNAIL_PATHS[scene][slot.pathIdx] || SNAIL_PATHS[scene][0];
   }
 
+  // 12.19 桑尼加：星星、小贝壳也满屏随机藏（不藏在天空和海里），同一个编号刷新不变
+  const spotCache = {};
+  function seededSpot(scene, key, fallback) {
+    const ck = scene + "|" + key;
+    if (spotCache[ck]) return spotCache[ck];
+    if (!snailPix[scene]) loadSnailPix(scene);
+    const P = snailPix[scene];
+    if (P === "loading") return null;
+    if (P === "fail") return fallback;
+    const R = n => (hashStr(`spot:${key}:${n}`) % 100000) / 100000;
+    for (let n = 0; n < 600; n++) {
+      const x = R(n * 3 + 1) * 100, y = R(n * 3 + 2) * 100;
+      if (crawlable(scene, x, y)) { spotCache[ck] = { x, y }; return spotCache[ck]; }
+    }
+    return fallback;
+  }
+  // 给蝴蝶用：现在这一页上随便挑一个能落脚的地方（不是天空和海）
+  function randomPerch(scene) {
+    if (!snailPix[scene]) loadSnailPix(scene);
+    const P = snailPix[scene];
+    if (!P || typeof P === "string") return null;
+    for (let n = 0; n < 200; n++) {
+      const x = 6 + Math.random() * 88, y = 12 + Math.random() * 74;
+      if (crawlable(scene, x, y)) return { x, y };
+    }
+    return null;
+  }
+
   // --- 每周随机选 2 天 18:00–20:00 蜗牛出巡日程（确定性、每回一致） ---
   function getWeeklySnailSchedule(weekId) {
     // 从周一(0)..周六(5) 中挑出 2 个不相邻或错开的自然日
@@ -699,8 +727,8 @@
     // 1) 渲染补签小贝壳（不发光、找茬）
     if (pendingShell) {
       const layer = ensureLayer(pendingShell.scene);
-      if (layer) {
-        const spot = SHELL_SPOTS[pendingShell.scene][pendingShell.spotIdx] || SHELL_SPOTS[pendingShell.scene][0];
+      const spot = seededSpot(pendingShell.scene, "shell:" + pendingShell.forStreakEnd, SHELL_SPOTS[pendingShell.scene][pendingShell.spotIdx] || SHELL_SPOTS[pendingShell.scene][0]);
+      if (layer && spot) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "sp-shell-btn";
@@ -796,8 +824,8 @@
     // 3) 渲染夜晚小星星（21:00–23:00）
     if (activeStar) {
       const layer = ensureLayer(activeStar.scene);
-      if (layer) {
-        const spot = STAR_SPOTS[activeStar.scene][activeStar.spotIdx] || STAR_SPOTS[activeStar.scene][0];
+      const spot = seededSpot(activeStar.scene, "star:" + activeStar.dateStr, STAR_SPOTS[activeStar.scene][activeStar.spotIdx] || STAR_SPOTS[activeStar.scene][0]);
+      if (layer && spot) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "sp-star-btn";
@@ -981,6 +1009,7 @@
   function init() {
     refreshAllProps();
     setInterval(refreshAllProps, 25000);
+    loadSnailPix("garden"); loadSnailPix("kitchen");   // 先把两页底图读进来，蝴蝶、星星、蜗牛找落脚点用
     window.addEventListener("resize", () => { state.lastSig = ""; refreshAllProps(); });
   }
 
@@ -993,6 +1022,7 @@
     getBJNow,
     getTestProp: () => TEST_PROP,
     isSnailCrawling: () => !!(state.activeSnail && state.activeSnail.mode === "crawl"),
+    randomPerch,
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

@@ -191,17 +191,28 @@
       }
     }
     if (!target) target = basePool[Math.floor(Math.random() * basePool.length)];
+    // 12.19 桑尼加：一大半时候不去固定的几个落脚点，而是整页随便找个能停的地方（不停在天上和海里）
+    const SP = window.SPECIAL_PROPS;
+    if (target && !target.isVaseFlower && SP && SP.randomPerch && Math.random() < 0.65) {
+      for (let tries = 0; tries < 8; tries++) {
+        const rp = SP.randomPerch(sceneName);
+        if (rp && Math.hypot(rp.x - fromPt.x, (rp.y - fromPt.y) * 1.4) > 18) {
+          target = { id: "rand-" + Math.round(rp.x) + "-" + Math.round(rp.y), x: rp.x, y: rp.y, heading: (Math.random() - 0.5) * 32 };
+          break;
+        }
+      }
+    }
 
-    const riseX = clamp(fromPt.x + (target.x >= fromPt.x ? 7 : -7), 12, 88);
-    const riseY = clamp(fromPt.y - 8, 18, 76);
+    const riseX = clamp(fromPt.x + (target.x >= fromPt.x ? 7 : -7), 6, 94);
+    const riseY = clamp(fromPt.y - 8, 12, 84);
     const sweepSide = Math.random() < 0.5 ? -1 : 1;
     const mid1 = {
-      x: clamp(lerp(riseX, target.x, 0.36) + sweepSide * (14 + Math.random() * 14), 12, 88),
-      y: clamp(lerp(riseY, target.y, 0.34) - 9 + (Math.random() - 0.5) * 10, 18, 72),
+      x: clamp(lerp(riseX, target.x, 0.36) + sweepSide * (14 + Math.random() * 14), 6, 94),
+      y: clamp(lerp(riseY, target.y, 0.34) - 9 + (Math.random() - 0.5) * 10, 12, 84),
     };
     const mid2 = {
-      x: clamp(lerp(riseX, target.x, 0.72) - sweepSide * (12 + Math.random() * 12), 12, 88),
-      y: clamp(lerp(riseY, target.y, 0.68) - 5 + (Math.random() - 0.5) * 10, 20, 76),
+      x: clamp(lerp(riseX, target.x, 0.72) - sweepSide * (12 + Math.random() * 12), 6, 94),
+      y: clamp(lerp(riseY, target.y, 0.68) - 5 + (Math.random() - 0.5) * 10, 12, 86),
     };
 
     return {
@@ -449,8 +460,8 @@
       const pos = evalCatmullRom(state.seg.pts, clamp(u, 0, 1));
       const sway = Math.sin(t * Math.PI * 4 + state.seg.swayPhase) * Math.sin(Math.PI * t) * 1.1;
       const len = Math.hypot(pos.dx, pos.dy) || 1;
-      state.x = clamp(pos.x + (-pos.dy / len) * sway, 7, 93);
-      state.y = clamp(pos.y + (pos.dx / len) * sway, 16, 88);
+      state.x = clamp(pos.x + (-pos.dy / len) * sway, 4, 96);
+      state.y = clamp(pos.y + (pos.dx / len) * sway, 10, 88);
 
       if (t < 0.24) {
         state.altitude = easeInOutSine(t / 0.24);
