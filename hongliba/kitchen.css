@@ -124,8 +124,7 @@
   opacity: 0;
   transition: opacity .6s ease;
 }
-#kitchen-bg-night.hidden,
-#kitchen-stage:not(.is-overview) #kitchen-bg-night {
+#kitchen-bg-night.hidden {
   display: none;
 }
 #kitchen-topbar {
