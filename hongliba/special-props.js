@@ -203,6 +203,21 @@
     if (window.KITCHEN && window.KITCHEN.syncUI) window.KITCHEN.syncUI();
   }
 
+  // 12.19 桑尼加：每只蜗牛在底子路线上随机变一变（可能倒着爬、每个拐点挪一挪），
+  // 同一只蜗牛刷新后路线不变，不同的蜗牛不会总爬同一条线
+  function varySnailPath(pts, seedKey) {
+    if (!seedKey) return pts;
+    const h0 = hashStr("snail-vary:" + seedKey);
+    let out = pts.map((p, i) => {
+      const h = hashStr(`snail-vary:${seedKey}:${i}`);
+      const dx = ((h % 1000) / 1000 - 0.5) * 9;          // 左右挪 ±4.5%
+      const dy = (((h >>> 10) % 1000) / 1000 - 0.5) * 6;  // 上下挪 ±3%
+      return [Math.min(94, Math.max(6, p[0] + dx)), Math.min(92, Math.max(8, p[1] + dy))];
+    });
+    if (h0 % 2 === 1) out = out.reverse();                 // 一半的蜗牛倒着爬
+    return out;
+  }
+
   // --- 每周随机选 2 天 18:00–20:00 蜗牛出巡日程（确定性、每回一致） ---
   function getWeeklySnailSchedule(weekId) {
     // 从周一(0)..周六(5) 中挑出 2 个不相邻或错开的自然日
@@ -667,7 +682,7 @@
       const { mode, slot, progress, isTest } = activeSnail;
       const layer = ensureLayer(slot.scene);
       if (layer) {
-        const rawPts = SNAIL_PATHS[slot.scene][slot.pathIdx] || SNAIL_PATHS[slot.scene][0];
+        const rawPts = varySnailPath(SNAIL_PATHS[slot.scene][slot.pathIdx] || SNAIL_PATHS[slot.scene][0], isTest ? null : slot.id);
         const fullSamples = sampleSpline(rawPts, 72);
         const visibleCount = mode === "crawl"
           ? Math.max(4, Math.floor(fullSamples.length * progress))
