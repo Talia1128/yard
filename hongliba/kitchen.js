@@ -1629,10 +1629,30 @@
     // 2) 菜篮页 Pantry（贝母 6 格 2×3；右侧 4 枚贝母侧签切“全部 / 蔬菜 / 肉类 / 调料”）
     if (type === "basket") {
       const weekId = getWeekId();
-      const stage = (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || 1;
-      const alreadyHarvested = d.harvestedWeek === weekId;
+      const stage = Number(params.get("stage")) || (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || (IS_DEMO ? 6 : 1);
+      const rows = (window.HONGLIBA && window.HONGLIBA.store && window.HONGLIBA.store.data && window.HONGLIBA.store.data.rows) ||
+        [{ crop: "胡萝卜" }, { crop: "西兰花" }, { crop: "土豆" }, { crop: "小番茄" }];
+      const harvestedArr = (d.harvestedPlants && Array.isArray(d.harvestedPlants[weekId])) ? d.harvestedPlants[weekId] : [];
+      const harvestedSet = new Set(harvestedArr);
+      const calcPlantYield = (pIdx) => (window.HONGLIBA && window.HONGLIBA.plantYield)
+        ? window.HONGLIBA.plantYield(stage, pIdx, 6)
+        : (() => {
+            const total = stage >= 6 ? 12 : Math.max(4, stage * 2);
+            return Math.floor(total / 6) + (pIdx < (total % 6) ? 1 : 0);
+          })();
+      let remainingPlants = 0;
+      let remainingTotal = 0;
+      rows.forEach((r, rowIdx) => {
+        if (!r || !r.crop) return;
+        for (let pIdx = 0; pIdx < 6; pIdx++) {
+          if (!harvestedSet.has(`${rowIdx}-${pIdx}`)) {
+            remainingPlants++;
+            remainingTotal += calcPlantYield(pIdx);
+          }
+        }
+      });
+      const alreadyHarvested = d.harvestedWeek === weekId || remainingPlants === 0;
       const canHarvest = (isSunday() || IS_DEMO) && !alreadyHarvested;
-      const harvestYield = stage >= 6 ? 12 : Math.max(4, stage * 2);  // 12.17 翻倍：长满 12，没长满按格数×2、最少 4
 
       let list = [];
       if (basketTab === "veg") list = VEG_SELL_ORDER;
@@ -1666,7 +1686,7 @@
       }).join("");
 
       const miniStrip = canHarvest
-        ? `<button class="book-pill green" id="btn-harvest">周日收菜 +${harvestYield}</button>`
+        ? `<button class="book-pill green" id="btn-harvest">周日收菜 +${remainingTotal}</button>`
         : "";
 
       shell.innerHTML = renderBookChrome("basket", {
@@ -1708,17 +1728,29 @@
       const hBtn = document.getElementById("btn-harvest");
       if (hBtn) {
         hBtn.onclick = async () => {
-          const rows = (window.HONGLIBA && window.HONGLIBA.store.data && window.HONGLIBA.store.data.rows) ||
-            [{ crop: "胡萝卜" }, { crop: "西兰花" }, { crop: "土豆" }, { crop: "小番茄" }];
+          if (window.HONGLIBA && window.HONGLIBA.flushHarvest) {
+            await window.HONGLIBA.flushHarvest();
+          }
           SFX.win();
           await saveData(data => {
-            rows.forEach(r => {
-              if (r.crop) data.basket[r.crop] = (data.basket[r.crop] || 0) + harvestYield;
+            if (data.harvestedWeek === weekId) return;
+            data.harvestedPlants = data.harvestedPlants || {};
+            const set = new Set(Array.isArray(data.harvestedPlants[weekId]) ? data.harvestedPlants[weekId] : []);
+            rows.forEach((r, rowIdx) => {
+              if (!r || !r.crop) return;
+              for (let pIdx = 0; pIdx < 6; pIdx++) {
+                const pid = `${rowIdx}-${pIdx}`;
+                if (set.has(pid)) continue;
+                set.add(pid);
+                const q = calcPlantYield(pIdx);
+                if (q > 0) data.basket[r.crop] = (data.basket[r.crop] || 0) + q;
+              }
             });
-            data.basket["星星"] = (data.basket["星星"] || 0) + 1;
+            data.harvestedPlants[weekId] = Array.from(set);
             data.harvestedWeek = weekId;
-          }, `红篱笆周日收菜：每块地收 ${harvestYield} 份＋1颗星星`);
-          window.HONGLIBA && window.HONGLIBA.toast(`收菜成功！各 +${harvestYield}，拾到小星星 ×1`);
+          }, `红篱笆周日一键收菜`);
+          if (window.HONGLIBA && window.HONGLIBA.repaint) window.HONGLIBA.repaint();
+          renderModalContent("basket");
         };
       }
       return;

@@ -80,11 +80,49 @@
   .crop::before { content:""; position:absolute; left:10%; right:10%; bottom:-2%; height:20%; border-radius:50%; z-index:0;
     background:rgba(38,16,4,.52); filter:blur(1.8px); }
   .night .crop::before { background:rgba(4,8,22,.72); }
-  .crop img { position:relative; z-index:1; display:block; width:100%; height:auto; -webkit-touch-callout:none; }
+  .crop img { position:relative; z-index:1; display:block; width:100%; height:auto; -webkit-touch-callout:none; pointer-events:none; }
   .crop img { transform-origin:50% 100%; animation:sway 3.6s ease-in-out infinite; }
   .crop.flip img { animation-name:sway-flip; }
   @keyframes sway { 0%,100% { transform:rotate(-1.2deg); } 50% { transform:rotate(1.2deg); } }
   @keyframes sway-flip { 0%,100% { transform:scaleX(-1) rotate(-1.2deg); } 50% { transform:scaleX(-1) rotate(1.2deg); } }
+  .crop.harvestable { pointer-events:auto; cursor:pointer; }
+  .crop.harvestable::after { content:""; position:absolute; inset:-14% -10%; }
+  .crop.harvestable:active img { filter:brightness(1.1); }
+  .crop.withered { pointer-events:none; }
+  .crop.withered img { animation:none; transform:none; }
+  .crop.withered.flip img { animation:none; transform:scaleX(-1); }
+  .crop.withered.withered-fallback img { filter:sepia(.55) saturate(.55) brightness(.82); }
+  .crop.just-harvested img { animation:harvest-pop .42s cubic-bezier(.22,1.35,.4,1) 1 forwards; }
+  .crop.just-harvested.flip img { animation:harvest-pop-flip .42s cubic-bezier(.22,1.35,.4,1) 1 forwards; }
+  @keyframes harvest-pop {
+    0% { transform:scale(1.14, .82); }
+    45% { transform:scale(.94, 1.08); }
+    100% { transform:scale(1, 1); }
+  }
+  @keyframes harvest-pop-flip {
+    0% { transform:scaleX(-1) scale(1.14, .82); }
+    45% { transform:scaleX(-1) scale(.94, 1.08); }
+    100% { transform:scaleX(-1) scale(1, 1); }
+  }
+  .crop-burst-dot {
+    position:absolute; width:6px; height:6px; border-radius:50%; pointer-events:none; z-index:9;
+    transform:translate(-50%,-50%); animation:crop-burst-fly .75s cubic-bezier(.18,.82,.32,1) forwards;
+  }
+  @keyframes crop-burst-fly {
+    0% { opacity:.95; transform:translate(-50%,-50%) scale(.7); }
+    100% { opacity:0; transform:translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(.15); }
+  }
+  .crop-float-qty {
+    position:absolute; pointer-events:none; z-index:10; transform:translate(-50%,-50%);
+    font-family:var(--sign-font),"PingFang SC",sans-serif; font-size:calc(var(--w, 440px) * .044); font-weight:700;
+    color:#fff7df; text-shadow:0 2px 5px rgba(72,38,10,.72), 0 0 8px rgba(255,214,108,.65);
+    animation:crop-float-up .92s cubic-bezier(.2,.85,.35,1) forwards;
+  }
+  @keyframes crop-float-up {
+    0% { opacity:0; transform:translate(-50%,-10%) scale(.72); }
+    22% { opacity:1; transform:translate(-50%,-70%) scale(1.12); }
+    100% { opacity:0; transform:translate(-50%,-190%) scale(.92); }
+  }
   /* 第一次打开要一把钥匙；按不了的格子冒一张小纸条 */
   #keybox { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(30,15,5,.45); z-index:20; }
   #keybox.show { display:flex; }
@@ -400,6 +438,7 @@ function repaint() {
 }
 async function refresh() {
   if (!getKey()) { repaint(); return; }
+  if (typeof pendingHarvestQueue !== "undefined" && (pendingHarvestQueue.size > 0 || harvestFlushing)) { repaint(); return; }
   try { await Promise.all([pull(), pullSun()]); } catch (e) { STORE.data = null; }
   repaint();
 }
@@ -450,12 +489,215 @@ function measureAll() {
 addEventListener("resize", () => setTimeout(measureAll, 50));
 
 const CROP_KEY = { "南瓜": "pumpkin", "草莓": "strawberry", "葡萄": "grape", "土豆": "potato", "胡萝卜": "carrot", "西兰花": "broccoli", "小番茄": "tomato" };
+const WITHERED_KEYS = new Set(["tomato", "carrot", "potato", "broccoli", "pumpkin", "strawberry"]);
 const STAGE_SCALE = [0, .42, .44, .64, .78, .88, 1];
 let lastCropSig = "";
 
+function getWeekId() {
+  const now = new Date(Date.now() + 8 * 3600e3 - 5 * 3600e3);
+  const day = now.getUTCDay();
+  const diffToMon = (day + 6) % 7;
+  const mon = new Date(now.getTime() - diffToMon * 864e5);
+  return mon.toISOString().slice(0, 10);
+}
+function isSunday() {
+  const now = new Date(Date.now() + 8 * 3600e3 - 5 * 3600e3);
+  return now.getUTCDay() === 0;
+}
+function isHarvestableNow() {
+  return isSunday() || q.get("demo") === "1" || q.get("test_harvest") === "1";
+}
+// 12.17 翻倍收成：长满每块地 12 个（6 棵每棵 2 个）；没长满按格数×2、最少 4 个，均匀分到 6 棵
+function bedTotalYield(stage) {
+  return stage >= 6 ? 12 : Math.max(4, stage * 2);
+}
+function plantYield(stage, plantIdx, totalPlants = 6) {
+  const total = bedTotalYield(stage);
+  const base = Math.floor(total / totalPlants);
+  const rem = total % totalPlants;
+  return base + (plantIdx < rem ? 1 : 0);
+}
+function getActiveData() {
+  if (q.get("demo") === "1" && window.KITCHEN && window.KITCHEN.getData) return window.KITCHEN.getData();
+  return STORE.data;
+}
+function allPlantIds(layout) {
+  const ids = [];
+  if (!layout || !layout.rows) return ids;
+  layout.rows.forEach((r, i) => {
+    const count = (r.count || 6) * 2;
+    for (let p = 0; p < count; p++) ids.push(`${i}-${p}`);
+  });
+  return ids;
+}
+function getHarvestedSet(data, weekId, layout) {
+  if (!data) return new Set();
+  if (data.harvestedWeek === weekId) return new Set(allPlantIds(layout));
+  const arr = data.harvestedPlants && Array.isArray(data.harvestedPlants[weekId]) ? data.harvestedPlants[weekId] : [];
+  return new Set(arr);
+}
+function buildCropSig(rows, stageOverride, harvestedSet, canTap) {
+  const hList = Array.from(harvestedSet).sort().join(",");
+  return JSON.stringify(rows) + "|" + stageOverride + "|" + hList + "|" + (canTap ? 1 : 0);
+}
+
+const pendingHarvestQueue = new Map();
+let harvestFlushTimer = null;
+let harvestFlushing = false;
+
+async function flushHarvestQueue() {
+  if (harvestFlushing || pendingHarvestQueue.size === 0) return;
+  if (q.get("demo") === "1" || (!getKey() && q.get("test_harvest") === "1")) {
+    pendingHarvestQueue.clear();
+    return;
+  }
+  harvestFlushing = true;
+  const batch = Array.from(pendingHarvestQueue.entries());
+  pendingHarvestQueue.clear();
+  const weekId = batch[0][1].weekId;
+  const allIds = allPlantIds(LAYOUT);
+  const countsByCrop = {};
+  batch.forEach(([, item]) => {
+    if (item.crop && item.qty > 0) countsByCrop[item.crop] = (countsByCrop[item.crop] || 0) + item.qty;
+  });
+  const summary = Object.entries(countsByCrop).map(([c, n]) => `${c}+${n}`).join("、") || "采摘";
+  try {
+    await commit(d => {
+      d.basket = d.basket || {};
+      d.harvestedPlants = d.harvestedPlants || {};
+      const list = Array.isArray(d.harvestedPlants[weekId]) ? d.harvestedPlants[weekId] : [];
+      const set = new Set(list);
+      if (d.harvestedWeek !== weekId) {
+        batch.forEach(([pid, item]) => {
+          if (set.has(pid)) return;
+          set.add(pid);
+          if (item.crop && item.qty > 0) {
+            d.basket[item.crop] = (d.basket[item.crop] || 0) + item.qty;
+          }
+        });
+        d.harvestedPlants[weekId] = Array.from(set);
+        if (allIds.length > 0 && allIds.every(id => set.has(id))) {
+          d.harvestedWeek = weekId;
+        }
+      }
+    }, `红篱笆周日摘菜：${summary}`);
+    if (window.KITCHEN && window.KITCHEN.syncUI) window.KITCHEN.syncUI();
+  } catch (e) {
+    batch.forEach(([pid, item]) => { if (!pendingHarvestQueue.has(pid)) pendingHarvestQueue.set(pid, item); });
+    toast("没存上，等一下再试");
+    await refresh();
+  } finally {
+    harvestFlushing = false;
+    if (pendingHarvestQueue.size > 0) {
+      clearTimeout(harvestFlushTimer);
+      harvestFlushTimer = setTimeout(flushHarvestQueue, 350);
+    }
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && pendingHarvestQueue.size > 0) flushHarvestQueue();
+});
+addEventListener("pagehide", () => {
+  if (pendingHarvestQueue.size > 0) flushHarvestQueue();
+});
+
+function spawnHarvestFx(x, y, qty) {
+  const stage = document.getElementById("stage");
+  if (!stage) return;
+  const palette = ["#ffe699", "#ffd166", "#fff6d6", "#a8e06c", "#ffb07c"];
+  for (let i = 0; i < 10; i++) {
+    const dot = document.createElement("div");
+    dot.className = "crop-burst-dot";
+    const ang = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+    const dist = 20 + Math.random() * 28;
+    dot.style.left = pct(x, W);
+    dot.style.top = pct(y, H);
+    dot.style.background = palette[i % palette.length];
+    dot.style.boxShadow = `0 0 6px ${palette[i % palette.length]}`;
+    dot.style.setProperty("--bx", `${Math.cos(ang) * dist}px`);
+    dot.style.setProperty("--by", `${Math.sin(ang) * dist - 10}px`);
+    stage.appendChild(dot);
+    setTimeout(() => dot.remove(), 800);
+  }
+  if (qty > 0) {
+    const badge = document.createElement("div");
+    badge.className = "crop-float-qty";
+    badge.textContent = `+${qty}`;
+    badge.style.left = pct(x, W);
+    badge.style.top = pct(y - 26, H);
+    stage.appendChild(badge);
+    setTimeout(() => badge.remove(), 950);
+  }
+}
+
+function harvestPlant(it, el) {
+  const isDemo = q.get("demo") === "1";
+  const isTestNoKey = q.get("test_harvest") === "1" && !getKey();
+  if (!isDemo && !isTestNoKey) {
+    if (!getKey()) return showKeybox();
+    if (!STORE.data) return;
+  }
+  const activeData = getActiveData() || (STORE.data = { rows: GARDEN ? GARDEN.rows : [], days: {}, basket: {} });
+  const weekId = getWeekId();
+  const harvestedSet = getHarvestedSet(activeData, weekId, LAYOUT);
+  if (harvestedSet.has(it.plantId)) return;
+
+  const qty = plantYield(it.stage, it.plantIdx, it.totalInBed);
+  activeData.basket = activeData.basket || {};
+  activeData.harvestedPlants = activeData.harvestedPlants || {};
+  const list = Array.isArray(activeData.harvestedPlants[weekId]) ? activeData.harvestedPlants[weekId] : [];
+  if (!list.includes(it.plantId)) list.push(it.plantId);
+  activeData.harvestedPlants[weekId] = list;
+  if (it.crop && qty > 0) activeData.basket[it.crop] = (activeData.basket[it.crop] || 0) + qty;
+
+  const nextSet = new Set(list);
+  const allIds = allPlantIds(LAYOUT);
+  const finishedAll = allIds.length > 0 && allIds.every(id => nextSet.has(id));
+  let finishedBed = true;
+  for (let p = 0; p < it.totalInBed; p++) {
+    if (!nextSet.has(`${it.rowIdx}-${p}`)) { finishedBed = false; break; }
+  }
+  if (finishedAll) activeData.harvestedWeek = weekId;
+
+  // 立即切换枯萎图与弹跳动效（零文案，纯视觉＋音效反馈）
+  const img = el.querySelector("img");
+  el.classList.remove("harvestable");
+  el.classList.add("withered", "just-harvested");
+  if (WITHERED_KEYS.has(it.key)) {
+    if (img) img.src = `img/crops/${it.key}-withered.webp`;
+  } else {
+    el.classList.add("withered-fallback");
+  }
+  setTimeout(() => el.classList.remove("just-harvested"), 460);
+
+  if (window.KITCHEN && window.KITCHEN.sfx) {
+    if (finishedAll || finishedBed) window.KITCHEN.sfx.win();
+    else window.KITCHEN.sfx.pop();
+  }
+  spawnHarvestFx(it.x, it.y - it.w * 0.45, qty);
+
+  // 更新签名避免立刻全量重建打断动效，并实时刷新菜篮角标
+  const stageOverride = Number(q.get("stage")) || 0;
+  const rows = (STORE.data && STORE.data.rows) || (GARDEN && GARDEN.rows) || [];
+  const stage = growthStage();
+  const renderRows = rows.map((r, i) => ({ ...(GARDEN && GARDEN.rows[i] || {}), ...r, stage: stage ?? (GARDEN && GARDEN.rows[i] || {}).stage }));
+  lastCropSig = buildCropSig(renderRows, stageOverride, nextSet, isHarvestableNow());
+  if (window.KITCHEN && window.KITCHEN.syncUI) window.KITCHEN.syncUI();
+
+  if (!isDemo && !isTestNoKey) {
+    pendingHarvestQueue.set(it.plantId, { crop: it.crop, qty, weekId });
+    clearTimeout(harvestFlushTimer);
+    harvestFlushTimer = setTimeout(flushHarvestQueue, 650);
+  }
+}
+
 function renderCrops(data, layout) {
   const stageOverride = Number(q.get("stage")) || 0;     // 预览用：?stage=6 看所有作物长满的样子
-  const sig = JSON.stringify(data.rows) + "|" + stageOverride;
+  const weekId = getWeekId();
+  const activeData = getActiveData();
+  const harvestedSet = getHarvestedSet(activeData, weekId, layout);
+  const canTap = isHarvestableNow();
+  const sig = buildCropSig(data.rows, stageOverride, harvestedSet, canTap);
   if (sig === lastCropSig) return;
   lastCropSig = sig;
 
@@ -475,16 +717,23 @@ function renderCrops(data, layout) {
     const [yStart, yEnd] = r.plant || [y0 + 20, y1 + 22];
     const [dxFar, dxNear] = r.dx || [21, 46];
     const count = r.count || 6;
-    const src = `img/crops/${key}-${stage}.png`;
+    const totalInBed = count * 2;
+    const liveSrc = `img/crops/${key}-${stage}.png`;
+    const witheredSrc = WITHERED_KEYS.has(key) ? `img/crops/${key}-withered.webp` : liveSrc;
     for (let k = 0; k < count; k++) {
       const p = count > 1 ? Math.pow(k / (count - 1), 1.12) : 1;
       const cx = x0 + (x1 - x0) * p, cy = yStart + (yEnd - yStart) * p;
       const persp = .55 + .45 * p;
       const baseW = (r.size || 106) * (STAGE_SCALE[stage] || 1) * persp;
       const dx = dxFar + (dxNear - dxFar) * p;
+      const leftIdx = k * 2, rightIdx = k * 2 + 1;
+      const leftId = `${i}-${leftIdx}`, rightId = `${i}-${rightIdx}`;
+      const leftHarv = harvestedSet.has(leftId), rightHarv = harvestedSet.has(rightId);
       items.push(
-        { x: cx - dx, y: cy - 2 * persp, w: baseW * (k % 2 ? 1.03 : .97), flip: k % 2 === 1, src, d: (k * 0.37) % 2 },
-        { x: cx + dx, y: cy + 2 * persp, w: baseW * (k % 2 ? .97 : 1.03), flip: k % 2 === 0, src, d: (k * 0.37 + 1.1) % 2 }
+        { x: cx - dx, y: cy - 2 * persp, w: baseW * (k % 2 ? 1.03 : .97), flip: k % 2 === 1, src: leftHarv ? witheredSrc : liveSrc, d: (k * 0.37) % 2,
+          rowIdx: i, plantIdx: leftIdx, totalInBed, plantId: leftId, crop: rd.crop, key, stage, harvested: leftHarv },
+        { x: cx + dx, y: cy + 2 * persp, w: baseW * (k % 2 ? .97 : 1.03), flip: k % 2 === 0, src: rightHarv ? witheredSrc : liveSrc, d: (k * 0.37 + 1.1) % 2,
+          rowIdx: i, plantIdx: rightIdx, totalInBed, plantId: rightId, crop: rd.crop, key, stage, harvested: rightHarv }
       );
     }
   });
@@ -492,11 +741,24 @@ function renderCrops(data, layout) {
   items.sort((a, b) => a.y - b.y);
   items.forEach(it => {
     const el = document.createElement("div");
-    el.className = "crop" + (it.flip ? " flip" : "");
+    let cls = "crop" + (it.flip ? " flip" : "");
+    if (it.harvested) {
+      cls += " withered" + (WITHERED_KEYS.has(it.key) ? "" : " withered-fallback");
+    } else if (canTap) {
+      cls += " harvestable";
+    }
+    el.className = cls;
+    el.dataset.plantId = it.plantId;
     el.style.left = pct(it.x, W);
     el.style.top = pct(it.y, H);
     el.style.width = pct(it.w, W);
     el.innerHTML = `<img src="${it.src}" alt="" style="animation-delay:-${it.d.toFixed(2)}s">`;
+    if (!it.harvested && canTap) {
+      el.addEventListener("click", ev => {
+        ev.stopPropagation();
+        harvestPlant(it, el);
+      });
+    }
     box.appendChild(el);
   });
 }
@@ -532,6 +794,11 @@ function render(data, layout) {
 window.HONGLIBA = {
   store: STORE,
   todayKey,
+  getWeekId,
+  isSunday,
+  bedTotalYield,
+  plantYield,
+  flushHarvest: flushHarvestQueue,
   commit,
   toast,
   refresh,
@@ -555,7 +822,7 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=88"></script>
+<script src="kitchen.js?v=89"></script>
 <script src="flower-arrange.js?v=5"></script>
 <script src="flower-wheel.js?v=9"></script>
 <script src="special-props.js?v=4"></script>
