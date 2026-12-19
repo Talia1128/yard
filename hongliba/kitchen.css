@@ -605,6 +605,18 @@
   height: 82%;
 }
 
+/* 菜单第四格「花圃」单枝鲜花：常亮不暗化，舒展直立填满蕾丝框 */
+.grid6-slot.is-flower .grid6-pic {
+  left: 4.0%;
+  right: 4.0%;
+  top: 2.2%;
+  height: 75.5%;
+}
+.grid6-slot.is-flower .slot-item-fg {
+  width: 90%;
+  height: 90%;
+}
+
 .menu-slot-name,
 .grid6-cap {
   position: absolute;

@@ -69,6 +69,22 @@
     "烧烤酱", "帕玛森芝士雪", "细糖霜", "酱油",
     "香醋", "辣椒粉", "豆瓣酱", "料酒",
   ];
+  const FLOWER_GALLERY_ORDER = [
+    { id: "rose",           name: "玫瑰",       img: "img/flower/stems/rose.webp",           scale: 1.04 },
+    { id: "camellia",       name: "山茶花",     img: "img/flower/stems/camellia.webp",       scale: 1.04 },
+    { id: "sunflower",      name: "向日葵",     img: "img/flower/stems/sunflower.webp",      scale: 1.04 },
+    { id: "lotus",          name: "荷花",       img: "img/flower/stems/lotus.webp",          scale: 1.06 },
+    { id: "waterlily",      name: "睡莲",       img: "img/flower/stems/waterlily.webp",      scale: 1.06 },
+    { id: "lily",           name: "百合",       img: "img/flower/stems/lily.webp",           scale: 1.04 },
+    { id: "tulip",          name: "郁金香",     img: "img/flower/stems/tulip.webp",          scale: 1.04 },
+    { id: "ranunculus",     name: "洋牡丹",     img: "img/flower/stems/ranunculus.webp",     scale: 1.04 },
+    { id: "gardenia",       name: "栀子花",     img: "img/flower/stems/gardenia.webp",       scale: 1.04 },
+    { id: "osmanthus",      name: "桂花",       img: "img/flower/stems/osmanthus.webp",      scale: 1.06 },
+    { id: "hyacinth",       name: "风信子",     img: "img/flower/stems/hyacinth.webp",       scale: 1.04 },
+    { id: "grape_hyacinth", name: "葡萄风信子", img: "img/flower/stems/grape_hyacinth.webp", scale: 1.04 },
+    { id: "calla_lily",     name: "马蹄莲",     img: "img/flower/stems/calla_lily.webp",     scale: 1.04 },
+    { id: "lily_of_valley", name: "铃兰",       img: "img/flower/stems/lily_of_valley.webp", scale: 1.06 },
+  ];
 
   // 调料柜 3 层 × 4 瓶贴板排版（按 bg-spice 852×1720 实测层板木面坐标）
   const SPICE_SHELF_ROWS = [61.3, 73.1, 84.9];
@@ -1446,23 +1462,40 @@
     const d = getData();
     const basket = d.basket || {};
 
-    // 1) 菜单页（手绘 6 格 2×3；右侧布书签切“赏味 / 炭碳 / 特殊”；点菜弹出独立贝母详情卡）
+    // 1) 菜单页（手绘 6 格 2×3；右侧布书签切“赏味 / 炭碳 / 特殊 / 花圃”；点菜弹出独立贝母详情卡）
     if (type === "menu") {
       const isCoalTab = menuFilter === "coal";
       const isSpecialTab = menuFilter === "sp";
-      const list = isSpecialTab
-        ? SP_ORDER
-        : isCoalTab
-          ? RECIPES.filter(r => {
-              const c = d.cookbook && d.cookbook[r.id] && d.cookbook[r.id].coal;
-              return Array.isArray(c) && c.length > 0;
-            })
-          : RECIPES;
+      const isFlowerTab = menuFilter === "flower";
+      const list = isFlowerTab
+        ? FLOWER_GALLERY_ORDER
+        : isSpecialTab
+          ? SP_ORDER
+          : isCoalTab
+            ? RECIPES.filter(r => {
+                const c = d.cookbook && d.cookbook[r.id] && d.cookbook[r.id].coal;
+                return Array.isArray(c) && c.length > 0;
+              })
+            : RECIPES;
       const totalPages = Math.max(1, Math.ceil(list.length / 6));
       if (menuPage > totalPages) menuPage = totalPages;
       const pageItems = list.slice((menuPage - 1) * 6, menuPage * 6);
 
       const slotsHtml = BOOK6_SLOTS.map(([l, t, w, h], idx) => {
+        if (isFlowerTab) {
+          const fl = pageItems[idx];
+          if (!fl) return "";
+          const scStyle = fl.scale ? ` style="transform:scale(${fl.scale});"` : "";
+          return `
+            <div class="grid6-slot is-flower" data-flitem="${fl.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
+              <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
+              <div class="grid6-pic">
+                <img class="slot-item-fg" src="${fl.img}" alt="${fl.name}"${scStyle}>
+              </div>
+              <div class="grid6-cap">${fl.name}</div>
+            </div>
+          `;
+        }
         if (isSpecialTab) {
           const name = pageItems[idx];
           if (!name) return "";
@@ -1520,9 +1553,10 @@
 
       shell.innerHTML = renderBookChrome("menu", {
         sideTabs: [
-          { key: "all", label: "赏味", active: menuFilter === "all" },
-          { key: "coal", label: "炭碳", active: isCoalTab },
-          { key: "sp", label: "特殊", active: isSpecialTab },
+          { key: "all",    label: "赏味", active: menuFilter === "all" },
+          { key: "coal",   label: "炭碳", active: isCoalTab },
+          { key: "sp",     label: "特殊", active: isSpecialTab },
+          { key: "flower", label: "花圃", active: isFlowerTab },
         ],
         miniStrip,
         slotsHtml,
@@ -1544,6 +1578,12 @@
           menuPage = 1;
           SFX.pop();
           renderModalContent("menu");
+        };
+      });
+
+      shell.querySelectorAll("[data-flitem]").forEach(el => {
+        el.onclick = () => {
+          SFX.pop();
         };
       });
 
