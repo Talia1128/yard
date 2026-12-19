@@ -2684,81 +2684,37 @@
   pointer-events: none;
 }
 
-/* ===== 通用撒调料 / 刷酱步骤（摆在火鸡/盘子右上方空木桌上） ===== */
+/* ===== 通用撒调料 / 刷酱步骤（全菜谱统一基准：居中摆在菜品正前方一排，位置、间距、瓶身大小完全一致） ===== */
 .season-desk-tray {
   position: absolute;
-  left: 48.2%;
-  top: 39.2%;
-  width: 48.2%;
-  min-height: 12.5%;
-  transform: translate(0, -50%);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 6px 6px;
-  padding: 0 0.8%;
-  z-index: 14;
-  pointer-events: none;
-}
-.season-desk-tray.dense {
-  top: 43.4%;
-  gap: 5px 5px;
-}
-.season-desk-tray.ultra-dense {
-  top: 43.6%;
-  gap: 3px 4px;
-}
-/* 烤火鸡专属：调料靠近火鸡，居中摆在火鸡正前方一排 */
-.season-desk-tray.is-turkey {
   left: 50%;
   top: 48.6%;
   width: 86%;
   min-height: 0;
   transform: translate(-50%, -100%);
+  display: flex;
   flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: center;
   gap: 6px 14px;
   padding: 0 1%;
+  z-index: 14;
+  pointer-events: none;
 }
-.season-desk-tray.is-turkey.dense {
+.season-desk-tray.dense {
   top: 48.8%;
-  flex-wrap: wrap;
-  gap: 5px 8px;
-}
-.season-desk-tray.is-turkey.ultra-dense {
-  top: 49.0%;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-}
-/* 圣诞花环专属：三个调料居中摆在盘子正前方一排，间距完全一致 */
-.season-desk-tray.is-wreath {
-  left: 50%;
-  top: 45.4%;
-  width: 86%;
-  min-height: 0;
-  transform: translate(-50%, -100%);
-  flex-wrap: nowrap;
-  gap: 6px 18px;
-  padding: 0 1%;
-}
-.season-desk-tray.is-wreath.dense {
-  top: 45.8%;
   flex-wrap: wrap;
   gap: 5px 10px;
 }
-.season-desk-tray.is-wreath.ultra-dense {
-  top: 46.2%;
+.season-desk-tray.ultra-dense {
+  top: 49.0%;
   flex-wrap: wrap;
   gap: 4px 7px;
 }
-.season-desk-tray.is-turkey .season-desk-bottle,
-.season-desk-tray.is-wreath .season-desk-bottle {
-  min-width: 0;
-}
 .season-empty-hint {
   position: absolute;
-  left: 72.8%;
-  top: 42.5%;
+  left: 50%;
+  top: 44.2%;
   transform: translate(-50%, -50%);
   font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
   font-weight: 300;
@@ -2772,15 +2728,11 @@
   white-space: nowrap;
   z-index: 15;
 }
-.season-empty-hint.is-turkey {
-  left: 50%;
-  top: 44.2%;
-}
 .season-desk-bottle {
   position: relative;
   height: 18.4vw;
   max-height: 82px;
-  min-width: 8.6vw;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;

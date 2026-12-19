@@ -70,20 +70,24 @@
     "香醋", "辣椒粉", "豆瓣酱", "料酒",
   ];
   const FLOWER_GALLERY_ORDER = [
-    { id: "rose",           name: "玫瑰",       img: "img/flower/stems/rose.webp",           scale: 1.04 },
-    { id: "camellia",       name: "山茶花",     img: "img/flower/stems/camellia.webp",       scale: 1.04 },
-    { id: "sunflower",      name: "向日葵",     img: "img/flower/stems/sunflower.webp",      scale: 1.04 },
-    { id: "lotus",          name: "荷花",       img: "img/flower/stems/lotus.webp",          scale: 1.06 },
-    { id: "waterlily",      name: "睡莲",       img: "img/flower/stems/waterlily.webp",      scale: 1.06 },
-    { id: "lily",           name: "百合",       img: "img/flower/stems/lily.webp",           scale: 1.04 },
-    { id: "tulip",          name: "郁金香",     img: "img/flower/stems/tulip.webp",          scale: 1.04 },
-    { id: "ranunculus",     name: "洋牡丹",     img: "img/flower/stems/ranunculus.webp",     scale: 1.04 },
-    { id: "gardenia",       name: "栀子花",     img: "img/flower/stems/gardenia.webp",       scale: 1.04 },
-    { id: "osmanthus",      name: "桂花",       img: "img/flower/stems/osmanthus.webp",      scale: 1.06 },
-    { id: "hyacinth",       name: "风信子",     img: "img/flower/stems/hyacinth.webp",       scale: 1.04 },
-    { id: "grape_hyacinth", name: "葡萄风信子", img: "img/flower/stems/grape_hyacinth.webp", scale: 1.04 },
-    { id: "calla_lily",     name: "马蹄莲",     img: "img/flower/stems/calla_lily.webp",     scale: 1.04 },
-    { id: "lily_of_valley", name: "铃兰",       img: "img/flower/stems/lily_of_valley.webp", scale: 1.06 },
+    { id: "rose",           name: "玫瑰",       img: "img/flower/stems/rose.webp",               scale: 1.04 },
+    { id: "camellia",       name: "山茶花",     img: "img/flower/stems/camellia.webp",           scale: 1.04 },
+    { id: "sunflower",      name: "向日葵",     img: "img/flower/stems/sunflower.webp",          scale: 1.04 },
+    { id: "lotus",          name: "荷花",       img: "img/flower/stems/lotus.webp",              scale: 1.06 },
+    { id: "waterlily",      name: "睡莲",       img: "img/flower/stems/waterlily.webp",          scale: 1.06 },
+    { id: "lily",           name: "百合",       img: "img/flower/stems/lily.webp",               scale: 1.04 },
+    { id: "tulip",          name: "郁金香",     img: "img/flower/stems/tulip_open.webp",         scale: 1.04 },
+    { id: "ranunculus",     name: "洋牡丹",     img: "img/flower/stems/ranunculus.webp",         scale: 1.04 },
+    { id: "gardenia",       name: "栀子花",     img: "img/flower/stems/gardenia.webp",           scale: 1.04 },
+    { id: "osmanthus",      name: "桂花",       img: "img/flower/stems/osmanthus.webp",          scale: 1.06 },
+    { id: "hyacinth",       name: "风信子",     img: "img/flower/stems/hyacinth.webp",           scale: 1.04 },
+    { id: "grape_hyacinth", name: "葡萄风信子", img: "img/flower/stems/grape_hyacinth.webp",     scale: 1.04 },
+    { id: "calla_lily",     name: "马蹄莲",     img: "img/flower/stems/calla_lily.webp?v=2",     scale: 1.04 },
+    { id: "lily_of_valley", name: "铃兰",       img: "img/flower/stems/lily_of_valley.webp",     scale: 1.06 },
+    { id: "velvet_flower",  name: "天鹅绒",     img: "img/flower/stems/velvet_flower.webp",      scale: 1.06 },
+    { id: "forget_me_not",  name: "勿忘我",     img: "img/flower/stems/forget_me_not.webp",      scale: 1.06 },
+    { id: "daisy",          name: "小雏菊",     img: "img/flower/stems/daisy.webp",              scale: 1.04 },
+    { id: "babys_breath",   name: "满天星",     img: "img/flower/stems/babys_breath.webp",       scale: 1.06 },
   ];
 
   // 调料柜 3 层 × 4 瓶贴板排版（按 bg-spice 852×1720 实测层板木面坐标）
@@ -4332,12 +4336,9 @@
       targetWrap.appendChild(partCv);
       targetWrap.appendChild(hitCv);
 
-      // 桌台调料架（烤火鸡、花环沙拉均居中摆在正前方一排，等间距排开）
-      const isTurkey = stepCfg.targetType === "turkey";
+      // 桌台调料架（全菜谱通用：统一居中摆在菜品正前方一排，位置/间距/瓶身尺寸一致）
       const deskTray = document.createElement("div");
-      deskTray.className = isTurkey
-        ? "season-desk-tray is-turkey"
-        : (isWreath ? "season-desk-tray is-wreath" : "season-desk-tray");
+      deskTray.className = "season-desk-tray";
       deskTray.id = "season-desk-tray";
       frame.appendChild(deskTray);
 
