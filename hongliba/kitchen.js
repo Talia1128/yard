@@ -41,6 +41,7 @@
     "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=1217",  cat: "meat", buy: 24 },
     "星星":       { display: "小星星",     icon: "img/kitchen/sp-star.png?v=3",      cat: "sp" },
     "月光":       { display: "一瓶月光",   icon: "img/kitchen/sp-moonlight.png?v=3", cat: "sp" },
+    "月光果":     { display: "月光果",     icon: "img/props/moonfruit.webp",         cat: "sp", noQty: true, scale: 1.06 },
     "小贝壳":     { display: "补签小贝壳", icon: "img/props/shell.webp",             cat: "sp", scale: 1.06 },
     "彩虹蜗牛壳": { display: "彩虹蜗牛壳", icon: "img/props/snail.webp",             cat: "sp", scale: 1.06 },
     "雪花":       { display: "初雪霜",     icon: "img/kitchen/sp-snowflake.png?v=3", cat: "sp" },
@@ -63,7 +64,7 @@
 
   const VEG_SELL_ORDER = ["土豆", "胡萝卜", "西兰花", "小番茄", "草莓", "南瓜"];
   const MEAT_BUY_ORDER = ["火鸡", "虾", "鸡", "牛排", "羊排"];
-  const SP_ORDER = ["小贝壳", "彩虹蜗牛壳", "星星", "月光", "雪花", "蜂蜜", "香草"];
+  const SP_ORDER = ["小贝壳", "彩虹蜗牛壳", "星星", "月光", "月光果", "雪花", "蜂蜜", "香草"];
   const SPICE_ORDER = [
     "橄榄油", "黄油", "海盐", "黑胡椒",
     "烧烤酱", "帕玛森芝士雪", "细糖霜", "酱油",
@@ -1505,15 +1506,17 @@
           if (!name) return "";
           const it = ITEMS[name];
           const qty = basket[name] || 0;
+          const noQty = !!it.noQty;
           const scStyle = it.scale ? ` style="transform:scale(${it.scale});"` : "";
-          const dimCls = qty === 0 ? "dim" : "";
+          const dimCls = !noQty && qty === 0 ? "dim" : "";
+          const capText = noQty ? itemLabel(name) : `${itemLabel(name)}×${qty}`;
           return `
             <div class="grid6-slot is-sp ${dimCls}" data-spitem="${name}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
               <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
               <div class="grid6-pic">
                 <img class="slot-item-fg" src="${it.icon}" alt="${itemLabel(name)}"${scStyle}>
               </div>
-              <div class="grid6-cap">${itemLabel(name)}×${qty}</div>
+              <div class="grid6-cap">${capText}</div>
             </div>
           `;
         }

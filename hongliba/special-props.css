@@ -196,6 +196,58 @@ body.night .sp-shell-btn img {
   }
 }
 
+/* --------------------------------------------------------------------------
+   3.5) 周日 18:00–24:00 月光果（前六天全满菜园随机长出，珍珠母贝月晕呼吸）
+   -------------------------------------------------------------------------- */
+.sp-moonfruit-btn {
+  position: absolute;
+  transform: translate(-50%, -62%);
+  width: 13.6%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sp-moonfruit-btn::before {
+  content: "";
+  position: absolute;
+  inset: -24%;
+  border-radius: 50%;
+}
+
+.sp-moonfruit-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  animation: sp-moonfruit-glow 3.8s ease-in-out infinite;
+}
+
+.sp-moonfruit-btn.collected {
+  pointer-events: none;
+  animation: sp-pop-fly 0.78s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+}
+
+@keyframes sp-moonfruit-glow {
+  0%, 100% {
+    transform: scale(0.985);
+    filter: drop-shadow(0 3px 6px rgba(20, 24, 38, 0.38))
+            drop-shadow(0 0 6px rgba(226, 234, 255, 0.55));
+  }
+  50% {
+    transform: scale(1.03);
+    filter: drop-shadow(0 3px 6px rgba(20, 24, 38, 0.32))
+            drop-shadow(0 0 14px rgba(232, 224, 255, 0.92))
+            drop-shadow(0 0 22px rgba(202, 228, 255, 0.62));
+  }
+}
+
 @keyframes sp-pop-fly {
   0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
   35%  { transform: translate(-50%, -76%) scale(1.26); opacity: 1; }

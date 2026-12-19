@@ -58,6 +58,15 @@
     ],
   };
 
+  // 周日 18:00–24:00 月光果专属菜园泥土/草边刷新点（只落带土处，绝不浮在木露台或石板上）
+  const MOONFRUIT_SPOTS = [
+    { x: 12.2, y: 63.5 },
+    { x: 87.0, y: 62.5 },
+    { x: 50.0, y: 46.8 },
+    { x: 13.2, y: 33.5 },
+    { x: 85.2, y: 34.5 },
+  ];
+
   const SNAIL_PATHS = {
     garden: [
       [[49.6, 29.0], [50.8, 43.2], [49.2, 57.0], [66.0, 64.2], [84.0, 66.8]],
@@ -158,6 +167,7 @@
       sp.butterflies = {};
       sp.snail = { caught: {} };
       sp.stars = {};
+      sp.moonFruitPicked = false;
       sp.moonClaimed = prevMoon;
       sp.shell = { awardedStreaks: prevAwarded, usedDays: prevUsed, pending: null };
     }
@@ -326,9 +336,26 @@
   }
 
   // 12.19 改定：废除“零点半前睡着次日自动发一瓶月光”的旧规则（现有库存原样保留不删）；
-  // 新规则改为：前六天 6 格全满时，周日 18:00–24:00 菜园随机长出月光果，摘下「一瓶月光」+1（待月光果与桌台拖瓶浇花素材到位后接上）
+  // 新规则：前六天（周一～周六）6 格全部满格时，每周日 18:00–24:00 菜园随机长出一株月光果，摘下「一瓶月光」+1
   function syncPendingMoonlight() {
     // no-op: old auto-grant disabled per 12.19 rule change
+  }
+
+  function computeActiveMoonFruit(sp, now) {
+    if (TEST_PROP === "moonfruit") {
+      if (state.testCaught.moonfruit) return null;
+      return { weekId: now.weekId, spotIdx: 2, isTest: true };
+    }
+    if (now.dayOfWeek !== 0) return null;          // 仅周日
+    if (now.hh < 18 || now.hh >= 24) return null;  // 18:00–24:00
+    if (sp && sp.moonFruitPicked) return null;     // 本周已摘过
+    // 核验前六天（周一～周六）每天 6 格全部满格
+    for (let off = 0; off <= 5; off++) {
+      if (!isDayFull(addDays(now.weekId, off))) return null;
+    }
+    const h = hashStr("moonfruit:" + now.weekId);
+    const spotIdx = h % MOONFRUIT_SPOTS.length;
+    return { weekId: now.weekId, spotIdx, isTest: false };
   }
 
   // --- Catmull-Rom 采样路径（供蜗牛爬行与极淡珍珠母贝爬痕 Canvas 使用） ---
@@ -381,11 +408,12 @@
     activeSnail: null,
     activeShell: null,
     activeStar: null,
+    activeMoonFruit: null,
     snailPokeCount: 0,
     snailRaf: 0,
     snailSparkles: [],
     lastSig: "",
-    testCaught: { shell: false, snail: false, star: false },
+    testCaught: { shell: false, snail: false, star: false, moonfruit: false },
   };
 
   function ensureLayer(scene) {
@@ -530,7 +558,7 @@
   function clearSceneProps(scene) {
     const layer = state.layers[scene];
     if (!layer) return;
-    layer.querySelectorAll(".sp-shell-btn, .sp-snail-btn, .sp-star-btn").forEach(el => el.remove());
+    layer.querySelectorAll(".sp-shell-btn, .sp-snail-btn, .sp-star-btn, .sp-moonfruit-btn").forEach(el => el.remove());
     const cv = state.canvases[scene];
     if (cv) {
       const ctx = cv.getContext("2d");
@@ -555,16 +583,17 @@
     const now = getBJNow();
     const sp = data ? ensureSpecialPropsObj(data, now.weekId) : null;
 
-    // 静默检查昨日零点半前睡着自动发放月光
     syncPendingMoonlight();
 
     const pendingShell = computePendingShell(data, sp, now);
     const activeSnail = computeActiveSnail(sp, now);
     const activeStar = computeActiveStar(sp, now);
+    const activeMoonFruit = computeActiveMoonFruit(sp, now);
 
     state.activeShell = pendingShell;
     state.activeSnail = activeSnail;
     state.activeStar = activeStar;
+    state.activeMoonFruit = activeMoonFruit;
 
     // 同步蜗牛出巡曲《Dewdrop Walk》
     syncSnailMusic(activeSnail);
@@ -578,6 +607,7 @@
       shell: pendingShell,
       snail: activeSnail ? { mode: activeSnail.mode, id: activeSnail.slot.id, scene: activeSnail.slot.scene, p: Math.round(activeSnail.progress * 20) } : null,
       star: activeStar,
+      moonfruit: activeMoonFruit,
       ko: kitchenOverviewOk,
     });
     if (sig === state.lastSig) return;
@@ -719,6 +749,39 @@
             d.basket["星星"] = (d.basket["星星"] || 0) + 1;
           }, `红篱笆：摘到今晚的小星星 (${activeStar.dateStr})`);
           setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 760);
+        };
+        layer.appendChild(btn);
+      }
+    }
+
+    // 4) 渲染周日 18:00–24:00 月光果（前六天 6 格全满时菜园随机泥土处长出一株，摘下「一瓶月光」+1）
+    if (activeMoonFruit) {
+      const layer = ensureLayer("garden");
+      if (layer) {
+        const spot = MOONFRUIT_SPOTS[activeMoonFruit.spotIdx] || MOONFRUIT_SPOTS[0];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sp-moonfruit-btn";
+        btn.setAttribute("aria-label", "月光果");
+        btn.style.left = spot.x + "%";
+        btn.style.top = spot.y + "%";
+        btn.innerHTML = `<img src="img/props/moonfruit.webp" alt="月光果" draggable="false">`;
+        btn.onclick = async e => {
+          e.stopPropagation();
+          if (btn.classList.contains("collected")) return;
+          btn.classList.add("collected");
+          if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
+          spawnBurst(layer, spot.x, spot.y, ["#f6e6ff", "#d4ecff", "#ffe8f2", "#ffffff"]);
+          if (activeMoonFruit.isTest) {
+            state.testCaught.moonfruit = true;
+            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 780);
+            return;
+          }
+          await saveSpecialMutation((d, s) => {
+            s.moonFruitPicked = true;
+            d.basket["月光"] = (d.basket["月光"] || 0) + 1;
+          }, `红篱笆：周日夜摘下月光果，收下一瓶月光 (${activeMoonFruit.weekId})`);
+          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 780);
         };
         layer.appendChild(btn);
       }
