@@ -273,25 +273,6 @@
   letter-spacing: .05em;
   pointer-events: none;
 }
-.k-badge {
-  position: absolute;
-  top: 17%;
-  right: 15%;
-  min-width: 4.4vw;
-  height: 4.4vw;
-  padding: 0 1vw;
-  border-radius: 999px;
-  background: #d95232;
-  color: #fff;
-  font-family: -apple-system, sans-serif;
-  font-size: 2.6vw;
-  font-weight: 700;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, .35);
-}
-.k-badge.show { display: flex; }
 
 /* 近景工位浏览提示条 */
 #k-station-bar {

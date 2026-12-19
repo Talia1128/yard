@@ -1065,14 +1065,6 @@
     const coinEl = document.getElementById("k-coin-val");
     if (coinEl) coinEl.textContent = d.coins || 0;
 
-    // 篮子总数角标
-    const totalItems = Object.values(d.basket || {}).reduce((s, n) => s + (n > 0 ? n : 0), 0);
-    const badge = document.getElementById("k-basket-badge");
-    if (badge) {
-      badge.textContent = totalItems;
-      badge.classList.toggle("show", totalItems > 0);
-    }
-
     // 田页：花环沙拉挂红篱笆（挂到 2027-01-01）
     const wreathEl = document.getElementById("garden-wreath");
     if (wreathEl) {
