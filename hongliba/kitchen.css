@@ -1305,7 +1305,7 @@
 #oven-tray {
   position: absolute;
   left: 50%;
-  top: 56%;
+  top: 51%;
   width: 64%;
   height: auto;
   transform: translate(-50%, -50%);
