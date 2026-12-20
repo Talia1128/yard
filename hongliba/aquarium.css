@@ -26,46 +26,52 @@
   display: block;
 }
 
-/* 贴在木桌上的双层柔和底影（顺着茶杯与木桌右上来光方向微偏左） */
+/* 贴在木桌上的双层柔和底影（白天浅透暖木影，夜晚加深融进暗夜木面） */
 .aq-shadow {
   position: absolute;
-  left: -5%;
+  left: -4%;
   right: 4%;
-  bottom: -4.8%;
-  height: 16%;
+  bottom: -4.4%;
+  height: 15%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at 52% 48%,
-    rgba(24, 11, 3, 0.72) 0%,
-    rgba(30, 14, 4, 0.44) 48%,
-    rgba(34, 16, 4, 0.14) 74%,
+    rgba(56, 32, 12, 0.28) 0%,
+    rgba(64, 38, 16, 0.15) 50%,
+    rgba(72, 42, 18, 0.05) 74%,
     transparent 92%
   );
-  filter: blur(2.2px);
+  filter: blur(2px);
   z-index: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.25s ease, background 1.4s ease;
 }
 
 .aq-shadow::after {
   content: "";
   position: absolute;
-  left: 8%;
-  right: 8%;
+  left: 9%;
+  right: 9%;
   bottom: 24%;
-  height: 46%;
+  height: 44%;
   border-radius: 10px;
-  background: rgba(16, 7, 2, 0.68);
+  background: rgba(44, 24, 8, 0.28);
   filter: blur(1.2px);
+  transition: background 1.4s ease;
 }
 
 body.night .aq-shadow {
   background: radial-gradient(
     ellipse at 52% 48%,
-    rgba(4, 8, 18, 0.84) 0%,
-    rgba(6, 12, 24, 0.52) 52%,
-    transparent 88%
+    rgba(3, 6, 16, 0.88) 0%,
+    rgba(5, 10, 22, 0.58) 52%,
+    rgba(7, 14, 28, 0.22) 78%,
+    transparent 92%
   );
+}
+
+body.night .aq-shadow::after {
+  background: rgba(2, 4, 12, 0.82);
 }
 
 #garden-aquarium.is-zoomed-out .aq-shadow {
@@ -400,26 +406,28 @@ body.night .aq-sheep-set.is-night {
   left: 6%;
   right: 12%;
   bottom: -4.5%;
-  height: 12%;
+  height: 12.5%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at 48% 50%,
-    rgba(24, 11, 3, 0.68) 0%,
-    rgba(30, 14, 4, 0.36) 54%,
+    rgba(56, 32, 12, 0.26) 0%,
+    rgba(64, 38, 16, 0.13) 54%,
     transparent 88%
   );
   filter: blur(1.6px);
   z-index: 0;
   pointer-events: none;
+  transition: background 1.4s ease;
 }
 
 body.night .ml-shadow {
   background: radial-gradient(
     ellipse at 48% 50%,
-    rgba(4, 8, 18, 0.80) 0%,
-    rgba(6, 12, 24, 0.44) 56%,
-    transparent 88%
+    rgba(2, 6, 16, 0.88) 0%,
+    rgba(4, 10, 22, 0.56) 56%,
+    transparent 90%
   );
+  filter: blur(1.8px);
 }
 
 .ml-bottle-img {

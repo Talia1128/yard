@@ -1,23 +1,27 @@
 /* ==========================================================================
-   红篱笆 · 周日 18:00–22:00 月光果（3 颗）＋海鸥偷啄扣网小游戏（困难木头人手感）
-   - 规则（12.20 定）：
-     * 周一～周六前六天 6 格全部满格时，周日 18:00–22:00 菜园任意土坑冒出 3 颗月光果
-     * 海鸥从海上飞来降落、偷步凑近、抬头张望／探头假动作／埋头啄食
-     * 困难手感：抬头/走路/探头假动作皆属警戒态，网圈在警戒圈内移动、贴太近或挥网都会瞬间惊飞；
-       只有等它真正埋头啄食（低头2-贴近 / 低头3-啄食）那 1 秒左右的窗口把网扣下去才扣得住！
-     * 惊飞后海鸥会绕回海上盘旋几秒再卷土重来，除非 3 颗月光果全被吃光
-     * 扣住海鸥：在网里扑腾 1.5 秒放飞，保住剩余月光果（每颗产 1 瓶月光），木台水族箱迎来一只叶羊（每只住两周、最多两只、两天喂一次）
-   - 随时体验预览：网址加 ?test_prop=seagull（或 ?test_prop=moonfruit），不改真实仓库，每局结束自动再来一轮
+   红篱笆 · 海鸥偷啄扣网小游戏（每日 3 次日常捣蛋 ＋ 周日 18:00–22:00 月光果守卫）
+   - 规则（12.20 晚更新）：
+     * 平时每天（周一～周日，按早 5 点换日）海鸥都能飞到菜园里，来的时候切蜗牛曲《Dewdrop Walk》，
+       抓到后立刻切回正常音乐；每天最多抓 3 次。
+     * 平时来访会随机挑田里任意一株作物（花田＋菜田都会啄），纯玩闹抖一抖叶、数量绝不减少，
+       手感与网子完全沿用 123 木头人扣网机制。
+     * 周日 18:00–22:00（前六天全满）：十字泥土走道冒出 3 颗月光果，此时被啄会真的减少（3→2→1→0）；
+       抓到海鸥保住剩余果子（每颗 1 瓶月光）并迎来一只叶羊（活两周，周日晚 22:00 更新，没抓到不补充、可能减到 0）。
+   - 预览测试：?test_prop=seagull（月光果守卫） / ?test_prop=daily_seagull（日常捣蛋）
    ========================================================================== */
 (function () {
   "use strict";
 
   const params = new URLSearchParams(location.search);
   const TEST_PROP = (params.get("test_prop") || "").toLowerCase();
-  const IS_TEST = TEST_PROP === "seagull" || TEST_PROP === "moonfruit";
+  const IS_TEST_MOONFRUIT = TEST_PROP === "seagull" || TEST_PROP === "moonfruit";
+  const IS_TEST_DAILY = TEST_PROP === "daily_seagull";
+  const IS_TEST = IS_TEST_MOONFRUIT || IS_TEST_DAILY;
+  const IS_OTHER_TEST = !!TEST_PROP && !IS_TEST;
   const IS_TIME_SIM = !!(params.get("t") || params.get("d"));
   const IS_DRY_RUN = IS_TEST || IS_TIME_SIM;
 
+  const DAILY_MAX = 3;
   const IMG_BASE = "img/seagull/";
   const PROP_BASE = "img/props/";
 
@@ -46,6 +50,14 @@
     { x: 79.5, y: 42.4 },  // 横道最右
   ];
 
+  // 四块田的兜底啄食坐标（若作物尚未渲染完成）
+  const FALLBACK_CROP_SPOTS = [
+    { x: 30.0, y: 36.2 },
+    { x: 67.5, y: 36.2 },
+    { x: 24.5, y: 50.5 },
+    { x: 72.5, y: 50.5 },
+  ];
+
   // 与 flower-butterfly.js 完全一致的「手里捕虫网」几何参数
   const NET_W_FRAC = 0.27;
   const NET1 = { w: 1075, h: 1349, grip: [936, 1250], hoop: [424, 360] };
@@ -61,7 +73,7 @@
   const BIRD_W_FRAC = 0.28;
   const ANCHOR_X = 0.467;         // 脚心在 1254×1254 图里的横向比例
   const ANCHOR_Y = 0.774;         // 脚底在 1254×1254 图里的纵向比例
-  const BEAK_OFFSET_X = 8.0;      // 脚心到低头啄食嘴尖的舞台宽度百分比（正好贴到月光果侧边）
+  const BEAK_OFFSET_X = 8.0;      // 脚心到低头啄食嘴尖的舞台宽度百分比（正好贴到目标侧边）
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -85,11 +97,21 @@
   const st = {
     active: false,
     inKitchen: false,
+    paused: false,
+    pausedAt: 0,
+    gameMode: "moonfruit", // "moonfruit" | "daily"
+    hasAppearedOnce: false,
     weekId: "",
     spot: SOIL_SPOTS[2],
+    targetEl: null,
+    targetPlantId: "",
     fruitsAlive: [true, true, true],
     roundEnded: false,
     resetTimer: 0,
+    cooldownTimer: 0,
+    dailyCooldownUntil: 0,
+    localDailyCatches: {},
+    dryDailyCatches: 0,
 
     // 海鸥位姿（x, y 为脚心所在舞台百分比；alt 为离地高度 0..1）
     mode: "away_circling",
@@ -133,6 +155,7 @@
     },
 
     // DOM 与帧循环
+    stageEl: null,
     host: null,
     fruitEl: null,
     fruitPlantEl: null,
@@ -145,6 +168,53 @@
   };
 
   function getSP() { return window.SPECIAL_PROPS || null; }
+
+  function getBJNow() {
+    const spApi = getSP();
+    if (spApi && spApi.getBJNow) return spApi.getBJNow();
+    const utcMs = Date.now() + 8 * 3600e3;
+    const dt = new Date(utcMs);
+    const calDate = dt.toISOString().slice(0, 10);
+    const gameDate = new Date(utcMs - 5 * 3600e3).toISOString().slice(0, 10);
+    const gdObj = new Date(gameDate + "T00:00:00Z");
+    const diffToMon = (gdObj.getUTCDay() + 6) % 7;
+    const weekId = new Date(gdObj.getTime() - diffToMon * 864e5).toISOString().slice(0, 10);
+    return { calDate, gameDate, weekId, hh: dt.getUTCHours(), mm: dt.getUTCMinutes() };
+  }
+
+  function getStoreData() {
+    const K = window.KITCHEN;
+    if (K && K.getData) return K.getData();
+    const H = window.HONGLIBA;
+    return (H && H.store && H.store.data) || null;
+  }
+
+  function getDailyCatchCount(gameDate) {
+    if (IS_TEST_DAILY) return 0;
+    if (IS_TIME_SIM || params.get("demo") === "1") return st.dryDailyCatches;
+    const d = getStoreData();
+    const stored = (d && d.seagullDaily && Number(d.seagullDaily[gameDate])) || 0;
+    const local = st.localDailyCatches[gameDate] || 0;
+    return Math.max(stored, local);
+  }
+
+  function isButterflyCatchBlocking() {
+    const fb = window.FLOWER_BUTTERFLY;
+    if (!fb || !fb.getScheduleState) return false;
+    const s = fb.getScheduleState();
+    return !!(s && s.action === "catch" && s.showInGarden);
+  }
+
+  function isSnailCrawlingBlocking() {
+    const spApi = getSP();
+    return !!(spApi && spApi.isSnailCrawling && spApi.isSnailCrawling());
+  }
+
+  function wantsSnailBgm() {
+    if (!st.active || st.inKitchen || st.roundEnded) return false;
+    if (st.mode === "done" || st.mode === "released_flee" || st.mode === "victory_leave") return false;
+    return st.gameMode === "moonfruit" || st.hasAppearedOnce;
+  }
 
   function syncSeagullBgm(on) {
     const K = window.KITCHEN;
@@ -161,19 +231,60 @@
     }
   }
 
-  function shouldBeActive() {
-    if (st.inKitchen) return false;
-    if (IS_TEST) return true;
+  function determineDesiredMode() {
+    if (st.inKitchen || IS_OTHER_TEST) return null;
+    if (IS_TEST_MOONFRUIT) return "moonfruit";
+    if (IS_TEST_DAILY) return "daily";
+
     const spApi = getSP();
-    if (!spApi || !spApi.canSpawnMoonFruit) return false;
-    const info = spApi.canSpawnMoonFruit();
-    return !!info;
+    if (spApi && spApi.canSpawnMoonFruit && spApi.canSpawnMoonFruit()) {
+      return "moonfruit";
+    }
+
+    // 平时日常模式：等真实仓库拉回后再判断是否已抓满 3 次，避免先闪出再消失
+    if (!IS_DRY_RUN && params.get("demo") !== "1" &&
+        window.HONGLIBA && window.HONGLIBA.getKey && window.HONGLIBA.getKey() &&
+        !getStoreData()) {
+      return null;
+    }
+    if (isButterflyCatchBlocking() || isSnailCrawlingBlocking()) return null;
+    if (performance.now() < st.dailyCooldownUntil) return null;
+
+    const now = getBJNow();
+    if (getDailyCatchCount(now.gameDate) >= DAILY_MAX) return null;
+    return "daily";
+  }
+
+  function pickRandomCropSpot(excludePlantId) {
+    const allCrops = Array.from(document.querySelectorAll("#crops .crop"));
+    const liveCrops = allCrops.filter(el => !el.classList.contains("withered"));
+    let pool = liveCrops.length ? liveCrops : allCrops;
+    if (excludePlantId && pool.length > 1) {
+      const filtered = pool.filter(el => el.dataset.plantId !== excludePlantId);
+      if (filtered.length) pool = filtered;
+    }
+    if (pool.length) {
+      const el = pool[Math.floor(Math.random() * pool.length)];
+      const lx = parseFloat(el.style.left);
+      const ty = parseFloat(el.style.top);
+      if (!Number.isNaN(lx) && !Number.isNaN(ty)) {
+        return {
+          x: clamp(lx, 12, 88),
+          y: clamp(ty, 32, 58),
+          plantId: el.dataset.plantId || "",
+          el,
+        };
+      }
+    }
+    const fb = FALLBACK_CROP_SPOTS[Math.floor(Math.random() * FALLBACK_CROP_SPOTS.length)];
+    return { x: fb.x, y: fb.y, plantId: "", el: null };
   }
 
   function ensureDom() {
     if (st.host) return st.host;
     const stage = document.getElementById("stage");
     if (!stage) return null;
+    st.stageEl = stage;
 
     const host = document.createElement("div");
     host.id = "g-seagull-layer";
@@ -205,10 +316,11 @@
     });
     setFrame("fly-1");
 
-    host.addEventListener("pointerdown", onNetDown);
-    host.addEventListener("pointermove", onNetMove);
-    host.addEventListener("pointerup", onNetUp);
-    host.addEventListener("pointercancel", () => dropNet(true));
+    // 绑在 #stage 上而不是遮全屏的 #g-seagull-layer，确保木桌水族箱、月光瓶、特殊道具随时可点不抢手
+    stage.addEventListener("pointerdown", onNetDown);
+    stage.addEventListener("pointermove", onNetMove);
+    stage.addEventListener("pointerup", onNetUp);
+    stage.addEventListener("pointercancel", () => dropNet(true));
 
     return host;
   }
@@ -298,33 +410,50 @@
   // --------------------------------------------------------------------------
   // 开局 & 各阶段状态切换
   // --------------------------------------------------------------------------
+  function assignDailyTarget(picked) {
+    const p = picked || pickRandomCropSpot(st.targetPlantId);
+    st.spot = { x: p.x, y: p.y };
+    st.targetEl = p.el || null;
+    st.targetPlantId = p.plantId || "";
+  }
+
   function startFreshRound(spotOverride) {
     clearTimeout(st.resetTimer);
     st.roundEnded = false;
     st.swinging = false;
+    st.hasAppearedOnce = false;
     dropNet(true);
     st.fruitsAlive = [true, true, true];
     st.spookCount = 0;
     st.feintedLast = false;
+    st.targetEl = null;
+    st.targetPlantId = "";
 
-    if (spotOverride) {
-      st.spot = spotOverride;
-    } else if (IS_TEST) {
-      st.spot = SOIL_SPOTS[Math.floor(Math.random() * SOIL_SPOTS.length)];
+    if (st.gameMode === "moonfruit") {
+      if (spotOverride) {
+        st.spot = spotOverride;
+      } else if (IS_TEST_MOONFRUIT) {
+        st.spot = SOIL_SPOTS[Math.floor(Math.random() * SOIL_SPOTS.length)];
+      } else {
+        const spApi = getSP();
+        const info = spApi && spApi.canSpawnMoonFruit && spApi.canSpawnMoonFruit();
+        st.weekId = (info && info.weekId) || "";
+        st.spot = SOIL_SPOTS[(info && info.spotIdx) % SOIL_SPOTS.length] || SOIL_SPOTS[2];
+      }
+      if (st.fruitEl) st.fruitEl.style.display = "";
+      placeFruitCluster();
+      st.phaseDur = 900;
     } else {
-      const spApi = getSP();
-      const info = spApi && spApi.canSpawnMoonFruit && spApi.canSpawnMoonFruit();
-      st.weekId = (info && info.weekId) || "";
-      st.spot = SOIL_SPOTS[(info && info.spotIdx) % SOIL_SPOTS.length] || SOIL_SPOTS[2];
+      // 平时日常捣蛋：不长月光果，随机挑花田或菜田里的任意一株作物
+      if (st.fruitEl) st.fruitEl.style.display = "none";
+      assignDailyTarget(spotOverride);
+      st.phaseDur = IS_TEST_DAILY ? 700 : rnd(1400, 2200);
     }
 
-    placeFruitCluster();
     if (st.host) st.host.classList.add("net-ready");
 
-    // 进场前先留 0.9 秒让她看清土坑里冒出的三颗月光果，随后海鸥从海面俯冲而来
     st.mode = "away_circling";
     st.phaseStart = performance.now();
-    st.phaseDur = 900;
     st.birdEl.style.opacity = "0";
     st.shadowEl.style.opacity = "0";
   }
@@ -341,7 +470,15 @@
 
   function enterApproach(now) {
     clearFreezeAnchor();
-    // 选开阔的一侧降落，再走几步凑近月光果
+    // 平时模式如果开局时作物还没渲染完，飞进来前重新锁一株真实的田间花或菜
+    if (st.gameMode === "daily" && !st.targetPlantId) {
+      assignDailyTarget();
+    }
+    st.hasAppearedOnce = true;
+    // 海鸥飞进来的一刻切换蜗牛曲《Dewdrop Walk》
+    syncSeagullBgm(true);
+
+    // 选开阔的一侧降落，再走几步凑近目标
     const approachFromLeft = st.spot.x > 52 ? true : st.spot.x < 48 ? false : Math.random() < 0.5;
     st.peckDir = approachFromLeft ? 1 : -1;
     const persp = perspectiveAtY(st.spot.y);
@@ -351,10 +488,10 @@
       y: st.spot.y + 0.5,
     };
 
-    // 落点在啄食点外侧再退 14%–19% 的空土处
+    // 落点在啄食点外侧再退 14%–19% 的空地处
     const walkDist = rnd(14, 19);
     const landX = clamp(st.peckPos.x - st.peckDir * walkDist, 10, 90);
-    const landY = clamp(st.peckPos.y + rnd(-2.0, 2.0), 34, 58);
+    const landY = clamp(st.peckPos.y + rnd(-2.0, 2.0), 32, 58);
 
     // 起点在上方海天交界处
     const startX = approachFromLeft ? rnd(6, 26) : rnd(74, 94);
@@ -472,6 +609,25 @@
     }
     const ox = idx === 1 ? -3.2 : idx === 2 ? 3.2 : 0;
     spawnBurst(st.spot.x + ox, st.spot.y - 2.6, ["#f6e6ff", "#d4ecff", "#fff8dc"], 10);
+  }
+
+  function peckCropHarmlessly() {
+    let el = st.targetEl;
+    if ((!el || !el.isConnected) && st.targetPlantId) {
+      el = document.querySelector(`#crops .crop[data-plant-id="${st.targetPlantId}"]`);
+      st.targetEl = el;
+    }
+    if (el) {
+      el.classList.remove("sg-pecked");
+      void el.offsetWidth;
+      el.classList.add("sg-pecked");
+      setTimeout(() => el && el.classList.remove("sg-pecked"), 460);
+    }
+    if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) {
+      window.KITCHEN.sfx.pop();
+    }
+    // 平时啄花/菜纯玩闹，只扬几粒叶瓣小星点，绝对不减少作物数量
+    spawnBurst(st.spot.x, st.spot.y - 2.4, ["#e8f7c8", "#fff6d6", "#ffd9ec", "#d6f4e4"], 8);
   }
 
   function enterPeckRecover(now) {
@@ -615,10 +771,21 @@
   }
 
   function onNetDown(e) {
-    if (!st.active || st.roundEnded || st.swinging || st.net.pointerId !== null) return;
+    if (!st.active || st.paused || st.roundEnded || st.swinging || st.net.pointerId !== null) return;
+    if (e.target && e.target.closest) {
+      if (e.target.closest("#garden-aquarium, #table-moonlight, #table-dish, .sp-shell-btn, .sp-snail-btn, .sp-star-btn, .sp-moonfruit-btn")) {
+        return;
+      }
+      if (st.gameMode === "daily" && e.target.closest(".crop.harvestable")) {
+        const pCheck = localPt(st.host, e);
+        const bc = birdCenterPx();
+        const W = st.host.clientWidth || 400;
+        if (Math.hypot(pCheck.x - bc.x, pCheck.y - bc.y) > W * 0.22) return;
+      }
+    }
     e.preventDefault();
-    syncSeagullBgm(true);
-    try { st.host.setPointerCapture(e.pointerId); } catch (_) {}
+    if (wantsSnailBgm()) syncSeagullBgm(true);
+    try { (st.stageEl || st.host).setPointerCapture(e.pointerId); } catch (_) {}
     const p = localPt(st.host, e);
     const n = st.net;
     n.pointerId = e.pointerId;
@@ -761,6 +928,9 @@
     setFrame("prep");
     if (st.host) st.host.classList.remove("net-ready");
 
+    // 抓到后立刻切回正常音乐
+    syncSeagullBgm(false);
+
     if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) {
       window.KITCHEN.sfx.win();
     }
@@ -771,14 +941,63 @@
     setTimeout(() => st.net.el && st.net.el.classList.add("pinning"), 150);
 
     setTimeout(() => {
-      // 提网放飞海鸥，同时依次收获保下来的月光果
+      // 提网放飞海鸥
       dropNet(false);
       spawnFeathers(st.x, st.y - 4, 6);
       st.dir = st.x < 50 ? 1 : -1;
       enterFleeFly(performance.now(), "released_flee");
-      harvestSavedFruits();
+      if (st.gameMode === "moonfruit") {
+        harvestSavedFruits();
+      } else {
+        finishDailyCatch();
+      }
       st.swinging = false;
     }, NETTED_MS);
+  }
+
+  async function finishDailyCatch() {
+    const now = getBJNow();
+    const dayKey = now.gameDate;
+    const prev = getDailyCatchCount(dayKey);
+    const nextCount = Math.min(DAILY_MAX, prev + 1);
+
+    if (IS_TEST_DAILY) {
+      st.resetTimer = setTimeout(() => {
+        if (st.active && st.gameMode === "daily") startFreshRound();
+      }, 3200);
+      return;
+    }
+
+    if (IS_DRY_RUN || params.get("demo") === "1") {
+      st.dryDailyCatches = nextCount;
+    } else {
+      st.localDailyCatches[dayKey] = nextCount;
+      const spApi = getSP();
+      if (spApi && spApi.saveSpecialMutation) {
+        await spApi.saveSpecialMutation((d, s, bjNow) => {
+          d.seagullDaily = (d.seagullDaily && typeof d.seagullDaily === "object") ? d.seagullDaily : {};
+          const dk = bjNow.gameDate;
+          const cur = Number(d.seagullDaily[dk]) || 0;
+          d.seagullDaily[dk] = Math.min(DAILY_MAX, cur + 1);
+          const keys = Object.keys(d.seagullDaily).sort();
+          while (keys.length > 14) { delete d.seagullDaily[keys.shift()]; }
+        }, `红篱笆：抓到田里捣蛋海鸥 (${dayKey} 第 ${nextCount}/${DAILY_MAX} 次)`);
+      }
+    }
+
+    const cooldownMs = rnd(20000, 28000);
+    st.resetTimer = setTimeout(() => {
+      st.active = false;
+      st.hasAppearedOnce = false;
+      if (st.host) st.host.classList.remove("show", "net-ready");
+      stopLoop();
+      syncSeagullBgm(false);
+      if (getDailyCatchCount(getBJNow().gameDate) < DAILY_MAX) {
+        st.dailyCooldownUntil = performance.now() + cooldownMs;
+        clearTimeout(st.cooldownTimer);
+        st.cooldownTimer = setTimeout(sync, cooldownMs + 250);
+      }
+    }, 2500);
   }
 
   async function harvestSavedFruits() {
@@ -820,23 +1039,31 @@
         if (savedCount > 0) {
           d.basket["月光"] = (d.basket["月光"] || 0) + savedCount;
         }
-        // 水族箱迎一只叶羊（每只住两周 14 天，最多同时两只，两天喂一次）
-        const list = Array.isArray(d.leafSheep) ? d.leafSheep.filter(sh => sh && sh.expiresAt && sh.expiresAt >= now.calDate) : [];
-        if (list.length < 2) {
-          const exp = spApi.addDays ? spApi.addDays(now.calDate, 14) : now.calDate;
-          list.push({
-            id: "sheep-" + now.weekId + "-" + (list.length + 1),
-            arrivedAt: now.calDate,
-            expiresAt: exp,
-            lastFedAt: now.calDate,
-          });
-        }
-        d.leafSheep = list;
+        // 水族箱迎一只叶羊（每只活两周，周日晚 22:00 后过期；若当晚已到期则由新羊接替，最多同时两只）
+        const tonightCutoff = now.calDate + "T22:00";
+        const list = Array.isArray(d.leafSheep)
+          ? d.leafSheep.filter(sh => {
+              if (!sh || !sh.expiresAt) return false;
+              const expIso = String(sh.expiresAt).includes("T") ? String(sh.expiresAt) : `${sh.expiresAt}T22:00`;
+              return expIso > tonightCutoff;
+            })
+          : [];
+        const expDate = spApi.addDays ? spApi.addDays(now.calDate, 14) : now.calDate;
+        list.push({
+          id: "sheep-" + now.weekId + "-" + Date.now().toString(36).slice(-4),
+          arrivedAt: now.calDate,
+          expiresAt: expDate + "T22:00",
+          lastFedAt: now.calDate,
+        });
+        d.leafSheep = list.slice(-2);
       }, `红篱笆：周日夜扣住偷啄海鸥，保住 ${savedCount} 颗月光果（+${savedCount} 瓶月光），水族箱迎来叶羊`);
+      if (window.AQUARIUM && window.AQUARIUM.syncSheep) window.AQUARIUM.syncSheep();
+      if (window.AQUARIUM && window.AQUARIUM.syncMoonlight) window.AQUARIUM.syncMoonlight();
     }
 
-    setTimeout(() => {
+    st.resetTimer = setTimeout(() => {
       st.active = false;
+      st.hasAppearedOnce = false;
       if (st.host) st.host.classList.remove("show", "net-ready");
       stopLoop();
       syncSeagullBgm(false);
@@ -846,6 +1073,7 @@
   async function finishAllFruitsLost() {
     st.roundEnded = true;
     if (st.host) st.host.classList.remove("net-ready");
+    syncSeagullBgm(false);
     if (IS_DRY_RUN) {
       st.resetTimer = setTimeout(() => {
         if (st.active) startFreshRound();
@@ -860,8 +1088,9 @@
         s.moonFruitSaved = 0;
       }, `红篱笆：周日夜三颗月光果被海鸥偷吃光啦`);
     }
-    setTimeout(() => {
+    st.resetTimer = setTimeout(() => {
       st.active = false;
+      st.hasAppearedOnce = false;
       if (st.host) st.host.classList.remove("show", "net-ready");
       stopLoop();
       syncSeagullBgm(false);
@@ -872,7 +1101,7 @@
   // 主动画循环（60fps 状态机驱动）
   // --------------------------------------------------------------------------
   function tick(now) {
-    if (!st.active) { st.rafId = 0; return; }
+    if (!st.active || st.paused) { st.rafId = 0; return; }
     const dt = st.lastTime ? Math.min(60, now - st.lastTime) : 16;
     st.lastTime = now;
     const elapsed = now - st.phaseStart;
@@ -883,7 +1112,7 @@
 
     switch (st.mode) {
       case "away_circling": {
-        if (elapsed >= st.phaseDur && remainingFruits() > 0 && !st.roundEnded) {
+        if (elapsed >= st.phaseDur && (st.gameMode === "daily" || remainingFruits() > 0) && !st.roundEnded) {
           enterApproach(now);
         }
         break;
@@ -1006,14 +1235,18 @@
           st.animIdx = 1 - st.animIdx;
           setFrame(st.animIdx === 0 ? "peck-3" : "peck-2");
           if (st.animIdx === 0) {
-            // 每啄一下冒两三粒细碎月光屑，提示「正在真啄，快动手！」
-            spawnBurst(st.spot.x, st.spot.y - 0.8, ["#fff8de", "#eed6ff", "#d4ecff"], 4);
+            // 每啄一下冒两三粒细碎光点/花叶屑，提示「正在真啄，快动手！」
+            const sparkCols = st.gameMode === "daily"
+              ? ["#e8f7c8", "#fff6d6", "#ffd9ec"]
+              : ["#fff8de", "#eed6ff", "#d4ecff"];
+            spawnBurst(st.spot.x, st.spot.y - 0.8, sparkCols, 4);
           }
         }
         if (elapsed >= st.phaseDur && now >= st.swayLockUntil) {
           if (!st.peckBiteDone) {
             st.peckBiteDone = true;
-            eatOneFruit();
+            if (st.gameMode === "moonfruit") eatOneFruit();
+            else peckCropHarmlessly();
           }
           enterPeckRecover(now);
         }
@@ -1028,10 +1261,33 @@
         else setFrame("stand");
 
         if (elapsed >= st.phaseDur) {
-          if (remainingFruits() <= 0) {
+          if (st.gameMode === "moonfruit" && remainingFruits() <= 0) {
             enterVictoryLeave(now);
+          } else if (st.gameMode === "daily") {
+            // 平时捣蛋：啄完一株，大概率溜达去换另一株随机花或菜接着淘气
+            if (Math.random() < 0.58) {
+              assignDailyTarget();
+              const approachFromLeft = st.spot.x > 52 ? true : st.spot.x < 48 ? false : (st.x < st.spot.x);
+              st.peckDir = approachFromLeft ? 1 : -1;
+              const persp = perspectiveAtY(st.spot.y);
+              st.peckPos = {
+                x: clamp(st.spot.x - st.peckDir * BEAK_OFFSET_X * persp, 12, 88),
+                y: st.spot.y + 0.5,
+              };
+              st.hasWalkedUp = false;
+            } else if (Math.random() < 0.42) {
+              const persp = perspectiveAtY(st.spot.y);
+              const flipSide = -st.peckDir;
+              st.peckDir = flipSide;
+              st.peckPos = {
+                x: clamp(st.spot.x - flipSide * BEAK_OFFSET_X * persp, 12, 88),
+                y: st.spot.y + rnd(-0.6, 1.0),
+              };
+              st.hasWalkedUp = false;
+            }
+            enterWatch(now, false);
           } else {
-            // 吃完一颗，偶尔换一侧绕两步再伺机吃下一颗
+            // 吃完一颗月光果，偶尔换一侧绕两步再伺机吃下一颗
             if (Math.random() < 0.42) {
               const persp = perspectiveAtY(st.spot.y);
               const flipSide = -st.peckDir;
@@ -1103,8 +1359,9 @@
         if (u >= 1) {
           st.birdEl.style.opacity = "0";
           st.shadowEl.style.opacity = "0";
-          if (st.mode === "flee_circle" && remainingFruits() > 0 && !st.roundEnded) {
-            // 盘旋 3.8–5.2 秒后卷土重来
+          if (st.mode === "flee_circle" && (st.gameMode === "daily" || remainingFruits() > 0) && !st.roundEnded) {
+            // 盘旋 3.8–5.2 秒后卷土重来（平时模式顺便换一株随机花或菜）
+            if (st.gameMode === "daily") assignDailyTarget();
             st.mode = "away_circling";
             st.phaseStart = now;
             st.phaseDur = rnd(3800, 5200);
@@ -1169,7 +1426,7 @@
   }
 
   function startLoop() {
-    if (st.rafId || !st.active) return;
+    if (st.rafId || !st.active || st.paused) return;
     st.lastTime = 0;
     st.rafId = requestAnimationFrame(tick);
   }
@@ -1181,18 +1438,40 @@
     }
   }
 
+  function setPaused(flag) {
+    const next = !!flag;
+    if (st.paused === next) return;
+    st.paused = next;
+    if (next) {
+      st.pausedAt = performance.now();
+      dropNet(true);
+      stopLoop();
+    } else {
+      if (st.pausedAt) {
+        const delta = performance.now() - st.pausedAt;
+        st.phaseStart += delta;
+        st.pausedAt = 0;
+      }
+      if (st.active) startLoop();
+    }
+  }
+
   function sync() {
-    const want = shouldBeActive();
-    if (want && !st.active) {
+    const wantMode = determineDesiredMode();
+    if (wantMode && (!st.active || st.gameMode !== wantMode)) {
+      if (st.active && st.roundEnded) return;
       ensureDom();
       if (!st.host) return;
+      st.gameMode = wantMode;
       st.active = true;
       st.host.classList.add("show");
       startFreshRound();
       startLoop();
-      syncSeagullBgm(true);
-    } else if (!want && st.active) {
+      if (wantMode === "moonfruit") syncSeagullBgm(true);
+    } else if (!wantMode && st.active) {
+      if (st.roundEnded && !st.inKitchen) return;
       st.active = false;
+      st.hasAppearedOnce = false;
       clearTimeout(st.resetTimer);
       dropNet(true);
       stopLoop();
@@ -1215,14 +1494,18 @@
     setInterval(sync, 25000);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stopLoop();
-      else if (st.active) startLoop();
+      else if (st.active && !st.paused) startLoop();
     });
   }
 
   window.SEAGULL = {
     sync,
     onViewChange,
+    setPaused,
+    wantsSnailBgm,
     isActive: () => st.active,
+    isMoonfruitActive: () => st.active && st.gameMode === "moonfruit",
+    isHoldingNet: () => !!(st.net && (st.net.held || st.swinging)),
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

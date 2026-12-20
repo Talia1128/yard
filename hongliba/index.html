@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="flower-wheel.css?v=7">
 <link rel="stylesheet" href="flower-butterfly.css?v=11">
 <link rel="stylesheet" href="special-props.css?v=3">
-<link rel="stylesheet" href="seagull.css?v=4">
-<link rel="stylesheet" href="aquarium.css?v=6">
+<link rel="stylesheet" href="seagull.css?v=5">
+<link rel="stylesheet" href="aquarium.css?v=7">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -893,6 +893,7 @@ function render(data, layout) {
   if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.refresh) window.SPECIAL_PROPS.refresh();
   if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.syncVisibility) window.FLOWER_BUTTERFLY.syncVisibility();
   if (window.SEAGULL && window.SEAGULL.sync) window.SEAGULL.sync();
+  if (window.AQUARIUM && window.AQUARIUM.syncSheep) window.AQUARIUM.syncSheep();
   if (window.AQUARIUM && window.AQUARIUM.syncMoonlight) window.AQUARIUM.syncMoonlight();
 }
 
@@ -930,10 +931,10 @@ Promise.all([
 <script src="kitchen.js?v=100"></script>
 <script src="flower-arrange.js?v=6"></script>
 <script src="flower-wheel.js?v=10"></script>
-<script src="special-props.js?v=16"></script>
+<script src="special-props.js?v=17"></script>
 <script src="flower-butterfly.js?v=15"></script>
-<script src="seagull.js?v=6"></script>
+<script src="seagull.js?v=7"></script>
 <script src="garden-fx.js?v=5"></script>
-<script src="aquarium.js?v=6"></script>
+<script src="aquarium.js?v=7"></script>
 </body>
 </html>

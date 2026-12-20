@@ -54,12 +54,45 @@
     },
   ];
 
+  function getBJNowObj() {
+    if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.getBJNow) {
+      return window.SPECIAL_PROPS.getBJNow();
+    }
+    const d = new Date(Date.now() + 8 * 3600e3);
+    return {
+      calDate: d.toISOString().slice(0, 10),
+      hh: d.getUTCHours(),
+      mm: d.getUTCMinutes(),
+    };
+  }
+
+  function getStoreData() {
+    const K = window.KITCHEN;
+    if (K && K.getData) return K.getData();
+    return (window.HONGLIBA && window.HONGLIBA.store && window.HONGLIBA.store.data) || null;
+  }
+
+  // 每只叶羊活两周，周日晚 22:00 以后更新过期状态；周日 18:00–22:00 没抓到海鸥则不新增，可能减到 0
+  function getLivingSheepRecords() {
+    const d = getStoreData();
+    if (!d || !Array.isArray(d.leafSheep)) return [];
+    const now = getBJNowObj();
+    const pad2 = n => String(n).padStart(2, "0");
+    const nowIso = `${now.calDate}T${pad2(now.hh)}:${pad2(now.mm)}`;
+    return d.leafSheep.filter(sh => {
+      if (!sh || !sh.expiresAt) return false;
+      const expIso = String(sh.expiresAt).includes("T") ? String(sh.expiresAt) : `${sh.expiresAt}T22:00`;
+      return nowIso < expIso;
+    });
+  }
+
   function computeSheepCount() {
     const qN = params.get("test_sheep");
     if (qN !== null && qN !== "") {
       return Math.max(0, Math.min(2, Number(qN) || 0));
     }
-    return 2;
+    if (params.get("demo") === "1") return 2;
+    return Math.min(2, getLivingSheepRecords().length);
   }
 
   let hostEl = null;
@@ -297,10 +330,41 @@
     });
   }
 
+  function syncSheep() {
+    if (!insideEl) return;
+    const targetCount = computeSheepCount();
+    while (sheepList.length > targetCount) {
+      const removed = sheepList.pop();
+      if (removed) {
+        clearTimeout(removed.timer);
+        if (removed.el && removed.el.parentNode) removed.el.remove();
+      }
+    }
+    while (sheepList.length < targetCount && sheepList.length < SHEEP_CONFIGS.length) {
+      const cfg = SHEEP_CONFIGS[sheepList.length];
+      const sh = buildSheepDom(cfg);
+      insideEl.appendChild(sh.el);
+      sheepList.push(sh);
+      enterRest(sh, sh.cfg.initWait);
+    }
+  }
+
+  function isSeagullBlockingTank() {
+    const sg = window.SEAGULL;
+    if (!sg) return false;
+    if (sg.isHoldingNet && sg.isHoldingNet()) return true;
+    if (sg.isMoonfruitActive && sg.isMoonfruitActive()) return true;
+    return false;
+  }
+
   function openZoom() {
     if (isZoomed || isAnimating || !hostEl || !tankBox) return;
-    // 海鸥偷啄扣网期间不弹放大，优先让捕虫网流畅工作
-    if (window.SEAGULL && window.SEAGULL.isActive && window.SEAGULL.isActive()) return;
+    // 周日月光果守卫或正在举网扣海鸥期间不弹放大，优先让捕虫网流畅工作
+    if (isSeagullBlockingTank()) return;
+
+    if (window.SEAGULL && window.SEAGULL.setPaused) {
+      window.SEAGULL.setPaused(true);
+    }
 
     ensureOverlay();
     isAnimating = true;
@@ -358,11 +422,14 @@
       zoomStageEl.style.transform = "translate(-50%, -50%)";
       isZoomed = false;
       isAnimating = false;
+      if (window.SEAGULL && window.SEAGULL.setPaused) {
+        window.SEAGULL.setPaused(false);
+      }
     }, 310);
   }
 
   function onTankPointerDown(e) {
-    if (window.SEAGULL && window.SEAGULL.isActive && window.SEAGULL.isActive()) return;
+    if (isSeagullBlockingTank()) return;
     e.stopPropagation();
 
     // 在菜园木桌上点一下 → 丝滑放大看水箱
@@ -394,7 +461,6 @@
     hostEl = document.getElementById("garden-aquarium");
     if (!hostEl) return;
 
-    const count = computeSheepCount();
     hostEl.innerHTML = `
       <div class="aq-shadow"></div>
       <div class="aq-tank-box" id="aq-tank-box">
@@ -408,16 +474,13 @@
     addAmbientBubbles();
 
     sheepList = [];
-    for (let i = 0; i < count; i++) {
-      const sh = buildSheepDom(SHEEP_CONFIGS[i]);
-      insideEl.appendChild(sh.el);
-      sheepList.push(sh);
-      enterRest(sh, sh.cfg.initWait);
-    }
+    syncSheep();
 
     hostEl.classList.add("show");
     tankBox.addEventListener("pointerdown", onTankPointerDown);
     if (!rafId) rafId = requestAnimationFrame(tick);
+    // 每 30 秒核对一次两周/周日 22:00 过期状态，整点跨过自动更新缸内羊羊数量
+    setInterval(syncSheep, 30000);
 
     initMoonlightBottle();
   }
@@ -553,19 +616,25 @@
     const isDryRun = !!(params.get("t") || params.get("d") || params.get("demo") === "1" || params.get("test_prop"));
     if (isDryRun) return;
     const K = window.KITCHEN;
-    const d = (K && K.getData && K.getData()) || (window.HONGLIBA && window.HONGLIBA.store && window.HONGLIBA.store.data);
+    const d = getStoreData();
     if (!d) return;
-    // 只有真实水箱已入户叶羊且库存有月光时才扣 1 瓶月光并记录喂食日期
-    const hasRealSheep = Array.isArray(d.leafSheep) && d.leafSheep.length > 0;
+    // 只有真实水箱里还有活着的小叶羊、库存有月光、且今天还没喂过时才扣 1 瓶（当天重复倒着玩不重复扣瓶）
+    const living = getLivingSheepRecords();
     const stock = (d.basket && Number(d.basket["月光"])) || 0;
-    if (!hasRealSheep || stock <= 0) return;
+    if (living.length === 0 || stock <= 0) return;
 
-    const today = (window.HONGLIBA && window.HONGLIBA.todayKey) ? window.HONGLIBA.todayKey() : new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    const today = (window.HONGLIBA && window.HONGLIBA.todayKey) ? window.HONGLIBA.todayKey() : getBJNowObj().calDate;
+    const needsFeed = living.some(s => s && s.lastFedAt !== today);
+    if (!needsFeed) return;
+
+    const livingIds = new Set(living.map(s => s && s.id));
     const mutator = (data) => {
       data.basket = data.basket || {};
       if ((data.basket["月光"] || 0) > 0) data.basket["月光"] -= 1;
       if (Array.isArray(data.leafSheep)) {
-        data.leafSheep.forEach(s => { if (s) s.lastFedAt = today; });
+        data.leafSheep.forEach(s => {
+          if (s && (!livingIds.size || livingIds.has(s.id))) s.lastFedAt = today;
+        });
       }
     };
     try {
@@ -712,6 +781,7 @@
   window.AQUARIUM = {
     openZoom,
     closeZoom,
+    syncSheep,
     syncMoonlight,
     isZoomed: () => isZoomed,
     poke: (idx) => {
