@@ -66,9 +66,10 @@ body.night .aq-shadow {
   );
 }
 
-/* 水族箱底图（金边玻璃缸＋水面波纹＋白沙珊瑚） */
+/* 水族箱底图：白天原图 / 夜晚专用图原色直出，绝不加色调或压暗滤镜 */
 .aq-bg {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 1;
   display: block;
   width: 100%;
@@ -76,11 +77,23 @@ body.night .aq-shadow {
   object-fit: contain;
   pointer-events: none;
   -webkit-touch-callout: none;
-  transition: filter 1.6s ease;
+  transition: opacity 1.6s ease;
 }
 
-body.night .aq-bg {
-  filter: brightness(0.68) contrast(1.07) saturate(0.92) hue-rotate(-6deg);
+.aq-bg.is-day {
+  opacity: 1;
+}
+
+.aq-bg.is-night {
+  opacity: 0;
+}
+
+body.night .aq-bg.is-day {
+  opacity: 0;
+}
+
+body.night .aq-bg.is-night {
+  opacity: 1;
 }
 
 /* 缸内水域活动层（精确对齐前玻璃内框） */
@@ -94,21 +107,6 @@ body.night .aq-bg {
   overflow: hidden;
   border-radius: 2px 2px 6px 6px;
   pointer-events: none;
-}
-
-/* 夜晚水域微光（衬托两只发光小叶羊） */
-.aq-water-glow {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background:
-    radial-gradient(ellipse 74% 58% at 48% 72%, rgba(124, 242, 208, 0.18) 0%, rgba(138, 198, 255, 0.08) 54%, transparent 82%);
-  transition: opacity 1.6s ease;
-  pointer-events: none;
-}
-
-body.night .aq-water-glow {
-  opacity: 1;
 }
 
 /* 水里细小上升气泡 */
@@ -194,7 +192,7 @@ body.night .aq-sheep-shadow {
   100% { transform: scale(1, 1); }
 }
 
-/* 白天 / 夜晚双套三帧，柔化过渡叠化 */
+/* 白天 / 夜晚双套三帧原图直出，柔化过渡叠化 */
 .aq-sheep-set {
   position: absolute;
   inset: 0;
@@ -207,7 +205,6 @@ body.night .aq-sheep-shadow {
 
 .aq-sheep-set.is-night {
   opacity: 0;
-  filter: brightness(1.06) drop-shadow(0 0 3px rgba(138, 255, 198, 0.72)) drop-shadow(0 0 6px rgba(196, 180, 255, 0.42));
 }
 
 body.night .aq-sheep-set.is-day {
@@ -231,35 +228,4 @@ body.night .aq-sheep-set.is-night {
 
 .aq-sheep-frame.on {
   opacity: 1;
-}
-
-/* 盖在叶羊前面的极轻玻璃反光膜（把叶羊稳稳罩进水里） */
-.aq-glass-sheen {
-  position: absolute;
-  left: 3.4%;
-  right: 11.4%;
-  top: 19%;
-  bottom: 5.2%;
-  z-index: 5;
-  pointer-events: none;
-  border-radius: 2px 2px 6px 6px;
-  background: linear-gradient(
-    126deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.04) 24%,
-    transparent 44%,
-    transparent 78%,
-    rgba(210, 244, 255, 0.09) 100%
-  );
-}
-
-body.night .aq-glass-sheen {
-  background: linear-gradient(
-    126deg,
-    rgba(195, 232, 255, 0.12) 0%,
-    rgba(180, 224, 255, 0.03) 26%,
-    transparent 48%,
-    transparent 80%,
-    rgba(150, 225, 255, 0.08) 100%
-  );
 }

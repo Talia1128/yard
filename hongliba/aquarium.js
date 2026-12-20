@@ -302,11 +302,9 @@
     const count = computeSheepCount();
     hostEl.innerHTML = `
       <div class="aq-shadow"></div>
-      <img class="aq-bg" src="img/sheep/aquarium.webp" alt="叶羊水族箱" draggable="false">
-      <div class="aq-inside" id="aq-inside">
-        <div class="aq-water-glow"></div>
-      </div>
-      <div class="aq-glass-sheen"></div>
+      <img class="aq-bg is-day"   src="img/sheep/aquarium.webp"       alt="叶羊水族箱" draggable="false">
+      <img class="aq-bg is-night" src="img/sheep/aquarium-night.webp" alt="叶羊水族箱夜景" draggable="false">
+      <div class="aq-inside" id="aq-inside"></div>
     `;
     insideEl = hostEl.querySelector("#aq-inside");
     addAmbientBubbles();
