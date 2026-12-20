@@ -63,7 +63,8 @@
     steam.push({ t: 0, life: rnd(2600, 3600), dx: rnd(-10, 10), sway: rnd(6, 12), ph: rnd(0, 6.28), r0: rnd(5, 8) });
   }
   let steamTimer = 0;
-  function drawSteam(dt) {
+  function drawSteam(dt, vis) {
+    if (vis <= 0.02) { steam.length = 0; return; }
     steamTimer -= dt;
     if (steamTimer <= 0) { spawnSteam(); steamTimer = rnd(380, 620); }
     for (let i = steam.length - 1; i >= 0; i--) {
@@ -74,7 +75,7 @@
       const x = (CUP.x + s.dx * p + Math.sin(s.ph + p * 5) * s.sway * p) * k;
       const y = (CUP.y - 8 - p * 110) * k;
       const r = (s.r0 + p * 16) * k;
-      const a = 0.42 * Math.sin(Math.PI * Math.min(1, p * 1.15));
+      const a = 0.42 * vis * Math.sin(Math.PI * Math.min(1, p * 1.15));
       const grd = g.createRadialGradient(x, y, 0, x, y, r);
       grd.addColorStop(0, `rgba(255,255,255,${a})`);
       grd.addColorStop(1, "rgba(255,255,255,0)");
@@ -199,7 +200,7 @@
     const snowing = FORCE === "snow" ? true : FORCE === "fireflies" ? false : isSnow(wx);
     const fliesOn = FORCE === "fireflies" || (lvl > 0.5 && wx >= 0 && !snowing && !isRain(wx));
     drawFlies(dt, lvl, fliesOn);
-    drawSteam(dt);
+    drawSteam(dt, Math.max(0, 1 - lvl));
     drawSnow(g, k, flakes, dt, snowing);
   }
   requestAnimationFrame(tick);
