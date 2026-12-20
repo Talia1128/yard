@@ -48,11 +48,8 @@
   const HOLD_DELAY_MS = 115;
   const NETTED_MS = 1500;
 
-  // 困难木头人手感参数（占舞台宽度比例）
-  const ALERT_MOVE_R = 0.255;     // 警戒态网圈在此半径内移动就惊飞
-  const PERSONAL_R = 0.165;       // 警戒态贴进此贴脸半径就算不动也惊飞
-  const CAUTION_R = 0.32;         // 外围预警圈：海鸥转头盯住你并微颤一下
-  const CATCH_HIT_R = 0.128;      // 埋头啄食时扣网命中半径
+  // 手感参数（方案一：举网在旁边瞄准蹲守不惊飞，只有抬头/走路/探头假动作时松手扣下才惊飞）
+  const CATCH_HIT_R = 0.15;       // 埋头啄食时扣网命中半径
 
   const BIRD_W_FRAC = 0.28;
   const ANCHOR_X = 0.467;         // 脚心在 1254×1254 图里的横向比例
@@ -124,7 +121,7 @@
     swinging: false,
     net: {
       el: null, img1: null, img2: null, pointerId: null,
-      downX: 0, downY: 0, gx: 0, gy: 0, prevHoopX: 0, prevHoopY: 0,
+      downX: 0, downY: 0, gx: 0, gy: 0,
       held: false, holdTimer: 0, rot: 0, dy: 0,
     },
 
@@ -133,7 +130,6 @@
     fruitEl: null,
     fruitPlantEl: null,
     fruitGlowEl: null,
-    fruitItems: [],
     shadowEl: null,
     birdEl: null,
     frameImgs: {},
@@ -142,6 +138,21 @@
   };
 
   function getSP() { return window.SPECIAL_PROPS || null; }
+
+  function syncSeagullBgm(on) {
+    const K = window.KITCHEN;
+    if (!K || !K.bgm || !K.bgm.setTrack || !K.bgm.getTrack) return;
+    const cur = K.bgm.getTrack();
+    if (cur === "flower") return;
+    if (on) {
+      if (cur !== "snail") K.bgm.setTrack("snail", { restart: true });
+    } else if (cur === "snail") {
+      const spApi = getSP();
+      if (!(spApi && spApi.isSnailCrawling && spApi.isSnailCrawling())) {
+        K.bgm.setTrack("seaside");
+      }
+    }
+  }
 
   function shouldBeActive() {
     if (st.inKitchen) return false;
@@ -163,9 +174,6 @@
       <div class="sg-fruit-cluster">
         <div class="sg-fruit-glow"></div>
         <img class="sg-fruit-plant" src="${PROP_BASE}moonfruit.webp" alt="月光果" draggable="false">
-        <div class="sg-fruit-orb f0" data-idx="0"></div>
-        <div class="sg-fruit-orb f1" data-idx="1"></div>
-        <div class="sg-fruit-orb f2" data-idx="2"></div>
       </div>
       <div class="sg-shadow"></div>
       <div class="sg-bird"></div>
@@ -176,7 +184,6 @@
     st.fruitEl = host.querySelector(".sg-fruit-cluster");
     st.fruitPlantEl = host.querySelector(".sg-fruit-plant");
     st.fruitGlowEl = host.querySelector(".sg-fruit-glow");
-    st.fruitItems = Array.from(host.querySelectorAll(".sg-fruit-orb"));
     st.shadowEl = host.querySelector(".sg-shadow");
     st.birdEl = host.querySelector(".sg-bird");
 
@@ -217,10 +224,6 @@
     st.fruitEl.style.top = st.spot.y + "%";
     st.fruitEl.style.transform = `translate(-50%, -86%) scale(${persp.toFixed(3)})`;
     st.fruitEl.classList.remove("gone", "rem-2", "rem-1");
-    st.fruitItems.forEach((el, i) => {
-      el.classList.remove("eaten", "saved");
-      if (!st.fruitsAlive[i]) el.classList.add("eaten");
-    });
     updateFruitGlow();
   }
 
@@ -419,8 +422,8 @@
   function enterPecking(now) {
     st.mode = "pecking";
     st.phaseStart = now;
-    // 困难手感：黄金可扣窗口 0.92s–1.18s（够反应挥网，但慢半拍就让它吃掉一颗！）
-    st.phaseDur = rnd(920, 1180);
+    // 方案一手感：埋头啄食可扣窗口约 1.15s–1.45s
+    st.phaseDur = rnd(1150, 1450);
     st.dir = st.peckDir;
     st.animAcc = 0;
     st.animIdx = 0;
@@ -430,13 +433,10 @@
   }
 
   function eatOneFruit() {
-    // 依次吃掉一颗（优先吃外侧再吃中间）
     const order = [1, 2, 0];
     const idx = order.find(i => st.fruitsAlive[i]);
     if (idx === undefined) return;
     st.fruitsAlive[idx] = false;
-    const item = st.fruitItems[idx];
-    if (item) item.classList.add("eaten");
     if (st.fruitPlantEl) {
       st.fruitPlantEl.classList.remove("shake");
       void st.fruitPlantEl.offsetWidth;
@@ -580,38 +580,15 @@
 
   function isCatchableMode(now) {
     if (st.mode === "pecking") return true;
-    // 刚啄完抬头的 120ms 人眼反应宽限期，不让好不容易按下去被帧差坑掉
-    if (st.mode === "peck_recover" && (now - st.phaseStart) < 120) return true;
+    // 刚啄完抬头的 150ms 人眼反应宽限期
+    if (st.mode === "peck_recover" && (now - st.phaseStart) < 150) return true;
     return false;
-  }
-
-  function checkAlertProximity(hoopPx, moveDistPx, now) {
-    if (!st.host || !isAlertMode()) return;
-    const W = st.host.clientWidth || 400;
-    const bc = birdCenterPx();
-    const dist = Math.hypot(bc.x - hoopPx.x, bc.y - hoopPx.y);
-    const hoopXPct = (hoopPx.x / W) * 100;
-
-    // 贴脸太近：就算一动不动也吓飞
-    if (dist < W * PERSONAL_R) {
-      triggerSpook(now, hoopXPct);
-      return;
-    }
-    // 警戒圈内移动：木头人破功，立刻惊飞！
-    if (dist < W * ALERT_MOVE_R && moveDistPx > 2.4) {
-      triggerSpook(now, hoopXPct);
-      return;
-    }
-    // 外围预警圈微动：海鸥警觉扭头看网并轻轻一哆嗦（纯肢体提醒，无文案）
-    if (dist < W * CAUTION_R && moveDistPx > 2.0 && st.mode === "watch") {
-      st.dir = hoopPx.x >= bc.x ? 1 : -1;
-      st.twitchY = -3.5;
-    }
   }
 
   function onNetDown(e) {
     if (!st.active || st.roundEnded || st.swinging || st.net.pointerId !== null) return;
     e.preventDefault();
+    syncSeagullBgm(true);
     try { st.host.setPointerCapture(e.pointerId); } catch (_) {}
     const p = localPt(st.host, e);
     const n = st.net;
@@ -621,11 +598,6 @@
     n.rot = 0; n.dy = 0;
     n.held = false;
 
-    const s = netScale(st.host);
-    const v1 = hoopOffset(NET1, s, 0);
-    n.prevHoopX = p.x + v1.x;
-    n.prevHoopY = p.y + v1.y;
-
     clearTimeout(n.holdTimer);
     n.holdTimer = setTimeout(() => {
       if (n.pointerId === null || st.swinging || st.roundEnded) return;
@@ -633,9 +605,6 @@
       n.held = true;
       placeNet();
       requestAnimationFrame(() => n.el && n.el.classList.add("in-hand"));
-      // 刚举起网如果在海鸥贴脸处，直接惊飞
-      const hoop = { x: n.gx + v1.x, y: n.gy + v1.y };
-      checkAlertProximity(hoop, 3.0, performance.now());
     }, HOLD_DELAY_MS);
   }
 
@@ -644,15 +613,7 @@
     if (n.pointerId !== e.pointerId) return;
     const p = localPt(st.host, e);
     n.gx = p.x; n.gy = p.y;
-    if (!n.held) return;
-    placeNet();
-    const s = netScale(st.host);
-    const v1 = hoopOffset(NET1, s, 0);
-    const hoop = { x: n.gx + v1.x, y: n.gy + v1.y };
-    const moveDist = Math.hypot(hoop.x - n.prevHoopX, hoop.y - n.prevHoopY);
-    n.prevHoopX = hoop.x;
-    n.prevHoopY = hoop.y;
-    checkAlertProximity(hoop, moveDist, performance.now());
+    if (n.held) placeNet();
   }
 
   function onNetUp(e) {
@@ -774,21 +735,19 @@
     st.fruitsAlive.forEach((alive, i) => { if (alive) savedIndices.push(i); });
     const savedCount = savedIndices.length;
 
-    // 错峰一颗颗浮起化作月光星尘（纯视觉＋+1，无文案）
+    // 错峰一颗颗化作月光星尘飘出 +1（纯视觉，无文案）
     savedIndices.forEach((idx, order) => {
       setTimeout(() => {
         st.fruitsAlive[idx] = false;
-        const item = st.fruitItems[idx];
-        if (item) item.classList.add("saved");
         updateFruitGlow();
         if (window.KITCHEN && window.KITCHEN.sfx) {
           if (order === savedIndices.length - 1 && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
           else if (window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
         }
-        const ox = idx === 1 ? -2.8 : idx === 2 ? 2.8 : 0;
-        const oy = idx === 0 ? -2.6 : 0.4;
+        const ox = idx === 1 ? -3.0 : idx === 2 ? 3.0 : 0;
+        const oy = idx === 0 ? -3.4 : -2.2;
         spawnBurst(st.spot.x + ox, st.spot.y + oy, ["#f6e6ff", "#d4ecff", "#ffe8f2", "#ffffff"], 12);
-        spawnFloatNum(st.spot.x + ox, st.spot.y + oy - 2.2, "+1");
+        spawnFloatNum(st.spot.x + ox, st.spot.y + oy - 1.8, "+1");
       }, 260 + order * 300);
     });
 
@@ -829,6 +788,7 @@
       st.active = false;
       if (st.host) st.host.classList.remove("show", "net-ready");
       stopLoop();
+      syncSeagullBgm(false);
     }, 2600);
   }
 
@@ -853,6 +813,7 @@
       st.active = false;
       if (st.host) st.host.classList.remove("show", "net-ready");
       stopLoop();
+      syncSeagullBgm(false);
     }, 1200);
   }
 
@@ -1124,18 +1085,6 @@
         break;
     }
 
-    // 警戒态防“提前把网举在果子正上方守株待兔”：网圈贴脸太近就算不动也会被海鸥一眼看见惊飞
-    if (st.net.held && !st.swinging && (st.mode === "watch" || st.mode === "walk" || st.mode === "feint")) {
-      const s = netScale(st.host);
-      const v1 = hoopOffset(NET1, s, 0);
-      const hoop = { x: st.net.gx + v1.x, y: st.net.gy + v1.y };
-      const W = st.host.clientWidth || 400;
-      const bc = birdCenterPx();
-      if (Math.hypot(bc.x - hoop.x, bc.y - hoop.y) < W * PERSONAL_R) {
-        triggerSpook(now, (hoop.x / W) * 100);
-      }
-    }
-
     renderBirdPose();
     st.rafId = requestAnimationFrame(tick);
   }
@@ -1190,12 +1139,14 @@
       st.host.classList.add("show");
       startFreshRound();
       startLoop();
+      syncSeagullBgm(true);
     } else if (!want && st.active) {
       st.active = false;
       clearTimeout(st.resetTimer);
       dropNet(true);
       stopLoop();
       if (st.host) st.host.classList.remove("show", "net-ready");
+      syncSeagullBgm(false);
     }
   }
 

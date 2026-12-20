@@ -104,46 +104,6 @@ body.night .sg-fruit-plant {
   50%      { transform: scale(1.032); }
 }
 
-/* 悬浮在三颗果子上方的小月光光珠（每吃掉一颗散掉一枚，直观看到还剩几颗果，零文字） */
-.sg-fruit-orb {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 3;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 38% 35%, #ffffff 0%, #f8ddff 48%, rgba(196, 224, 255, 0.65) 82%, transparent 100%);
-  box-shadow: 0 0 8px rgba(248, 222, 255, 0.92), 0 0 14px rgba(192, 222, 255, 0.55);
-  animation: sg-orb-bob 2.2s ease-in-out infinite;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.sg-fruit-orb.f0 { left: 50%; top: 52%; }
-.sg-fruit-orb.f1 { left: 21%; top: 38%; animation-delay: -0.7s; }
-.sg-fruit-orb.f2 { left: 82%; top: 44%; animation-delay: -1.4s; }
-
-@keyframes sg-orb-bob {
-  0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.84; }
-  50%      { transform: translate(-50%, -72%) scale(1.12); opacity: 1; }
-}
-
-.sg-fruit-orb.eaten {
-  opacity: 0;
-  animation: none;
-  transform: translate(-50%, -50%) scale(0.15);
-}
-
-.sg-fruit-orb.saved {
-  animation: sg-orb-rise 0.72s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
-}
-
-@keyframes sg-orb-rise {
-  0%   { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
-  40%  { transform: translate(-50%, -260%) scale(1.45); opacity: 1; }
-  100% { transform: translate(-50%, -520%) scale(0.35); opacity: 0; }
-}
-
 /* --------------------------------------------------------------------------
    2) 海鸥主体与贴地投影（13 帧统一 1254×1254 锚点，零抖动）
    -------------------------------------------------------------------------- */

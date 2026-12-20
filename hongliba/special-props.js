@@ -669,7 +669,8 @@
     if (!K || !K.bgm || !K.bgm.setTrack || !K.bgm.getTrack) return;
     const cur = K.bgm.getTrack();
     if (cur === "flower") return; // 花田扑扑进行中不打断花田主题曲
-    if (activeSnail && activeSnail.mode === "crawl") {
+    const seagullOn = !!(window.SEAGULL && window.SEAGULL.isActive && window.SEAGULL.isActive());
+    if ((activeSnail && activeSnail.mode === "crawl") || seagullOn) {
       if (cur !== "snail") K.bgm.setTrack("snail", { restart: true });
     } else if (cur === "snail") {
       K.bgm.setTrack("seaside");
