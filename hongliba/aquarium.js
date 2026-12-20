@@ -418,11 +418,301 @@
     hostEl.classList.add("show");
     tankBox.addEventListener("pointerdown", onTankPointerDown);
     if (!rafId) rafId = requestAnimationFrame(tick);
+
+    initMoonlightBottle();
+  }
+
+  // ==========================================================================
+  // 露台木桌右侧红圈：月光瓶（点住拖起 → 松手倾斜 → 倒出微微发亮的月光）
+  // ==========================================================================
+  let mlBottleEl = null;
+  let mlDragRig = null;
+  let mlFxLayer = null;
+  let mlBusy = false;
+  let mlDrag = null;
+
+  function getMoonlightCount() {
+    if (params.get("demo") === "1" || params.get("test_prop") === "moonlight") return 4;
+    const K = window.KITCHEN;
+    const d = (K && K.getData && K.getData()) || (window.HONGLIBA && window.HONGLIBA.store && window.HONGLIBA.store.data);
+    if (!d) return 1; // 数据尚未拉回前先占位，拉回后按真实库存同步
+    return (d.basket && Number(d.basket["月光"])) || 0;
+  }
+
+  function syncMoonlight() {
+    if (!mlBottleEl) return;
+    const n = getMoonlightCount();
+    mlBottleEl.classList.toggle("show", n > 0);
+  }
+
+  function ensureMoonlightOverlays() {
+    if (!mlFxLayer) {
+      mlFxLayer = document.createElement("div");
+      mlFxLayer.id = "moonlight-pour-fx";
+      document.body.appendChild(mlFxLayer);
+    }
+    if (!mlDragRig) {
+      mlDragRig = document.createElement("div");
+      mlDragRig.id = "moonlight-drag-rig";
+      mlDragRig.innerHTML = `
+        <div class="ml-drag-body">
+          <img class="ml-drag-img is-upright" src="img/props/moonlight-bottle.webp" alt="" draggable="false">
+          <img class="ml-drag-img is-pour"    src="img/props/moonlight-pour.webp"   alt="" draggable="false">
+        </div>
+      `;
+      document.body.appendChild(mlDragRig);
+    }
+  }
+
+  function isPointOverAquarium(x, y) {
+    if (!hostEl || !hostEl.classList.contains("show") || isZoomed) return false;
+    const r = hostEl.getBoundingClientRect();
+    if (r.width <= 0) return false;
+    return x >= r.left - 44 && x <= r.right + 56 && y >= r.top - 72 && y <= r.bottom + 32;
+  }
+
+  function spawnMoonlightStream(spoutX, spoutY, dropH, intoTank) {
+    if (!mlFxLayer) return;
+    const landX = spoutX - 4;
+    const landY = spoutY + dropH;
+
+    // 1) 微微发亮的柔韧月光水流丝带
+    const wrap = document.createElement("div");
+    wrap.className = "ml-stream-wrap";
+    wrap.style.left = spoutX.toFixed(1) + "px";
+    wrap.style.top = spoutY.toFixed(1) + "px";
+    wrap.style.setProperty("--stream-h", Math.max(36, Math.round(dropH)) + "px");
+    wrap.innerHTML = `<div class="ml-stream-core"></div><div class="ml-stream-shimmer"></div>`;
+    mlFxLayer.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 1800);
+
+    // 2) 珠光微亮月光小水滴与细碎星尘接连倾泻
+    const colors = ["#ffffff", "#e2ecff", "#e8dcff", "#fff5dc", "#d4ecff"];
+    for (let i = 0; i < 20; i++) {
+      const delay = 110 + i * 68;
+      setTimeout(() => {
+        if (!mlFxLayer) return;
+        const drop = document.createElement("div");
+        drop.className = "ml-drop";
+        const sz = 3.2 + (i % 4) * 1.4;
+        drop.style.width = sz + "px";
+        drop.style.height = sz + "px";
+        drop.style.left = (spoutX + (Math.random() - 0.5) * 7).toFixed(1) + "px";
+        drop.style.top = (spoutY + 2).toFixed(1) + "px";
+        drop.style.setProperty("--mc", colors[i % colors.length]);
+        drop.style.setProperty("--dx", (-6 + (Math.random() - 0.5) * 18).toFixed(1) + "px");
+        drop.style.setProperty("--dy", (dropH + (Math.random() - 0.3) * 14).toFixed(1) + "px");
+        drop.style.setProperty("--dd", (0.72 + Math.random() * 0.32).toFixed(2) + "s");
+        mlFxLayer.appendChild(drop);
+        setTimeout(() => drop.remove(), 1150);
+      }, delay);
+    }
+
+    // 3) 落点扩散出 3 圈微微发亮的柔光涟漪
+    const rippleCount = intoTank ? 3 : 2;
+    for (let i = 0; i < rippleCount; i++) {
+      setTimeout(() => {
+        if (!mlFxLayer) return;
+        const rip = document.createElement("div");
+        rip.className = "ml-ripple";
+        const sz = intoTank ? (34 + i * 12) : (26 + i * 10);
+        rip.style.width = sz + "px";
+        rip.style.height = sz + "px";
+        rip.style.left = landX.toFixed(1) + "px";
+        rip.style.top = landY.toFixed(1) + "px";
+        mlFxLayer.appendChild(rip);
+        setTimeout(() => rip.remove(), 1200);
+      }, 340 + i * 360);
+    }
+
+    // 4) 如果倒进水箱：缸内水里飘落柔和微光点，两只小叶羊开心扭动冒泡泡
+    if (intoTank && insideEl) {
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => {
+          if (!insideEl) return;
+          const m = document.createElement("div");
+          m.className = "ml-tank-mote";
+          const sz = 2.6 + (i % 3) * 1.2;
+          m.style.width = sz + "px";
+          m.style.height = sz + "px";
+          m.style.left = (24 + Math.random() * 52).toFixed(1) + "%";
+          m.style.top = (6 + Math.random() * 14).toFixed(1) + "%";
+          m.style.setProperty("--mdx", ((Math.random() - 0.5) * 16).toFixed(1) + "px");
+          m.style.setProperty("--mdy", (24 + Math.random() * 26).toFixed(1) + "px");
+          m.style.setProperty("--md", (1.6 + Math.random() * 0.9).toFixed(2) + "s");
+          insideEl.appendChild(m);
+          setTimeout(() => m.remove(), 2600);
+        }, 280 + i * 130);
+      }
+      setTimeout(() => { if (sheepList[0]) pokeSheep(sheepList[0]); }, 480);
+      setTimeout(() => { if (sheepList[1]) pokeSheep(sheepList[1]); }, 820);
+    }
+  }
+
+  async function maybePersistMoonlightFeed() {
+    const isDryRun = !!(params.get("t") || params.get("d") || params.get("demo") === "1" || params.get("test_prop"));
+    if (isDryRun) return;
+    const K = window.KITCHEN;
+    const d = (K && K.getData && K.getData()) || (window.HONGLIBA && window.HONGLIBA.store && window.HONGLIBA.store.data);
+    if (!d) return;
+    // 只有真实水箱已入户叶羊且库存有月光时才扣 1 瓶月光并记录喂食日期
+    const hasRealSheep = Array.isArray(d.leafSheep) && d.leafSheep.length > 0;
+    const stock = (d.basket && Number(d.basket["月光"])) || 0;
+    if (!hasRealSheep || stock <= 0) return;
+
+    const today = (window.HONGLIBA && window.HONGLIBA.todayKey) ? window.HONGLIBA.todayKey() : new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    const mutator = (data) => {
+      data.basket = data.basket || {};
+      if ((data.basket["月光"] || 0) > 0) data.basket["月光"] -= 1;
+      if (Array.isArray(data.leafSheep)) {
+        data.leafSheep.forEach(s => { if (s) s.lastFedAt = today; });
+      }
+    };
+    try {
+      if (K && K.saveData) await K.saveData(mutator, `红篱笆：倾倒一瓶月光喂水族箱里的小叶羊 (${today})`);
+      else if (window.HONGLIBA && window.HONGLIBA.commit && window.HONGLIBA.getKey && window.HONGLIBA.getKey()) {
+        await window.HONGLIBA.commit(mutator, `红篱笆：倾倒一瓶月光喂水族箱里的小叶羊 (${today})`);
+      }
+      syncMoonlight();
+    } catch (err) {}
+  }
+
+  function finishMoonlightPour(dropX, dropY, baseW) {
+    if (!mlDragRig) return;
+    mlBusy = true;
+
+    const overTank = isPointOverAquarium(dropX, dropY);
+    if (hostEl) hostEl.classList.remove("ml-target");
+
+    const pw = Math.max(92, Math.min(126, baseW * 2.55));
+    const ph = pw * (399 / 420);
+
+    let cx, cy, spoutX, spoutY, dropH;
+    if (overTank && hostEl) {
+      const aqRect = hostEl.getBoundingClientRect();
+      const waterX = aqRect.left + aqRect.width * 0.50;
+      const waterY = aqRect.top + aqRect.height * 0.19;
+      spoutX = waterX;
+      spoutY = aqRect.top - 22;
+      cx = spoutX + pw * 0.37;
+      cy = spoutY - ph * 0.27;
+      dropH = Math.max(40, waterY - spoutY + 8);
+    } else {
+      cx = Math.max(pw * 0.54, Math.min(window.innerWidth - pw * 0.44, dropX + pw * 0.14));
+      cy = Math.max(ph * 0.54, Math.min(window.innerHeight - 150, dropY - 18));
+      spoutX = cx - pw * 0.37;
+      spoutY = cy + ph * 0.27;
+      dropH = Math.min(116, Math.max(66, window.innerHeight - spoutY - 40));
+    }
+
+    mlDragRig.classList.remove("is-dragging");
+    mlDragRig.style.transition = "left 0.22s ease-out, top 0.22s ease-out, width 0.22s ease-out, height 0.22s ease-out";
+    mlDragRig.style.width = pw.toFixed(1) + "px";
+    mlDragRig.style.height = ph.toFixed(1) + "px";
+    mlDragRig.style.left = cx.toFixed(1) + "px";
+    mlDragRig.style.top = cy.toFixed(1) + "px";
+    mlDragRig.classList.add("is-pouring");
+
+    if (window.KITCHEN && window.KITCHEN.sfx) {
+      if (window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
+      if (overTank && window.KITCHEN.sfx.win) setTimeout(() => window.KITCHEN.sfx.win(), 520);
+    }
+
+    setTimeout(() => {
+      spawnMoonlightStream(spoutX, spoutY, dropH, overTank);
+    }, 150);
+
+    if (overTank) maybePersistMoonlightFeed();
+
+    // 倾倒结束后缓缓直起身子，丝滑飞回木桌红圈位置
+    setTimeout(() => {
+      if (!mlDragRig || !mlBottleEl) { mlBusy = false; return; }
+      const home = mlBottleEl.getBoundingClientRect();
+      mlDragRig.classList.remove("is-pouring");
+      mlDragRig.style.transition = "left 0.38s cubic-bezier(0.22, 1, 0.36, 1), top 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s ease, height 0.34s ease";
+      mlDragRig.style.width = Math.max(28, home.width).toFixed(1) + "px";
+      mlDragRig.style.height = Math.max(42, home.height).toFixed(1) + "px";
+      mlDragRig.style.left = (home.left + home.width / 2).toFixed(1) + "px";
+      mlDragRig.style.top = (home.top + home.height / 2).toFixed(1) + "px";
+
+      setTimeout(() => {
+        if (mlDragRig) {
+          mlDragRig.classList.remove("active");
+          mlDragRig.style.transition = "none";
+        }
+        if (mlBottleEl) mlBottleEl.classList.remove("is-hidden-drag");
+        syncMoonlight();
+        mlBusy = false;
+      }, 390);
+    }, 1880);
+  }
+
+  function initMoonlightBottle() {
+    mlBottleEl = document.getElementById("table-moonlight");
+    if (!mlBottleEl) return;
+    mlBottleEl.innerHTML = `
+      <div class="ml-shadow"></div>
+      <img class="ml-bottle-img" src="img/props/moonlight-bottle.webp" alt="一瓶月光" draggable="false">
+    `;
+    syncMoonlight();
+
+    mlBottleEl.addEventListener("pointerdown", (e) => {
+      if (mlBusy || isZoomed) return;
+      e.preventDefault();
+      e.stopPropagation();
+      ensureMoonlightOverlays();
+
+      const rect = mlBottleEl.getBoundingClientRect();
+      const dragW = Math.max(46, rect.width * 1.45);
+      const dragH = dragW * (320 / 214);
+
+      mlDrag = { pointerId: e.pointerId, baseW: rect.width, x: e.clientX, y: e.clientY };
+      try { mlBottleEl.setPointerCapture(e.pointerId); } catch (_) {}
+
+      mlBottleEl.classList.add("is-hidden-drag");
+      mlDragRig.style.transition = "none";
+      mlDragRig.style.width = dragW.toFixed(1) + "px";
+      mlDragRig.style.height = dragH.toFixed(1) + "px";
+      mlDragRig.style.left = e.clientX.toFixed(1) + "px";
+      mlDragRig.style.top = (e.clientY - 22).toFixed(1) + "px";
+      mlDragRig.classList.remove("is-pouring");
+      mlDragRig.classList.add("active", "is-dragging");
+
+      if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) {
+        window.KITCHEN.sfx.pop();
+      }
+    });
+
+    mlBottleEl.addEventListener("pointermove", (e) => {
+      if (!mlDrag || e.pointerId !== mlDrag.pointerId || !mlDragRig) return;
+      e.preventDefault();
+      e.stopPropagation();
+      mlDrag.x = e.clientX;
+      mlDrag.y = e.clientY;
+      mlDragRig.style.left = e.clientX.toFixed(1) + "px";
+      mlDragRig.style.top = (e.clientY - 22).toFixed(1) + "px";
+      if (hostEl) {
+        hostEl.classList.toggle("ml-target", isPointOverAquarium(e.clientX, e.clientY));
+      }
+    });
+
+    const onRelease = (e) => {
+      if (!mlDrag || e.pointerId !== mlDrag.pointerId) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const { x, y, baseW } = mlDrag;
+      mlDrag = null;
+      try { mlBottleEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      finishMoonlightPour(x, y, baseW);
+    };
+    mlBottleEl.addEventListener("pointerup", onRelease);
+    mlBottleEl.addEventListener("pointercancel", onRelease);
   }
 
   window.AQUARIUM = {
     openZoom,
     closeZoom,
+    syncMoonlight,
     isZoomed: () => isZoomed,
     poke: (idx) => {
       const sh = sheepList[idx || 0];

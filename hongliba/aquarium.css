@@ -8,9 +8,9 @@
 
 #garden-aquarium {
   position: absolute;
-  left: 75.5%;
-  top: 65.5%;
-  width: 19.2%;
+  left: 76.2%;
+  top: 65.4%;
+  width: 19.4%;
   aspect-ratio: 640 / 504;
   transform: translate(-50%, -100%);
   z-index: 4;
@@ -358,3 +358,264 @@ body.night .aq-sheep-set.is-night {
 .aq-sheep-frame.on {
   opacity: 1;
 }
+
+/* ==========================================================================
+   露台木桌右侧红圈：月光瓶（点住拖起 → 松手倾斜 → 倒出微微发亮的月光）
+   ========================================================================== */
+#table-moonlight {
+  position: absolute;
+  left: 93.8%;
+  top: 70.6%;
+  width: 7.4%;
+  aspect-ratio: 214 / 320;
+  transform: translate(-50%, -100%);
+  z-index: 7;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  display: none;
+  transition: opacity 0.25s ease, transform 0.2s ease;
+}
+
+#table-moonlight.show {
+  display: block;
+}
+
+#table-moonlight.is-hidden-drag {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 扩大手指可抓取热区，靠屏幕右侧也能轻松一把抓起 */
+#table-moonlight::after {
+  content: "";
+  position: absolute;
+  inset: -16px -12px;
+}
+
+.ml-shadow {
+  position: absolute;
+  left: 6%;
+  right: 12%;
+  bottom: -4.5%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 48% 50%,
+    rgba(24, 11, 3, 0.68) 0%,
+    rgba(30, 14, 4, 0.36) 54%,
+    transparent 88%
+  );
+  filter: blur(1.6px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+body.night .ml-shadow {
+  background: radial-gradient(
+    ellipse at 48% 50%,
+    rgba(4, 8, 18, 0.80) 0%,
+    rgba(6, 12, 24, 0.44) 56%,
+    transparent 88%
+  );
+}
+
+.ml-bottle-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+}
+
+/* 水箱准备接月光时的极轻柔水波光晕 */
+#garden-aquarium.ml-target .aq-inside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 78% 42% at 50% 18%, rgba(226, 240, 255, 0.24), transparent 76%);
+  animation: ml-target-pulse 1.2s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 6;
+}
+
+@keyframes ml-target-pulse {
+  0%   { opacity: 0.45; }
+  100% { opacity: 1; }
+}
+
+/* 拖拽与倾倒浮层（fixed 全屏顶层，绝不裁切、原图零滤镜） */
+#moonlight-drag-rig {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 75;
+  pointer-events: none;
+  display: none;
+  transform: translate(-50%, -50%);
+  will-change: left, top, transform;
+}
+
+#moonlight-drag-rig.active {
+  display: block;
+}
+
+.ml-drag-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 48% 54%;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#moonlight-drag-rig.is-dragging .ml-drag-body {
+  transform: scale(1.24) rotate(-6deg);
+}
+
+#moonlight-drag-rig.is-pouring .ml-drag-body {
+  animation: ml-tilt-pour 1.85s ease-in-out forwards;
+}
+
+@keyframes ml-tilt-pour {
+  0%   { transform: scale(1.18) rotate(10deg); }
+  16%  { transform: scale(1.20) rotate(-10deg); }
+  76%  { transform: scale(1.20) rotate(-14deg); }
+  100% { transform: scale(1.10) rotate(6deg); }
+}
+
+.ml-drag-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  transition: opacity 0.2s ease;
+}
+
+.ml-drag-img.is-upright { opacity: 1; }
+.ml-drag-img.is-pour    { opacity: 0; }
+
+#moonlight-drag-rig.is-pouring .ml-drag-img.is-upright { opacity: 0; }
+#moonlight-drag-rig.is-pouring .ml-drag-img.is-pour    { opacity: 1; }
+
+/* 倾倒出的微微发亮月光流＋珠光细滴（挂在全屏特效层，不随瓶身旋转） */
+#moonlight-pour-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 74;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ml-stream-wrap {
+  position: fixed;
+  transform: translateX(-50%);
+  pointer-events: none;
+  width: 24px;
+  height: var(--stream-h, 118px);
+}
+
+.ml-stream-core {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 7px;
+  height: 100%;
+  transform: translateX(-50%);
+  transform-origin: 50% 0%;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(232, 240, 255, 0.76) 24%,
+    rgba(226, 218, 255, 0.56) 58%,
+    rgba(255, 246, 224, 0.34) 84%,
+    rgba(230, 240, 255, 0) 100%
+  );
+  box-shadow:
+    0 0 8px rgba(226, 238, 255, 0.72),
+    0 0 16px rgba(214, 206, 255, 0.42);
+  filter: blur(0.45px);
+  animation: ml-stream-flow 1.65s ease-in-out forwards;
+}
+
+.ml-stream-shimmer {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 3px;
+  height: 92%;
+  transform: translateX(-50%);
+  transform-origin: 50% 0%;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(244, 248, 255, 0.72) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: ml-stream-flow 1.65s ease-in-out forwards;
+}
+
+@keyframes ml-stream-flow {
+  0%   { transform: translateX(-50%) scaleY(0.05) scaleX(0.6); opacity: 0; }
+  14%  { transform: translateX(-50%) scaleY(1) scaleX(1.06); opacity: 0.95; }
+  45%  { transform: translateX(-50%) scaleY(1) scaleX(0.92); opacity: 0.88; }
+  78%  { transform: translateX(-50%) scaleY(1) scaleX(1.04); opacity: 0.92; }
+  100% { transform: translateX(-50%) scaleY(0.96) scaleX(0.25); opacity: 0; }
+}
+
+.ml-drop {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, var(--mc, #e2ecff) 62%, transparent 100%);
+  box-shadow: 0 0 6px rgba(226, 238, 255, 0.88), 0 0 11px rgba(212, 204, 255, 0.48);
+  animation: ml-drop-fall var(--dd, 0.95s) cubic-bezier(0.35, 0.08, 0.65, 1) forwards;
+}
+
+@keyframes ml-drop-fall {
+  0%   { transform: translate(-50%, -50%) translate(0, 0) scale(0.45); opacity: 0; }
+  16%  { opacity: 0.95; }
+  80%  { opacity: 0.82; }
+  100% { transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 118px)) scale(0.32); opacity: 0; }
+}
+
+.ml-ripple {
+  position: fixed;
+  border-radius: 50%;
+  border: 1.5px solid rgba(236, 244, 255, 0.82);
+  box-shadow: 0 0 8px rgba(218, 232, 255, 0.62), inset 0 0 6px rgba(232, 224, 255, 0.4);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.25, 0.14);
+  animation: ml-ripple-out 1.1s ease-out forwards;
+}
+
+@keyframes ml-ripple-out {
+  0%   { transform: translate(-50%, -50%) scale(0.25, 0.14); opacity: 0.92; }
+  100% { transform: translate(-50%, -50%) scale(1.45, 0.56); opacity: 0; }
+}
+
+.ml-tank-mote {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 6;
+  background: radial-gradient(circle, #ffffff 0%, #dceaff 58%, transparent 100%);
+  box-shadow: 0 0 5px rgba(226, 238, 255, 0.9);
+  animation: ml-mote-sink var(--md, 2.2s) ease-out forwards;
+}
+
+@keyframes ml-mote-sink {
+  0%   { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  20%  { opacity: 0.95; }
+  100% { transform: translate(var(--mdx, 6px), var(--mdy, 38px)) scale(0.2); opacity: 0; }
+}
+
