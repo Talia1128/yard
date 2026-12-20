@@ -1549,7 +1549,6 @@
         return `
           <div class="menu-slot" data-open-pearl="${rec.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
             <img class="slot-lace-bg" src="${LACE_MAT_URL}" alt="">
-            ${entry.bestStars > 0 ? `<div class="menu-slot-stars">${starsHtml(entry.bestStars)}</div>` : ""}
             <div class="menu-slot-pic">
               <img class="slot-item-fg" src="${rec.imgDone}" alt="${rec.name}"${dishStyleAttr}>
             </div>
