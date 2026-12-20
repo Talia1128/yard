@@ -746,6 +746,7 @@
   function onViewChange(view) {
     state.view = view || { inKitchen: false, scene: "overview", isCooking: false };
     syncVisibility();
+    syncJar();
   }
 
   function setPaused(flag) {
@@ -872,6 +873,7 @@
       onCollect: (result) => {
         if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
         hlSaveSpin(result);
+        setTimeout(() => { lastJarCount = -1; syncJar(); }, 300);
         closeHuatianPupu();
       },
     });
@@ -899,15 +901,72 @@
     }, 340);
   }
 
+  // ==========================================================================
+  // 蝴蝶罐（12.20 上架）：两人的蝴蝶混在同一个透明罐里，抓几只装几只，无数字；周日各自开转盘放飞
+  // 支持预览：网址加 ?view=kitchen&test_jar=3（1–6）即可马上看罐里蝴蝶扇翅效果
+  // ==========================================================================
+  const JAR_SLOTS = [
+    { x: 34, y: 44, w: 46, r: -16, dx: 4,  d: 3.4, f: 1.45, delay: -0.2 },
+    { x: 68, y: 50, w: 44, r: 18,  dx: -4, d: 3.9, f: 1.25, delay: -1.1 },
+    { x: 48, y: 74, w: 45, r: -8,  dx: 3,  d: 3.2, f: 1.60, delay: -2.0 },
+    { x: 28, y: 68, w: 42, r: 14,  dx: 3,  d: 4.1, f: 1.35, delay: -0.7 },
+    { x: 70, y: 76, w: 42, r: -14, dx: -3, d: 3.7, f: 1.50, delay: -1.6 },
+    { x: 52, y: 34, w: 43, r: 10,  dx: -2, d: 3.5, f: 1.20, delay: -2.4 },
+  ];
+  let lastJarCount = -1;
+
+  function computeJarCount() {
+    const testN = Number(params.get("test_jar"));
+    if (testN > 0) return Math.min(6, Math.max(0, Math.round(testN)));
+    const K = window.KITCHEN;
+    const d = K && K.getData && K.getData();
+    if (!d) return 0;
+    const wk = hlWeekId();
+    const sp = d.specialProps && d.specialProps.weekId === wk ? d.specialProps : null;
+    if (!sp) return 0;
+    const spins = (d.flowerSpins && d.flowerSpins[wk]) || {};
+    const xixiMap = sp.butterflies || {};
+    const sonnyMap = sp.sonnyButterflies || {};
+    const xixiCaught = Object.keys(xixiMap).filter(k => !!xixiMap[k]).length;
+    const sonnyCaught = Object.keys(sonnyMap).filter(k => !!sonnyMap[k]).length;
+    const xixiInJar = (hlIsSunday() && spins.xixi) ? 0 : Math.min(3, xixiCaught);
+    const sonnyInJar = (hlIsSunday() && spins.sonny) ? 0 : Math.min(3, sonnyCaught);
+    return Math.min(6, xixiInJar + sonnyInJar);
+  }
+
+  function syncJar() {
+    const jar = document.getElementById("k-butterfly-jar");
+    const box = document.getElementById("k-jar-flies");
+    if (!jar || !box) return;
+    const count = computeJarCount();
+    jar.classList.toggle("has-flies", count > 0);
+    if (count === lastJarCount) return;
+    lastJarCount = count;
+    if (count <= 0) {
+      box.innerHTML = "";
+      return;
+    }
+    box.innerHTML = JAR_SLOTS.slice(0, count).map(s => `
+      <div class="kb-jar-bf" style="--jx:${s.x}%;--jy:${s.y}%;--jw:${s.w}%;--jr:${s.r}deg;--jdx:${s.dx}px;--jd:${s.d}s;--jf:${s.f}s;--jdelay:${s.delay}s;">
+        <div class="kb-rig">
+          <img class="kb-part kb-wing-l" src="${ASSET_BASE}butterfly-wing-left.webp" alt="" draggable="false">
+          <img class="kb-part kb-wing-r" src="${ASSET_BASE}butterfly-wing-right.webp" alt="" draggable="false">
+          <img class="kb-part kb-body"   src="${ASSET_BASE}butterfly-body.webp" alt="" draggable="false">
+        </div>
+      </div>
+    `).join("");
+  }
+
   window.FLOWER_BUTTERFLY = {
     getScheduleState,
     onViewChange,
-    syncVisibility,
+    syncVisibility: () => { syncVisibility(); syncJar(); },
+    syncJar,
     setPaused,
     openHuatianPupu,
     closeHuatianPupu,
   };
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { init(); syncJar(); });
+  else { init(); syncJar(); }
 })();

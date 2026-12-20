@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="kitchen.css?v=82">
 <link rel="stylesheet" href="flower-arrange.css?v=6">
 <link rel="stylesheet" href="flower-wheel.css?v=7">
-<link rel="stylesheet" href="flower-butterfly.css?v=9">
+<link rel="stylesheet" href="flower-butterfly.css?v=10">
 <link rel="stylesheet" href="special-props.css?v=3">
 <link rel="stylesheet" href="seagull.css?v=4">
 <style>
@@ -210,8 +210,15 @@
     <div id="k-resume-glow"></div>
     <div id="k-hotspots"></div>
     <div id="k-table-vases"></div>
-    <!-- 12.19 汐汐找到的位置：花环沙拉挂在厨房门口那块空着的小黑板上 -->
-    <div id="k-overview-deco"><div id="garden-wreath"><img src="img/kitchen/dish-wreath-done.webp" alt=""></div></div>
+    <!-- 12.19 汐汐找到的位置：花环沙拉挂在厨房门口那块空着的小黑板上；12.20 蝴蝶罐摆在小圆桌左下草地、薰衣草旁 -->
+    <div id="k-overview-deco">
+      <div id="garden-wreath"><img src="img/kitchen/dish-wreath-done.webp" alt=""></div>
+      <div id="k-butterfly-jar" aria-label="蝴蝶罐">
+        <div class="kb-jar-shadow"></div>
+        <div class="kb-jar-inner" id="k-jar-flies"></div>
+        <img class="kb-jar-img" src="img/props/butterfly-jar.webp" alt="" draggable="false">
+      </div>
+    </div>
     <div id="k-butterfly-layer"></div>
   </div>
   <div id="kitchen-topbar"></div>
@@ -872,7 +879,7 @@ Promise.all([
 <script src="flower-arrange.js?v=6"></script>
 <script src="flower-wheel.js?v=10"></script>
 <script src="special-props.js?v=14"></script>
-<script src="flower-butterfly.js?v=14"></script>
+<script src="flower-butterfly.js?v=15"></script>
 <script src="seagull.js?v=4"></script>
 <script src="garden-fx.js?v=4"></script>
 </body>

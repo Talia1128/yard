@@ -221,4 +221,115 @@
   display: flex;
 }
 
+/* ==========================================================================
+   厨房总图 · 蝴蝶罐（小圆桌左下草地、薰衣草旁，透明罐内实时装入本周抓到的蝴蝶）
+   ========================================================================== */
+#k-butterfly-jar {
+  position: absolute;
+  left: 78.8%;
+  top: 81.6%;
+  width: 13.4%;
+  aspect-ratio: 399 / 420;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.kb-jar-shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -2.5%;
+  height: 11%;
+  border-radius: 50%;
+  background: rgba(16, 28, 12, 0.48);
+  filter: blur(2.6px);
+  z-index: 0;
+}
+
+body.night .kb-jar-shadow {
+  background: rgba(4, 10, 22, 0.68);
+}
+
+.kb-jar-img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  filter: drop-shadow(0 2px 4px rgba(18, 24, 16, 0.24));
+  transition: filter 0.6s ease;
+}
+
+body.night .kb-jar-img {
+  filter: brightness(0.86) saturate(0.95) drop-shadow(0 2px 5px rgba(4, 10, 26, 0.48));
+}
+
+/* 罐内蝴蝶活动区（落在透明玻璃肚子里，被玻璃高光罩在后面） */
+.kb-jar-inner {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 30%;
+  bottom: 10%;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 38% 38% 44% 44%;
+  pointer-events: none;
+}
+
+body.night #k-butterfly-jar.has-flies .kb-jar-inner {
+  background: radial-gradient(circle at 50% 56%, rgba(190, 220, 255, 0.16) 0%, rgba(160, 196, 255, 0.05) 56%, transparent 80%);
+}
+
+.kb-jar-bf {
+  position: absolute;
+  left: var(--jx, 50%);
+  top: var(--jy, 55%);
+  width: var(--jw, 44%);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%) rotate(var(--jr, 0deg));
+  animation: kb-jar-drift var(--jd, 3.6s) ease-in-out infinite alternate;
+  animation-delay: var(--jdelay, 0s);
+}
+
+@keyframes kb-jar-drift {
+  0%   { transform: translate(-50%, -50%) translate(0, 2px) rotate(var(--jr, 0deg)); }
+  100% { transform: translate(-50%, -50%) translate(var(--jdx, 3px), -4px) rotate(calc(var(--jr, 0deg) + 8deg)); }
+}
+
+.kb-jar-bf .kb-rig {
+  width: 100%;
+  height: 100%;
+  perspective: 180px;
+}
+
+.kb-jar-bf .kb-wing-l {
+  animation: kb-jar-flap-l var(--jf, 1.35s) ease-in-out infinite;
+  animation-delay: var(--jdelay, 0s);
+}
+
+.kb-jar-bf .kb-wing-r {
+  animation: kb-jar-flap-r var(--jf, 1.35s) ease-in-out infinite;
+  animation-delay: var(--jdelay, 0s);
+}
+
+@keyframes kb-jar-flap-l {
+  0%, 100% { transform: rotateY(8deg); }
+  50%      { transform: rotateY(72deg); }
+}
+
+@keyframes kb-jar-flap-r {
+  0%, 100% { transform: rotateY(-8deg); }
+  50%      { transform: rotateY(-72deg); }
+}
+
+/* 夜里罐中蝴蝶翅膀带柔柔的珠光微芒 */
+body.night .kb-jar-bf {
+  filter: brightness(1.08) drop-shadow(0 0 5px rgba(196, 224, 255, 0.85)) drop-shadow(0 0 9px rgba(218, 198, 255, 0.48));
+}
+
 
