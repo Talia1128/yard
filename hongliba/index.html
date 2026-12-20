@@ -589,7 +589,8 @@ function allPlantIds(layout) {
   const rows = (STORE.data && STORE.data.rows) || (GARDEN && GARDEN.rows) || [];
   layout.rows.forEach((r, i) => {
     const rd = rows[i];
-    if (rd && (rd.type === "flower" || !CROP_KEY[rd.crop])) return;
+    const hasVeg = rd && rd.type !== "flower" && (CROP_KEY[rd.crop] || (Array.isArray(rd.crops) && rd.crops.some(c => CROP_KEY[c])));
+    if (rd && !hasVeg) return;
     const count = (r.count || 6) * 2;
     for (let p = 0; p < count; p++) ids.push(`${i}-${p}`);
   });
@@ -707,7 +708,7 @@ function harvestPlant(it, el) {
   const harvestedSet = getHarvestedSet(activeData, weekId, LAYOUT);
   if (harvestedSet.has(it.plantId)) return;
 
-  const qty = plantYield(it.stage, it.plantIdx, it.totalInBed);
+  const qty = it.yieldTotal ? plantYield(it.stage, it.yieldIdx, it.yieldTotal) : plantYield(it.stage, it.plantIdx, it.totalInBed);
   activeData.basket = activeData.basket || {};
   activeData.harvestedPlants = activeData.harvestedPlants || {};
   const list = Array.isArray(activeData.harvestedPlants[weekId]) ? activeData.harvestedPlants[weekId] : [];
@@ -818,11 +819,17 @@ function renderCrops(data, layout) {
       return;
     }
 
-    const key = CROP_KEY[rd.crop];
+    // 12.21 桑尼改：一畦可以左右两排种两样菜（rd.crops = [左排, 右排]），四样菜凑齐两道菜谱
+    const lineCrops = Array.isArray(rd.crops) && rd.crops.length === 2 ? rd.crops : [rd.crop, rd.crop];
+    const mixed = lineCrops[0] !== lineCrops[1];
     const stage = Math.min(6, rawStage);
-    if (!key) return;
-    const liveSrc = `img/crops/${key}-${stage}.png`;
-    const witheredSrc = WITHERED_KEYS.has(key) ? `img/crops/${key}-withered.webp` : liveSrc;
+    const lineInfo = lineCrops.map(name => {
+      const kk = CROP_KEY[name];
+      if (!kk) return null;
+      const live = `img/crops/${kk}-${stage}.png`;
+      return { name, key: kk, live, withered: WITHERED_KEYS.has(kk) ? `img/crops/${kk}-withered.webp` : live };
+    });
+    if (!lineInfo[0] && !lineInfo[1]) return;
     for (let k = 0; k < count; k++) {
       const p = count > 1 ? Math.pow(k / (count - 1), 1.12) : 1;
       const cx = x0 + (x1 - x0) * p, cy = yStart + (yEnd - yStart) * p;
@@ -832,12 +839,15 @@ function renderCrops(data, layout) {
       const leftIdx = k * 2, rightIdx = k * 2 + 1;
       const leftId = `${i}-${leftIdx}`, rightId = `${i}-${rightIdx}`;
       const leftHarv = harvestedSet.has(leftId), rightHarv = harvestedSet.has(rightId);
-      items.push(
-        { x: cx - dx, y: cy - 2 * persp, w: baseW * (k % 2 ? 1.03 : .97), flip: k % 2 === 1, src: leftHarv ? witheredSrc : liveSrc, d: (k * 0.37) % 2,
-          rowIdx: i, plantIdx: leftIdx, totalInBed, plantId: leftId, crop: rd.crop, key, stage, harvested: leftHarv, isFlower: false },
-        { x: cx + dx, y: cy + 2 * persp, w: baseW * (k % 2 ? .97 : 1.03), flip: k % 2 === 0, src: rightHarv ? witheredSrc : liveSrc, d: (k * 0.37 + 1.1) % 2,
-          rowIdx: i, plantIdx: rightIdx, totalInBed, plantId: rightId, crop: rd.crop, key, stage, harvested: rightHarv, isFlower: false }
-      );
+      const L = lineInfo[0], R = lineInfo[1];
+      // 两样菜时每排单独算收成（一排 3 棵收满一整份 12），只种一样时照旧整畦平分
+      const yl = mixed ? { yieldIdx: k, yieldTotal: count } : {};
+      if (L) items.push(
+        { x: cx - dx, y: cy - 2 * persp, w: baseW * (k % 2 ? 1.03 : .97), flip: k % 2 === 1, src: leftHarv ? L.withered : L.live, d: (k * 0.37) % 2,
+          rowIdx: i, plantIdx: leftIdx, totalInBed, plantId: leftId, crop: L.name, key: L.key, stage, harvested: leftHarv, isFlower: false, ...yl });
+      if (R) items.push(
+        { x: cx + dx, y: cy + 2 * persp, w: baseW * (k % 2 ? .97 : 1.03), flip: k % 2 === 0, src: rightHarv ? R.withered : R.live, d: (k * 0.37 + 1.1) % 2,
+          rowIdx: i, plantIdx: rightIdx, totalInBed, plantId: rightId, crop: R.name, key: R.key, stage, harvested: rightHarv, isFlower: false, ...yl });
     }
   });
 
@@ -928,7 +938,7 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=102"></script>
+<script src="kitchen.js?v=103"></script>
 <script src="flower-arrange.js?v=10"></script>
 <script src="flower-wheel.js?v=10"></script>
 <script src="special-props.js?v=17"></script>

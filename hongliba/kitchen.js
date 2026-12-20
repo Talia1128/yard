@@ -1630,7 +1630,20 @@
       const weekId = getWeekId();
       const stage = Number(params.get("stage")) || (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || (IS_DEMO ? 6 : 1);
       const rows = (window.HONGLIBA && window.HONGLIBA.store && window.HONGLIBA.store.data && window.HONGLIBA.store.data.rows) ||
-        [{ crop: "鸡鸡", type: "flower", owner: "xixi" }, { crop: "机机", type: "flower", owner: "sonny" }, { crop: "土豆" }, { crop: "小番茄" }];
+        [{ crop: "鸡鸡", type: "flower", owner: "xixi" }, { crop: "机机", type: "flower", owner: "sonny" },
+         { crop: "蔬菜", crops: ["土豆", "胡萝卜"] }, { crop: "蔬菜", crops: ["西兰花", "小番茄"] }];
+      // 12.21 桑尼：一畦左右两排各种一样菜（rows[i].crops），株号偶数是左排、奇数是右排，每排 3 棵收满 12
+      const vegPlants = (r) => {
+        if (!r || r.type === "flower") return [];
+        if (Array.isArray(r.crops) && r.crops.length === 2 && r.crops[0] !== r.crops[1]) {
+          const out = [];
+          for (let p = 0; p < 6; p++) if (ITEMS[r.crops[p % 2]]) out.push({ pIdx: p, crop: r.crops[p % 2], yIdx: Math.floor(p / 2), per: 3 });
+          return out;
+        }
+        const c = (Array.isArray(r.crops) && r.crops[0]) || r.crop;
+        if (!c || !ITEMS[c]) return [];
+        return [0, 1, 2, 3, 4, 5].map(p => ({ pIdx: p, crop: c, yIdx: p }));
+      };
       const harvestedArr = (d.harvestedPlants && Array.isArray(d.harvestedPlants[weekId])) ? d.harvestedPlants[weekId] : [];
       const harvestedSet = new Set(harvestedArr);
       const calcPlantYield = (pIdx) => (window.HONGLIBA && window.HONGLIBA.plantYield)
@@ -1639,16 +1652,18 @@
             const total = stage >= 6 ? 12 : Math.max(4, stage * 2);
             return Math.floor(total / 6) + (pIdx < (total % 6) ? 1 : 0);
           })();
+      const lineYield = (i, per) => (window.HONGLIBA && window.HONGLIBA.plantYield)
+        ? window.HONGLIBA.plantYield(stage, i, per)
+        : (() => { const total = stage >= 6 ? 12 : Math.max(4, stage * 2); return Math.floor(total / per) + (i < (total % per) ? 1 : 0); })();
       let remainingPlants = 0;
       let remainingTotal = 0;
       rows.forEach((r, rowIdx) => {
-        if (!r || !r.crop || r.type === "flower" || !ITEMS[r.crop]) return;
-        for (let pIdx = 0; pIdx < 6; pIdx++) {
+        vegPlants(r).forEach(({ pIdx, yIdx, per }) => {
           if (!harvestedSet.has(`${rowIdx}-${pIdx}`)) {
             remainingPlants++;
-            remainingTotal += calcPlantYield(pIdx);
+            remainingTotal += per ? lineYield(yIdx, per) : calcPlantYield(yIdx);
           }
-        }
+        });
       });
       const todayStr = window.HONGLIBA && window.HONGLIBA.todayKey ? window.HONGLIBA.todayKey() : "";
       const isFreshNextWeek = !!(d && d.start && todayStr && d.start > todayStr);
@@ -1738,14 +1753,13 @@
             data.harvestedPlants = data.harvestedPlants || {};
             const set = new Set(Array.isArray(data.harvestedPlants[weekId]) ? data.harvestedPlants[weekId] : []);
             rows.forEach((r, rowIdx) => {
-              if (!r || !r.crop || r.type === "flower" || !ITEMS[r.crop]) return;
-              for (let pIdx = 0; pIdx < 6; pIdx++) {
+              vegPlants(r).forEach(({ pIdx, crop, yIdx, per }) => {
                 const pid = `${rowIdx}-${pIdx}`;
-                if (set.has(pid)) continue;
+                if (set.has(pid)) return;
                 set.add(pid);
-                const q = calcPlantYield(pIdx);
-                if (q > 0) data.basket[r.crop] = (data.basket[r.crop] || 0) + q;
-              }
+                const q = per ? lineYield(yIdx, per) : calcPlantYield(yIdx);
+                if (q > 0) data.basket[crop] = (data.basket[crop] || 0) + q;
+              });
             });
             data.harvestedPlants[weekId] = Array.from(set);
             data.harvestedWeek = weekId;

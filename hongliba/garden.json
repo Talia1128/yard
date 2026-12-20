@@ -5,7 +5,14 @@
       "crop": "鸡鸡",
       "type": "flower",
       "owner": "xixi",
-      "flowers": ["tulip", "babys_breath", "calla_lily", "tulip", "velvet_flower", "waterlily"],
+      "flowers": [
+        "tulip",
+        "babys_breath",
+        "calla_lily",
+        "tulip",
+        "velvet_flower",
+        "waterlily"
+      ],
       "stage": 1,
       "cols": 2
     },
@@ -14,21 +21,36 @@
       "crop": "机机",
       "type": "flower",
       "owner": "sonny",
-      "flowers": ["osmanthus", "calla_lily", "lily_of_valley", "tulip", "camellia", "lily_of_valley"],
+      "flowers": [
+        "osmanthus",
+        "calla_lily",
+        "lily_of_valley",
+        "tulip",
+        "camellia",
+        "lily_of_valley"
+      ],
       "stage": 1,
       "cols": 2
     },
     {
       "id": 3,
-      "crop": "土豆",
       "stage": 1,
-      "cols": 2
+      "cols": 2,
+      "crop": "蔬菜",
+      "crops": [
+        "土豆",
+        "胡萝卜"
+      ]
     },
     {
       "id": 4,
-      "crop": "小番茄",
       "stage": 1,
-      "cols": 2
+      "cols": 2,
+      "crop": "蔬菜",
+      "crops": [
+        "西兰花",
+        "小番茄"
+      ]
     }
   ],
   "days": {},
