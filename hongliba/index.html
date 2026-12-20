@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="flower-butterfly.css?v=11">
 <link rel="stylesheet" href="special-props.css?v=3">
 <link rel="stylesheet" href="seagull.css?v=4">
+<link rel="stylesheet" href="aquarium.css?v=1">
 <style>
   /* 木牌上的字：现在用猫啃珠圆体；哪天看腻了，把下面的 "ZhuYuan" 换成 "KuaiLe"（站酷快乐体，A 方案） */
   :root { --sign-font:"ZhuYuan"; }
@@ -162,6 +163,7 @@
       // 圣诞期间一开始就用新衣服的图，不先加载旧图再换（换图会让 iPhone 拿旧尺寸的画面放大、发糊）
       if (window.HL_XMAS) { document.querySelector("#chick .body").src = "img/ui/chick-xmas.png"; document.querySelector("#robot .body").src = "img/ui/robot-xmas.png"; }
     </script>
+    <div id="garden-aquarium" aria-label="叶羊水族箱"></div>
     <div id="table-dish"><img src="" alt="露台小桌菜"></div>
     <div id="g-butterfly-layer"></div>
   </div>
@@ -885,5 +887,6 @@ Promise.all([
 <script src="flower-butterfly.js?v=15"></script>
 <script src="seagull.js?v=6"></script>
 <script src="garden-fx.js?v=4"></script>
+<script src="aquarium.js?v=1"></script>
 </body>
 </html>

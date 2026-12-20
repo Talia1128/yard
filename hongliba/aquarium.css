@@ -1,0 +1,265 @@
+/* ==========================================================================
+   红篱笆 · 露台木桌左上角叶羊水族箱（白天/夜晚自适应＋两只独立活体叶羊）
+   - 平时自主慢爬：圆球 → 拉长A → 圆球 → 拉长B → 圆球（停下永远是圆球，很慢档＋柔化过渡）
+   - 轻戳互动：拉长A → 圆球 → 拉长B → 圆球（慢档 820ms＋柔化过渡＋小水泡）
+   - 夜晚自动切夜晚发光三帧并带柔柔绿紫微芒，水箱柔和压暗融入马灯夜景
+   ========================================================================== */
+
+#garden-aquarium {
+  position: absolute;
+  left: 75.5%;
+  top: 65.5%;
+  width: 19.2%;
+  aspect-ratio: 640 / 504;
+  transform: translate(-50%, -100%);
+  z-index: 4;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  display: none;
+}
+
+#garden-aquarium.show {
+  display: block;
+}
+
+/* 贴在木桌上的双层柔和底影（顺着茶杯与木桌右上来光方向微偏左） */
+.aq-shadow {
+  position: absolute;
+  left: -5%;
+  right: 4%;
+  bottom: -4.8%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 52% 48%,
+    rgba(24, 11, 3, 0.72) 0%,
+    rgba(30, 14, 4, 0.44) 48%,
+    rgba(34, 16, 4, 0.14) 74%,
+    transparent 92%
+  );
+  filter: blur(2.2px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.aq-shadow::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 24%;
+  height: 46%;
+  border-radius: 10px;
+  background: rgba(16, 7, 2, 0.68);
+  filter: blur(1.2px);
+}
+
+body.night .aq-shadow {
+  background: radial-gradient(
+    ellipse at 52% 48%,
+    rgba(4, 8, 18, 0.84) 0%,
+    rgba(6, 12, 24, 0.52) 52%,
+    transparent 88%
+  );
+}
+
+/* 水族箱底图（金边玻璃缸＋水面波纹＋白沙珊瑚） */
+.aq-bg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  transition: filter 1.6s ease;
+}
+
+body.night .aq-bg {
+  filter: brightness(0.68) contrast(1.07) saturate(0.92) hue-rotate(-6deg);
+}
+
+/* 缸内水域活动层（精确对齐前玻璃内框） */
+.aq-inside {
+  position: absolute;
+  left: 3.4%;
+  right: 11.4%;
+  top: 19%;
+  bottom: 5.2%;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 2px 2px 6px 6px;
+  pointer-events: none;
+}
+
+/* 夜晚水域微光（衬托两只发光小叶羊） */
+.aq-water-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 74% 58% at 48% 72%, rgba(124, 242, 208, 0.18) 0%, rgba(138, 198, 255, 0.08) 54%, transparent 82%);
+  transition: opacity 1.6s ease;
+  pointer-events: none;
+}
+
+body.night .aq-water-glow {
+  opacity: 1;
+}
+
+/* 水里细小上升气泡 */
+.aq-bubble {
+  position: absolute;
+  border-radius: 50%;
+  border: 0.8px solid rgba(255, 255, 255, 0.78);
+  background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.08) 70%);
+  pointer-events: none;
+  z-index: 4;
+  animation: aq-bubble-rise var(--bd, 6.2s) linear infinite;
+  animation-delay: var(--bdelay, 0s);
+}
+
+@keyframes aq-bubble-rise {
+  0%   { transform: translate(0, 0) scale(0.7); opacity: 0; }
+  16%  { opacity: 0.75; }
+  84%  { opacity: 0.55; }
+  100% { transform: translate(var(--bdx, 4px), -48px) scale(1.08); opacity: 0; }
+}
+
+.aq-poke-bubble {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.14) 70%);
+  pointer-events: none;
+  z-index: 5;
+  animation: aq-poke-pop 1.05s ease-out forwards;
+}
+
+@keyframes aq-poke-pop {
+  0%   { transform: translate(0, 0) scale(0.5); opacity: 0.95; }
+  100% { transform: translate(var(--dx, 0px), -28px) scale(1.1); opacity: 0; }
+}
+
+/* 缸内每一只活体叶羊 */
+.aq-sheep {
+  position: absolute;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  will-change: left, top, transform;
+  pointer-events: none;
+}
+
+.aq-sheep-shadow {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 10%;
+  height: 15%;
+  border-radius: 50%;
+  background: rgba(54, 74, 52, 0.34);
+  filter: blur(1.8px);
+  transition: transform 0.5s ease;
+}
+
+body.night .aq-sheep-shadow {
+  background: rgba(14, 34, 42, 0.45);
+}
+
+.aq-sheep-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 48% 68%;
+  animation: aq-sheep-breathe 4s ease-in-out infinite;
+}
+
+.aq-sheep-body.poke-jiggle {
+  animation: aq-sheep-jiggle 0.4s ease-out, aq-sheep-breathe 4s ease-in-out 0.4s infinite;
+}
+
+@keyframes aq-sheep-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50%      { transform: scale(1.028, 0.978); }
+}
+
+@keyframes aq-sheep-jiggle {
+  0%   { transform: scale(1, 1); }
+  32%  { transform: scale(1.09, 0.91); }
+  66%  { transform: scale(0.96, 1.05); }
+  100% { transform: scale(1, 1); }
+}
+
+/* 白天 / 夜晚双套三帧，柔化过渡叠化 */
+.aq-sheep-set {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1.6s ease;
+}
+
+.aq-sheep-set.is-day {
+  opacity: 1;
+}
+
+.aq-sheep-set.is-night {
+  opacity: 0;
+  filter: brightness(1.06) drop-shadow(0 0 3px rgba(138, 255, 198, 0.72)) drop-shadow(0 0 6px rgba(196, 180, 255, 0.42));
+}
+
+body.night .aq-sheep-set.is-day {
+  opacity: 0;
+}
+
+body.night .aq-sheep-set.is-night {
+  opacity: 1;
+}
+
+.aq-sheep-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--aq-xfade, 520ms) ease-in-out;
+}
+
+.aq-sheep-frame.on {
+  opacity: 1;
+}
+
+/* 盖在叶羊前面的极轻玻璃反光膜（把叶羊稳稳罩进水里） */
+.aq-glass-sheen {
+  position: absolute;
+  left: 3.4%;
+  right: 11.4%;
+  top: 19%;
+  bottom: 5.2%;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 2px 2px 6px 6px;
+  background: linear-gradient(
+    126deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.04) 24%,
+    transparent 44%,
+    transparent 78%,
+    rgba(210, 244, 255, 0.09) 100%
+  );
+}
+
+body.night .aq-glass-sheen {
+  background: linear-gradient(
+    126deg,
+    rgba(195, 232, 255, 0.12) 0%,
+    rgba(180, 224, 255, 0.03) 26%,
+    transparent 48%,
+    transparent 80%,
+    rgba(150, 225, 255, 0.08) 100%
+  );
+}
