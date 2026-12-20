@@ -29,7 +29,7 @@
   ];
 
   const FLY_CYCLE = ["fly-1", "fly-3", "fly-4", "fly-2"];
-  const WALK_CYCLE = ["walk-1", "walk-2", "walk-3", "walk-2"];
+  const WALK_CYCLE = ["stand", "walk-1", "walk-3", "walk-2"];
 
   // 只出现在四块地中间的十字泥土走道上（避开作物与木牌）
   const SOIL_SPOTS = [
@@ -194,7 +194,7 @@
     st.frameImgs = {};
     FRAMES.forEach(name => {
       const img = document.createElement("img");
-      img.src = IMG_BASE + name + ".webp";
+      img.src = IMG_BASE + name + ".webp?v=2";
       img.alt = "";
       img.draggable = false;
       st.birdEl.appendChild(img);

@@ -41,26 +41,7 @@
 }
 
 .sg-fruit-glow {
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  width: 132%;
-  height: 112%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(242, 224, 255, 0.52) 0%, rgba(196, 228, 255, 0.24) 48%, rgba(255, 255, 255, 0) 76%);
-  filter: blur(5px);
-  animation: sg-aura-breathe 2.8s ease-in-out infinite;
-  transition: opacity 0.4s ease;
-}
-
-body.night .sg-fruit-glow {
-  background: radial-gradient(circle, rgba(246, 232, 255, 0.72) 0%, rgba(190, 224, 255, 0.36) 46%, rgba(255, 255, 255, 0) 78%);
-}
-
-@keyframes sg-aura-breathe {
-  0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.95); }
-  50%      { opacity: 1;    transform: translate(-50%, -50%) scale(1.08); }
+  display: none;
 }
 
 .sg-fruit-plant {
@@ -72,20 +53,20 @@ body.night .sg-fruit-glow {
   object-fit: contain;
   pointer-events: none;
   transform-origin: 50% 88%;
-  filter: drop-shadow(0 2px 5px rgba(34, 18, 42, 0.36)) drop-shadow(0 0 9px rgba(240, 218, 255, 0.48));
+  filter: drop-shadow(0 2px 4px rgba(24, 14, 6, 0.36));
   animation: sg-fruit-pulse 2.8s ease-in-out infinite;
   transition: filter 0.35s ease, opacity 0.4s ease;
 }
 
 body.night .sg-fruit-plant {
-  filter: drop-shadow(0 2px 6px rgba(8, 12, 28, 0.55)) drop-shadow(0 0 12px rgba(246, 226, 255, 0.72));
+  filter: drop-shadow(0 2px 5px rgba(8, 12, 28, 0.52));
 }
 
 .sg-fruit-cluster.rem-2 .sg-fruit-plant {
-  filter: drop-shadow(0 2px 5px rgba(34, 18, 42, 0.36)) brightness(0.94) saturate(0.92);
+  filter: drop-shadow(0 2px 4px rgba(24, 14, 6, 0.36)) brightness(0.95);
 }
 .sg-fruit-cluster.rem-1 .sg-fruit-plant {
-  filter: drop-shadow(0 2px 5px rgba(34, 18, 42, 0.36)) brightness(0.84) saturate(0.80);
+  filter: drop-shadow(0 2px 4px rgba(24, 14, 6, 0.36)) brightness(0.88);
 }
 
 .sg-fruit-plant.shake {
