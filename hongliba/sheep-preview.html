@@ -161,8 +161,8 @@
 <body>
 <div class="wrap">
   <div class="top-bar">
-    <span class="step-dot"></span>
-    <span id="step-label">第 1 / 5 步 · 圆球A</span>
+    <span class="step-dot" id="step-dot"></span>
+    <span id="step-label">第 1 / 4 步 · 圆球</span>
   </div>
 
   <div class="tank" id="tank">
@@ -170,26 +170,25 @@
     <div class="sheep-rig" id="sheep-rig">
       <div class="sheep-shadow" id="sheep-shadow"></div>
       <div class="sheep-body" id="sheep-body">
-        <img class="sheep-frame on" data-k="ball1" src="img/sheep/day-ball-1.webp" alt="">
+        <img class="sheep-frame on" data-k="ball" src="img/sheep/day-ball-2.webp" alt="">
         <img class="sheep-frame" data-k="long1" src="img/sheep/day-long-1.webp" alt="">
         <img class="sheep-frame" data-k="long2" src="img/sheep/day-long-2.webp" alt="">
-        <img class="sheep-frame" data-k="ball2" src="img/sheep/day-ball-2.webp" alt="">
       </div>
     </div>
   </div>
 
   <div class="controls">
     <div class="row">
-      <button class="pill active" data-seq="user5">你的 5 步顺序</button>
-      <button class="pill" data-seq="alt4">4 步交替对比</button>
+      <button class="pill active" data-seq="alt4">一拱一伸（4步）</button>
+      <button class="pill" data-seq="wave3">连伸再团（3步）</button>
       <button class="pill active" data-xfade="soft">柔化过渡</button>
       <button class="pill" data-xfade="cut">逐帧硬切</button>
     </div>
     <div class="row">
       <button class="pill active" data-move="still">原地看动作</button>
-      <button class="pill" data-move="crawl">缸里慢爬</button>
-      <button class="pill" data-speed="slow">慢</button>
-      <button class="pill active" data-speed="mid">中</button>
+      <button class="pill" data-move="crawl">缸里随缘爬停</button>
+      <button class="pill active" data-speed="slow">慢</button>
+      <button class="pill" data-speed="mid">中</button>
       <button class="pill" data-speed="fast">快</button>
     </div>
   </div>
@@ -199,34 +198,37 @@
 (function () {
   "use strict";
 
-  // 汐汐定的 5 步顺序：圆球A → 拉长A → 圆球A → 拉长B → 圆球B（圆球3次、拉长2次）
+  // 只用选定的一张圆球（37EC3FC5 / day-ball-2）＋两张拉长（0EAE9360、557C4F26）
   const SEQS = {
-    user5: [
-      { k: "ball1", label: "圆球A (1)", stretched: false },
-      { k: "long1", label: "拉长A (2)", stretched: true },
-      { k: "ball1", label: "圆球A (3)", stretched: false },
-      { k: "long2", label: "拉长B (4)", stretched: true },
-      { k: "ball2", label: "圆球B (5)", stretched: false },
-    ],
     alt4: [
-      { k: "ball1", label: "圆球A (1)", stretched: false },
-      { k: "long1", label: "拉长A (2)", stretched: true },
-      { k: "ball2", label: "圆球B (3)", stretched: false },
-      { k: "long2", label: "拉长B (4)", stretched: true },
+      { k: "ball",  label: "圆球",  stretched: false },
+      { k: "long1", label: "拉长A", stretched: true },
+      { k: "ball",  label: "圆球",  stretched: false },
+      { k: "long2", label: "拉长B", stretched: true },
+    ],
+    wave3: [
+      { k: "ball",  label: "圆球",  stretched: false },
+      { k: "long1", label: "拉长A", stretched: true },
+      { k: "long2", label: "拉长B", stretched: true },
     ],
   };
 
   const SPEEDS = { slow: 820, mid: 560, fast: 360 };
-  let seqKey = "user5";
+  let seqKey = "alt4";
   let xfadeMode = "soft";
   let moveMode = "still";
-  let speedKey = "mid";
+  let speedKey = "slow";
   let stepIdx = 0;
+
+  // 随缘爬停状态：爬几步就停下来团成圆球歇一会儿
+  let isResting = false;
+  let stepsUntilRest = 6;
 
   const tank = document.getElementById("tank");
   const rig = document.getElementById("sheep-rig");
   const shadow = document.getElementById("sheep-shadow");
   const labelEl = document.getElementById("step-label");
+  const dotEl = document.getElementById("step-dot");
   const imgs = {};
   document.querySelectorAll(".sheep-frame").forEach(el => { imgs[el.dataset.k] = el; });
 
@@ -246,31 +248,67 @@
   }
 
   function applyXfade() {
-    const ms = xfadeMode === "soft" ? Math.round(SPEEDS[speedKey] * 0.48) : 0;
+    const ms = xfadeMode === "soft" ? Math.round(SPEEDS[speedKey] * 0.42) : 0;
     document.documentElement.style.setProperty("--xfade", ms + "ms");
+  }
+
+  function setFrame(k, stretched) {
+    Object.entries(imgs).forEach(([key, el]) => {
+      el.classList.toggle("on", key === k);
+    });
+    shadow.style.transform = stretched ? "scaleX(1.08)" : "scaleX(0.95)";
   }
 
   function showStep() {
     const list = SEQS[seqKey];
     const cur = list[stepIdx % list.length];
-    Object.entries(imgs).forEach(([k, el]) => {
-      el.classList.toggle("on", k === cur.k);
-    });
+    if (moveMode === "crawl" && isResting) {
+      setFrame("ball", false);
+      labelEl.textContent = "停下来团成圆球歇会儿";
+      dotEl.style.background = "#f4b96b";
+      dotEl.style.boxShadow = "0 0 8px rgba(244, 185, 107, 0.8)";
+      return;
+    }
+    setFrame(cur.k, cur.stretched);
     labelEl.textContent = `第 ${(stepIdx % list.length) + 1} / ${list.length} 步 · ${cur.label}`;
-    shadow.style.transform = cur.stretched ? "scaleX(1.08)" : "scaleX(0.95)";
+    dotEl.style.background = "#84c94e";
+    dotEl.style.boxShadow = "0 0 8px rgba(132, 201, 78, 0.8)";
   }
 
   let timer = 0;
   function scheduleNext() {
     clearTimeout(timer);
+    if (moveMode === "crawl" && isResting) {
+      const restMs = 2200 + Math.random() * 2000;
+      timer = setTimeout(() => {
+        isResting = false;
+        stepsUntilRest = 4 + Math.floor(Math.random() * 5);
+        // 休息完偶尔调头换方向逛
+        if (Math.random() < 0.35 && Math.abs(crawlX) < 42) {
+          crawlDir *= -1;
+        }
+        stepIdx = 1; // 直接从圆球伸展出发
+        showStep();
+        scheduleNext();
+      }, restMs);
+      return;
+    }
     timer = setTimeout(() => {
-      stepIdx = (stepIdx + 1) % SEQS[seqKey].length;
+      const list = SEQS[seqKey];
+      stepIdx = (stepIdx + 1) % list.length;
+      const cur = list[stepIdx];
+      if (moveMode === "crawl") {
+        stepsUntilRest--;
+        if (stepsUntilRest <= 0 && cur.k === "ball") {
+          isResting = true;
+        }
+      }
       showStep();
       scheduleNext();
     }, SPEEDS[speedKey]);
   }
 
-  // 慢爬动画（像真海蛞蝓一样一伸一缩贴着水底慢慢逛）
+  // 慢爬动画（像真海蛞蝓一样一伸一缩贴着水底慢慢逛，停下来就团成圆球不动）
   let crawlX = 0, crawlDir = -1, lastT = 0;
   function tickCrawl(now) {
     requestAnimationFrame(tickCrawl);
@@ -279,12 +317,14 @@
     if (moveMode === "crawl") {
       const list = SEQS[seqKey];
       const cur = list[stepIdx % list.length];
-      // 身体拉长时往前蹭得稍快，缩成圆球时收尾巴略慢
-      const spd = cur.stretched ? 18 : 7;
-      crawlX += crawlDir * spd * (dt / 1000);
-      if (crawlX < -58) { crawlX = -58; crawlDir = 1; }
-      if (crawlX > 58)  { crawlX = 58;  crawlDir = -1; }
-      const bob = Math.sin(now * 0.0022) * 3.5;
+      if (!isResting) {
+        // 身体拉长时往前蹭得稍快，缩成圆球时收尾巴略慢
+        const spd = cur.stretched ? 15 : 5;
+        crawlX += crawlDir * spd * (dt / 1000);
+        if (crawlX < -58) { crawlX = -58; crawlDir = 1; }
+        if (crawlX > 58)  { crawlX = 58;  crawlDir = -1; }
+      }
+      const bob = Math.sin(now * 0.002) * (isResting ? 1.8 : 3.2);
       // 原图头朝左下：向左爬用原图(scaleX 1)，向右爬水平翻转(scaleX -1)
       const flip = crawlDir < 0 ? 1 : -1;
       rig.style.transform = `translate(calc(-50% + ${crawlX.toFixed(1)}px), calc(-50% + ${bob.toFixed(1)}px)) scaleX(${flip})`;
@@ -303,9 +343,15 @@
       });
     });
   }
-  bindGroup("seq", v => { seqKey = v; stepIdx = 0; showStep(); scheduleNext(); });
+  bindGroup("seq", v => { seqKey = v; stepIdx = 0; isResting = false; showStep(); scheduleNext(); });
   bindGroup("xfade", v => { xfadeMode = v; applyXfade(); });
-  bindGroup("move", v => { moveMode = v; });
+  bindGroup("move", v => {
+    moveMode = v;
+    isResting = false;
+    stepsUntilRest = 4 + Math.floor(Math.random() * 4);
+    showStep();
+    scheduleNext();
+  });
   bindGroup("speed", v => { speedKey = v; applyXfade(); scheduleNext(); });
 
   applyXfade();
