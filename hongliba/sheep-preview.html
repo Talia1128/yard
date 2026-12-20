@@ -80,15 +80,16 @@
     100% { transform: translateY(-290px) translateX(var(--bdx, 12px)) scale(1.1); opacity: 0; }
   }
 
-  /* 叶羊主体容器 */
   .sheep-rig {
     position: absolute;
     left: 50%;
-    top: 56%;
-    width: 66%;
+    top: 58%;
+    width: 64%;
     aspect-ratio: 1 / 1;
     transform: translate(-50%, -50%);
     will-change: transform;
+    cursor: pointer;
+    touch-action: manipulation;
   }
   .sheep-shadow {
     position: absolute;
@@ -99,18 +100,27 @@
     border-radius: 50%;
     background: rgba(66, 84, 52, 0.24);
     filter: blur(7px);
-    transition: transform 0.45s ease;
+    transition: transform 0.5s ease;
   }
   .sheep-body {
     position: relative;
     width: 100%;
     height: 100%;
     transform-origin: 48% 66%;
-    animation: sheep-breathe 3.4s ease-in-out infinite;
+    animation: sheep-breathe 3.8s ease-in-out infinite;
+  }
+  .sheep-body.poke-jiggle {
+    animation: sheep-jiggle 0.42s ease-out, sheep-breathe 3.8s ease-in-out 0.42s infinite;
   }
   @keyframes sheep-breathe {
     0%, 100% { transform: scale(1, 1); }
     50%      { transform: scale(1.022, 0.982); }
+  }
+  @keyframes sheep-jiggle {
+    0%   { transform: scale(1, 1); }
+    30%  { transform: scale(1.07, 0.92); }
+    65%  { transform: scale(0.97, 1.04); }
+    100% { transform: scale(1, 1); }
   }
   .sheep-frame {
     position: absolute;
@@ -121,10 +131,22 @@
     pointer-events: none;
     opacity: 0;
     filter: drop-shadow(0 5px 8px rgba(34, 62, 46, 0.22));
-    transition: opacity var(--xfade, 280ms) ease-in-out;
+    transition: opacity var(--xfade, 480ms) ease-in-out;
   }
   .sheep-frame.on {
     opacity: 1;
+  }
+  .poke-bubble {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.14) 70%);
+    pointer-events: none;
+    animation: poke-pop 1.15s ease-out forwards;
+  }
+  @keyframes poke-pop {
+    0%   { transform: translate(0, 0) scale(0.5); opacity: 0.95; }
+    100% { transform: translate(var(--dx, 0px), -68px) scale(1.15); opacity: 0; }
   }
 
   /* 底部简洁切换条 */
@@ -156,18 +178,24 @@
     font-weight: 700;
     box-shadow: 0 3px 10px rgba(30, 90, 44, 0.18);
   }
+  .pill.poke-btn {
+    background: #fff6e5;
+    border-color: #ebb05a;
+    color: #845112;
+    font-weight: 700;
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top-bar">
     <span class="step-dot" id="step-dot"></span>
-    <span id="step-label">第 1 / 4 步 · 圆球</span>
+    <span id="step-label">团成圆球歇着（戳一下试试）</span>
   </div>
 
   <div class="tank" id="tank">
     <div class="caustics"></div>
-    <div class="sheep-rig" id="sheep-rig">
+    <div class="sheep-rig" id="sheep-rig" title="戳我一下">
       <div class="sheep-shadow" id="sheep-shadow"></div>
       <div class="sheep-body" id="sheep-body">
         <img class="sheep-frame on" data-k="ball" src="img/sheep/day-ball-2.webp" alt="">
@@ -179,17 +207,13 @@
 
   <div class="controls">
     <div class="row">
-      <button class="pill active" data-seq="alt4">一拱一伸（4步）</button>
-      <button class="pill" data-seq="wave3">连伸再团（3步）</button>
-      <button class="pill active" data-xfade="soft">柔化过渡</button>
-      <button class="pill" data-xfade="cut">逐帧硬切</button>
+      <button class="pill poke-btn" id="btn-poke">👆 戳一下叶羊（慢档）</button>
+      <button class="pill" id="btn-cruise">自己爬一轮（很慢档）</button>
     </div>
     <div class="row">
-      <button class="pill active" data-move="still">原地看动作</button>
-      <button class="pill" data-move="crawl">缸里随缘爬停</button>
-      <button class="pill active" data-speed="slow">慢</button>
-      <button class="pill" data-speed="mid">中</button>
-      <button class="pill" data-speed="fast">快</button>
+      <button class="pill" data-vslow="1050">很慢 1.05秒</button>
+      <button class="pill active" data-vslow="1250">很慢 1.25秒</button>
+      <button class="pill" data-vslow="1500">很慢 1.5秒</button>
     </div>
   </div>
 </div>
@@ -198,34 +222,35 @@
 (function () {
   "use strict";
 
-  // 只用选定的一张圆球（37EC3FC5 / day-ball-2）＋两张拉长（0EAE9360、557C4F26）
-  const SEQS = {
-    alt4: [
-      { k: "ball",  label: "圆球",  stretched: false },
-      { k: "long1", label: "拉长A", stretched: true },
-      { k: "ball",  label: "圆球",  stretched: false },
-      { k: "long2", label: "拉长B", stretched: true },
-    ],
-    wave3: [
-      { k: "ball",  label: "圆球",  stretched: false },
-      { k: "long1", label: "拉长A", stretched: true },
-      { k: "long2", label: "拉长B", stretched: true },
-    ],
-  };
+  // 单圆球（37EC3FC5 / day-ball-2）＋两张拉长（0EAE9360、557C4F26）
+  // 自己随缘爬：圆球 → 拉长A → 圆球 → 拉长B → 圆球（永远停在圆球），很慢档＋柔化过渡
+  const CRUISE_SEQ = [
+    { k: "ball",  label: "圆球",  stretched: false },
+    { k: "long1", label: "拉长A", stretched: true  },
+    { k: "ball",  label: "圆球",  stretched: false },
+    { k: "long2", label: "拉长B", stretched: true  },
+    { k: "ball",  label: "圆球",  stretched: false },
+  ];
+  // 被戳一下：拉长A → 圆球 → 拉长B → 圆球（永远停在圆球），慢档(820ms)＋柔化过渡
+  const POKE_SEQ = [
+    { k: "long1", label: "拉长A", stretched: true  },
+    { k: "ball",  label: "圆球",  stretched: false },
+    { k: "long2", label: "拉长B", stretched: true  },
+    { k: "ball",  label: "圆球",  stretched: false },
+  ];
 
-  const SPEEDS = { slow: 820, mid: 560, fast: 360 };
-  let seqKey = "alt4";
-  let xfadeMode = "soft";
-  let moveMode = "still";
-  let speedKey = "slow";
-  let stepIdx = 0;
+  const POKE_STEP_MS = 820;   // 慢档（820ms）
+  let verySlowMs = 1250;      // 很慢档（默认1250ms，可微调）
 
-  // 随缘爬停状态：爬几步就停下来团成圆球歇一会儿
-  let isResting = false;
-  let stepsUntilRest = 6;
+  // 状态：rest（圆球歇着） | cruise（自己很慢爬） | poke（被戳慢档溜一小段）
+  let mode = "rest";
+  let seqIdx = 0;
+  let timer = 0;
+  let curStretched = false;
 
   const tank = document.getElementById("tank");
   const rig = document.getElementById("sheep-rig");
+  const body = document.getElementById("sheep-body");
   const shadow = document.getElementById("sheep-shadow");
   const labelEl = document.getElementById("step-label");
   const dotEl = document.getElementById("step-dot");
@@ -241,123 +266,170 @@
     b.style.height = sz + "px";
     b.style.left = (12 + i * 8.2) + "%";
     b.style.bottom = (8 + (i % 3) * 6) + "%";
-    b.style.setProperty("--bd", (5.2 + (i % 4) * 1.3) + "s");
+    b.style.setProperty("--bd", (5.4 + (i % 4) * 1.4) + "s");
     b.style.setProperty("--bdelay", (-i * 0.85) + "s");
     b.style.setProperty("--bdx", ((i % 2 ? 1 : -1) * (8 + (i % 3) * 5)) + "px");
     tank.appendChild(b);
   }
 
-  function applyXfade() {
-    const ms = xfadeMode === "soft" ? Math.round(SPEEDS[speedKey] * 0.42) : 0;
-    document.documentElement.style.setProperty("--xfade", ms + "ms");
+  function setXfade(stepMs) {
+    // 始终使用柔化过渡（占步长约 42%，丝滑不僵硬）
+    document.documentElement.style.setProperty("--xfade", Math.round(stepMs * 0.42) + "ms");
   }
 
   function setFrame(k, stretched) {
+    curStretched = stretched;
     Object.entries(imgs).forEach(([key, el]) => {
       el.classList.toggle("on", key === k);
     });
     shadow.style.transform = stretched ? "scaleX(1.08)" : "scaleX(0.95)";
   }
 
-  function showStep() {
-    const list = SEQS[seqKey];
-    const cur = list[stepIdx % list.length];
-    if (moveMode === "crawl" && isResting) {
-      setFrame("ball", false);
-      labelEl.textContent = "停下来团成圆球歇会儿";
-      dotEl.style.background = "#f4b96b";
-      dotEl.style.boxShadow = "0 0 8px rgba(244, 185, 107, 0.8)";
-      return;
-    }
-    setFrame(cur.k, cur.stretched);
-    labelEl.textContent = `第 ${(stepIdx % list.length) + 1} / ${list.length} 步 · ${cur.label}`;
-    dotEl.style.background = "#84c94e";
-    dotEl.style.boxShadow = "0 0 8px rgba(132, 201, 78, 0.8)";
+  function setDot(color) {
+    dotEl.style.background = color;
+    dotEl.style.boxShadow = `0 0 8px ${color}`;
   }
 
-  let timer = 0;
-  function scheduleNext() {
+  function enterRest() {
     clearTimeout(timer);
-    if (moveMode === "crawl" && isResting) {
-      const restMs = 2200 + Math.random() * 2000;
-      timer = setTimeout(() => {
-        isResting = false;
-        stepsUntilRest = 4 + Math.floor(Math.random() * 5);
-        // 休息完偶尔调头换方向逛
-        if (Math.random() < 0.35 && Math.abs(crawlX) < 42) {
-          crawlDir *= -1;
-        }
-        stepIdx = 1; // 直接从圆球伸展出发
-        showStep();
-        scheduleNext();
-      }, restMs);
+    mode = "rest";
+    setXfade(verySlowMs);
+    setFrame("ball", false);
+    setDot("#f0b55c");
+    labelEl.textContent = "圆球歇着（直接戳小叶羊试试）";
+    // 歇 2.5~4.8 秒后再自己随缘爬一轮
+    const waitMs = 2500 + Math.random() * 2300;
+    timer = setTimeout(() => {
+      // 偶尔出发前换个方向逛
+      if (Math.random() < 0.35 && Math.abs(crawlX) < 38) crawlDir *= -1;
+      startCruise(true);
+    }, waitMs);
+  }
+
+  // fromRest=true 时已在圆球状态，从第2步(拉长A)起动避免多卡一拍圆球；手动点按钮则从头演完5步
+  function startCruise(fromRest) {
+    clearTimeout(timer);
+    mode = "cruise";
+    setXfade(verySlowMs);
+    setDot("#84c94e");
+    seqIdx = fromRest ? 1 : 0;
+    runCruiseStep();
+  }
+
+  function runCruiseStep() {
+    if (mode !== "cruise") return;
+    const step = CRUISE_SEQ[seqIdx];
+    setFrame(step.k, step.stretched);
+    labelEl.textContent = `自己慢爬（很慢档）· ${step.label} (${seqIdx + 1}/5)`;
+    if (seqIdx >= CRUISE_SEQ.length - 1) {
+      // 已经稳稳收尾回到圆球，停一小拍后进入休息态
+      timer = setTimeout(enterRest, Math.round(verySlowMs * 0.85));
       return;
     }
     timer = setTimeout(() => {
-      const list = SEQS[seqKey];
-      stepIdx = (stepIdx + 1) % list.length;
-      const cur = list[stepIdx];
-      if (moveMode === "crawl") {
-        stepsUntilRest--;
-        if (stepsUntilRest <= 0 && cur.k === "ball") {
-          isResting = true;
-        }
-      }
-      showStep();
-      scheduleNext();
-    }, SPEEDS[speedKey]);
+      seqIdx++;
+      runCruiseStep();
+    }, verySlowMs);
   }
 
-  // 慢爬动画（像真海蛞蝓一样一伸一缩贴着水底慢慢逛，停下来就团成圆球不动）
-  let crawlX = 0, crawlDir = -1, lastT = 0;
-  function tickCrawl(now) {
-    requestAnimationFrame(tickCrawl);
-    const dt = lastT ? Math.min(50, now - lastT) : 16;
-    lastT = now;
-    if (moveMode === "crawl") {
-      const list = SEQS[seqKey];
-      const cur = list[stepIdx % list.length];
-      if (!isResting) {
-        // 身体拉长时往前蹭得稍快，缩成圆球时收尾巴略慢
-        const spd = cur.stretched ? 15 : 5;
-        crawlX += crawlDir * spd * (dt / 1000);
-        if (crawlX < -58) { crawlX = -58; crawlDir = 1; }
-        if (crawlX > 58)  { crawlX = 58;  crawlDir = -1; }
-      }
-      const bob = Math.sin(now * 0.002) * (isResting ? 1.8 : 3.2);
-      // 原图头朝左下：向左爬用原图(scaleX 1)，向右爬水平翻转(scaleX -1)
-      const flip = crawlDir < 0 ? 1 : -1;
-      rig.style.transform = `translate(calc(-50% + ${crawlX.toFixed(1)}px), calc(-50% + ${bob.toFixed(1)}px)) scaleX(${flip})`;
-    } else {
-      crawlX *= 0.88;
-      rig.style.transform = `translate(calc(-50% + ${crawlX.toFixed(1)}px), -50%)`;
+  function spawnPokeBubbles() {
+    const rect = tank.getBoundingClientRect();
+    const cx = rect.width * 0.5 + crawlX;
+    const cy = rect.height * 0.48;
+    for (let i = 0; i < 3; i++) {
+      const b = document.createElement("div");
+      b.className = "poke-bubble";
+      const sz = 7 + i * 3;
+      b.style.width = sz + "px";
+      b.style.height = sz + "px";
+      b.style.left = (cx + (i - 1) * 18) + "px";
+      b.style.top = (cy - i * 8) + "px";
+      b.style.setProperty("--dx", ((i - 1) * 14 + (Math.random() * 8 - 4)).toFixed(0) + "px");
+      tank.appendChild(b);
+      setTimeout(() => b.remove(), 1250);
     }
   }
 
-  function bindGroup(attr, setter) {
-    document.querySelectorAll(`[data-${attr}]`).forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(`[data-${attr}]`).forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        setter(btn.dataset[attr]);
-      });
-    });
-  }
-  bindGroup("seq", v => { seqKey = v; stepIdx = 0; isResting = false; showStep(); scheduleNext(); });
-  bindGroup("xfade", v => { xfadeMode = v; applyXfade(); });
-  bindGroup("move", v => {
-    moveMode = v;
-    isResting = false;
-    stepsUntilRest = 4 + Math.floor(Math.random() * 4);
-    showStep();
-    scheduleNext();
-  });
-  bindGroup("speed", v => { speedKey = v; applyXfade(); scheduleNext(); });
+  function triggerPoke() {
+    clearTimeout(timer);
+    // 如果快贴墙了先优雅掉头，再伸长溜开
+    if (crawlDir < 0 && crawlX < -42) crawlDir = 1;
+    if (crawlDir > 0 && crawlX > 42)  crawlDir = -1;
 
-  applyXfade();
-  showStep();
-  scheduleNext();
-  requestAnimationFrame(tickCrawl);
+    mode = "poke";
+    seqIdx = 0;
+    setXfade(POKE_STEP_MS);
+    setDot("#ff8b7b");
+
+    // 轻抖一下＋冒两三个小水泡
+    body.classList.remove("poke-jiggle");
+    void body.offsetWidth;
+    body.classList.add("poke-jiggle");
+    spawnPokeBubbles();
+
+    runPokeStep();
+  }
+
+  function runPokeStep() {
+    if (mode !== "poke") return;
+    const step = POKE_SEQ[seqIdx];
+    setFrame(step.k, step.stretched);
+    labelEl.textContent = `被戳到啦（慢档）· ${step.label} (${seqIdx + 1}/4)`;
+    if (seqIdx >= POKE_SEQ.length - 1) {
+      // 最后一步稳稳团回圆球，停住休息
+      timer = setTimeout(enterRest, Math.round(POKE_STEP_MS * 0.9));
+      return;
+    }
+    timer = setTimeout(() => {
+      seqIdx++;
+      runPokeStep();
+    }, POKE_STEP_MS);
+  }
+
+  // 缸里位移：拉长往前蹭、收圆球收尾巴、歇着不动
+  let crawlX = 0, crawlDir = -1, lastT = 0;
+  function tickMove(now) {
+    requestAnimationFrame(tickMove);
+    const dt = lastT ? Math.min(50, now - lastT) : 16;
+    lastT = now;
+
+    if (mode === "cruise") {
+      const spd = curStretched ? 10 : 3;
+      crawlX += crawlDir * spd * (dt / 1000);
+    } else if (mode === "poke") {
+      const spd = curStretched ? 21 : 6;
+      crawlX += crawlDir * spd * (dt / 1000);
+    }
+    if (crawlX < -58) { crawlX = -58; crawlDir = 1; }
+    if (crawlX > 58)  { crawlX = 58;  crawlDir = -1; }
+
+    const bob = Math.sin(now * 0.0018) * (mode === "rest" ? 1.6 : 2.8);
+    // 原图头朝左下：向左爬用原图(1)，向右爬水平翻转(-1)
+    const flip = crawlDir < 0 ? 1 : -1;
+    rig.style.transform = `translate(calc(-50% + ${crawlX.toFixed(1)}px), calc(-50% + ${bob.toFixed(1)}px)) scaleX(${flip})`;
+  }
+
+  // 直接戳叶羊本体或点下方按钮都能触发
+  rig.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    triggerPoke();
+  });
+  document.getElementById("btn-poke").addEventListener("click", triggerPoke);
+  document.getElementById("btn-cruise").addEventListener("click", () => startCruise(false));
+
+  document.querySelectorAll("[data-vslow]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-vslow]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      verySlowMs = Number(btn.dataset.vslow);
+      if (mode === "cruise") setXfade(verySlowMs);
+      startCruise(false);
+    });
+  });
+
+  // 初始先展示一次完整的「自己慢爬（很慢档）」，走完自然停回圆球
+  startCruise(false);
+  requestAnimationFrame(tickMove);
 })();
 </script>
 </body>
