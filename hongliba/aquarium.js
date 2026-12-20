@@ -584,7 +584,7 @@
     const overTank = isPointOverAquarium(dropX, dropY);
     if (hostEl) hostEl.classList.remove("ml-target");
 
-    const pw = Math.max(92, Math.min(126, baseW * 2.55));
+    const pw = Math.max(58, Math.min(76, baseW * 1.56));
     const ph = pw * (399 / 420);
 
     let cx, cy, spoutX, spoutY, dropH;
@@ -593,16 +593,16 @@
       const waterX = aqRect.left + aqRect.width * 0.50;
       const waterY = aqRect.top + aqRect.height * 0.19;
       spoutX = waterX;
-      spoutY = aqRect.top - 22;
+      spoutY = aqRect.top - 14;
       cx = spoutX + pw * 0.37;
       cy = spoutY - ph * 0.27;
-      dropH = Math.max(40, waterY - spoutY + 8);
+      dropH = Math.max(36, waterY - spoutY + 8);
     } else {
       cx = Math.max(pw * 0.54, Math.min(window.innerWidth - pw * 0.44, dropX + pw * 0.14));
       cy = Math.max(ph * 0.54, Math.min(window.innerHeight - 150, dropY - 18));
       spoutX = cx - pw * 0.37;
       spoutY = cy + ph * 0.27;
-      dropH = Math.min(116, Math.max(66, window.innerHeight - spoutY - 40));
+      dropH = Math.min(112, Math.max(62, window.innerHeight - spoutY - 40));
     }
 
     mlDragRig.classList.remove("is-dragging");
@@ -663,7 +663,7 @@
       ensureMoonlightOverlays();
 
       const rect = mlBottleEl.getBoundingClientRect();
-      const dragW = Math.max(46, rect.width * 1.45);
+      const dragW = Math.max(42, rect.width * 1.12);
       const dragH = dragW * (320 / 214);
 
       mlDrag = { pointerId: e.pointerId, baseW: rect.width, x: e.clientX, y: e.clientY };

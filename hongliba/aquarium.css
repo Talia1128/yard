@@ -8,9 +8,9 @@
 
 #garden-aquarium {
   position: absolute;
-  left: 76.2%;
-  top: 65.4%;
-  width: 19.4%;
+  left: 77.6%;
+  top: 69.6%;
+  width: 24.4%;
   aspect-ratio: 640 / 504;
   transform: translate(-50%, -100%);
   z-index: 4;
@@ -364,9 +364,9 @@ body.night .aq-sheep-set.is-night {
    ========================================================================== */
 #table-moonlight {
   position: absolute;
-  left: 93.8%;
-  top: 70.6%;
-  width: 7.4%;
+  left: 94.2%;
+  top: 71.4%;
+  width: 9.4%;
   aspect-ratio: 214 / 320;
   transform: translate(-50%, -100%);
   z-index: 7;
@@ -474,7 +474,7 @@ body.night .ml-shadow {
 }
 
 #moonlight-drag-rig.is-dragging .ml-drag-body {
-  transform: scale(1.24) rotate(-6deg);
+  transform: scale(1.06) rotate(-5deg);
 }
 
 #moonlight-drag-rig.is-pouring .ml-drag-body {
@@ -482,10 +482,10 @@ body.night .ml-shadow {
 }
 
 @keyframes ml-tilt-pour {
-  0%   { transform: scale(1.18) rotate(10deg); }
-  16%  { transform: scale(1.20) rotate(-10deg); }
-  76%  { transform: scale(1.20) rotate(-14deg); }
-  100% { transform: scale(1.10) rotate(6deg); }
+  0%   { transform: scale(1.00) rotate(10deg); }
+  16%  { transform: scale(1.00) rotate(-10deg); }
+  76%  { transform: scale(1.00) rotate(-14deg); }
+  100% { transform: scale(0.96) rotate(6deg); }
 }
 
 .ml-drag-img {
