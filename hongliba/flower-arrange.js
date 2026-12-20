@@ -21,7 +21,7 @@
       name: "虹彩玻璃瓶",
       img: "img/flower/vase-glass.webp",
       transparent: true,
-      table: { leftPct: 684 / 852 * 100, topPct: 1238 / 1846 * 100, wPct: 72 / 852 * 100, hPct: 108 / 1846 * 100, z: 4 },
+      table: { leftPct: 674 / 852 * 100, topPct: 1199 / 1846 * 100, wPct: 80 / 852 * 100, hPct: 120 / 1846 * 100, z: 4 },   // 12.20 按她画的红圈：往后站（靠近黑板）、略往左、恢复原大小
     },
     porcelain: {
       id: "porcelain",
