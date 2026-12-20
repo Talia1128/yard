@@ -434,26 +434,24 @@
     return { dateStr: now.calDate, scene, spotIdx, isTest: false };
   }
 
-  // 12.19 改定：废除“零点半前睡着次日自动发一瓶月光”的旧规则（现有库存原样保留不删）；
-  // 新规则：前六天（周一～周六）6 格全部满格时，每周日 18:00–24:00 菜园随机长出一株月光果，摘下「一瓶月光」+1
+  // 12.20 改定：前六天（周一～周六）6 格全满时，周日 18:00–22:00 菜园土坑冒出 3 颗月光果＋海鸥偷啄（由 seagull.js 接管渲染与扣网）
   function syncPendingMoonlight() {
-    // no-op: old auto-grant disabled per 12.19 rule change
+    // no-op: old auto-grant disabled
   }
 
   function computeActiveMoonFruit(sp, now) {
-    if (TEST_PROP === "moonfruit") {
-      if (state.testCaught.moonfruit) return null;
+    if (TEST_PROP === "moonfruit" || TEST_PROP === "seagull") {
       return { weekId: now.weekId, spotIdx: 2, isTest: true };
     }
     if (now.dayOfWeek !== 0) return null;          // 仅周日
-    if (now.hh < 18 || now.hh >= 24) return null;  // 18:00–24:00
-    if (sp && sp.moonFruitPicked) return null;     // 本周已摘过
+    if (now.hh < 18 || now.hh >= 22) return null;  // 18:00–22:00
+    if (sp && sp.moonFruitPicked) return null;     // 本周已结束（抓到海鸥或三颗被吃光）
     // 核验前六天（周一～周六）每天 6 格全部满格
     for (let off = 0; off <= 5; off++) {
       if (!isDayFull(addDays(now.weekId, off))) return null;
     }
     const h = hashStr("moonfruit:" + now.weekId);
-    const spotIdx = h % MOONFRUIT_SPOTS.length;
+    const spotIdx = h % 5;
     return { weekId: now.weekId, spotIdx, isTest: false };
   }
 
@@ -854,38 +852,8 @@
       }
     }
 
-    // 4) 渲染周日 18:00–24:00 月光果（前六天 6 格全满时菜园随机泥土处长出一株，摘下「一瓶月光」+1）
-    if (activeMoonFruit) {
-      const layer = ensureLayer("garden");
-      if (layer) {
-        const spot = MOONFRUIT_SPOTS[activeMoonFruit.spotIdx] || MOONFRUIT_SPOTS[0];
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "sp-moonfruit-btn";
-        btn.setAttribute("aria-label", "月光果");
-        btn.style.left = spot.x + "%";
-        btn.style.top = spot.y + "%";
-        btn.innerHTML = `<img src="img/props/moonfruit.webp" alt="月光果" draggable="false">`;
-        btn.onclick = async e => {
-          e.stopPropagation();
-          if (btn.classList.contains("collected")) return;
-          btn.classList.add("collected");
-          if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
-          spawnBurst(layer, spot.x, spot.y, ["#f6e6ff", "#d4ecff", "#ffe8f2", "#ffffff"]);
-          if (activeMoonFruit.isTest) {
-            state.testCaught.moonfruit = true;
-            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
-            return;
-          }
-          await saveSpecialMutation((d, s) => {
-            s.moonFruitPicked = true;
-            d.basket["月光"] = (d.basket["月光"] || 0) + 1;
-          }, `红篱笆：周日夜摘下月光果，收下一瓶月光 (${activeMoonFruit.weekId})`);
-          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
-        };
-        layer.appendChild(btn);
-      }
-    }
+    // 4) 周日 18:00–22:00 月光果（3 颗）＋海鸥偷啄交由 seagull.js 渲染与结算
+    if (window.SEAGULL && window.SEAGULL.sync) window.SEAGULL.sync();
   }
 
   // ==========================================================================
@@ -1013,12 +981,22 @@
     window.addEventListener("resize", () => { state.lastSig = ""; refreshAllProps(); });
   }
 
+  function canSpawnMoonFruit() {
+    const data = getStoreData();
+    const now = getBJNow();
+    const sp = data ? ensureSpecialPropsObj(data, now.weekId) : null;
+    return computeActiveMoonFruit(sp, now);
+  }
+
   window.SPECIAL_PROPS = {
     refresh: () => { state.lastSig = ""; refreshAllProps(); },
     openShellModal,
     closeShellModal,
     getButterflyProgress,
     recordButterflyCatch,
+    canSpawnMoonFruit,
+    saveSpecialMutation,
+    addDays,
     getBJNow,
     getTestProp: () => TEST_PROP,
     isSnailCrawling: () => !!(state.activeSnail && state.activeSnail.mode === "crawl"),

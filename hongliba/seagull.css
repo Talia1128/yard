@@ -1,0 +1,241 @@
+/* ==========================================================================
+   红篱笆 · 周日 18:00–22:00 月光果（三颗）＋海鸥偷啄扣网小游戏
+   ========================================================================== */
+
+#g-seagull-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  overflow: hidden;
+  display: none;
+}
+
+#g-seagull-layer.show {
+  display: block;
+}
+
+#g-seagull-layer.net-ready {
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* --------------------------------------------------------------------------
+   1) 单株月光果（原图自带三颗果子，配三枚柔和月光珠光光晕对应剩余 3→2→1 颗）
+   -------------------------------------------------------------------------- */
+.sg-fruit-cluster {
+  position: absolute;
+  width: 13.0%;
+  aspect-ratio: 1 / 1.04;
+  transform: translate(-50%, -86%);
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.sg-fruit-cluster.gone {
+  opacity: 0;
+  transform: translate(-50%, -95%) scale(0.82);
+}
+
+.sg-fruit-glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 132%;
+  height: 112%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 224, 255, 0.52) 0%, rgba(196, 228, 255, 0.24) 48%, rgba(255, 255, 255, 0) 76%);
+  filter: blur(5px);
+  animation: sg-aura-breathe 2.8s ease-in-out infinite;
+  transition: opacity 0.4s ease;
+}
+
+body.night .sg-fruit-glow {
+  background: radial-gradient(circle, rgba(246, 232, 255, 0.72) 0%, rgba(190, 224, 255, 0.36) 46%, rgba(255, 255, 255, 0) 78%);
+}
+
+@keyframes sg-aura-breathe {
+  0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.95); }
+  50%      { opacity: 1;    transform: translate(-50%, -50%) scale(1.08); }
+}
+
+.sg-fruit-plant {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  transform-origin: 50% 88%;
+  filter: drop-shadow(0 2px 5px rgba(34, 18, 42, 0.36)) drop-shadow(0 0 9px rgba(240, 218, 255, 0.48));
+  animation: sg-fruit-pulse 2.8s ease-in-out infinite;
+  transition: filter 0.35s ease, opacity 0.4s ease;
+}
+
+body.night .sg-fruit-plant {
+  filter: drop-shadow(0 2px 6px rgba(8, 12, 28, 0.55)) drop-shadow(0 0 12px rgba(246, 226, 255, 0.72));
+}
+
+.sg-fruit-cluster.rem-2 .sg-fruit-plant {
+  filter: drop-shadow(0 2px 5px rgba(34, 18, 42, 0.36)) brightness(0.94) saturate(0.92);
+}
+.sg-fruit-cluster.rem-1 .sg-fruit-plant {
+  filter: drop-shadow(0 2px 5px rgba(34, 18, 42, 0.36)) brightness(0.84) saturate(0.80);
+}
+
+.sg-fruit-plant.shake {
+  animation: sg-plant-shake 0.32s ease-out 1;
+}
+
+@keyframes sg-plant-shake {
+  0%   { transform: rotate(0deg) scale(1); }
+  25%  { transform: rotate(-6deg) scale(0.95, 1.05); }
+  55%  { transform: rotate(5deg) scale(1.03, 0.96); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes sg-fruit-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.032); }
+}
+
+/* 悬浮在三颗果子上方的小月光光珠（每吃掉一颗散掉一枚，直观看到还剩几颗果，零文字） */
+.sg-fruit-orb {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 38% 35%, #ffffff 0%, #f8ddff 48%, rgba(196, 224, 255, 0.65) 82%, transparent 100%);
+  box-shadow: 0 0 8px rgba(248, 222, 255, 0.92), 0 0 14px rgba(192, 222, 255, 0.55);
+  animation: sg-orb-bob 2.2s ease-in-out infinite;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.sg-fruit-orb.f0 { left: 50%; top: 52%; }
+.sg-fruit-orb.f1 { left: 21%; top: 38%; animation-delay: -0.7s; }
+.sg-fruit-orb.f2 { left: 82%; top: 44%; animation-delay: -1.4s; }
+
+@keyframes sg-orb-bob {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.84; }
+  50%      { transform: translate(-50%, -72%) scale(1.12); opacity: 1; }
+}
+
+.sg-fruit-orb.eaten {
+  opacity: 0;
+  animation: none;
+  transform: translate(-50%, -50%) scale(0.15);
+}
+
+.sg-fruit-orb.saved {
+  animation: sg-orb-rise 0.72s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
+}
+
+@keyframes sg-orb-rise {
+  0%   { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+  40%  { transform: translate(-50%, -260%) scale(1.45); opacity: 1; }
+  100% { transform: translate(-50%, -520%) scale(0.35); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   2) 海鸥主体与贴地投影（13 帧统一 1254×1254 锚点，零抖动）
+   -------------------------------------------------------------------------- */
+.sg-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 11.5%;
+  aspect-ratio: 3.4 / 1;
+  border-radius: 50%;
+  background: rgba(34, 16, 6, 0.44);
+  filter: blur(2.6px);
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform, opacity;
+}
+
+body.night .sg-shadow {
+  background: rgba(4, 8, 22, 0.64);
+}
+
+.sg-bird {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28%;
+  aspect-ratio: 1 / 1;
+  transform-origin: 46.7% 77.4%;
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform, opacity;
+}
+
+.sg-bird img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  opacity: 0;
+  visibility: hidden;
+  filter: drop-shadow(0 2px 3px rgba(22, 18, 12, 0.22));
+}
+
+.sg-bird img.on {
+  opacity: 1;
+  visibility: visible;
+}
+
+body.night .sg-bird img {
+  filter: brightness(0.92) saturate(0.96) drop-shadow(0 2px 5px rgba(8, 16, 36, 0.42));
+}
+
+/* --------------------------------------------------------------------------
+   3) 视觉特效：羽毛/星尘爆发、数值轻浮（严守红篱笆无文案铁律）
+   -------------------------------------------------------------------------- */
+.sg-feather {
+  position: absolute;
+  width: 9px;
+  height: 5px;
+  border-radius: 70% 30% 70% 30%;
+  background: linear-gradient(135deg, #ffffff 0%, #e4eaf4 100%);
+  box-shadow: 0 1px 3px rgba(42, 54, 72, 0.25);
+  pointer-events: none;
+  z-index: 12;
+  transform: translate(-50%, -50%);
+  animation: sg-feather-fly 0.95s cubic-bezier(0.18, 0.78, 0.3, 1) forwards;
+}
+
+@keyframes sg-feather-fly {
+  0%   { opacity: 0.95; transform: translate(-50%, -50%) rotate(0deg) scale(0.8); }
+  100% { opacity: 0;    transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy))) rotate(var(--fr)) scale(0.5); }
+}
+
+.sg-float-num {
+  position: absolute;
+  pointer-events: none;
+  z-index: 15;
+  transform: translate(-50%, -50%);
+  font-family: var(--sign-font), "PingFang SC", sans-serif;
+  font-size: calc(var(--w, 440px) * 0.048);
+  font-weight: 700;
+  color: #f7eeff;
+  text-shadow: 0 2px 6px rgba(48, 22, 76, 0.72), 0 0 10px rgba(210, 184, 255, 0.85);
+  animation: sg-float-up 0.98s cubic-bezier(0.2, 0.85, 0.35, 1) forwards;
+}
+
+@keyframes sg-float-up {
+  0%   { opacity: 0; transform: translate(-50%, -10%) scale(0.72); }
+  24%  { opacity: 1; transform: translate(-50%, -72%) scale(1.14); }
+  100% { opacity: 0; transform: translate(-50%, -195%) scale(0.92); }
+}

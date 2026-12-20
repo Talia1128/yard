@@ -963,6 +963,7 @@
     if (window.FLOWER_ARRANGE && window.FLOWER_ARRANGE.setOverviewVisible) window.FLOWER_ARRANGE.setOverviewVisible(false);
     { const deco = document.getElementById("k-overview-deco"); if (deco) deco.classList.remove("show"); }
     if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.onViewChange) window.FLOWER_BUTTERFLY.onViewChange({ inKitchen: false, scene: currentScene, isCooking: false });
+    if (window.SEAGULL && window.SEAGULL.onViewChange) window.SEAGULL.onViewChange({ inKitchen: false });
     if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.refresh) window.SPECIAL_PROPS.refresh();
     if (window.HONGLIBA && window.HONGLIBA.repaint) window.HONGLIBA.repaint();
   }
@@ -999,6 +1000,7 @@
     if (window.FLOWER_ARRANGE && window.FLOWER_ARRANGE.setOverviewVisible) window.FLOWER_ARRANGE.setOverviewVisible(isOverview && !isCookingActive);
     { const deco = document.getElementById("k-overview-deco"); if (deco) deco.classList.toggle("show", !!(isOverview && !isCookingActive)); }
     if (window.FLOWER_BUTTERFLY && window.FLOWER_BUTTERFLY.onViewChange) window.FLOWER_BUTTERFLY.onViewChange({ inKitchen, scene: sceneKey, isCooking: isCookingActive });
+    if (window.SEAGULL && window.SEAGULL.onViewChange) window.SEAGULL.onViewChange({ inKitchen });
     if (window.SPECIAL_PROPS && window.SPECIAL_PROPS.refresh) window.SPECIAL_PROPS.refresh();
     const resumeGlow = document.getElementById("k-resume-glow");
     if (resumeGlow) resumeGlow.classList.toggle("show", isOverview && isSuspended);
@@ -1415,7 +1417,7 @@
         } else if (it.cat === "veg") {
           window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(k)}还在菜园里长，周日收菜～`);
         } else {
-          const how = k === "月光" ? "前六天全满、周日 18:00–24:00 菜园摘月光果得" : "周日菜园收菜时会冒出来～";
+          const how = k === "月光" ? "前六天全满、周日 18:00–22:00 扣住偷吃月光果的海鸥得" : "周日菜园收菜时会冒出来～";
           window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(k)}（缺 ${need - have}）：${how}`);
         }
       };
