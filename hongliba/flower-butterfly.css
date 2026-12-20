@@ -226,9 +226,9 @@
    ========================================================================== */
 #k-butterfly-jar {
   position: absolute;
-  left: 78.8%;
-  top: 81.6%;
-  width: 13.4%;
+  left: 78.6%;
+  top: 81.9%;
+  width: 15.6%;
   aspect-ratio: 399 / 420;
   transform: translate(-50%, -100%);
   pointer-events: none;
@@ -237,18 +237,56 @@
 
 .kb-jar-shadow {
   position: absolute;
-  left: 14%;
-  right: 14%;
-  bottom: -2.5%;
-  height: 11%;
+  left: -4%;
+  right: 8%;
+  bottom: -4.5%;
+  height: 22%;
   border-radius: 50%;
-  background: rgba(16, 28, 12, 0.48);
-  filter: blur(2.6px);
+  background: radial-gradient(
+    ellipse at 54% 48%,
+    rgba(16, 30, 10, 0.72) 0%,
+    rgba(22, 38, 12, 0.50) 42%,
+    rgba(26, 44, 14, 0.22) 68%,
+    transparent 88%
+  );
+  filter: blur(2.4px);
   z-index: 0;
 }
 
+.kb-jar-shadow::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 14%;
+  bottom: 26%;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(8, 16, 5, 0.86) 0%,
+    rgba(12, 22, 8, 0.56) 56%,
+    transparent 86%
+  );
+  filter: blur(1.2px);
+}
+
 body.night .kb-jar-shadow {
-  background: rgba(4, 10, 22, 0.68);
+  background: radial-gradient(
+    ellipse at 54% 48%,
+    rgba(4, 10, 22, 0.82) 0%,
+    rgba(6, 14, 28, 0.56) 46%,
+    rgba(8, 18, 34, 0.24) 72%,
+    transparent 90%
+  );
+}
+
+body.night .kb-jar-shadow::after {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(2, 6, 16, 0.92) 0%,
+    rgba(4, 10, 22, 0.62) 58%,
+    transparent 86%
+  );
 }
 
 .kb-jar-img {

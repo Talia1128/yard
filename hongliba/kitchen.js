@@ -41,7 +41,7 @@
     "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=1217",  cat: "meat", buy: 24 },
     "星星":       { display: "小星星",     icon: "img/kitchen/sp-star.png?v=3",      cat: "sp" },
     "月光":       { display: "一瓶月光",   icon: "img/kitchen/sp-moonlight.png?v=3", cat: "sp" },
-    "月光果":     { display: "月光果",     icon: "img/props/moonfruit.webp",         cat: "sp", noQty: true, scale: 1.06 },
+    "月光果":     { display: "月光果",     icon: "img/props/moonfruit.webp",         cat: "sp", scale: 1.06 },
     "小贝壳":     { display: "补签小贝壳", icon: "img/props/shell.webp",             cat: "sp", scale: 1.06 },
     "彩虹蜗牛壳": { display: "彩虹蜗牛壳", icon: "img/props/snail.webp",             cat: "sp", scale: 1.06 },
     "雪花":       { display: "初雪霜",     icon: "img/kitchen/sp-snowflake.png?v=3", cat: "sp" },
