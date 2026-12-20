@@ -143,15 +143,15 @@
 <body>
 <div id="viewport">
   <div id="stage">
-    <img class="layer" id="day" src="img/day-1220.jpg" alt="">
+    <img class="layer" id="day" src="img/day-1220v2.jpg" alt="">
     <img class="layer" id="night" alt="">
     <script>
-      // 12.20 换上清理掉保温杯的新底图（旧图归档不删）；12.20 到元旦夜里挂新圣诞装，白天照常（她定：节日气氛晚上才看得出）
+      // 12.20 晚换上 6.3 Astra 新版菜园底图（前田拉长＋圣诞夜景薄霜干净木台）；12.20 到元旦夜里挂圣诞装，白天照常
       (function () {
         var bj = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
         var xmas = (bj >= "2026-12-20" && bj <= "2027-01-01") || /[?&]xmas=1/.test(location.search);
         window.HL_XMAS = xmas;
-        document.getElementById("night").src = xmas ? "img/night-xmas-1220.jpg" : "img/night-1220.jpg";
+        document.getElementById("night").src = xmas ? "img/night-xmas-1220v2.jpg" : "img/night-1220v2.jpg";
       })();
     </script>
     <div id="crops"></div>
@@ -347,13 +347,13 @@ function dayRecord(key) {
 }
 function loadDay() { return dayRecord(todayKey()); }
 const SIX = ["xixi.water", "xixi.sun", "xixi.feed", "sonny.loosen", "sonny.cover", "sonny.bug"];
-// 按齐一天长一格：第一天是一撮土和种子，按齐五天红果子挂满
+// 按齐一天长一格：第 1 格种子土包 → 第 2 格双子叶嫩芽 → 第 3~7 格依次长叶、含苞、半开、盛开（蔬菜第 6 格熟透）
 function growthStage() {
   if (!STORE.data) return null;
   const keys = new Set([...Object.keys(STORE.data.days || {}), ...Object.keys(STORE.sunAuto)]);
   let full = 0;
   keys.forEach(k => { if (k >= STORE.data.start && SIX.every(x => dayRecord(k)[x])) full++; });
-  return Math.min(6, 1 + full);
+  return Math.min(7, 1 + full);
 }
 function toast(text) {
   const t = document.getElementById("toast"); t.textContent = text; t.classList.add("show");
@@ -544,7 +544,8 @@ addEventListener("resize", () => setTimeout(measureAll, 50));
 
 const CROP_KEY = { "南瓜": "pumpkin", "草莓": "strawberry", "葡萄": "grape", "土豆": "potato", "胡萝卜": "carrot", "西兰花": "broccoli", "小番茄": "tomato" };
 const WITHERED_KEYS = new Set(["tomato", "carrot", "potato", "broccoli", "pumpkin", "strawberry"]);
-const STAGE_SCALE = [0, .42, .44, .64, .78, .88, 1];
+const STAGE_SCALE = [0, .42, .44, .64, .78, .88, 1, 1];
+const FLOWER_STAGE_SCALE = [0, .46, .44, .64, .82, .94, 1.02, 1.12];
 let lastCropSig = "";
 
 function getWeekId() {
@@ -558,8 +559,14 @@ function isSunday() {
   const now = new Date(Date.now() + 8 * 3600e3 - 5 * 3600e3);
   return now.getUTCDay() === 0;
 }
+function isFreshNextWeek(data) {
+  return !!(data && data.start && data.start > todayKey());
+}
 function isHarvestableNow() {
-  return isSunday() || q.get("demo") === "1" || q.get("test_harvest") === "1";
+  if (q.get("test_harvest") === "1") return true;
+  if (q.get("demo") === "1") return true;
+  if (isFreshNextWeek(getActiveData())) return false;
+  return isSunday();
 }
 // 12.17 翻倍收成：长满每块地 12 个（6 棵每棵 2 个）；没长满按格数×2、最少 4 个，均匀分到 6 棵
 function bedTotalYield(stage) {
@@ -588,7 +595,7 @@ function allPlantIds(layout) {
   return ids;
 }
 function getHarvestedSet(data, weekId, layout) {
-  if (!data) return new Set();
+  if (!data || isFreshNextWeek(data)) return new Set();
   if (data.harvestedWeek === weekId) return new Set(allPlantIds(layout));
   const arr = data.harvestedPlants && Array.isArray(data.harvestedPlants[weekId]) ? data.harvestedPlants[weekId] : [];
   return new Set(arr);
@@ -749,7 +756,7 @@ function harvestPlant(it, el) {
 }
 
 function renderCrops(data, layout) {
-  const stageOverride = Number(q.get("stage")) || 0;     // 预览用：?stage=6 看所有作物长满的样子
+  const stageOverride = Number(q.get("stage")) || 0;     // 预览用：?stage=1..7 看各阶段（7 为花全盛开＋菜熟透）
   const weekId = getWeekId();
   const activeData = getActiveData();
   const harvestedSet = getHarvestedSet(activeData, weekId, layout);
@@ -765,9 +772,9 @@ function renderCrops(data, layout) {
   layout.rows.forEach((r, i) => {
     const rd = data.rows[i];
     if (!rd) return;
-    const key = CROP_KEY[rd.crop];
-    const stage = Math.min(6, Math.max(0, stageOverride || rd.stage || 0));
-    if (!key || stage < 1) return;
+    const isFlowerBed = rd.type === "flower" || Array.isArray(rd.flowers);
+    const rawStage = Math.max(0, stageOverride || rd.stage || 0);
+    if (rawStage < 1) return;
 
     // 一畦种两排：沿着畦的中线从远到近摆，越近越大、两排分得越开
     const [x0, y0, x1, y1] = r.line;
@@ -775,6 +782,44 @@ function renderCrops(data, layout) {
     const [dxFar, dxNear] = r.dx || [21, 46];
     const count = r.count || 6;
     const totalInBed = count * 2;
+
+    if (isFlowerBed) {
+      const fStage = Math.min(7, rawStage);
+      const flowers = Array.isArray(rd.flowers) ? rd.flowers : [];
+      const flowerSrc = (fid) => (fStage <= 2 || !fid)
+        ? `img/flower/growth/common-${Math.min(2, fStage)}.webp`
+        : `img/flower/growth/${fid}-${fStage}.webp`;
+      for (let k = 0; k < count; k++) {
+        const p = count > 1 ? Math.pow(k / (count - 1), 1.12) : 1;
+        const cx = x0 + (x1 - x0) * p, cy = yStart + (yEnd - yStart) * p;
+        const persp = .58 + .42 * p;
+        const baseW = (r.size || 88) * (FLOWER_STAGE_SCALE[fStage] || 1) * persp;
+        const dx = dxFar + (dxNear - dxFar) * p;
+        const leftIdx = k * 2, rightIdx = k * 2 + 1;
+        const leftFid = flowers[leftIdx], rightFid = flowers[rightIdx];
+        if (leftFid) {
+          items.push({
+            x: cx - dx, y: cy - 2 * persp, w: baseW * (k % 2 ? 1.03 : .97), flip: k % 2 === 1,
+            src: flowerSrc(leftFid), d: (k * 0.41 + i * 0.5) % 2,
+            rowIdx: i, plantIdx: leftIdx, totalInBed, plantId: `${i}-${leftIdx}`,
+            crop: rd.crop, key: leftFid, stage: fStage, harvested: false, isFlower: true,
+          });
+        }
+        if (rightFid) {
+          items.push({
+            x: cx + dx, y: cy + 2 * persp, w: baseW * (k % 2 ? .97 : 1.03), flip: k % 2 === 0,
+            src: flowerSrc(rightFid), d: (k * 0.41 + 1.05 + i * 0.5) % 2,
+            rowIdx: i, plantIdx: rightIdx, totalInBed, plantId: `${i}-${rightIdx}`,
+            crop: rd.crop, key: rightFid, stage: fStage, harvested: false, isFlower: true,
+          });
+        }
+      }
+      return;
+    }
+
+    const key = CROP_KEY[rd.crop];
+    const stage = Math.min(6, rawStage);
+    if (!key) return;
     const liveSrc = `img/crops/${key}-${stage}.png`;
     const witheredSrc = WITHERED_KEYS.has(key) ? `img/crops/${key}-withered.webp` : liveSrc;
     for (let k = 0; k < count; k++) {
@@ -788,9 +833,9 @@ function renderCrops(data, layout) {
       const leftHarv = harvestedSet.has(leftId), rightHarv = harvestedSet.has(rightId);
       items.push(
         { x: cx - dx, y: cy - 2 * persp, w: baseW * (k % 2 ? 1.03 : .97), flip: k % 2 === 1, src: leftHarv ? witheredSrc : liveSrc, d: (k * 0.37) % 2,
-          rowIdx: i, plantIdx: leftIdx, totalInBed, plantId: leftId, crop: rd.crop, key, stage, harvested: leftHarv },
+          rowIdx: i, plantIdx: leftIdx, totalInBed, plantId: leftId, crop: rd.crop, key, stage, harvested: leftHarv, isFlower: false },
         { x: cx + dx, y: cy + 2 * persp, w: baseW * (k % 2 ? .97 : 1.03), flip: k % 2 === 0, src: rightHarv ? witheredSrc : liveSrc, d: (k * 0.37 + 1.1) % 2,
-          rowIdx: i, plantIdx: rightIdx, totalInBed, plantId: rightId, crop: rd.crop, key, stage, harvested: rightHarv }
+          rowIdx: i, plantIdx: rightIdx, totalInBed, plantId: rightId, crop: rd.crop, key, stage, harvested: rightHarv, isFlower: false }
       );
     }
   });
@@ -798,10 +843,10 @@ function renderCrops(data, layout) {
   items.sort((a, b) => a.y - b.y);
   items.forEach(it => {
     const el = document.createElement("div");
-    let cls = "crop" + (it.flip ? " flip" : "");
-    if (it.harvested) {
+    let cls = "crop" + (it.flip ? " flip" : "") + (it.isFlower ? " is-flower" : "");
+    if (!it.isFlower && it.harvested) {
       cls += " withered" + (WITHERED_KEYS.has(it.key) ? "" : " withered-fallback");
-    } else if (canTap) {
+    } else if (!it.isFlower && canTap) {
       cls += " harvestable";
     }
     el.className = cls;
@@ -810,7 +855,7 @@ function renderCrops(data, layout) {
     el.style.top = pct(it.y, H);
     el.style.width = pct(it.w, W);
     el.innerHTML = `<img src="${it.src}" alt="" style="animation-delay:-${it.d.toFixed(2)}s">`;
-    if (!it.harvested && canTap) {
+    if (!it.isFlower && !it.harvested && canTap) {
       el.addEventListener("click", ev => {
         ev.stopPropagation();
         harvestPlant(it, el);
@@ -870,7 +915,7 @@ window.HONGLIBA = {
 
 Promise.all([
   fetch("garden.json?t=" + Date.now()).then(r => r.json()),
-  fetch("layout.json").then(r => r.json()),
+  fetch("layout.json?v=1220v2").then(r => r.json()),
 ]).then(([data, layout]) => {
   GARDEN = data; LAYOUT = layout;
   render(data, layout);
@@ -880,13 +925,13 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=99"></script>
+<script src="kitchen.js?v=100"></script>
 <script src="flower-arrange.js?v=6"></script>
 <script src="flower-wheel.js?v=10"></script>
-<script src="special-props.js?v=15"></script>
+<script src="special-props.js?v=16"></script>
 <script src="flower-butterfly.js?v=15"></script>
 <script src="seagull.js?v=6"></script>
-<script src="garden-fx.js?v=4"></script>
+<script src="garden-fx.js?v=5"></script>
 <script src="aquarium.js?v=3"></script>
 </body>
 </html>

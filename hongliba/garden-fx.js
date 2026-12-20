@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   const BW = 852, BH = 1846;               // 菜园底图像素
-  const CUP = { x: 659, y: 1214 };          // 小黄杯杯口中心（底图像素）
+  const CUP = { x: 656, y: 1224 };          // 小黄杯杯口中心（底图像素）
   const FIELD = { x0: 40, x1: 812, y0: 640, y1: 1250 }; // 萤火虫飞的范围：田和两边的篱笆
 
   const stage = document.getElementById("stage");

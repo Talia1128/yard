@@ -5,6 +5,7 @@
       "crop": "鸡鸡",
       "type": "flower",
       "owner": "xixi",
+      "flowers": ["tulip", "babys_breath", "calla_lily", "tulip", "velvet_flower", "waterlily"],
       "stage": 1,
       "cols": 2
     },
@@ -13,6 +14,7 @@
       "crop": "机机",
       "type": "flower",
       "owner": "sonny",
+      "flowers": ["osmanthus", "calla_lily", "lily_of_valley", "tulip", "camellia", "lily_of_valley"],
       "stage": 1,
       "cols": 2
     },

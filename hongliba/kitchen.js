@@ -1651,7 +1651,9 @@
           }
         }
       });
-      const alreadyHarvested = d.harvestedWeek === weekId || remainingPlants === 0;
+      const todayStr = window.HONGLIBA && window.HONGLIBA.todayKey ? window.HONGLIBA.todayKey() : "";
+      const isFreshNextWeek = !!(d && d.start && todayStr && d.start > todayStr);
+      const alreadyHarvested = isFreshNextWeek || d.harvestedWeek === weekId || remainingPlants === 0;
       const canHarvest = (isSunday() || IS_DEMO) && !alreadyHarvested;
 
       let list = [];
