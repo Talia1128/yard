@@ -31,13 +31,16 @@
   const FLY_CYCLE = ["fly-1", "fly-3", "fly-4", "fly-2"];
   const WALK_CYCLE = ["walk-1", "walk-2", "walk-3", "walk-2"];
 
-  // 田里土坑点位（全部落在四块菜地泥土上，避开顶牌、底栏、木露台与小人，两侧留足海鸥降落走步空间）
+  // 只出现在四块地中间的十字泥土走道上（避开作物与木牌）
   const SOIL_SPOTS = [
-    { x: 34.0, y: 38.0 },
-    { x: 66.5, y: 38.0 },
-    { x: 50.0, y: 44.2 },
-    { x: 31.5, y: 51.8 },
-    { x: 68.5, y: 51.8 },
+    { x: 49.8, y: 34.5 },  // 竖道偏上
+    { x: 49.8, y: 42.4 },  // 正十字路口
+    { x: 49.8, y: 50.2 },  // 竖道偏下
+    { x: 49.8, y: 57.2 },  // 竖道靠底
+    { x: 20.5, y: 42.4 },  // 横道最左
+    { x: 41.0, y: 42.4 },  // 横道中左
+    { x: 59.0, y: 42.4 },  // 横道中右
+    { x: 79.5, y: 42.4 },  // 横道最右
   ];
 
   // 与 flower-butterfly.js 完全一致的「手里捕虫网」几何参数
@@ -48,13 +51,14 @@
   const HOLD_DELAY_MS = 115;
   const NETTED_MS = 1500;
 
-  // 手感参数（方案一：举网在旁边瞄准蹲守不惊飞，只有抬头/走路/探头假动作时松手扣下才惊飞）
+  // 123木头人手感参数：落地前举网移动不惊飞；落地后抬头/走路/假低头期间，手稳住不动没事，超过抖动容差一动就惊飞；真啄食时动手安全可扣
+  const MOVE_DEADZONE_PX = 10;    // 过滤手机按住时的自然指尖微抖，超过此位移即判“网动了”
   const CATCH_HIT_R = 0.15;       // 埋头啄食时扣网命中半径
 
   const BIRD_W_FRAC = 0.28;
   const ANCHOR_X = 0.467;         // 脚心在 1254×1254 图里的横向比例
   const ANCHOR_Y = 0.774;         // 脚底在 1254×1254 图里的纵向比例
-  const BEAK_OFFSET_X = 8.4;      // 脚心到低头啄食嘴尖的舞台宽度百分比（正好贴到月光果侧边果子）
+  const BEAK_OFFSET_X = 8.0;      // 脚心到低头啄食嘴尖的舞台宽度百分比（正好贴到月光果侧边）
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -322,8 +326,19 @@
     st.shadowEl.style.opacity = "0";
   }
 
+  function lockFreezeAnchor() {
+    if (st.net.held && !st.net.freezeAnchor) {
+      st.net.freezeAnchor = { x: st.net.gx, y: st.net.gy };
+    }
+  }
+
+  function clearFreezeAnchor() {
+    st.net.freezeAnchor = null;
+  }
+
   function enterApproach(now) {
-    // 选开阔的一侧降落，再走 2–3 步凑近月光果
+    clearFreezeAnchor();
+    // 选开阔的一侧降落，再走几步凑近月光果
     const approachFromLeft = st.spot.x > 52 ? true : st.spot.x < 48 ? false : Math.random() < 0.5;
     st.peckDir = approachFromLeft ? 1 : -1;
     const persp = perspectiveAtY(st.spot.y);
@@ -336,7 +351,7 @@
     // 落点在啄食点外侧再退 14%–19% 的空土处
     const walkDist = rnd(14, 19);
     const landX = clamp(st.peckPos.x - st.peckDir * walkDist, 10, 90);
-    const landY = clamp(st.peckPos.y + rnd(-2.2, 2.2), 34, 56);
+    const landY = clamp(st.peckPos.y + rnd(-2.0, 2.0), 34, 58);
 
     // 起点在上方海天交界处
     const startX = approachFromLeft ? rnd(6, 26) : rnd(74, 94);
@@ -357,7 +372,7 @@
     st.hasWalkedUp = false;
     st.mode = "approach";
     st.phaseStart = now;
-    st.phaseDur = rnd(2350, 2850);
+    st.phaseDur = rnd(3300, 4000);
     st.animAcc = 0;
     st.animIdx = 0;
     setFrame("fly-1");
@@ -365,9 +380,10 @@
   }
 
   function enterLanding(now) {
+    clearFreezeAnchor();
     st.mode = "landing";
     st.phaseStart = now;
-    st.phaseDur = 520;
+    st.phaseDur = 760;
     st.dir = st.peckDir;
     st.rot = -6;
     setFrame("land");
@@ -376,14 +392,15 @@
   function enterWatch(now, shortPause) {
     st.mode = "watch";
     st.phaseStart = now;
-    st.phaseDur = shortPause ? rnd(680, 1180) : rnd(1150, 2100);
+    st.phaseDur = shortPause ? rnd(1050, 1650) : rnd(1700, 2800);
     st.alt = 0;
     st.rot = 0;
     st.dir = st.peckDir;
     st.glanced = false;
-    st.glanceAt = Math.random() < 0.65 ? rnd(300, Math.max(360, st.phaseDur - 420)) : 99999;
-    st.glanceBackAt = st.glanceAt + rnd(320, 480);
+    st.glanceAt = Math.random() < 0.65 ? rnd(450, Math.max(520, st.phaseDur - 560)) : 99999;
+    st.glanceBackAt = st.glanceAt + rnd(480, 700);
     setFrame("stand");
+    lockFreezeAnchor();
   }
 
   function enterWalk(now, target) {
@@ -392,38 +409,42 @@
     st.walkTo = target || { x: st.peckPos.x, y: st.peckPos.y };
     const dist = Math.hypot(st.walkTo.x - st.walkFrom.x, (st.walkTo.y - st.walkFrom.y) * 1.4);
     st.phaseStart = now;
-    st.phaseDur = Math.max(480, (dist / 9.2) * 1000);
+    st.phaseDur = Math.max(760, (dist / 6.0) * 1000);
     st.dir = st.walkTo.x >= st.walkFrom.x ? 1 : -1;
     st.alt = 0;
     st.rot = 0;
     st.animAcc = 0;
     st.animIdx = 0;
     setFrame("walk-1");
+    lockFreezeAnchor();
   }
 
   function enterFeint(now) {
     st.mode = "feint";
     st.phaseStart = now;
-    st.phaseDur = rnd(480, 620);
+    st.phaseDur = rnd(720, 940);
     st.feintedLast = true;
     st.dir = st.peckDir;
     setFrame("peck-1");
+    lockFreezeAnchor();
   }
 
   function enterPeckWindup(now) {
     st.mode = "peck_windup";
     st.phaseStart = now;
-    st.phaseDur = 140;
+    st.phaseDur = 210;
     st.feintedLast = false;
     st.dir = st.peckDir;
     setFrame("peck-1");
+    lockFreezeAnchor();
   }
 
   function enterPecking(now) {
+    clearFreezeAnchor();
     st.mode = "pecking";
     st.phaseStart = now;
-    // 方案一手感：埋头啄食可扣窗口约 1.15s–1.45s
-    st.phaseDur = rnd(1150, 1450);
+    // 真啄食可动手窗口：1.45s–1.85s，动作舒缓清楚
+    st.phaseDur = rnd(1450, 1850);
     st.dir = st.peckDir;
     st.animAcc = 0;
     st.animIdx = 0;
@@ -451,9 +472,10 @@
   }
 
   function enterPeckRecover(now) {
+    clearFreezeAnchor();
     st.mode = "peck_recover";
     st.phaseStart = now;
-    st.phaseDur = 520;
+    st.phaseDur = 700;
     setFrame("peck-2");
   }
 
@@ -463,10 +485,11 @@
         st.mode === "released_flee" || st.mode === "victory_leave") {
       return;
     }
+    clearFreezeAnchor();
     st.spookCount++;
     st.mode = "spook_takeoff";
     st.phaseStart = now;
-    st.phaseDur = 230;
+    st.phaseDur = 340;
     // 朝远离网兜的方向猛冲起飞
     const fleeRight = awayFromX !== undefined ? (st.x >= awayFromX) : (st.x >= 50);
     st.dir = fleeRight ? 1 : -1;
@@ -479,9 +502,10 @@
   }
 
   function enterFleeFly(now, modeName) {
+    clearFreezeAnchor();
     st.mode = modeName; // "flee_circle" | "released_flee" | "victory_leave"
     st.phaseStart = now;
-    st.phaseDur = modeName === "victory_leave" ? 2100 : 1550;
+    st.phaseDur = modeName === "victory_leave" ? 2750 : 2150;
     const exitX = st.dir > 0 ? rnd(96, 114) : rnd(-14, 4);
     const exitY = rnd(8, 17);
     const ctrlX = lerp(st.x, exitX, 0.45);
@@ -495,9 +519,10 @@
   }
 
   function enterVictoryLeave(now) {
+    clearFreezeAnchor();
     st.mode = "victory_prep";
     st.phaseStart = now;
-    st.phaseDur = 340;
+    st.phaseDur = 460;
     st.dir = st.x < 50 ? 1 : -1;
     setFrame("prep");
   }
@@ -567,21 +592,22 @@
     const n = st.net;
     clearTimeout(n.holdTimer);
     const el = n.el;
-    n.el = null; n.held = false; n.pointerId = null;
+    n.el = null; n.held = false; n.pointerId = null; n.freezeAnchor = null;
     if (!el) return;
     if (instant) { el.remove(); return; }
     el.classList.add("lift");
     setTimeout(() => el.remove(), 420);
   }
 
+  // 落地后的警戒态（抬头站立、走路看路、假低头探头、刚弯脖过渡）；落地前（approach/landing）不算警戒态！
   function isAlertMode() {
-    return st.mode === "watch" || st.mode === "walk" || st.mode === "feint" || st.mode === "landing";
+    return st.mode === "watch" || st.mode === "walk" || st.mode === "feint" || st.mode === "peck_windup";
   }
 
   function isCatchableMode(now) {
     if (st.mode === "pecking") return true;
-    // 刚啄完抬头的 150ms 人眼反应宽限期
-    if (st.mode === "peck_recover" && (now - st.phaseStart) < 150) return true;
+    // 刚啄完抬头的 170ms 人眼反应宽限期
+    if (st.mode === "peck_recover" && (now - st.phaseStart) < 170) return true;
     return false;
   }
 
@@ -597,6 +623,7 @@
     n.gx = p.x; n.gy = p.y;
     n.rot = 0; n.dy = 0;
     n.held = false;
+    n.freezeAnchor = null;
 
     clearTimeout(n.holdTimer);
     n.holdTimer = setTimeout(() => {
@@ -605,6 +632,14 @@
       n.held = true;
       placeNet();
       requestAnimationFrame(() => n.el && n.el.classList.add("in-hand"));
+      // 若海鸥已落地且正处于抬头/假低头警戒态，此时突然新举起网＝动手，直接惊飞！
+      // 若海鸥尚未落地（进场飞行/降落中），举起网完全不惊飞
+      if (isAlertMode()) {
+        const W = st.host.clientWidth || 400;
+        const s = netScale(st.host);
+        const v1 = hoopOffset(NET1, s, 0);
+        triggerSpook(performance.now(), ((n.gx + v1.x) / W) * 100);
+      }
     }, HOLD_DELAY_MS);
   }
 
@@ -613,7 +648,20 @@
     if (n.pointerId !== e.pointerId) return;
     const p = localPt(st.host, e);
     n.gx = p.x; n.gy = p.y;
-    if (n.held) placeNet();
+    if (!n.held) return;
+    placeNet();
+
+    // 落地后在抬头/走路/假低头期间：举起的网只要动过容差（10px）就立刻惊飞；真啄食或落地前随便动！
+    if (isAlertMode()) {
+      if (!n.freezeAnchor) {
+        n.freezeAnchor = { x: n.gx, y: n.gy };
+      } else if (Math.hypot(n.gx - n.freezeAnchor.x, n.gy - n.freezeAnchor.y) > MOVE_DEADZONE_PX) {
+        const W = st.host.clientWidth || 400;
+        const s = netScale(st.host);
+        const v1 = hoopOffset(NET1, s, 0);
+        triggerSpook(performance.now(), ((n.gx + v1.x) / W) * 100);
+      }
+    }
   }
 
   function onNetUp(e) {
@@ -650,12 +698,12 @@
     const v1 = hoopOffset(NET1, s, 0);
     const aim = { x: n.gx + v1.x, y: n.gy + v1.y };
 
-    // 松手瞬间如果在可扣窗口，锁定 130ms 不让它在挥网动画这 95ms 里刚好滑走
+    // 松手瞬间如果在可扣窗口，锁定 150ms 不让它在挥网动画这 95ms 里刚好滑走
     const wasCatchableAtRelease = isCatchableMode(now);
     if (wasCatchableAtRelease) {
-      st.swayLockUntil = now + 150;
+      st.swayLockUntil = now + 160;
     } else if (isAlertMode()) {
-      // 警戒态挥网：瞬间受惊起跳躲开！
+      // 落地后的抬头/走路/假低头状态挥网：瞬间受惊起跳躲开！
       triggerSpook(now, (aim.x / W) * 100);
     }
 
@@ -850,8 +898,8 @@
         st.scale = lerp(0.42, targetSc, Math.pow(ease, 0.78));
         st.rot = lerp(8, -5, u);
 
-        // 振翅节奏：后段略微滑翔减速
-        const frameMs = u > 0.72 ? 175 : 135;
+        // 振翅节奏：舒展从容，后段滑翔略减速
+        const frameMs = u > 0.70 ? 225 : 175;
         st.animAcc += dt;
         if (st.animAcc >= frameMs) {
           st.animAcc -= frameMs;
@@ -866,10 +914,10 @@
         const u = clamp(elapsed / st.phaseDur, 0, 1);
         const targetSc = perspectiveAtY(st.p2.y);
         st.scale = targetSc;
-        if (u < 0.66) {
+        if (u < 0.65) {
           setFrame("land");
-          st.alt = (1 - u / 0.66) * 0.22;
-          st.rot = lerp(-7, 0, u / 0.66);
+          st.alt = (1 - u / 0.65) * 0.22;
+          st.rot = lerp(-7, 0, u / 0.65);
         } else {
           setFrame("prep");
           st.alt = 0;
@@ -910,8 +958,8 @@
         st.alt = 0;
         st.scale = perspectiveAtY(st.y);
         st.animAcc += dt;
-        if (st.animAcc >= 130) {
-          st.animAcc -= 130;
+        if (st.animAcc >= 178) {
+          st.animAcc -= 178;
           st.animIdx = (st.animIdx + 1) % WALK_CYCLE.length;
           setFrame(WALK_CYCLE[st.animIdx]);
         }
@@ -950,12 +998,12 @@
         st.alt = 0;
         st.scale = perspectiveAtY(st.y);
         st.animAcc += dt;
-        if (st.animAcc >= 145) {
-          st.animAcc -= 145;
+        if (st.animAcc >= 195) {
+          st.animAcc -= 195;
           st.animIdx = 1 - st.animIdx;
           setFrame(st.animIdx === 0 ? "peck-3" : "peck-2");
           if (st.animIdx === 0) {
-            // 每啄一下冒两三粒细碎月光屑，提示「正在偷吃，快扣！」
+            // 每啄一下冒两三粒细碎月光屑，提示「正在真啄，快动手！」
             spawnBurst(st.spot.x, st.spot.y - 0.8, ["#fff8de", "#eed6ff", "#d4ecff"], 4);
           }
         }
@@ -972,8 +1020,8 @@
       case "peck_recover": {
         st.alt = 0;
         st.scale = perspectiveAtY(st.y);
-        if (elapsed < 130) setFrame("peck-2");
-        else if (elapsed < 260) setFrame("peck-1");
+        if (elapsed < 190) setFrame("peck-2");
+        else if (elapsed < 400) setFrame("peck-1");
         else setFrame("stand");
 
         if (elapsed >= st.phaseDur) {
@@ -1006,8 +1054,8 @@
           setFrame("land");
           const k = (u - 0.42) / 0.58;
           st.alt = k * 0.24;
-          st.x += st.dir * dt * 0.015;
-          st.y -= dt * 0.018;
+          st.x += st.dir * dt * 0.011;
+          st.y -= dt * 0.013;
           st.rot = -12;
         }
         if (u >= 1) enterFleeFly(now, "flee_circle");
@@ -1022,7 +1070,7 @@
         } else {
           setFrame("land");
           st.alt = (u - 0.48) * 0.35;
-          st.y -= dt * 0.012;
+          st.y -= dt * 0.009;
         }
         if (u >= 1) enterFleeFly(now, "victory_leave");
         break;
@@ -1041,7 +1089,7 @@
         st.scale = lerp(perspectiveAtY(st.p0.y), 0.36, ease);
         st.rot = -10;
 
-        const flapMs = st.mode === "victory_leave" ? 120 : 92;
+        const flapMs = st.mode === "victory_leave" ? 165 : 130;
         st.animAcc += dt;
         if (st.animAcc >= flapMs) {
           st.animAcc -= flapMs;
@@ -1053,10 +1101,10 @@
           st.birdEl.style.opacity = "0";
           st.shadowEl.style.opacity = "0";
           if (st.mode === "flee_circle" && remainingFruits() > 0 && !st.roundEnded) {
-            // 盘旋 3.5–5.2 秒后卷土重来
+            // 盘旋 3.8–5.2 秒后卷土重来
             st.mode = "away_circling";
             st.phaseStart = now;
-            st.phaseDur = rnd(3500, 5200);
+            st.phaseDur = rnd(3800, 5200);
           } else if (st.mode === "victory_leave") {
             st.mode = "done";
             finishAllFruitsLost();
@@ -1070,14 +1118,14 @@
       case "netted": {
         st.alt = 0;
         st.animAcc += dt;
-        if (st.animAcc >= 125) {
-          st.animAcc -= 125;
+        if (st.animAcc >= 165) {
+          st.animAcc -= 165;
           st.animIdx = 1 - st.animIdx;
           setFrame(st.animIdx === 0 ? "prep" : "land");
         }
-        // 在网口里轻微扑腾晃动
-        st.rot = Math.sin(elapsed * 0.032) * 8;
-        st.twitchY = Math.sin(elapsed * 0.045) * 3.2;
+        // 在网口里扑腾晃动
+        st.rot = Math.sin(elapsed * 0.026) * 8;
+        st.twitchY = Math.sin(elapsed * 0.036) * 3.0;
         break;
       }
 

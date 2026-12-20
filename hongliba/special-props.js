@@ -451,7 +451,7 @@
       if (!isDayFull(addDays(now.weekId, off))) return null;
     }
     const h = hashStr("moonfruit:" + now.weekId);
-    const spotIdx = h % 5;
+    const spotIdx = h % 8;
     return { weekId: now.weekId, spotIdx, isTest: false };
   }
 

@@ -27,7 +27,7 @@
    -------------------------------------------------------------------------- */
 .sg-fruit-cluster {
   position: absolute;
-  width: 13.0%;
+  width: 11.8%;
   aspect-ratio: 1 / 1.04;
   transform: translate(-50%, -86%);
   pointer-events: none;
