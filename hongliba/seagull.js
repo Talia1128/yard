@@ -19,17 +19,18 @@
   const IMG_BASE = "img/seagull/";
   const PROP_BASE = "img/props/";
 
-  // 13 张统一 1254×1254 锚点对齐的序列帧（全部预挂 DOM 切 opacity，零闪屏）
+  // 14 张统一 1254×1254 锚点对齐的序列帧（全部预挂 DOM 切 opacity，零闪屏）
   const FRAMES = [
     "stand",
-    "walk-1", "walk-2", "walk-3",
+    "walk-1", "walk-2", "walk-3", "walk-4",
     "peck-1", "peck-2", "peck-3",
     "prep", "land",
     "fly-1", "fly-2", "fly-3", "fly-4",
   ];
 
   const FLY_CYCLE = ["fly-1", "fly-3", "fly-4", "fly-2"];
-  const WALK_CYCLE = ["stand", "walk-1", "walk-3", "walk-2"];
+  // 真正两脚交替走：大步落地 → 提后脚收腿 → 前脚抬起前伸 → 迈步落地
+  const WALK_CYCLE = ["walk-3", "walk-4", "walk-1", "walk-2"];
 
   // 只出现在四块地中间的十字泥土走道上（避开作物与木牌）
   const SOIL_SPOTS = [

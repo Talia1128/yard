@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>叶羊动态预览 · 红篱笆</title>
+<link rel="stylesheet" href="fonts/ZhuYuan.css?v=5">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: linear-gradient(180deg, #b8e3e8 0%, #7ec2cc 52%, #559ca9 100%);
+    font-family: "ZhuYuan", -apple-system, "PingFang SC", sans-serif;
+    color: #20454e;
+    overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+  }
+  .wrap {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 18px);
+  }
+  .top-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 14px;
+    box-shadow: 0 4px 14px rgba(24, 72, 84, 0.14);
+  }
+  .step-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #84c94e;
+    box-shadow: 0 0 8px rgba(132, 201, 78, 0.8);
+  }
+  .tank {
+    position: relative;
+    width: min(88vw, 390px);
+    aspect-ratio: 1 / 1.06;
+    border-radius: 28px;
+    background:
+      radial-gradient(ellipse at 32% 14%, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 48%),
+      linear-gradient(180deg, rgba(212, 246, 250, 0.86) 0%, rgba(154, 220, 228, 0.82) 66%, rgba(226, 212, 184, 0.9) 88%, rgba(206, 188, 156, 0.96) 100%);
+    border: 3px solid rgba(255, 255, 255, 0.76);
+    box-shadow:
+      0 18px 42px rgba(18, 66, 78, 0.24),
+      inset 0 2px 14px rgba(255, 255, 255, 0.65),
+      inset 0 -16px 26px rgba(136, 114, 78, 0.22);
+    overflow: hidden;
+  }
+  /* 水面阳光折射波纹 */
+  .caustics {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 46% 14% at 30% 10%, rgba(255, 255, 255, 0.45), transparent 72%),
+      radial-gradient(ellipse 40% 12% at 72% 16%, rgba(255, 255, 255, 0.34), transparent 72%);
+    animation: caustic-drift 5.5s ease-in-out infinite alternate;
+  }
+  @keyframes caustic-drift {
+    0%   { transform: translateX(-4%) scaleX(1); opacity: 0.75; }
+    100% { transform: translateX(4%) scaleX(1.06); opacity: 1; }
+  }
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.08) 68%);
+    pointer-events: none;
+    animation: bubble-up var(--bd, 6s) linear infinite;
+    animation-delay: var(--bdelay, 0s);
+  }
+  @keyframes bubble-up {
+    0%   { transform: translateY(0) translateX(0) scale(0.75); opacity: 0; }
+    15%  { opacity: 0.72; }
+    85%  { opacity: 0.6; }
+    100% { transform: translateY(-290px) translateX(var(--bdx, 12px)) scale(1.1); opacity: 0; }
+  }
+
+  /* 叶羊主体容器 */
+  .sheep-rig {
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    width: 66%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+  }
+  .sheep-shadow {
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    bottom: 11%;
+    height: 11%;
+    border-radius: 50%;
+    background: rgba(66, 84, 52, 0.24);
+    filter: blur(7px);
+    transition: transform 0.45s ease;
+  }
+  .sheep-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 48% 66%;
+    animation: sheep-breathe 3.4s ease-in-out infinite;
+  }
+  @keyframes sheep-breathe {
+    0%, 100% { transform: scale(1, 1); }
+    50%      { transform: scale(1.022, 0.982); }
+  }
+  .sheep-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 5px 8px rgba(34, 62, 46, 0.22));
+    transition: opacity var(--xfade, 280ms) ease-in-out;
+  }
+  .sheep-frame.on {
+    opacity: 1;
+  }
+
+  /* 底部简洁切换条 */
+  .controls {
+    width: min(92vw, 410px);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .row {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+  }
+  .pill {
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.56);
+    color: #20454e;
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: transform 0.12s ease, background 0.18s ease;
+  }
+  .pill:active { transform: scale(0.95); }
+  .pill.active {
+    background: #ffffff;
+    border-color: #6bb948;
+    color: #1f5c28;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(30, 90, 44, 0.18);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <span class="step-dot"></span>
+    <span id="step-label">第 1 / 5 步 · 圆球A</span>
+  </div>
+
+  <div class="tank" id="tank">
+    <div class="caustics"></div>
+    <div class="sheep-rig" id="sheep-rig">
+      <div class="sheep-shadow" id="sheep-shadow"></div>
+      <div class="sheep-body" id="sheep-body">
+        <img class="sheep-frame on" data-k="ball1" src="img/sheep/day-ball-1.webp" alt="">
+        <img class="sheep-frame" data-k="long1" src="img/sheep/day-long-1.webp" alt="">
+        <img class="sheep-frame" data-k="long2" src="img/sheep/day-long-2.webp" alt="">
+        <img class="sheep-frame" data-k="ball2" src="img/sheep/day-ball-2.webp" alt="">
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <button class="pill active" data-seq="user5">你的 5 步顺序</button>
+      <button class="pill" data-seq="alt4">4 步交替对比</button>
+      <button class="pill active" data-xfade="soft">柔化过渡</button>
+      <button class="pill" data-xfade="cut">逐帧硬切</button>
+    </div>
+    <div class="row">
+      <button class="pill active" data-move="still">原地看动作</button>
+      <button class="pill" data-move="crawl">缸里慢爬</button>
+      <button class="pill" data-speed="slow">慢</button>
+      <button class="pill active" data-speed="mid">中</button>
+      <button class="pill" data-speed="fast">快</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // 汐汐定的 5 步顺序：圆球A → 拉长A → 圆球A → 拉长B → 圆球B（圆球3次、拉长2次）
+  const SEQS = {
+    user5: [
+      { k: "ball1", label: "圆球A (1)", stretched: false },
+      { k: "long1", label: "拉长A (2)", stretched: true },
+      { k: "ball1", label: "圆球A (3)", stretched: false },
+      { k: "long2", label: "拉长B (4)", stretched: true },
+      { k: "ball2", label: "圆球B (5)", stretched: false },
+    ],
+    alt4: [
+      { k: "ball1", label: "圆球A (1)", stretched: false },
+      { k: "long1", label: "拉长A (2)", stretched: true },
+      { k: "ball2", label: "圆球B (3)", stretched: false },
+      { k: "long2", label: "拉长B (4)", stretched: true },
+    ],
+  };
+
+  const SPEEDS = { slow: 820, mid: 560, fast: 360 };
+  let seqKey = "user5";
+  let xfadeMode = "soft";
+  let moveMode = "still";
+  let speedKey = "mid";
+  let stepIdx = 0;
+
+  const tank = document.getElementById("tank");
+  const rig = document.getElementById("sheep-rig");
+  const shadow = document.getElementById("sheep-shadow");
+  const labelEl = document.getElementById("step-label");
+  const imgs = {};
+  document.querySelectorAll(".sheep-frame").forEach(el => { imgs[el.dataset.k] = el; });
+
+  // 生成水底细小上升气泡
+  for (let i = 0; i < 10; i++) {
+    const b = document.createElement("div");
+    b.className = "bubble";
+    const sz = 5 + (i % 4) * 3;
+    b.style.width = sz + "px";
+    b.style.height = sz + "px";
+    b.style.left = (12 + i * 8.2) + "%";
+    b.style.bottom = (8 + (i % 3) * 6) + "%";
+    b.style.setProperty("--bd", (5.2 + (i % 4) * 1.3) + "s");
+    b.style.setProperty("--bdelay", (-i * 0.85) + "s");
+    b.style.setProperty("--bdx", ((i % 2 ? 1 : -1) * (8 + (i % 3) * 5)) + "px");
+    tank.appendChild(b);
+  }
+
+  function applyXfade() {
+    const ms = xfadeMode === "soft" ? Math.round(SPEEDS[speedKey] * 0.48) : 0;
+    document.documentElement.style.setProperty("--xfade", ms + "ms");
+  }
+
+  function showStep() {
+    const list = SEQS[seqKey];
+    const cur = list[stepIdx % list.length];
+    Object.entries(imgs).forEach(([k, el]) => {
+      el.classList.toggle("on", k === cur.k);
+    });
+    labelEl.textContent = `第 ${(stepIdx % list.length) + 1} / ${list.length} 步 · ${cur.label}`;
+    shadow.style.transform = cur.stretched ? "scaleX(1.08)" : "scaleX(0.95)";
+  }
+
+  let timer = 0;
+  function scheduleNext() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      stepIdx = (stepIdx + 1) % SEQS[seqKey].length;
+      showStep();
+      scheduleNext();
+    }, SPEEDS[speedKey]);
+  }
+
+  // 慢爬动画（像真海蛞蝓一样一伸一缩贴着水底慢慢逛）
+  let crawlX = 0, crawlDir = -1, lastT = 0;
+  function tickCrawl(now) {
+    requestAnimationFrame(tickCrawl);
+    const dt = lastT ? Math.min(50, now - lastT) : 16;
+    lastT = now;
+    if (moveMode === "crawl") {
+      const list = SEQS[seqKey];
+      const cur = list[stepIdx % list.length];
+      // 身体拉长时往前蹭得稍快，缩成圆球时收尾巴略慢
+      const spd = cur.stretched ? 18 : 7;
+      crawlX += crawlDir * spd * (dt / 1000);
+      if (crawlX < -58) { crawlX = -58; crawlDir = 1; }
+      if (crawlX > 58)  { crawlX = 58;  crawlDir = -1; }
+      const bob = Math.sin(now * 0.0022) * 3.5;
+      // 原图头朝左下：向左爬用原图(scaleX 1)，向右爬水平翻转(scaleX -1)
+      const flip = crawlDir < 0 ? 1 : -1;
+      rig.style.transform = `translate(calc(-50% + ${crawlX.toFixed(1)}px), calc(-50% + ${bob.toFixed(1)}px)) scaleX(${flip})`;
+    } else {
+      crawlX *= 0.88;
+      rig.style.transform = `translate(calc(-50% + ${crawlX.toFixed(1)}px), -50%)`;
+    }
+  }
+
+  function bindGroup(attr, setter) {
+    document.querySelectorAll(`[data-${attr}]`).forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(`[data-${attr}]`).forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        setter(btn.dataset[attr]);
+      });
+    });
+  }
+  bindGroup("seq", v => { seqKey = v; stepIdx = 0; showStep(); scheduleNext(); });
+  bindGroup("xfade", v => { xfadeMode = v; applyXfade(); });
+  bindGroup("move", v => { moveMode = v; });
+  bindGroup("speed", v => { speedKey = v; applyXfade(); scheduleNext(); });
+
+  applyXfade();
+  showStep();
+  scheduleNext();
+  requestAnimationFrame(tickCrawl);
+})();
+</script>
+</body>
+</html>
