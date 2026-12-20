@@ -576,7 +576,10 @@ function getActiveData() {
 function allPlantIds(layout) {
   const ids = [];
   if (!layout || !layout.rows) return ids;
+  const rows = (STORE.data && STORE.data.rows) || (GARDEN && GARDEN.rows) || [];
   layout.rows.forEach((r, i) => {
+    const rd = rows[i];
+    if (rd && (rd.type === "flower" || !CROP_KEY[rd.crop])) return;
     const count = (r.count || 6) * 2;
     for (let p = 0; p < count; p++) ids.push(`${i}-${p}`);
   });
@@ -875,7 +878,7 @@ Promise.all([
   setInterval(repaint, 60e3);
 });
 </script>
-<script src="kitchen.js?v=98"></script>
+<script src="kitchen.js?v=99"></script>
 <script src="flower-arrange.js?v=6"></script>
 <script src="flower-wheel.js?v=10"></script>
 <script src="special-props.js?v=15"></script>

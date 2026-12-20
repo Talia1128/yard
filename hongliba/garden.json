@@ -2,13 +2,17 @@
   "rows": [
     {
       "id": 1,
-      "crop": "胡萝卜",
+      "crop": "鸡鸡",
+      "type": "flower",
+      "owner": "xixi",
       "stage": 1,
       "cols": 2
     },
     {
       "id": 2,
-      "crop": "西兰花",
+      "crop": "机机",
+      "type": "flower",
+      "owner": "sonny",
       "stage": 1,
       "cols": 2
     },

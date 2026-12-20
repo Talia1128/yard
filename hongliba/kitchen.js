@@ -1631,7 +1631,7 @@
       const weekId = getWeekId();
       const stage = Number(params.get("stage")) || (window.HONGLIBA && window.HONGLIBA.growthStage && window.HONGLIBA.growthStage()) || (IS_DEMO ? 6 : 1);
       const rows = (window.HONGLIBA && window.HONGLIBA.store && window.HONGLIBA.store.data && window.HONGLIBA.store.data.rows) ||
-        [{ crop: "胡萝卜" }, { crop: "西兰花" }, { crop: "土豆" }, { crop: "小番茄" }];
+        [{ crop: "鸡鸡", type: "flower", owner: "xixi" }, { crop: "机机", type: "flower", owner: "sonny" }, { crop: "土豆" }, { crop: "小番茄" }];
       const harvestedArr = (d.harvestedPlants && Array.isArray(d.harvestedPlants[weekId])) ? d.harvestedPlants[weekId] : [];
       const harvestedSet = new Set(harvestedArr);
       const calcPlantYield = (pIdx) => (window.HONGLIBA && window.HONGLIBA.plantYield)
@@ -1643,7 +1643,7 @@
       let remainingPlants = 0;
       let remainingTotal = 0;
       rows.forEach((r, rowIdx) => {
-        if (!r || !r.crop) return;
+        if (!r || !r.crop || r.type === "flower" || !ITEMS[r.crop]) return;
         for (let pIdx = 0; pIdx < 6; pIdx++) {
           if (!harvestedSet.has(`${rowIdx}-${pIdx}`)) {
             remainingPlants++;
@@ -1737,7 +1737,7 @@
             data.harvestedPlants = data.harvestedPlants || {};
             const set = new Set(Array.isArray(data.harvestedPlants[weekId]) ? data.harvestedPlants[weekId] : []);
             rows.forEach((r, rowIdx) => {
-              if (!r || !r.crop) return;
+              if (!r || !r.crop || r.type === "flower" || !ITEMS[r.crop]) return;
               for (let pIdx = 0; pIdx < 6; pIdx++) {
                 const pid = `${rowIdx}-${pIdx}`;
                 if (set.has(pid)) continue;
