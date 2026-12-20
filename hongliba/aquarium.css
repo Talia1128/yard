@@ -8,9 +8,9 @@
 
 #garden-aquarium {
   position: absolute;
-  left: 81.2%;
-  top: 71.1%;
-  width: 30.4%;
+  left: 79.4%;
+  top: 69.5%;
+  width: 27.6%;
   aspect-ratio: 640 / 504;
   transform: translate(-50%, -100%);
   z-index: 4;
@@ -371,7 +371,7 @@ body.night .aq-sheep-set.is-night {
 #table-moonlight {
   position: absolute;
   left: 94.2%;
-  top: 75.4%;
+  top: 72.6%;
   width: 9.4%;
   aspect-ratio: 214 / 320;
   transform: translate(-50%, -100%);

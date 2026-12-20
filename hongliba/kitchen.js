@@ -659,8 +659,8 @@
   // ===== 状态管理（支持 ?demo=1 沙盒体验模式，不污染真实仓库） =====
   const params = new URLSearchParams(location.search);
   const IS_DEMO = params.get("demo") === "1";
-  // 临时调试开关：放开做菜/练习入口限制，方便逐步骤看 UI（不扣真实食材、不写仓库）
-  const DEV_UNLOCK_COOK = true;
+  // 正式上线默认关闭调试免存开关（只有网址显式加 ?dev_cook=1 才开启免扣食材测试）
+  const DEV_UNLOCK_COOK = params.get("dev_cook") === "1";
 
   const DEMO_DATA = {
     coins: 60,
