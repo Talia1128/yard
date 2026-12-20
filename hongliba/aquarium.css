@@ -146,10 +146,8 @@ body.night .aq-zoom-stage {
   --aq-bscale: 2.35;
   --aq-brise: -170px;
   --aq-prise: -96px;
-}
-
-.aq-zoom-stage .aq-sheep-shadow {
-  filter: blur(4.2px);
+  --aq-sh-blur: 2.6px;
+  --aq-ao-blur: 1.4px;
 }
 
 /* 水族箱底图：白天原图 / 夜晚专用图原色直出，绝不加色调或压暗滤镜 */
@@ -242,27 +240,68 @@ body.night .aq-bg.is-night {
   pointer-events: none;
 }
 
+/* 贴沙双层浅影：紧咬肚皮底缘的接触暗缝＋与旁边贝壳同色系的暖沙浅影（夜里自动切冷蓝灰） */
 .aq-sheep-shadow {
   position: absolute;
-  left: 16%;
-  right: 16%;
-  bottom: 10%;
-  height: 15%;
+  left: 11%;
+  right: 11%;
+  bottom: 13.2%;
+  height: 15.5%;
   border-radius: 50%;
-  background: rgba(54, 74, 52, 0.34);
-  filter: blur(1.8px);
-  transition: transform 0.5s ease;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(92, 76, 56, 0.36) 0%,
+    rgba(108, 90, 68, 0.22) 48%,
+    rgba(120, 102, 78, 0.08) 74%,
+    transparent 94%
+  );
+  filter: blur(var(--aq-sh-blur, 1.4px));
+  transition: transform 0.55s ease, background 1.6s ease;
+  pointer-events: none;
+}
+
+.aq-sheep-shadow::after {
+  content: "";
+  position: absolute;
+  left: 17%;
+  right: 19%;
+  top: 16%;
+  bottom: 26%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(64, 52, 36, 0.46) 0%,
+    rgba(78, 64, 46, 0.24) 58%,
+    transparent 88%
+  );
+  filter: blur(var(--aq-ao-blur, 0.8px));
+  transition: background 1.6s ease;
 }
 
 body.night .aq-sheep-shadow {
-  background: rgba(14, 34, 42, 0.45);
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(12, 24, 42, 0.44) 0%,
+    rgba(18, 32, 52, 0.26) 50%,
+    rgba(22, 38, 60, 0.09) 76%,
+    transparent 94%
+  );
+}
+
+body.night .aq-sheep-shadow::after {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(6, 14, 28, 0.56) 0%,
+    rgba(12, 24, 42, 0.28) 60%,
+    transparent 88%
+  );
 }
 
 .aq-sheep-body {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-origin: 48% 68%;
+  transform-origin: 48% 82%;
   animation: aq-sheep-breathe 4s ease-in-out infinite;
 }
 

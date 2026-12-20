@@ -133,14 +133,15 @@
       const on = k === key;
       list.forEach(img => img.classList.toggle("on", on));
     });
-    sh.shadow.style.transform = stretched ? "scaleX(1.1)" : "scaleX(0.94)";
+    sh.shadow.style.transform = stretched
+      ? "translate(-5%, -2%) scale(1.04, 0.92) rotate(-7deg)"
+      : "translate(0, 0) scale(0.96, 1) rotate(-3deg)";
   }
 
-  function applyTransform(sh, now) {
-    const bob = Math.sin(now * 0.0017 + sh.bobPhase) * (sh.mode === "rest" ? 0.55 : 0.95);
+  function applyTransform(sh) {
     const flip = sh.dir < 0 ? 1 : -1;
     sh.el.style.left = sh.x.toFixed(2) + "%";
-    sh.el.style.top = (sh.y + bob).toFixed(2) + "%";
+    sh.el.style.top = sh.y.toFixed(2) + "%";
     sh.el.style.transform = `translate(-50%, -50%) scaleX(${flip})`;
   }
 
