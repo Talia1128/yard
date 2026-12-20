@@ -21,14 +21,14 @@
       name: "虹彩玻璃瓶",
       img: "img/flower/vase-glass.webp",
       transparent: true,
-      table: { leftPct: 674 / 852 * 100, topPct: 1236 / 1846 * 100, wPct: 80 / 852 * 100, hPct: 120 / 1846 * 100, z: 4 },
+      table: { leftPct: 684 / 852 * 100, topPct: 1238 / 1846 * 100, wPct: 72 / 852 * 100, hPct: 108 / 1846 * 100, z: 4 },
     },
     porcelain: {
       id: "porcelain",
       name: "奶油蓝花瓷瓶",
       img: "img/flower/vase-porcelain.webp",
       transparent: false,
-      table: { leftPct: 762 / 852 * 100, topPct: 1228 / 1846 * 100, wPct: 74 / 852 * 100, hPct: 111 / 1846 * 100, z: 3 },
+      table: { leftPct: 772 / 852 * 100, topPct: 1228 / 1846 * 100, wPct: 74 / 852 * 100, hPct: 111 / 1846 * 100, z: 3 },
     },
   };
 

@@ -32,24 +32,38 @@
   transform: translate(-50%, -100%) scale(0.96);
 }
 
-/* 贴合雾蓝圆桌木纹与日光叶影的接触投影 */
+/* 贴合雾蓝圆桌木纹的底影：白天浅透轻柔，夜晚加深贴地 */
 .fa-table-shadow {
   position: absolute;
   left: 50%;
-  bottom: -2.2%;
+  bottom: -2.4%;
   width: 82%;
   height: 12%;
-  transform: translateX(-44%);
+  transform: translateX(-46%);
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(36, 52, 64, 0.44) 0%,
-    rgba(36, 52, 64, 0.22) 48%,
-    rgba(36, 52, 64, 0) 80%
+    rgba(36, 52, 64, 0.24) 0%,
+    rgba(36, 52, 64, 0.11) 50%,
+    rgba(36, 52, 64, 0) 82%
   );
   filter: blur(1.5px);
   pointer-events: none;
   z-index: 0;
+  transition: background 1.4s ease;
+}
+
+body.night .fa-table-shadow {
+  bottom: -2.8%;
+  width: 88%;
+  height: 14%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(4, 10, 22, 0.78) 0%,
+    rgba(6, 14, 28, 0.48) 54%,
+    rgba(6, 14, 28, 0) 86%
+  );
+  filter: blur(1.8px);
 }
 
 /* --------------------------------------------------------------------------
