@@ -822,7 +822,13 @@
       d.flowerSpins = d.flowerSpins || {};
       d.flowerSpins[wk] = d.flowerSpins[wk] || {};
       if (d.flowerSpins[wk].xixi) return;
-      d.flowerSpins[wk].xixi = { main: ids(result.main), sub: ids(result.sub), at };
+      const mainIds = ids(result.main);
+      const subIds = ids(result.sub);
+      d.flowerSpins[wk].xixi = { main: mainIds, sub: subIds, at };
+      d.flowerSeeds = d.flowerSeeds || {};
+      [...mainIds, ...subIds].forEach(fid => {
+        if (fid) d.flowerSeeds[fid] = (d.flowerSeeds[fid] || 0) + 1;
+      });
     }, `红篱笆：鸡鸡放了花田扑扑的蝴蝶，主花 ${names(result.main)}｜副花 ${names(result.sub)}`);
   }
 

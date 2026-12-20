@@ -693,6 +693,7 @@
     if (!d) return DEMO_DATA;
     if (typeof d.coins !== "number") d.coins = 0;
     if (!d.basket || typeof d.basket !== "object") d.basket = {};
+    if (!d.flowerSeeds || typeof d.flowerSeeds !== "object") d.flowerSeeds = {};
     if (!d.cookbook || typeof d.cookbook !== "object") d.cookbook = {};
     if (!Array.isArray(d.cookLog)) d.cookLog = [];
     return d;
@@ -1485,10 +1486,12 @@
       if (menuPage > totalPages) menuPage = totalPages;
       const pageItems = list.slice((menuPage - 1) * 6, menuPage * 6);
 
+      const flowerSeeds = d.flowerSeeds || {};
       const slotsHtml = BOOK6_SLOTS.map(([l, t, w, h], idx) => {
         if (isFlowerTab) {
           const fl = pageItems[idx];
           if (!fl) return "";
+          const qty = flowerSeeds[fl.id] || flowerSeeds[fl.name] || 0;
           const scStyle = fl.scale ? ` style="transform:scale(${fl.scale});"` : "";
           return `
             <div class="grid6-slot is-flower" data-flitem="${fl.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
@@ -1496,7 +1499,7 @@
               <div class="grid6-pic">
                 <img class="slot-item-fg" src="${fl.img}" alt="${fl.name}"${scStyle}>
               </div>
-              <div class="grid6-cap">${fl.name}</div>
+              <div class="grid6-cap">${fl.name}×${qty}</div>
             </div>
           `;
         }
