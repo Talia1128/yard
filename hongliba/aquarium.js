@@ -1,15 +1,16 @@
 /* ==========================================================================
-   红篱笆 · 露台木桌左上角叶羊水族箱（双羊独立状态机）
+   红篱笆 · 露台木桌左上角叶羊水族箱（点击轻透虚化放大＋戳羊羊互动）
    - 平时自主慢爬：圆球 → 拉长A → 圆球 → 拉长B → 圆球（永远停在圆球），很慢档(1250ms)＋柔化过渡
-   - 轻戳一下：拉长A → 圆球 → 拉长B → 圆球（永远停在圆球），慢档(820ms)＋柔化过渡＋冒小泡
-   - 自动响应白天 / 夜晚（body.night 切换夜晚发光叶羊三帧）
+   - 点击桌上水族箱：极轻极透虚化菜园背景，水箱从木桌左上角丝滑放大到屏幕中央（两只羊无缝连续）
+   - 放大后轻戳羊羊：拉长A → 圆球 → 拉长B → 圆球（永远停在圆球），慢档(820ms)＋柔化过渡＋冒小泡
+   - 点击水箱外空白处：丝滑缩回木桌左上角
+   - 白天/夜晚原图与三帧叶羊零滤镜直出
    ========================================================================== */
 (function () {
   "use strict";
 
   const params = new URLSearchParams(location.search);
 
-  // 单圆球（37EC3FC5 / day-ball-2）＋两张拉长（day-long-1、day-long-2）＋夜晚发光三帧
   const CRUISE_SEQ = [
     { k: "ball",  stretched: false },
     { k: "long1", stretched: true  },
@@ -28,7 +29,6 @@
   const POKE_SLOW_MS = 820;  // 慢档（被戳一下溜一小段）
 
   // 缸内两只叶羊的初始站位与活动范围（百分比相对 .aq-inside 内水域框）
-  // 0 号靠前偏左（稍大），1 号靠中后偏右（略小，带景深层次）
   const SHEEP_CONFIGS = [
     {
       id: 0,
@@ -36,7 +36,7 @@
       x: 34, y: 79,
       minX: 20, maxX: 55,
       minY: 75, maxY: 84,
-      dir: -1, // 原图头朝左下：-1 朝左，+1 朝右
+      dir: -1,
       z: 3,
       initWait: [1400, 2600],
       breatheDelay: "0s",
@@ -54,7 +54,6 @@
     },
   ];
 
-  // 预览阶段先默认在水箱里展示 2 只叶羊方便直接看效果（也支持 ?test_sheep=0|1|2 临时切换数量）
   function computeSheepCount() {
     const qN = params.get("test_sheep");
     if (qN !== null && qN !== "") {
@@ -64,7 +63,14 @@
   }
 
   let hostEl = null;
+  let tankBox = null;
   let insideEl = null;
+  let overlayEl = null;
+  let backdropEl = null;
+  let zoomStageEl = null;
+
+  let isZoomed = false;
+  let isAnimating = false;
   let sheepList = [];
   let rafId = 0;
   let lastT = 0;
@@ -146,7 +152,6 @@
     const [lo, hi] = customWaitRange || [3600, 7400];
     const waitMs = lo + Math.random() * (hi - lo);
     sh.timer = setTimeout(() => {
-      // 出发前靠近边就掉头，平时偶有随缘换方向
       if (sh.x <= sh.cfg.minX + 5) sh.dir = 1;
       else if (sh.x >= sh.cfg.maxX - 5) sh.dir = -1;
       else if (Math.random() < 0.36) sh.dir *= -1;
@@ -159,7 +164,6 @@
     clearTimeout(sh.timer);
     sh.mode = "cruise";
     setSheepXfade(sh, VERY_SLOW_MS);
-    // 已停在圆球上，直接进第 2 步拉长A，走完「(圆球)→拉长A→圆球→拉长B→圆球」停回圆球
     sh.seqIdx = 1;
     runCruiseStep(sh);
   }
@@ -183,14 +187,12 @@
     for (let i = 0; i < 3; i++) {
       const b = document.createElement("div");
       b.className = "aq-poke-bubble";
-      const sz = 3 + i * 1.4;
-      b.style.width = sz + "px";
-      b.style.height = sz + "px";
-      b.style.left = `calc(${sh.x.toFixed(1)}% + ${(i - 1) * 5}px)`;
-      b.style.top = `calc(${(sh.y - 8).toFixed(1)}% - ${i * 3}px)`;
+      b.style.setProperty("--sz", (3.2 + i * 1.4).toFixed(1) + "px");
+      b.style.left = `calc(${sh.x.toFixed(1)}% + ${(i - 1) * (isZoomed ? 12 : 5)}px)`;
+      b.style.top = `calc(${(sh.y - 8).toFixed(1)}% - ${i * (isZoomed ? 7 : 3)}px)`;
       b.style.setProperty("--dx", ((i - 1) * 6 + (Math.random() * 4 - 2)).toFixed(1) + "px");
       insideEl.appendChild(b);
-      setTimeout(() => b.remove(), 1100);
+      setTimeout(() => b.remove(), 1150);
     }
   }
 
@@ -264,8 +266,7 @@
       b.className = "aq-bubble";
       b.style.left = sp.l + "%";
       b.style.bottom = sp.b + "%";
-      b.style.width = sp.sz + "px";
-      b.style.height = sp.sz + "px";
+      b.style.setProperty("--sz", sp.sz + "px");
       b.style.setProperty("--bd", sp.d + "s");
       b.style.setProperty("--bdelay", sp.delay + "s");
       b.style.setProperty("--bdx", sp.dx + "px");
@@ -273,17 +274,110 @@
     }
   }
 
-  function onTankTap(e) {
-    // 海鸥偷啄扣网期间不抢手势，优先让捕虫网流畅工作
+  // ==========================================================================
+  // 点击水族箱 → 极轻极透虚化背景＋FLIP 丝滑放大到屏幕中央；点外部缩回木桌
+  // ==========================================================================
+  function ensureOverlay() {
+    if (overlayEl) return;
+    overlayEl = document.createElement("div");
+    overlayEl.id = "aquarium-overlay";
+    overlayEl.innerHTML = `
+      <div class="aq-backdrop"></div>
+      <div class="aq-zoom-stage"></div>
+    `;
+    document.body.appendChild(overlayEl);
+    backdropEl = overlayEl.querySelector(".aq-backdrop");
+    zoomStageEl = overlayEl.querySelector(".aq-zoom-stage");
+
+    backdropEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeZoom();
+    });
+  }
+
+  function openZoom() {
+    if (isZoomed || isAnimating || !hostEl || !tankBox) return;
+    // 海鸥偷啄扣网期间不弹放大，优先让捕虫网流畅工作
     if (window.SEAGULL && window.SEAGULL.isActive && window.SEAGULL.isActive()) return;
-    if (!sheepList.length || !insideEl) return;
+
+    ensureOverlay();
+    isAnimating = true;
+    const fromRect = hostEl.getBoundingClientRect();
+
+    // 先挂入居中容器量取目标坐标，再 FLIP 从木桌左上角原位置丝滑飞出放大
+    hostEl.classList.add("is-zoomed-out");
+    zoomStageEl.style.transition = "none";
+    zoomStageEl.style.transform = "translate(-50%, -50%)";
+    zoomStageEl.appendChild(tankBox);
+    overlayEl.classList.add("visible");
+
+    const toRect = zoomStageEl.getBoundingClientRect();
+    const dx = (fromRect.left + fromRect.width / 2) - (toRect.left + toRect.width / 2);
+    const dy = (fromRect.top + fromRect.height / 2) - (toRect.top + toRect.height / 2);
+    const sx = toRect.width > 0 ? (fromRect.width / toRect.width) : 0.25;
+
+    zoomStageEl.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) scale(${sx.toFixed(4)})`;
+    void zoomStageEl.offsetWidth;
+
+    if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) {
+      window.KITCHEN.sfx.pop();
+    }
+
+    requestAnimationFrame(() => {
+      overlayEl.classList.add("open");
+      zoomStageEl.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
+      zoomStageEl.style.transform = "translate(-50%, -50%) scale(1)";
+      setTimeout(() => {
+        isZoomed = true;
+        isAnimating = false;
+      }, 370);
+    });
+  }
+
+  function closeZoom() {
+    if (!isZoomed || isAnimating || !hostEl || !tankBox || !overlayEl) return;
+    isAnimating = true;
+
+    const toRect = hostEl.getBoundingClientRect();
+    const curRect = zoomStageEl.getBoundingClientRect();
+    const dx = (toRect.left + toRect.width / 2) - (curRect.left + curRect.width / 2);
+    const dy = (toRect.top + toRect.height / 2) - (curRect.top + curRect.height / 2);
+    const sx = curRect.width > 0 ? (toRect.width / curRect.width) : 0.25;
+
+    overlayEl.classList.remove("open");
+    zoomStageEl.style.transition = "transform 0.30s cubic-bezier(0.32, 0.08, 0.24, 1)";
+    zoomStageEl.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) scale(${sx.toFixed(4)})`;
+
+    setTimeout(() => {
+      hostEl.appendChild(tankBox);
+      hostEl.classList.remove("is-zoomed-out");
+      overlayEl.classList.remove("visible");
+      zoomStageEl.style.transition = "none";
+      zoomStageEl.style.transform = "translate(-50%, -50%)";
+      isZoomed = false;
+      isAnimating = false;
+    }, 310);
+  }
+
+  function onTankPointerDown(e) {
+    if (window.SEAGULL && window.SEAGULL.isActive && window.SEAGULL.isActive()) return;
     e.stopPropagation();
 
+    // 在菜园木桌上点一下 → 丝滑放大看水箱
+    if (!isZoomed) {
+      e.preventDefault();
+      openZoom();
+      return;
+    }
+
+    // 已放大时 → 直接戳最近的那只小叶羊玩！
+    if (!sheepList.length || !insideEl) return;
+    e.preventDefault();
     const rect = insideEl.getBoundingClientRect();
     const tx = ((e.clientX - rect.left) / rect.width) * 100;
     const ty = ((e.clientY - rect.top) / rect.height) * 100;
 
-    // 优先戳离手指最近的那只羊羊；如果那只刚好在躲闪，就顺手唤醒另一只
     const sorted = [...sheepList].sort((a, b) => {
       const da = Math.hypot(a.x - tx, a.y - ty);
       const db = Math.hypot(b.x - tx, b.y - ty);
@@ -302,10 +396,13 @@
     const count = computeSheepCount();
     hostEl.innerHTML = `
       <div class="aq-shadow"></div>
-      <img class="aq-bg is-day"   src="img/sheep/aquarium.webp"       alt="叶羊水族箱" draggable="false">
-      <img class="aq-bg is-night" src="img/sheep/aquarium-night.webp" alt="叶羊水族箱夜景" draggable="false">
-      <div class="aq-inside" id="aq-inside"></div>
+      <div class="aq-tank-box" id="aq-tank-box">
+        <img class="aq-bg is-day"   src="img/sheep/aquarium.webp"       alt="叶羊水族箱" draggable="false">
+        <img class="aq-bg is-night" src="img/sheep/aquarium-night.webp" alt="叶羊水族箱夜景" draggable="false">
+        <div class="aq-inside" id="aq-inside"></div>
+      </div>
     `;
+    tankBox = hostEl.querySelector("#aq-tank-box");
     insideEl = hostEl.querySelector("#aq-inside");
     addAmbientBubbles();
 
@@ -318,11 +415,14 @@
     }
 
     hostEl.classList.add("show");
-    hostEl.addEventListener("pointerdown", onTankTap);
+    tankBox.addEventListener("pointerdown", onTankPointerDown);
     if (!rafId) rafId = requestAnimationFrame(tick);
   }
 
   window.AQUARIUM = {
+    openZoom,
+    closeZoom,
+    isZoomed: () => isZoomed,
     poke: (idx) => {
       const sh = sheepList[idx || 0];
       if (sh) pokeSheep(sh);
