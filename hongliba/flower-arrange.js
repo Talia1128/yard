@@ -21,7 +21,7 @@
       name: "虹彩玻璃瓶",
       img: "img/flower/vase-glass.webp",
       transparent: true,
-      table: { leftPct: 666 / 852 * 100, topPct: 1204 / 1846 * 100, wPct: 80 / 852 * 100, hPct: 120 / 1846 * 100, z: 2 },
+      table: { leftPct: 674 / 852 * 100, topPct: 1236 / 1846 * 100, wPct: 80 / 852 * 100, hPct: 120 / 1846 * 100, z: 4 },
     },
     porcelain: {
       id: "porcelain",
