@@ -183,6 +183,7 @@
   }
 
   async function saveSpecialMutation(mutator, commitMsg) {
+    if (params.get("t") || params.get("d")) return;
     const K = window.KITCHEN;
     if (K && K.saveData) {
       await K.saveData(data => {

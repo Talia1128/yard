@@ -15,6 +15,8 @@
   const params = new URLSearchParams(location.search);
   const TEST_PROP = (params.get("test_prop") || "").toLowerCase();
   const IS_TEST = TEST_PROP === "seagull" || TEST_PROP === "moonfruit";
+  const IS_TIME_SIM = !!(params.get("t") || params.get("d"));
+  const IS_DRY_RUN = IS_TEST || IS_TIME_SIM;
 
   const IMG_BASE = "img/seagull/";
   const PROP_BASE = "img/props/";
@@ -800,8 +802,8 @@
       }, 260 + order * 300);
     });
 
-    if (IS_TEST) {
-      // 体验模式不写仓库，等海鸥飞远、果子收完后自动刷新一局继续练手
+    if (IS_DRY_RUN) {
+      // 体验/模拟时间模式不写仓库，等海鸥飞远、果子收完后自动刷新一局继续练手
       st.resetTimer = setTimeout(() => {
         if (st.active) startFreshRound();
       }, 3600);
@@ -844,7 +846,7 @@
   async function finishAllFruitsLost() {
     st.roundEnded = true;
     if (st.host) st.host.classList.remove("net-ready");
-    if (IS_TEST) {
+    if (IS_DRY_RUN) {
       st.resetTimer = setTimeout(() => {
         if (st.active) startFreshRound();
       }, 2400);
