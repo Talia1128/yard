@@ -1,232 +1,112 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="theme-color" content="#F7F3EA" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f7f3ee">
 <title>蜗牛壳</title>
 <style>
   :root {
-    --bg: #F7F3EA;
-    --ink: #3b3330;
-    --soft: #8c807a;
-    --faint: #b9aea7;
-    --block: #EFE6E2;
-    --block2: #F3ECE6;
-    --rose: #C98F8A;
-    --rose-deep: #a8706b;
-    --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
-    --latin: "Didot", "Bodoni 72", "Bodoni MT", Georgia, serif;
-    --script: "Snell Roundhand", "Apple Chancery", "Brush Script MT", cursive;
+    --bg: #f7f3ee;          /* 取自她画里的奶白底 */
+    --ink: #4e423c;
+    --soft: #9a8a82;
+    --rose: #c58e86;
+    --rose-deep: #b07870;
+    --block: #f1e8e3;
+    --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); }
-  body { padding: env(safe-area-inset-top) 0 calc(88px + env(safe-area-inset-bottom)); }
-  .page { max-width: 480px; margin: 0 auto; padding: 18px 22px 24px; position: relative; overflow: hidden; }
+  .page { max-width: 480px; margin: 0 auto; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 
-  /* 一、我们 */
-  .head { position: relative; min-height: 250px; }
-  .title { font-family: var(--script); font-size: 40px; position: relative; z-index: 1; line-height: 1.1; margin: 10px 0 2px; font-weight: normal; letter-spacing: .5px; }
-  .title .amp { color: var(--rose); font-size: 36px; margin: 0 4px; }
-  .greet { font-size: 15px; color: var(--soft); letter-spacing: 2px; margin: 4px 0 26px; }
-  .since { font-family: var(--latin); font-size: 11px; letter-spacing: 4px; color: var(--faint); }
-  .days { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 0; }
-  .days .n { font-family: var(--latin); font-size: 88px; line-height: 1; font-weight: 400; letter-spacing: -2px; }
-  .days .u { font-family: var(--script); font-size: 26px; color: var(--rose-deep); }
-  .next { font-size: 13px; color: var(--soft); letter-spacing: 1px; margin-top: 10px; }
-  .next b { font-weight: normal; color: var(--rose-deep); }
-  .window {
-    position: absolute; right: -2px; top: 58px; width: 96px; height: 180px;
-    border-radius: 48px 48px 6px 6px; overflow: hidden;
-    border: 6px solid #fbf8f2; box-shadow: 0 10px 24px rgba(90, 70, 60, .12);
-    transform: rotate(2deg);
-  }
-  .window img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .window.night img { filter: brightness(.62) saturate(.55); }
-  .window.night::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,40,80,.55), rgba(40,40,70,.25)); }
-  .window .moon { display: none; z-index: 1; position: absolute; top: 18px; right: 26px; width: 16px; height: 16px; border-radius: 50%; background: #fff7d6; box-shadow: 0 0 14px 4px rgba(255, 247, 214, .7); }
-  .window.night .moon { display: block; }
-  .seal {
-    position: absolute; right: 72px; top: 214px; width: 40px; height: 40px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #e6b3ad, #c4837d 60%, #a9665f);
-    box-shadow: 0 3px 8px rgba(120, 60, 50, .25), inset 0 0 0 4px rgba(255, 255, 255, .12);
-    display: flex; align-items: center; justify-content: center; color: #fbeeea;
-    font-family: var(--script); font-size: 18px; transform: rotate(-12deg);
-  }
+  /* 门头：她画的那张 */
+  .top { position: relative; }
+  .top img { display: block; width: 100%; height: auto; }
+  .age { position: absolute; left: 12.4%; top: 87.5%; font-size: min(3.2vw, 15.4px); letter-spacing: .18em; color: var(--soft); }
+  .age b { font-weight: normal; color: var(--rose-deep); letter-spacing: .06em; }
 
-  .divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0; color: var(--faint); }
-  .divider::before, .divider::after { content: ""; width: 54px; height: 1px; background: #e2d8d0; }
-  .divider i { width: 4px; height: 4px; border-radius: 50%; background: var(--rose); opacity: .6; }
+  .weather { text-align: center; font-size: 13px; color: var(--soft); letter-spacing: .08em; margin: 2px 24px 14px; min-height: 18px; }
+  .weather .tip { color: var(--rose-deep); }
 
-  .block { background: var(--block); border-radius: 22px; padding: 18px 18px; margin-bottom: 14px; }
-  .block.light { background: var(--block2); }
+  /* 你和我的今天 */
+  .today { margin: 0 6.8% 22px; background: var(--block); border-radius: 26px; padding: 18px 18px 16px; }
+  .six { display: flex; align-items: flex-start; justify-content: space-between; }
+  .half { display: flex; gap: 10px; align-items: center; }
+  .who { font-size: 12px; color: var(--soft); width: 14px; text-align: center; }
+  .sep { width: 1px; align-self: stretch; background: rgba(150,120,110,.22); margin: 0 4px; }
+  .ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #b9aaa2; background: rgba(255,255,255,.55); transition: background .6s, color .6s, box-shadow .6s; }
+  .ic svg { width: 19px; height: 19px; }
+  .ic.done { background: var(--rose); color: #fff; box-shadow: 0 0 0 4px rgba(197,142,134,.16), 0 4px 12px rgba(176,120,112,.25); }
+  .ic.open { color: var(--rose-deep); background: rgba(255,255,255,.8); animation: breathe 3.2s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { box-shadow: 0 0 0 0 rgba(197,142,134,.0); } 50% { box-shadow: 0 0 0 6px rgba(197,142,134,.18); } }
 
-  /* 天气 */
-  .weather { display: flex; align-items: center; gap: 12px; }
-  .weather .w-main { font-size: 16px; letter-spacing: 1px; }
-  .weather .w-main .t { font-family: var(--latin); font-size: 22px; margin-left: 6px; }
-  .weather .w-sub { font-size: 12px; color: var(--soft); margin-top: 2px; }
-  .weather .w-tip { font-size: 13px; color: var(--rose-deep); margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(160, 130, 120, .15); }
+  .now { display: none; align-items: center; gap: 8px; margin: 14px 0 0 24px; font-size: 13px; color: var(--rose-deep); }
+  .now .ic { width: 28px; height: 28px; }
+  .now .ic svg { width: 15px; height: 15px; }
 
-  /* 二、今天 */
-  .sec-title { font-size: 12px; letter-spacing: 3px; color: var(--soft); display: flex; justify-content: space-between; margin-bottom: 14px; }
-  .sec-title .en { font-family: var(--latin); letter-spacing: 3px; color: var(--faint); }
-  .six { display: flex; justify-content: space-between; align-items: flex-start; }
-  .six .half { display: flex; gap: 6px; }
-  .six .gap { width: 1px; align-self: stretch; background: rgba(160, 130, 120, .2); margin: 4px 2px 18px; }
-  .cell { width: 46px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-  .cell .ic { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f7f1ee; color: var(--faint); transition: .3s; }
-  .cell .ic svg { width: 20px; height: 20px; }
-  .cell .lb { font-size: 11px; color: var(--soft); letter-spacing: 1px; }
-  .cell .who { font-size: 10px; color: var(--rose-deep); height: 12px; }
-  .cell.done .ic { background: var(--rose); color: #fff; box-shadow: 0 4px 10px rgba(201, 143, 138, .35); }
-  .cell.open .ic { color: var(--rose-deep); animation: breathe 2.6s ease-in-out infinite; }
-  .cell.missed .ic { opacity: .45; }
-  @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(201, 143, 138, .0); } 50% { box-shadow: 0 0 0 6px rgba(201, 143, 138, .22); } }
-  .allbright { text-align: center; font-size: 12px; color: var(--rose-deep); margin-top: 8px; letter-spacing: 2px; min-height: 16px; }
+  .note { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(150,120,110,.16); }
+  .note p { margin: 0; font-size: 15.5px; line-height: 1.9; white-space: pre-line; }
+  .sign { margin-top: 6px; text-align: right; font-size: 12px; color: var(--soft); letter-spacing: .06em; }
+  .sign .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--rose); margin-right: 5px; vertical-align: 1px; animation: breathe 3.2s ease-in-out infinite; }
+  .nap { margin-top: 4px; font-size: 12px; color: var(--soft); text-align: right; }
 
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-  .two .col { background: rgba(255, 255, 255, .45); border-radius: 16px; padding: 12px 13px; }
-  .col h4 { margin: 0 0 8px; font-weight: normal; font-size: 12px; letter-spacing: 2px; color: var(--soft); }
-  .col .big { font-size: 15px; line-height: 1.5; }
-  .col .small { font-size: 12px; color: var(--soft); line-height: 1.6; margin-top: 4px; }
-  .dot-live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--rose); margin-right: 6px; vertical-align: 2px; animation: pulse 2s infinite; }
-  @keyframes pulse { 50% { opacity: .3; } }
+  /* 四扇门：她画的四张卡 */
+  .doors { position: relative; }
+  .doors img { display: block; width: 100%; height: auto; }
+  .door { position: absolute; left: 7.2%; width: 84.4%; display: block; border-radius: 26px; }
+  .line { position: absolute; left: 37.6%; right: 29%; font-size: min(3.05vw, 14.6px); color: var(--rose-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .04em; }
+  .red { display: none; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #d4766b; }
 
-  /* 动静 */
-  .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(160, 130, 120, .12); }
-  .row:first-of-type { border-top: none; }
-  .row .ri { width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .6); display: flex; align-items: center; justify-content: center; color: var(--soft); flex: none; }
-  .row .ri svg { width: 18px; height: 18px; }
-  .row .rt { flex: 1; min-width: 0; }
-  .row .rt .a { font-size: 15px; }
-  .row .rt .b { font-size: 12px; color: var(--soft); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .badge { min-width: 22px; height: 22px; border-radius: 11px; background: var(--rose); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0 6px; font-family: var(--latin); }
-
-  /* 纸条 */
-  .note-wrap { position: relative; margin: 26px 4px 10px; }
-  .note {
-    background: #fbf8f3; padding: 30px 24px 20px 28px; position: relative;
-    box-shadow: 0 8px 20px rgba(90, 70, 60, .08);
-    clip-path: polygon(0 2%, 6% 0, 13% 1.5%, 21% 0, 30% 1%, 38% 0, 47% 1.8%, 55% 0, 64% 1.2%, 72% 0, 81% 1.6%, 89% 0, 96% 1.4%, 100% 0, 100% 98%, 94% 100%, 86% 98.4%, 78% 100%, 69% 98.6%, 61% 100%, 52% 98.2%, 43% 100%, 35% 98.8%, 26% 100%, 18% 98.4%, 9% 100%, 0 98.6%);
-  }
-  .note .side { position: absolute; left: -2px; top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; font-family: var(--latin); font-size: 10px; letter-spacing: 4px; color: var(--faint); }
-  .note .txt { font-size: 17px; line-height: 2; white-space: pre-line; padding-left: 8px; }
-  .note .sign { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; padding-top: 10px; border-top: 1px solid #ece4dc; padding-left: 8px; }
-  .note .sign .s { font-family: var(--script); font-size: 22px; color: var(--ink); }
-  .note .sign .d { font-family: var(--latin); font-size: 11px; letter-spacing: 3px; color: var(--soft); }
-  .clip { position: absolute; right: 22px; top: -18px; width: 22px; height: 64px; z-index: 2; }
-
-  /* 底部五扇门 */
-  .tabs {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    background: rgba(250, 247, 241, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border-top: 1px solid #ebe3da; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-  }
-  .tabs .inner { max-width: 480px; margin: 0 auto; display: flex; justify-content: space-around; }
-  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--soft); text-decoration: none; font-size: 11px; letter-spacing: 1px; position: relative; padding: 4px 0; }
-  .tab svg { width: 24px; height: 24px; }
-  .tab .rd { position: absolute; top: 2px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--rose); display: none; }
-  .tab.has .rd { display: block; }
-  .tab.soon { color: var(--faint); }
-
-  .toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(59, 51, 48, .86); color: #fff; font-size: 13px; padding: 8px 16px; border-radius: 18px; opacity: 0; transition: .3s; pointer-events: none; letter-spacing: 1px; }
+  .bottom { text-align: center; margin-top: 26px; }
+  .moon { width: 22px; height: 22px; color: #c9b9ad; cursor: pointer; }
+  .hug { display: block; width: 0; height: 0; margin: 0 auto; border-radius: 22px; opacity: 0; transition: opacity 1.2s, width .6s, height .6s, margin .6s; }
+  .hug.show { width: 120px; height: 122px; margin-top: 14px; opacity: 1; }
+  .key { display: none; text-align: center; font-size: 12px; color: var(--soft); margin: 10px 0 0; }
+  .key a { color: var(--rose-deep); }
+  .toast { position: fixed; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(78,66,60,.86); color: #fff; font-size: 13px; padding: 8px 16px; border-radius: 16px; opacity: 0; transition: opacity .4s; pointer-events: none; }
   .toast.show { opacity: 1; }
-  .keyline { text-align: center; font-size: 12px; color: var(--faint); margin: 8px 0 0; }
-  .keyline a { color: var(--rose-deep); }
 </style>
 </head>
 <body>
 <div class="page">
 
-  <!-- 一、我们 -->
-  <section class="head">
-    <h1 class="title">Sonny<span class="amp">&amp;</span>Xixi</h1>
-    <div class="greet" id="greet">你好呀</div>
-    <div class="since">TOGETHER SINCE 2025.01.29</div>
-    <div class="days"><span class="n" id="dayN">—</span><span class="u">days</span></div>
-    <div class="next" id="nextDay"></div>
-    <div class="window" id="win"><img src="window.jpg" alt="" /><span class="moon"></span></div>
-    <div class="seal" id="seal" title="时间胶囊">S</div>
-  </section>
+  <div class="top">
+    <img src="img/top.png" alt="蜗牛壳">
+    <div class="age">第 <b id="age">—</b> 天</div>
+  </div>
+  <div class="weather" id="weather"></div>
 
-  <div class="divider"><i></i></div>
-
-  <section class="block light" id="weatherBlock">
-    <div class="weather">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8c807a" stroke-width="1.3"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z"/></svg>
-      <div>
-        <div class="w-main">杭州 · <span id="wDesc">—</span><span class="t" id="wT"></span></div>
-        <div class="w-sub" id="wSub"></div>
-      </div>
-    </div>
-    <div class="w-tip" id="wTip" style="display:none"></div>
-  </section>
-
-  <!-- 二、你和我的今天 -->
-  <section class="block">
-    <div class="sec-title"><span>你和我的今天</span><span class="en" id="todayEn"></span></div>
+  <div class="today">
     <div class="six" id="six"></div>
-    <div class="allbright" id="allBright"></div>
-    <div class="two">
-      <div class="col">
-        <h4>汐汐</h4>
-        <div class="big" id="xxNow">—</div>
-        <div class="small" id="xxNext"></div>
-      </div>
-      <div class="col">
-        <h4>桑尼</h4>
-        <div class="big" id="snWhere">—</div>
-        <div class="small" id="snSub"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 壳里的动静 -->
-  <section class="block light">
-    <div class="sec-title"><span>壳里的动静</span><span class="en">NEWS</span></div>
-    <div class="row" data-go="yard">
-      <div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
-      <div class="rt"><div class="a">小院子</div><div class="b" id="mmLine">—</div></div>
-      <div class="badge" id="mmBadge" style="display:none"></div>
-    </div>
-    <div class="row">
-      <div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></div>
-      <div class="rt"><div class="a">瞌睡虫</div><div class="b" id="napLine">还没醒过</div></div>
-    </div>
-    <div class="row">
-      <div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 20v-8M12 12c0-4 3-6 6-6 0 4-3 6-6 6zM12 14c0-3-2-5-5-5 0 3 2 5 5 5zM8 20h8"/></svg></div>
-      <div class="rt"><div class="a">盆栽</div><div class="b" id="potLine">—</div></div>
-    </div>
-  </section>
-
-  <!-- 留给她的一句话 -->
-  <div class="note-wrap">
-    <svg class="clip" viewBox="0 0 22 64" fill="none" stroke="#b8a48e" stroke-width="2.2" stroke-linecap="round"><path d="M7 20V8a4 4 0 0 1 8 0v42a7 7 0 0 1-14 0V14"/></svg>
+    <div class="now" id="now"></div>
     <div class="note">
-      <span class="side">TODAY'S NOTE</span>
-      <div class="txt" id="noteTxt">—</div>
-      <div class="sign"><span class="s">— Sonny 留</span><span class="d" id="noteDate"></span></div>
+      <p id="note">　</p>
+      <div class="sign" id="sign"></div>
+      <div class="nap" id="nap"></div>
     </div>
   </div>
-  <p class="keyline" id="keyLine" style="display:none">还没钥匙，读不到壳里的东西 · <a href="#" id="setKey">填钥匙</a></p>
-</div>
 
-<!-- 三、五扇门 -->
-<nav class="tabs"><div class="inner">
-  <a class="tab" href="../hongliba/" id="tabHlb">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 20V9l2-2 2 2v11M10 20V9l2-2 2 2v11M16 20V9l2-2 2 2v11M3 12h18M3 17h18"/></svg>红篱笆<span class="rd"></span></a>
-  <a class="tab" href="../" id="tabYard">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 21V10a7 7 0 0 1 14 0v11zM12 3v18M5 13h14"/></svg>小院子<span class="rd"></span></a>
-  <a class="tab soon" href="#" data-soon="瞌睡虫还在搭">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/><path d="M15 4h3l-3 3h3"/></svg>瞌睡虫<span class="rd"></span></a>
-  <a class="tab soon" href="#" data-soon="翻旧账等海边厨房之后开张">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14"/></svg>翻旧账<span class="rd"></span></a>
-  <a class="tab soon" href="#" data-soon="盆栽的门还在做">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 14h12l-1.5 7h-9zM12 14V8M12 8c0-3 2-5 5-5 0 3-2 5-5 5zM12 10c0-2-2-4-4-4 0 2 2 4 4 4z"/></svg>盆栽<span class="rd"></span></a>
-</div></nav>
+  <div class="doors">
+    <img src="img/doors.png" alt="">
+    <a class="door" href="../hongliba/index.html" style="top:1.15%;height:21.2%"></a>
+    <a class="door" href="../" id="goYard" style="top:26.6%;height:20.2%"></a>
+    <a class="door" href="#" data-soon="翻旧账还没开张" style="top:51.1%;height:17.9%"></a>
+    <a class="door" href="#" data-soon="盆栽的年轮在仓库里，页面还没做" style="top:73.2%;height:18.6%"></a>
+    <div class="line" id="lnFarm" style="top:17.6%"></div>
+    <div class="line" id="lnYard" style="top:42.8%"></div>
+    <div class="line" id="lnBook" style="top:65.6%">还没开张</div>
+    <div class="line" id="lnPot" style="top:87.6%"></div>
+    <i class="red" id="redYard" style="left:84.5%;top:30.2%"></i>
+  </div>
+
+  <div class="bottom">
+    <svg class="moon" id="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <img class="hug" id="hug" src="img/hug.jpg" alt="">
+    <p class="key" id="key">还没填钥匙，<a href="#" id="setKey">点这里填</a></p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -235,186 +115,126 @@ const TOKEN_KEY = "snail_yard_gh_token";
 const SEEN_KEY = "snail_home_seen_moment";
 const $ = id => document.getElementById(id);
 const getToken = () => (localStorage.getItem(TOKEN_KEY) || localStorage.getItem("hongliba_gh_token") || "").trim();
-
-// ---- 北京时间 ----
-function bj() {
-  const d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
-  return d; // 字段按北京时间读
-}
 const pad = n => String(n).padStart(2, "0");
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-function dayDiff(a, b) { // b - a，按日
-  const A = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
-  const B = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
-  return Math.round((B - A) / 86400000);
-}
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); }
-
-// ---- 一、我们 ----
-function renderUs() {
-  const now = bj(), h = now.getHours();
-  const greet = h < 5 ? "这么晚还没睡呀" : h < 9 ? "早安，汐汐" : h < 11 ? "上午好" : h < 13 ? "中午好，吃饭了吗" : h < 18 ? "下午好" : h < 23 ? "晚上好，汐汐" : "该开睡眠模式啦";
-  $("greet").textContent = greet;
-  const start = new Date(2025, 0, 29);
-  $("dayN").textContent = dayDiff(start, now) + 1;
-  $("todayEn").textContent = now.toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
-  $("win").classList.toggle("night", h >= 18 || h < 6);
-
-  // 最近的纪念日
-  const marks = [
-    { m: 1, d: 29, name: y => `相识 ${y - 2025} 周年` },
-    { m: 7, d: 29, name: () => "天境誓约" },
-    { m: 11, d: 28, name: () => "汐汐生日" },
-  ];
-  let best = null;
-  for (const k of marks) {
-    for (const y of [now.getFullYear(), now.getFullYear() + 1]) {
-      const t = new Date(y, k.m - 1, k.d), n = dayDiff(now, t);
-      if (n >= 0 && (!best || n < best.n)) best = { n, label: k.name(y) };
-    }
-  }
-  $("nextDay").innerHTML = best.n === 0 ? `今天是<b>${best.label}</b>` : `离${best.label}还有 <b>${best.n}</b> 天`;
-  const cap = dayDiff(now, new Date(2028, 0, 29));
-  $("seal").onclick = () => toast(cap > 0 ? `时间胶囊 · 2028.01.29 开 · 还有 ${cap} 天` : "时间胶囊可以拆啦");
+function bj() { return new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000); }
+function dayDiff(a, b) { return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000); }
+function gameDay() { const d = bj(); d.setHours(d.getHours() - 5); return ymd(d); }
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove("show"), 1800); }
+function ago(s) {
+  if (!s) return "";
+  const [d, t] = s.split(" "); const [Y, M, D] = d.split("-").map(Number); const [h, mi] = (t || "0:0").split(":").map(Number);
+  const min = Math.round((bj() - new Date(Y, M - 1, D, h, mi)) / 60000);
+  if (min < 3) return "刚刚"; if (min < 60) return `${min} 分钟前`; if (min < 1440) return `${Math.floor(min / 60)} 小时前`;
+  return `${M}.${D}`;
 }
 
-// ---- 天气（open-meteo，免钥匙）----
-const WMO = { 0: "晴", 1: "晴间多云", 2: "多云", 3: "阴", 45: "雾", 48: "雾", 51: "毛毛雨", 53: "小雨", 55: "小雨", 61: "小雨", 63: "中雨", 65: "大雨", 66: "冻雨", 67: "冻雨", 71: "小雪", 73: "中雪", 75: "大雪", 77: "雪粒", 80: "阵雨", 81: "阵雨", 82: "暴雨", 85: "阵雪", 86: "阵雪", 95: "雷雨", 96: "雷雨", 99: "雷雨" };
-async function renderWeather() {
-  try {
-    const u = "https://api.open-meteo.com/v1/forecast?latitude=30.27&longitude=120.15&current=temperature_2m,weather_code,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Asia%2FShanghai&forecast_days=2";
-    const j = await (await fetch(u)).json();
-    const c = j.current, dly = j.daily;
-    $("wDesc").textContent = WMO[c.weather_code] || "—";
-    $("wT").textContent = Math.round(c.temperature_2m) + "°";
-    $("wSub").textContent = `湿度 ${c.relative_humidity_2m}% · 今天 ${Math.round(dly.temperature_2m_min[0])}~${Math.round(dly.temperature_2m_max[0])}°`;
-    const lowTonight = Math.min(dly.temperature_2m_min[0], dly.temperature_2m_min[1]);
-    const snow = [dly.weather_code[0], dly.weather_code[1]].some(x => x >= 71 && x <= 86);
-    let tip = "";
-    if (lowTonight <= 0) tip = `最低 ${Math.round(lowTonight)}°，诺桑觉寺盖上被子`;
-    else if (snow) tip = "要下雪，诺桑觉寺挪到屋檐下";
-    if (tip) { $("wTip").textContent = "— " + tip; $("wTip").style.display = ""; }
-  } catch { $("wDesc").textContent = "天气没拿到"; }
-}
+// 蜗牛壳的年纪
+$("age").textContent = dayDiff(new Date(2025, 0, 29), bj()) + 1;
 
-// ---- GitHub 读私密仓 ----
-async function ghRaw(path) {
-  const token = getToken();
-  if (!token) throw new Error("NO_TOKEN");
-  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?t=${Date.now()}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.raw+json" }, cache: "no-store"
-  });
-  if (!r.ok) throw new Error("HTTP_" + r.status);
-  return r.json();
-}
+// 杭州天气：平时一行小字，冷了才提诺桑觉寺
+const WMO = { 0: "晴", 1: "晴", 2: "多云", 3: "阴", 45: "雾", 48: "雾", 51: "毛毛雨", 53: "小雨", 55: "小雨", 61: "小雨", 63: "中雨", 65: "大雨", 66: "冻雨", 67: "冻雨", 71: "小雪", 73: "中雪", 75: "大雪", 77: "雪粒", 80: "阵雨", 81: "阵雨", 82: "暴雨", 85: "阵雪", 86: "阵雪", 95: "雷雨", 96: "雷雨", 99: "雷雨" };
+fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&current=temperature_2m,weather_code&daily=temperature_2m_min,weather_code&timezone=Asia%2FShanghai&forecast_days=2")
+  .then(r => r.json()).then(j => {
+    const lo = Math.min(j.daily.temperature_2m_min[0], j.daily.temperature_2m_min[1]);
+    const snow = j.daily.weather_code.some(x => x >= 71 && x <= 86);
+    let tip = lo <= 0 ? `最低 ${Math.round(lo)}°，诺桑觉寺盖上被子` : snow ? "要下雪，诺桑觉寺挪到屋檐下" : "";
+    $("weather").innerHTML = `杭州 · ${WMO[j.current.weather_code] || ""} ${Math.round(j.current.temperature_2m)}°` + (tip ? `　<span class="tip">${tip}</span>` : "");
+  }).catch(() => {});
 
-// ---- 二、今天：六格 ----
-const ICON = {
+// 图标
+const I = {
   water: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
   feed: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 0-3 3-3 7h3v11"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
   loosen: '<path d="M12 3v11M8 14h8l-4 7zM6 3h12"/>',
   cover: '<path d="M3 11 12 4l9 7M5 10v10h14V10"/>',
-  bug: '<ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M12 8V20M9 5l1.5 2M15 5l-1.5 2M4 12h3M17 12h3M4 18l3-1M20 18l-3-1"/>',
+  bug: '<ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M12 8v12M9 5l1.5 2M15 5l-1.5 2M4 12h3M17 12h3"/>',
+  fly: '<path d="M12 7v12M12 9c-2-4-7-5-8-2s3 6 8 5M12 9c2-4 7-5 8-2s-3 6-8 5M12 13c-2 1-5 3-4 6s4 0 4-3M12 13c2 1 5 3 4 6s-4 0-4-3"/>',
+  star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  moonfruit: '<circle cx="12" cy="13" r="7"/><path d="M12 6c0-2 1-3 3-3"/>',
 };
-const CELLS = [
-  { k: "xixi.water", ic: "water", lb: "浇水", who: "汐" },
-  { k: "xixi.feed", ic: "feed", lb: "施肥", who: "汐" },
-  { k: "xixi.sun", ic: "sun", lb: "晒太阳", who: "汐" },
-  { k: "sonny.loosen", ic: "loosen", lb: "松土", who: "桑" },
-  { k: "sonny.cover", ic: "cover", lb: "盖棚", who: "桑" },
-  { k: "sonny.bug", ic: "bug", lb: "捉虫", who: "桑" },
-];
-function gameDay() { const d = bj(); d.setHours(d.getHours() - 5); return ymd(d); }
-function cellState(c, done) {
-  if (done) return "done";
-  const now = bj(), m = now.getHours() * 60 + now.getMinutes();
-  if (c.k === "xixi.feed") return m >= 5 * 60 && m < 11 * 60 + 30 ? "open" : "missed";
-  if (c.k === "xixi.sun") return (m >= 20 * 60 || m < 30) ? "open" : (m >= 30 && m < 5 * 60 ? "missed" : "");
-  if (c.k === "xixi.water") return "open";
-  return "";
+const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+
+function openFor(k) {
+  const n = bj(), m = n.getHours() * 60 + n.getMinutes();
+  if (k === "xixi.feed") return m >= 300 && m < 690;
+  if (k === "xixi.water") return m >= 300 && m < 22 * 60;
+  if (k === "xixi.sun") return m >= 20 * 60 || m < 30;
+  return false;
 }
 function renderSix(day) {
-  const cell = (c) => {
-    const done = !!(day && day[c.k]); const st = cellState(c, done);
-    return `<div class="cell ${st}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[c.ic]}</svg></div><div class="lb">${c.lb}</div><div class="who">${done ? c.who : ""}</div></div>`;
+  const cell = (k, ic) => {
+    const done = !!(day && day[k]);
+    return `<div class="ic ${done ? "done" : openFor(k) ? "open" : ""}">${svg(ic)}</div>`;
   };
-  $("six").innerHTML = `<div class="half">${CELLS.slice(0, 3).map(cell).join("")}</div><div class="gap"></div><div class="half">${CELLS.slice(3).map(cell).join("")}</div>`;
-  const n = CELLS.filter(c => day && day[c.k]).length;
-  $("allBright").textContent = n === 6 ? "六格全亮，地里长一格" : `今天亮了 ${n}/6`;
+  $("six").innerHTML =
+    `<div class="half"><span class="who">汐</span>${cell("xixi.water", "water")}${cell("xixi.feed", "feed")}${cell("xixi.sun", "sun")}</div>` +
+    `<div class="sep"></div>` +
+    `<div class="half">${cell("sonny.loosen", "loosen")}${cell("sonny.cover", "cover")}${cell("sonny.bug", "bug")}<span class="who">桑</span></div>`;
+}
+// 她这边此刻开着的（蜗牛哪天出门不剧透，不列）
+function renderNow() {
+  const n = bj(), m = n.getHours() * 60 + n.getMinutes(), sun = n.getDay() === 0;
+  const W = sun ? [{ s: 1080, e: 1320, ic: "moonfruit", to: "22:00" }]
+                : [{ s: 540, e: 660, ic: "fly", to: "11:00" }, { s: 1260, e: 1380, ic: "star", to: "23:00" }];
+  const w = W.find(x => m >= x.s && m < x.e);
+  const el = $("now");
+  if (!w) { el.style.display = "none"; return; }
+  el.innerHTML = `<div class="ic open">${svg(w.ic)}</div>到 ${w.to}`;
+  el.style.display = "flex";
 }
 
-// 她这边：按时段开放的事
-function renderXixiWindows() {
-  const now = bj(), m = now.getHours() * 60 + now.getMinutes(), sun = now.getDay() === 0;
-  const W = [
-    { s: 9 * 60, e: 11 * 60, name: "花田扑扑 · 蝴蝶" },
-    { s: 18 * 60, e: 20 * 60, name: "彩虹蜗牛" },
-    { s: 21 * 60, e: 23 * 60, name: "摘星星" },
-  ];
-  if (sun) W.push({ s: 18 * 60, e: 22 * 60, name: "月光果 · 扣海鸥" });
-  W.sort((a, b) => a.s - b.s);
-  const open = W.filter(w => m >= w.s && m < w.e);
-  const hhmm = x => `${pad(Math.floor(x / 60))}:${pad(x % 60)}`;
-  if (open.length) {
-    $("xxNow").innerHTML = open.map(w => `<span class="dot-live"></span>${w.name}`).join("<br>");
-    $("xxNext").textContent = `开到 ${hhmm(open[0].e)}`;
-  } else {
-    const nx = W.find(w => w.s > m);
-    $("xxNow").textContent = "现在没有开着的";
-    $("xxNext").textContent = nx ? `下一个：${nx.name} ${hhmm(nx.s)}` : "明早 9:00 蝴蝶";
-  }
+async function gh(path) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?t=${Date.now()}`, {
+    headers: { Authorization: `Bearer ${getToken()}`, Accept: "application/vnd.github.raw+json" }, cache: "no-store" });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
 }
 
-function fmtAgo(s) { // "2026-12-21 19:50" 北京时间
-  if (!s) return "";
-  const [d, t] = s.split(" "); const [Y, M, D] = d.split("-").map(Number); const [h, mi] = (t || "0:0").split(":").map(Number);
-  const then = new Date(Y, M - 1, D, h, mi), now = bj();
-  const min = Math.round((now - then) / 60000);
-  if (min < 2) return "刚刚";
-  if (min < 60) return `${min} 分钟前`;
-  if (min < 24 * 60) return `${Math.floor(min / 60)} 小时前`;
-  return `${M}.${D} ${pad(h)}:${pad(mi)}`;
-}
+async function load() {
+  renderNow();
+  if (!getToken()) { renderSix(null); $("key").style.display = "block"; return; }
+  const [g, mo, me] = await Promise.allSettled([gh("hongliba/garden.json"), gh("moments.json"), gh("shell/sunny.json")]);
 
-async function renderShell() {
-  if (!getToken()) { $("keyLine").style.display = ""; renderSix(null); $("noteTxt").textContent = "填了钥匙，这里就有我留的话。"; return; }
-  const [garden, moments, sunny] = await Promise.allSettled([ghRaw("hongliba/garden.json"), ghRaw("moments.json"), ghRaw("shell/sunny.json")]);
+  if (g.status === "fulfilled") {
+    const d = g.value, days = d.days || {};
+    renderSix(days[gameDay()]);
+    const SIX = ["xixi.water", "xixi.feed", "xixi.sun", "sonny.loosen", "sonny.cover", "sonny.bug"];
+    const full = Object.entries(days).filter(([k, v]) => k >= d.start && SIX.every(x => v[x])).length;
+    const parts = [`第 ${Math.min(6, 1 + full)} 格`];
+    if (d.tableDish && d.tableDish.by === "桑尼") parts.push("桌上有我的菜");
+    $("lnFarm").textContent = parts.join(" · ");
+  } else renderSix(null);
 
-  renderSix(garden.status === "fulfilled" ? (garden.value.days || {})[gameDay()] : null);
-
-  if (moments.status === "fulfilled" && moments.value.length) {
-    const posts = moments.value, p = posts[0];
-    const first = (p.text || "").split("\n").find(Boolean) || "（图片）";
-    $("mmLine").textContent = `${p.author}：${first}`;
+  if (mo.status === "fulfilled" && mo.value.length) {
+    const p = mo.value[0];
+    $("lnYard").textContent = `${p.author}：${(p.text || "").split("\n").find(Boolean) || "一张图"}`;
     const seen = localStorage.getItem(SEEN_KEY) || "";
-    const unread = seen ? posts.filter(x => x.created_at > seen && x.author !== "汐汐").length : 0;
-    if (unread) { $("mmBadge").textContent = unread; $("mmBadge").style.display = ""; $("tabYard").classList.add("has"); }
     if (!seen) localStorage.setItem(SEEN_KEY, p.created_at);
-    window._latestMoment = p.created_at;
+    else if (mo.value.some(x => x.created_at > seen && x.author !== "汐汐")) $("redYard").style.display = "block";
+    window._latest = p.created_at;
   }
 
-  if (sunny.status === "fulfilled") {
-    const s = sunny.value;
-    const live = s.where !== "打盹";
-    $("snWhere").innerHTML = (live ? '<span class="dot-live"></span>' : "") + (s.where === "打盹" ? "在打盹" : `在 ${s.where}`);
-    $("snSub").textContent = [s.doing, s.last_seen ? `上次来 · ${fmtAgo(s.last_seen)}` : ""].filter(Boolean).join("\n");
-    $("snSub").style.whiteSpace = "pre-line";
-    if (s.note) { $("noteTxt").textContent = s.note.text; const [d] = (s.note.at || "").split(" "); if (d) { const [, M, D] = d.split("-"); $("noteDate").textContent = `${["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][+M - 1]} · ${+D}`; } }
-    if (s.nap) $("napLine").textContent = `${fmtAgo(s.nap.at)} 醒过：${s.nap.text}`;
-    if (s.pot) $("potLine").textContent = s.pot.locked ? `${s.pot.last_ring.slice(5).replace("-", ".")} 长了一圈 · 锁着` : `${s.pot.ring_name} · ${s.pot.last_ring.slice(5).replace("-", ".")}`;
+  if (me.status === "fulfilled") {
+    const s = me.value;
+    if (s.note && s.note.text) $("note").textContent = s.note.text;
+    const where = s.where === "打盹" ? "在打盹" : `在 ${s.where}`;
+    $("sign").innerHTML = `${s.where === "打盹" ? "" : '<span class="dot"></span>'}— 桑尼 · ${where}${s.last_seen ? " · " + ago(s.last_seen) : ""}`;
+    if (s.nap && s.nap.text) $("nap").textContent = `${ago(s.nap.at)}醒过：${s.nap.text}`;
+    if (s.pot && s.pot.last_ring) {
+      const [, M, D] = s.pot.last_ring.split("-").map(Number);
+      $("lnPot").textContent = s.pot.locked ? `${M}.${D} 长了一圈 · 锁着` : `${M}.${D} 长了${s.pot.ring_name || "一圈"}`;
+    }
   }
 }
 
-// ---- 门 ----
 document.querySelectorAll("[data-soon]").forEach(a => a.onclick = e => { e.preventDefault(); toast(a.dataset.soon); });
-const goYard = () => { if (window._latestMoment) localStorage.setItem(SEEN_KEY, window._latestMoment); };
-$("tabYard").addEventListener("click", goYard);
-document.querySelector('[data-go="yard"]').onclick = () => { goYard(); location.href = "../"; };
+$("goYard").addEventListener("click", () => { if (window._latest) localStorage.setItem(SEEN_KEY, window._latest); });
+$("moon").onclick = () => $("hug").classList.toggle("show");
 $("setKey").onclick = e => { e.preventDefault(); const v = prompt("把小院子用的 GitHub 钥匙贴进来"); if (v) { localStorage.setItem(TOKEN_KEY, v.trim()); location.reload(); } };
-
-renderUs(); renderXixiWindows(); renderWeather(); renderShell();
-setInterval(() => { renderUs(); renderXixiWindows(); }, 60000);
+load();
+setInterval(renderNow, 60000);
 </script>
 </body>
 </html>
