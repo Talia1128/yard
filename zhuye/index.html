@@ -93,6 +93,7 @@
   <div class="o about" id="yTxt" style="left:15.42%;top:65.87%;width:56.14%"></div>
   <div class="o h p10">瞌睡虫</div>
   <div class="o h p11">盆栽</div>
+  <div class="o cl" id="pot" style="left:18.07%;top:85.49%;transform:translateY(-50%)"></div>
   <div class="o en cap p13"><i id="left"></i> days left</div>
   <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
   <div class="tl" id="tl"></div>
@@ -236,6 +237,8 @@ if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hon
     $("yWho").innerHTML = (/[a-z]/i.test(w) ? w : "<b>" + w + "</b>") + " <span>·</span> " + (t.getMonth() + 1) + "." + t.getDate() + " " + pad(t.getHours()) + ":" + pad(t.getMinutes());
     $("yTxt").textContent = (p.text || "").split("\n").find(x => x.trim()) || "贴了一张图";
   }
+  // 盆栽上着锁，只写最近一次长一圈的时间（桑尼写完年轮，顺手改 sunny.json 的 pot.last_ring）
+  if (s && s.pot && s.pot.last_ring) { const [q, h] = s.pot.last_ring.split(" "), [, M, D] = q.split("-").map(Number); $("pot").innerHTML = "Claude <span>·</span> " + M + "." + D + (h ? " " + h : ""); }
   const did = lastDid(c), said = s && s.note;
   showNote(did && (!said || did.at > said.at) ? did : said);
   $("aXixi").textContent = fresh(lines.xixi) ? lines.xixi.text : xixiFacts(g);
