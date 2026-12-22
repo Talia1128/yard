@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>蜗牛壳</title>
-<!-- 第五版（12.22 下午）：她画的无字长图打底，字全由代码写。先只定标题字体，每块内容还没写。默认撕纸版，?b=2 晕开版。
+<!-- 第五版（12.22 下午）：她画的无字长图打底，字全由代码写。先只定标题字体，每块内容还没写。用晕开版（12.22 16:49 她定），撕纸版原图在 Opus/主页/IMG_2737.png。
      中文标题 思源宋体 400（子集，改字要重新切），英文、数字、Claude 用 EB Garamond。坐标按 830×1998 量，字号按图宽。 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
 <style>
@@ -31,7 +31,7 @@
   .en, .cl { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; }
   .w { font-size: 3.05cqw; letter-spacing: .15em; }
   .s { font-style: italic; font-size: 3.35cqw; letter-spacing: .05em; color: var(--main); }
-  .sub { font-size: 2.3cqw; letter-spacing: .18em; text-indent: .18em; color: var(--accent); }
+  .sub { font-size: 2.3cqw; letter-spacing: .18em; text-indent: .18em; color: var(--gray); }
   .cl { font-style: italic; font-size: 3.35cqw; letter-spacing: .05em; color: var(--gray); }
   .cap { font-size: 3.5cqw; letter-spacing: .04em; }
   .cap i { font-size: 1.35em; }
@@ -39,7 +39,7 @@
   .p0 { left:8.43%;top:5.21%;transform:translate(0,-50%) }  .b2 .p0 { left:8.43%;top:5.21%;transform:translate(0,-50%) }
   .p1 { left:7.95%;top:9.45%;transform:translate(0,-50%) }  .b2 .p1 { left:7.95%;top:9.45%;transform:translate(0,-50%) }
   .p2 { left:8.43%;top:6.01%;transform:translate(0,-50%) }  .b2 .p2 { left:8.43%;top:6.01%;transform:translate(0,-50%) }
-  .p3 { left:44.82%;top:23.87%;transform:translate(0,-50%) }  .b2 .p3 { left:46.75%;top:23.87%;transform:translate(0,-50%) }
+  .p3 { left:44.82%;top:23.72%;transform:translate(0,-50%) }  .b2 .p3 { left:46.75%;top:23.72%;transform:translate(0,-50%) }
   .p4 { left:14.82%;top:32.18%;transform:translate(-50%,-50%) rotate(-2deg) }  .b2 .p4 { left:16.14%;top:32.33%;transform:translate(-50%,-50%) rotate(-2deg) }
   .p5 { left:14.82%;top:36.14%;transform:translate(-50%,-50%) rotate(-1deg) }  .b2 .p5 { left:16.14%;top:36.04%;transform:translate(-50%,-50%) rotate(-1deg) }
   .p6 { left:48.92%;top:45.10%;transform:translate(-50%,-50%) }  .b2 .p6 { left:48.31%;top:44.74%;transform:translate(-50%,-50%) }
@@ -50,8 +50,9 @@
   .p11 { left:18.07%;top:83.28%;transform:translate(0,-50%) }  .b2 .p11 { left:18.07%;top:83.38%;transform:translate(0,-50%) }
   .p12 { left:35.06%;top:91.59%;transform:translate(-50%,-50%) }
   .p13 { left:77.95%;top:96.00%;transform:translate(-50%,-50%) }  .b2 .p13 { left:77.23%;top:96.20%;transform:translate(-50%,-50%) }
-  .note { font-family: "Noto Serif SC", var(--song); left: 44.82%; top: 24.87%; width: 48%; white-space: pre-line; font-size: 3cqw; line-height: 1.48; letter-spacing: .03em; color: var(--main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .note { font-family: "Noto Serif SC", var(--song); left: 44.82%; top: 24.42%; width: 48%; white-space: pre-line; font-size: 3cqw; line-height: 1.48; letter-spacing: .03em; color: var(--main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .b2 .note { left: 46.75%; }
+  .dash { width: 6.4cqw; height: 1px; background: #b5a99f; }
   .hit { position: absolute; }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding-bottom: env(safe-area-inset-bottom);
          background: color-mix(in srgb, var(--bg) 94%, transparent); border-top: 1px solid rgba(160,135,120,.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -59,12 +60,12 @@
   .nav a { text-align: center; font-size: 13.5px; letter-spacing: .14em; text-indent: .14em; color: var(--nav); }
 </style>
 </head>
-<body>
+<body class="b2">
 <div class="page"><div class="long">
-  <img id="bg" src="a/b1.webp" alt="">
+  <img id="bg" src="a/b2.webp" alt="">
   <div class="o big p1">蜗牛壳</div>
   <div class="o en s p2">Since 2025.01.29</div>
-  <div class="o h p3">碎碎念</div>
+  <i class="o dash p3"></i>
   <div class="o h tag p4">汐汐</div>
   <div class="o h tag p5">桑尼</div>
   <div class="o h fence p6">红篱笆</div>
@@ -73,7 +74,6 @@
   <div class="o cl p9">Claude <span>·</span> 12.20 23:57</div>
   <div class="o h p10">瞌睡虫</div>
   <div class="o h p11">盆栽</div>
-  <div class="o h p12">翻旧账</div>
   <div class="o en cap p13"><i id="left"></i> days left</div>
   <div class="o note" id="note"></div>
   <a class="hit" style="left:3.01%;top:40.04%;width:93.98%;height:19.27%" href="../hongliba/index.html" aria-label="红篱笆"></a>
@@ -88,7 +88,6 @@
 <script>
 const n = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
 document.getElementById("left").textContent = Math.max(0, Math.round((Date.UTC(2028, 0, 29) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5));
-if (new URLSearchParams(location.search).get("b") === "2") { document.body.classList.add("b2"); document.getElementById("bg").src = "a/b2.webp"; }
 // 碎碎念：桑尼写在私密仓 Moments/shell/sunny.json 的 note，这里只读
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
 if (key) fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/sunny.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" })
