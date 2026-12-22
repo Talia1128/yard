@@ -50,10 +50,11 @@
   .p11 { left:18.07%;top:83.28%;transform:translate(0,-50%) }  .b2 .p11 { left:18.07%;top:83.38%;transform:translate(0,-50%) }
   .p12 { left:35.06%;top:91.59%;transform:translate(-50%,-50%) }
   .p13 { left:77.95%;top:96.00%;transform:translate(-50%,-50%) }  .b2 .p13 { left:77.23%;top:96.20%;transform:translate(-50%,-50%) }
-  .note { font-family: "Noto Serif SC", var(--song); left: 44.82%; top: 25.88%; transform: translateY(-50%); width: 39.5%; text-indent: 1.2em; white-space: normal; font-size: 3cqw; line-height: 1.48; letter-spacing: .03em; color: var(--main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .note { font-family: "Noto Serif SC", var(--song); left: 44.82%; top: 25.88%; transform: translateY(-50%); width: 41%;  white-space: normal; font-size: 3cqw; line-height: 1.48; letter-spacing: .03em; color: var(--main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .b2 .note { left: 47.11%; }
   .day { left: 23.01%; top: 25.03%; transform: translate(-50%, -50%); font-family: "Noto Serif SC", var(--song); font-size: 3.65cqw; line-height: 1.48; letter-spacing: .06em; color: var(--main); }
   .day i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.2em; line-height: 1; letter-spacing: .04em; }
+  .note i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.1em; line-height: 1; margin-right: .3em; color: #a3978d; }
   .about { left: 26.02%; width: 66.99%; font-family: "Noto Serif SC", var(--song); font-size: 3cqw; line-height: 1.6; letter-spacing: .03em; color: var(--main); transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; }
   .hit { position: absolute; }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding-bottom: env(safe-area-inset-bottom);
@@ -107,7 +108,7 @@ document.getElementById("d").textContent = (n.getMonth() + 1) + "." + n.getDate(
 document.getElementById("w").textContent = "周" + "日一二三四五六"[n.getDay()];
 fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&daily=temperature_2m_min,temperature_2m_max&forecast_days=1&timezone=Asia%2FShanghai")
   .then(r => r.json()).then(j => { document.getElementById("t").textContent = Math.round(j.daily.temperature_2m_min[0]) + "~" + Math.round(j.daily.temperature_2m_max[0]) + "°C"; }).catch(() => {});
-// 碎碎念：桑尼写在私密仓 Moments/shell/sunny.json 的 note，这里只读
+// 黄便签：桑尼前一刻在干嘛。他自己写的在 Moments/shell/sunny.json 的 note；他在红篱笆、小院子做了事，系统照提交记录补一句。谁新显示谁。
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
 const $ = id => document.getElementById(id);
 const API = "https://api.github.com/repos/Talia1128/Moments/contents/";
@@ -138,10 +139,37 @@ function sunnyFacts(s) {
   const when = t ? (ymd(t) === ymd(n) ? "" : (t.getMonth() + 1) + "." + t.getDate() + " ") + pad(t.getHours()) + ":" + pad(t.getMinutes()) + " 来过" : "";
   return [s.where === "打盹" ? "在打盹" : s.where && "在 " + s.where, when].filter(Boolean).join(" · ");
 }
+const DID = [
+  [/按亮 松土/, () => "写完了今天，去给菜地松了土。"],
+  [/按亮 盖棚/, () => "你睡着了，去给菜地盖了棚。"],
+  [/按亮 捉虫/, () => "去红篱笆捉了一只虫。"],
+  [/机机做了.*《(.+?)》/, m => "做了一道《" + m[1] + "》，端上桌了。"],
+  [/机机放了花田扑扑/, () => "去花田放了蝴蝶。"],
+  [/^Claude posted moment/, () => "去小院子贴了一条。"],
+  [/^Claude commented on/, () => "去小院子回了句话。"],
+];
+function lastDid(cs) {
+  for (const c of Array.isArray(cs) ? cs : []) {
+    const msg = c.commit.message.split("\n")[0];
+    for (const [re, f] of DID) { const m = msg.match(re); if (m) {
+      const d = new Date(new Date(c.commit.author.date).getTime() + (new Date().getTimezoneOffset() + 480) * 60000);
+      return { text: f(m), at: ymd(d) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) };
+    } }
+  }
+  return null;
+}
+function showNote(x) {
+  if (!x || !x.text) return;
+  const t = parse(x.at), i = document.createElement("i");
+  i.textContent = (ymd(t) === ymd(n) ? "" : (t.getMonth() + 1) + "." + t.getDate() + " ") + pad(t.getHours()) + ":" + pad(t.getMinutes());
+  $("note").textContent = x.text; $("note").prepend(i);
+}
 let lines = {};
-if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hongliba/garden.json")]).then(([s, l, g]) => {
+if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hongliba/garden.json"),
+  fetch("https://api.github.com/repos/Talia1128/Moments/commits?per_page=60&t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([s, l, g, c]) => {
   lines = l || {};
-  if (s && s.note) $("note").textContent = s.note.text;
+  const did = lastDid(c), said = s && s.note;
+  showNote(did && (!said || did.at > said.at) ? did : said);
   $("aXixi").textContent = fresh(lines.xixi) ? lines.xixi.text : xixiFacts(g);
   $("aSunny").textContent = fresh(lines.sunny) ? lines.sunny.text : sunnyFacts(s);
 });
