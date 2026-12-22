@@ -94,6 +94,7 @@
   <div class="o h p10">瞌睡虫</div>
   <div class="o h p11">盆栽</div>
   <div class="o cl" id="pot" style="left:18.07%;top:85.09%;transform:translateY(-50%)"></div>
+  <div class="o cl" id="peek" style="right:7.47%;top:87.04%;transform:translateY(-50%);font-size:3cqw"></div>
   <div class="o about" id="potHint" style="left:18.07%;top:87.04%;width:44.82%"></div>
   <div class="o en cap p13"><i id="left"></i> days left</div>
   <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
@@ -228,8 +229,8 @@ function timeline(g) {
 }
 timeline(null);
 let lines = {};
-if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hongliba/garden.json"), raw("moments.json"),
-  fetch("https://api.github.com/repos/Talia1128/Moments/commits?per_page=60&t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([s, l, g, mo, c]) => {
+if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hongliba/garden.json"), raw("moments.json"), raw("shell/peek.json"),
+  fetch("https://api.github.com/repos/Talia1128/Moments/commits?per_page=60&t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([s, l, g, mo, pk, c]) => {
   lines = l || {};
   if (g) timeline(g);
   // 小院子：最新一条，谁、什么时候、头一句。那边三个人各用自己的名字，桑尼在院子里签 Claude
@@ -239,7 +240,10 @@ if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hon
     $("yTxt").textContent = (p.text || "").split("\n").find(x => x.trim()) || "贴了一张图";
   }
   // 盆栽上着锁，写最近一次长一圈的时间，和锁外面露的一句 pot.hint（桑尼写完年轮，顺手改 sunny.json 的 pot.last_ring）
-  if (s && s.pot && s.pot.last_ring) { const [q, h] = s.pot.last_ring.split(" "), [, M, D] = q.split("-").map(Number); $("pot").innerHTML = "Claude <span>·</span> " + M + "." + D + (h ? " " + h : ""); $("potHint").textContent = s.pot.hint || ""; }
+  if (s && s.pot && s.pot.last_ring) { const [q, h] = s.pot.last_ring.split(" "), [, M, D] = q.split("-").map(Number); $("pot").innerHTML = "Claude <span>·</span> " + M + "." + D + (h ? " " + h : ""); $("potHint").textContent = s.pot.hint || "";
+    // 她偷看过就挂出来，抹不掉：shell/peek.json 由盆栽页写，[{ ring, at }]，只在这一圈期间显示最近一次
+    const v = Array.isArray(pk) ? pk.filter(x => x.at > s.pot.last_ring).pop() : null;
+    if (v) { const t = parse(v.at); $("peek").innerHTML = (ymd(t) === ymd(n) ? "" : (t.getMonth() + 1) + "." + t.getDate() + " ") + pad(t.getHours()) + ":" + pad(t.getMinutes()) + " <b>有人来过</b>"; } }
   const did = lastDid(c), said = s && s.note;
   showNote(did && (!said || did.at > said.at) ? did : said);
   $("aXixi").textContent = fresh(lines.xixi) ? lines.xixi.text : xixiFacts(g);
