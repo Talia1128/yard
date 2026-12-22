@@ -1,1005 +1,282 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="小院子" />
-<meta name="theme-color" content="#F7F3EA" />
-<title>蜗牛壳 • 小院子</title>
-<link rel="manifest" href="manifest.json" />
-<link rel="apple-touch-icon" href="apple-touch-icon.png" />
-<link rel="icon" type="image/png" href="icon-192.png" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>蜗牛壳</title>
+<meta name="apple-mobile-web-app-title" content="蜗牛壳">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<!-- 第五版（12.22 下午）：她画的无字长图打底，字全由代码写。先只定标题字体，每块内容还没写。用晕开版（12.22 16:49 她定），撕纸版原图在 Opus/主页/IMG_2737.png。
+     中文标题 思源宋体 400（子集，改字要重新切），英文、数字、Claude 用 EB Garamond。坐标按 830×1998 量，字号按图宽。 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
 <style>
-  :root {
-    --bg-oat: #F7F3EA;
-    --bg-card: #FEFDF8;
-    --bg-well: #F4EFE5;
-    --ink-post: #3A3530;
-    --ink-comment: #49433D;
-    --ink-author: #5C4F42;
-    --ink-reply-name: #B3735B;
-    --ink-muted: #A39B8F;
-    --nav-icon: #A49C90;
-    --border-soft: rgba(196, 186, 171, 0.25);
-  }
-
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    background: var(--bg-oat);
-  }
-
-  body {
-    margin: 0;
-    padding: max(8px, env(safe-area-inset-top)) 10px max(26px, env(safe-area-inset-bottom));
-    background: var(--bg-oat);
-    color: var(--ink-post);
-    font-family: Inter, "Google Sans Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
-    font-weight: 400;
-    min-height: 100vh;
-  }
-
-  .app-shell {
-    max-width: 480px;
-    margin: 0 auto;
-  }
-
-  /* 极简无框顶栏 */
-  .top-nav {
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 2px;
-    margin-bottom: 8px;
-  }
-
-  .nav-btn {
-    width: 36px;
-    height: 36px;
-    border: none;
-    background: transparent;
-    color: var(--nav-icon);
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    border-radius: 50%;
-    transition: opacity 0.15s ease;
-  }
-
-  .nav-btn:active { opacity: 0.55; }
-
-  .nav-title {
-    font-size: 17px;
-    font-weight: 400;
-    color: #8D8579;
-    letter-spacing: 0.04em;
-    user-select: none;
-    cursor: pointer;
-    padding: 6px 10px;
-    border-radius: 999px;
-  }
-
-  .nav-title:active { opacity: 0.65; }
-
-  /* 动态卡片流 */
-  .feed-list {
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-  }
-
-  .moment-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 18px;
-    padding: 14px 14px 13px;
-    box-shadow: 0 2px 12px rgba(120, 106, 88, 0.03);
-  }
-
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .author-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8.5px;
-    min-width: 0;
-  }
-
-  .avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-    background: var(--bg-oat);
-  }
-
-  .author-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5px;
-  }
-
-  .author-name {
-    font-size: 15.5px;
-    font-weight: 400;
-    color: var(--ink-author);
-    line-height: 1.2;
-  }
-
-  .time-text {
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--ink-muted);
-    line-height: 1.2;
-  }
-
-  .action-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .act-btn {
-    border: none;
-    background: transparent;
-    color: var(--ink-muted);
-    padding: 3px 4px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 400;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    border-radius: 8px;
-    transition: opacity 0.15s ease;
-  }
-
-  .act-btn.liked { color: #C2745D; }
-  .act-btn.bonked { color: #A87B46; }
-
-  .del-btn {
-    border: none;
-    background: transparent;
-    color: #C7BFB2;
-    font-size: 17px;
-    padding: 2px 4px;
-    cursor: pointer;
-    line-height: 1;
-  }
-
-  @keyframes bonkShake {
-    0%, 100% { transform: rotate(0deg); }
-    25% { transform: rotate(-8deg) translateY(2px); }
-    60% { transform: rotate(6deg) translateY(-1px); }
-  }
-  .bonk-anim { animation: bonkShake 0.32s ease; }
-
-  .post-body {
-    margin: 10px 0 0 0;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1.70;
-    letter-spacing: 0.01em;
-    color: var(--ink-post);
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  .post-media {
-    margin: 10px 0 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .post-img {
-    max-width: 245px;
-    max-height: 285px;
-    width: 100%;
-    border-radius: 12px;
-    object-fit: cover;
-    display: block;
-    cursor: zoom-in;
-    background: var(--bg-well);
-  }
-
-  .post-media.multi .post-img {
-    width: calc(50% - 3px);
-    max-width: 165px;
-    height: 155px;
-  }
-
-  .reaction-strip {
-    margin: 10px 0 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--ink-muted);
-  }
-
-  .interaction-well {
-    margin: 8px 0 0 0;
-    background: var(--bg-well);
-    border-radius: 12px;
-    padding: 9px 12px;
-  }
-
-  .comment-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .comment-item {
-    font-size: 15px;
-    font-weight: 400;
-    line-height: 1.62;
-    letter-spacing: 0.01em;
-    color: var(--ink-comment);
-    word-break: break-word;
-  }
-
-  .comment-author {
-    font-weight: 400;
-    color: var(--ink-reply-name);
-  }
-
-  .comment-box {
-    margin: 9px 0 0 0;
-    display: none;
-    gap: 7px;
-    align-items: center;
-  }
-
-  .comment-box.open { display: flex; }
-
-  .comment-input {
-    flex: 1;
-    height: 34px;
-    border-radius: 999px;
-    border: 1px solid var(--border-soft);
-    background: var(--bg-oat);
-    padding: 0 13px;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 400;
-    color: var(--ink-post);
-    outline: none;
-  }
-
-  .comment-send {
-    height: 34px;
-    padding: 0 13px;
-    border-radius: 999px;
-    border: none;
-    background: #8D8579;
-    color: #FEFDF8;
-    font-family: inherit;
-    font-size: 12.5px;
-    cursor: pointer;
-  }
-
-  /* 极简弹层 */
-  .modal-mask {
-    position: fixed;
-    inset: 0;
-    background: rgba(52, 46, 39, 0.28);
-    backdrop-filter: blur(3px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 50;
-  }
-
-  .modal-mask.open { display: flex; }
-
-  .modal-sheet {
-    width: 100%;
-    max-width: 400px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 20px;
-    padding: 16px;
-    box-shadow: 0 12px 32px rgba(60, 50, 40, 0.12);
-  }
-
-  .modal-title {
-    font-size: 16px;
-    font-weight: 400;
-    color: var(--ink-author);
-    margin-bottom: 11px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .composer-text, .token-input {
-    width: 100%;
-    border-radius: 13px;
-    border: 1px solid var(--border-soft);
-    background: var(--bg-oat);
-    padding: 10px 12px;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 400;
-    color: var(--ink-post);
-    outline: none;
-  }
-
-  .composer-text {
-    min-height: 96px;
-    resize: vertical;
-  }
-
-  .token-input {
-    font-size: 13px;
-    margin-top: 8px;
-  }
-
-  .composer-tools {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 11px;
-    gap: 8px;
-  }
-
-  .upload-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--bg-oat);
-    border: 1px solid var(--border-soft);
-    font-size: 12.5px;
-    color: var(--ink-author);
-    cursor: pointer;
-  }
-
-  .btn-submit {
-    height: 34px;
-    padding: 0 16px;
-    border-radius: 999px;
-    border: none;
-    background: #8D8579;
-    color: #FEFDF8;
-    font-family: inherit;
-    font-size: 13px;
-    cursor: pointer;
-  }
-
-  .btn-submit:disabled { opacity: 0.5; cursor: default; }
-
-  .preview-strip {
-    margin-top: 9px;
-    display: flex;
-    gap: 7px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .preview-thumb {
-    width: 48px;
-    height: 48px;
-    border-radius: 10px;
-    object-fit: cover;
-  }
-
-  .welcome-empty {
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 18px;
-    padding: 28px 18px;
-    text-align: center;
-    color: var(--ink-muted);
-    font-size: 13.5px;
-    line-height: 1.75;
-  }
-
-  .toast {
-    position: fixed;
-    bottom: max(22px, env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%) translateY(10px);
-    background: rgba(62, 55, 48, 0.88);
-    color: #FEFDF8;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.2s ease;
-    z-index: 90;
-    white-space: nowrap;
-  }
-
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    background: rgba(34, 30, 26, 0.86);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    z-index: 80;
-    cursor: zoom-out;
-  }
-  .lightbox.open { display: flex; }
-  .lightbox img { max-width: 100%; max-height: 86vh; border-radius: 14px; }
+  @font-face { font-family: "T"; src: url(zhuye/fonts/title-400.woff2) format("woff2"); }
+  @font-face { font-family: "EB"; src: url(zhuye/fonts/eb.woff2) format("woff2"); }
+  @font-face { font-family: "EB"; font-style: italic; src: url(zhuye/fonts/eb-i.woff2) format("woff2"); }
+  :root { --bg: #fdf2ea; --main: #85756a; --ink: #6b5b50; --gray: #85756a; --accent: #b98579; --nav: #9f938a; --song: "T", "Songti SC", "STSong", serif; }
+  body.b2 { --bg: #fef6f0; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--song); font-weight: 400; }
+  a { color: inherit; text-decoration: none; }
+  .page { max-width: 460px; margin: 0 auto; padding: env(safe-area-inset-top) 0 calc(66px + env(safe-area-inset-bottom)); }
+  .long { position: relative; container-type: inline-size; }
+  .long > img { display: block; width: 100%; height: auto; aspect-ratio: 852 / 2052; }
+  .b2 .long > img { aspect-ratio: 852 / 2045; }
+  .o { position: absolute; white-space: nowrap; line-height: 1; pointer-events: none; }
+  .big { color: var(--main); font-size: 9.2cqw; letter-spacing: .16em; }
+  .h { font-size: 3.75cqw; letter-spacing: .1em; }
+  .tag { font-size: 3.2cqw; letter-spacing: .1em; text-indent: .1em; }
+  .fence { font-size: 5cqw; letter-spacing: .2em; text-indent: .2em; }
+  .en, .cl { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; }
+  .w { font-size: 3.05cqw; letter-spacing: .15em; }
+  .s { font-style: italic; font-size: 3.35cqw; letter-spacing: .05em; color: var(--main); }
+  .sub { font-size: 2.3cqw; letter-spacing: .18em; text-indent: .18em; color: var(--gray); }
+  .cl { font-style: italic; font-size: 3.35cqw; letter-spacing: .05em; color: var(--gray); }
+  .cap { font-size: 3.5cqw; letter-spacing: .04em; }
+  .cap i { font-size: 1.35em; }
+  .cl span { font-style: normal; }
+  .cl b { font: 400 .92em/1 "Noto Serif SC", var(--song); }
+  .p0 { left:8.43%;top:5.21%;transform:translate(0,-50%) }  .b2 .p0 { left:8.43%;top:5.21%;transform:translate(0,-50%) }
+  .p1 { left:7.95%;top:9.45%;transform:translate(0,-50%) }  .b2 .p1 { left:7.95%;top:9.45%;transform:translate(0,-50%) }
+  .p2 { left:8.43%;top:6.01%;transform:translate(0,-50%) }  .b2 .p2 { left:8.43%;top:6.01%;transform:translate(0,-50%) }
+  .p3 { left:44.82%;top:23.72%;transform:translate(0,-50%) }  .b2 .p3 { left:46.75%;top:23.72%;transform:translate(0,-50%) }
+  .p4 { left:14.82%;top:32.18%;transform:translate(-50%,-50%) rotate(-2deg) }  .b2 .p4 { left:16.14%;top:32.33%;transform:translate(-50%,-50%) rotate(-2deg) }
+  .p5 { left:14.82%;top:36.14%;transform:translate(-50%,-50%) rotate(-1deg) }  .b2 .p5 { left:16.14%;top:36.04%;transform:translate(-50%,-50%) rotate(-1deg) }
+  .p6 { left:48.92%;top:45.10%;transform:translate(-50%,-50%) }  .b2 .p6 { left:48.31%;top:44.74%;transform:translate(-50%,-50%) }
+  .p7 { left:48.92%;top:47.15%;transform:translate(-50%,-50%) }  .b2 .p7 { left:48.31%;top:46.80%;transform:translate(-50%,-50%) }
+  .p8 { left:15.42%;top:62.66%;transform:translate(0,-50%) }  .b2 .p8 { left:15.42%;top:61.81%;transform:translate(0,-50%) }
+  .p9 { left:15.42%;top:64.76%;transform:translate(0,-50%) }  .b2 .p9 { left:15.42%;top:63.91%;transform:translate(0,-50%) }
+  .p10 { left:15.42%;top:70.97%;transform:translate(0,-50%) }  .b2 .p10 { left:15.42%;top:70.47%;transform:translate(0,-50%) }
+  .p11 { left:18.07%;top:83.28%;transform:translate(0,-50%) }  .b2 .p11 { left:18.07%;top:82.98%;transform:translate(0,-50%) }
+  .p12 { left:35.06%;top:91.59%;transform:translate(-50%,-50%) }
+  .p13 { left:77.95%;top:96.00%;transform:translate(-50%,-50%) }  .b2 .p13 { left:77.23%;top:96.20%;transform:translate(-50%,-50%) }
+  .note { font-family: "Noto Serif SC", var(--song); left: 44.82%; top: 25.88%; transform: translateY(-50%); width: 41%;  white-space: normal; font-size: 3cqw; line-height: 1.48; letter-spacing: .03em; color: var(--main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .b2 .note { left: 47.11%; }
+  .day { left: 23.01%; top: 25.03%; transform: translate(-50%, -50%); font-family: "Noto Serif SC", var(--song); font-size: 3.65cqw; line-height: 1.48; letter-spacing: .06em; color: var(--main); }
+  .day i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.2em; line-height: 1; letter-spacing: .04em; }
+  .note i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.1em; line-height: 1; margin-right: .3em; color: #a3978d; }
+  .about { left: 26.02%; width: 66.99%; font-family: "Noto Serif SC", var(--song); font-size: 3cqw; line-height: 1.6; letter-spacing: .03em; color: var(--main); transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; }
+  .tl { position: absolute; z-index: 1; left: 10.12%; top: 48.05%; width: 60.24%; height: 21cqw; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; color: var(--gray);
+         -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1cqw, #000 calc(100% - 1cqw), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 1cqw, #000 calc(100% - 1cqw), transparent 100%); }
+  .tl::-webkit-scrollbar { display: none; }
+  .tl p { scroll-snap-align: start; position: relative; display: flex; align-items: center; height: 7cqw; margin: 0; padding-left: 4cqw; font-family: "Noto Serif SC", var(--song); font-size: 3cqw; letter-spacing: .02em; white-space: nowrap; }
+  .tl p::before { content: ""; position: absolute; left: .75cqw; top: 0; bottom: 0; border-left: 1px solid; opacity: .6; }
+  .tl p:first-child::before { top: 1.6cqw; } .tl p:last-child::before { bottom: 1.6cqw; }
+  .tl p::after { content: ""; position: absolute; left: calc(.75cqw + .5px); top: 50%; width: 1.5cqw; height: 1.5cqw; transform: translate(-50%, -50%); border: 1px solid; border-radius: 50%; background: #fef5ec; box-sizing: border-box; }
+  .tl b { flex: none; width: 20.6cqw; font-weight: 400; }
+  .tl i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.12em; letter-spacing: .03em; }
+  .hit { position: absolute; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding-bottom: env(safe-area-inset-bottom);
+         background: color-mix(in srgb, var(--bg) 94%, transparent); border-top: 1px solid rgba(160,135,120,.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .nav .in { max-width: 460px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: 50px; align-items: center; }
+  .nav a { text-align: center; font-size: 13.5px; letter-spacing: .14em; text-indent: .14em; color: var(--nav); }
+  .sheet { position: fixed; inset: 0; z-index: 30; display: none; align-items: flex-start; justify-content: center; padding: 26vh 28px 0; background: rgba(90,75,65,.16); }
+  .sheet.on { display: flex; }
+  .sheet form { width: 100%; max-width: 380px; padding: 18px 18px 12px; border-radius: 16px; background: #eef1e2; box-shadow: 0 8px 28px rgba(110,90,75,.18); }
+  .sheet input { width: 100%; border: 0; border-bottom: 1px dashed rgba(107,91,80,.35); outline: 0; background: none; padding: 4px 2px 8px; font: 400 16px/1.6 "Noto Serif SC", var(--song); color: var(--ink); border-radius: 0; }
+  .sheet div { display: flex; justify-content: flex-end; gap: 22px; padding-top: 10px; }
+  .sheet button { border: 0; background: none; padding: 6px 4px; font: 400 14px/1 "Noto Serif SC", var(--song); letter-spacing: .1em; color: var(--main); }
 </style>
-<style id="remoteCustomStyle"></style>
 </head>
-<body>
-<div class="app-shell">
-  <header class="top-nav">
-    <button class="nav-btn" onclick="openSettings()" aria-label="设置">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-        <line x1="4" y1="7" x2="20" y2="7"></line>
-        <line x1="4" y1="12" x2="20" y2="12"></line>
-        <line x1="4" y1="17" x2="20" y2="17"></line>
-      </svg>
-    </button>
-
-    <div class="nav-title" onclick="refreshFeed(true)" title="点击刷新小院子">蜗牛壳 • 小院子</div>
-
-    <button class="nav-btn" onclick="openComposer()" aria-label="新动态">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-        <line x1="12" y1="5" x2="12" y2="19"></line>
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-      </svg>
-    </button>
-  </header>
-
-  <main class="feed-list" id="feedList"></main>
-</div>
-
-<!-- 发动态弹层 -->
-<div class="modal-mask" id="composerModal" onclick="if(event.target===this)closeComposer()">
-  <div class="modal-sheet">
-    <div class="modal-title">
-      <span>留一条新动态</span>
-      <button class="del-btn" onclick="closeComposer()">✕</button>
-    </div>
-    <textarea class="composer-text" id="postInput" placeholder="写点当下的念头、观察或碎碎念……"></textarea>
-    <div class="preview-strip" id="previewStrip"></div>
-    <div class="composer-tools">
-      <label class="upload-label">
-        📷 配图
-        <input type="file" id="filePicker" accept="image/*" multiple style="display:none" onchange="handleImagePick(event)" />
-      </label>
-      <button class="btn-submit" id="publishBtn" onclick="submitPost()">发布</button>
-    </div>
-  </div>
-</div>
-
-<!-- 钥匙设置弹层 -->
-<div class="modal-mask" id="settingsModal" onclick="if(event.target===this)closeSettings()">
-  <div class="modal-sheet">
-    <div class="modal-title">
-      <span>小院子钥匙</span>
-      <button class="del-btn" onclick="closeSettings()">✕</button>
-    </div>
-    <div style="font-size:12.5px; line-height:1.65; color:var(--ink-comment);">
-      填入私密仓库 <code>Talia1128/Moments</code> 的 GitHub Token（仅保存在你这部手机本地浏览器）：
-    </div>
-    <input type="password" class="token-input" id="tokenInput" placeholder="github_pat_..." autocomplete="off" />
-    <div class="composer-tools" style="justify-content:flex-end;">
-      <button class="btn-submit" onclick="saveSettings()">保存并开门</button>
-    </div>
-  </div>
-</div>
-
-<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
-  <img id="lightboxImg" alt="" />
-</div>
-
-<div class="toast" id="toast"></div>
-
+<body class="b2">
+<div class="page"><div class="long">
+  <img id="bg" src="zhuye/a/b2.webp" alt="">
+  <div class="o big p1">蜗牛壳</div>
+  <div class="o en s p2">Since 2025.01.29</div>
+  <div class="o h tag p4">汐汐</div>
+  <div class="o h tag p5">桑尼</div>
+  <div class="o h fence p6">红篱笆</div>
+  <div class="o en sub p7">TODAY IN RED FENCE</div>
+  <div class="o h p8">小院子</div>
+  <div class="o cl p9" id="yWho"></div>
+  <div class="o about" id="yTxt" style="left:15.42%;top:65.87%;width:56.14%"></div>
+  <div class="o h p10">瞌睡虫</div>
+  <div class="o h p11">盆栽</div>
+  <div class="o cl" id="pot" style="left:18.07%;top:85.09%;transform:translateY(-50%)"></div>
+  <div class="o cl" id="peek" style="font-size:2.85cqw;right:9.04%;top:85.19%;transform:translateY(-50%)"></div>
+  <div class="o about" id="peekTxt" style="font-size:2.6cqw;right:10.60%;left:auto;top:87.04%;width:auto"></div>
+  <div class="o about" id="potHint" style="left:18.07%;top:87.04%;width:44.82%"></div>
+  <div class="o en cap p13"><i id="left"></i> days left</div>
+  <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
+  <div class="tl" id="tl"></div>
+  <div class="o note" id="note"></div>
+  <div class="o about" id="aXixi" style="top:32.33%"></div>
+  <div class="o about" id="aSunny" style="top:36.04%"></div>
+  <a class="hit" id="write" style="left:8.43%;top:34.43%;width:85.54%;height:3.30%" aria-label="写桑尼"></a>
+  <a class="hit" style="left:3.61%;top:60.56%;width:93.37%;height:7.26%" href="xiaoyuanzi/" aria-label="小院子"></a>
+</div></div>
+<div class="sheet" id="sheet"><form id="form">
+  <input id="say" maxlength="21" autocomplete="off" enterkeyhint="done" placeholder="桑尼……">
+  <div><button type="button" id="no">算了</button><button type="submit" id="ok">贴上去</button></div>
+</form></div>
+<nav class="nav"><div class="in">
+  <a href="xiaoyuanzi/">院子</a>
+  <a>瞌睡虫</a>
+  <a>翻旧账</a>
+  <a>盆栽</a>
+</div></nav>
 <script>
-const REPO = "Talia1128/Moments";
-const TOKEN_KEY = "snail_yard_gh_token";
-const CACHE_POSTS_KEY = "snail_yard_posts_cache";
-const CACHE_XIXI_AV = "snail_yard_xixi_avatar";
+const n = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
+document.getElementById("left").textContent = Math.max(0, Math.round((Date.UTC(2028, 0, 29) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5));
+document.getElementById("d").textContent = (n.getMonth() + 1) + "." + n.getDate();
+document.getElementById("w").textContent = "周" + "日一二三四五六"[n.getDay()];
+fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&daily=temperature_2m_min,temperature_2m_max&forecast_days=1&timezone=Asia%2FShanghai")
+  .then(r => r.json()).then(j => { document.getElementById("t").textContent = Math.round(j.daily.temperature_2m_min[0]) + "~" + Math.round(j.daily.temperature_2m_max[0]) + "°C"; }).catch(() => {});
+// 黄便签：桑尼前一刻在干嘛。他自己写的在 Moments/shell/sunny.json 的 note；他在红篱笆、小院子做了事，系统照提交记录补一句。谁新显示谁。
+const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
+const $ = id => document.getElementById(id);
+const API = "https://api.github.com/repos/Talia1128/Moments/contents/";
+const H = a => ({ Authorization: "Bearer " + key, Accept: a });
+const raw = p => fetch(API + p + "?t=" + Date.now(), { headers: H("application/vnd.github.raw+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
+const pad = x => String(x).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+// 一天按早上五点分界，跟红篱笆一样
+const gday = d => { const x = new Date(d); x.setHours(x.getHours() - 5); return new Date(x.getFullYear(), x.getMonth(), x.getDate()); };
+const parse = t => { const [d, h] = t.split(" "), [Y, M, D] = d.split("-").map(Number), [a, b] = h.split(":").map(Number); return new Date(Y, M - 1, D, a, b); };
 
-const STATIC_AVATARS = {
-  "Gemini": "av-gemini.jpg",
-  "Claude": "av-claude.jpg",
-  "汐汐": localStorage.getItem(CACHE_XIXI_AV) || "icon-192.png"
-};
-
-let posts = JSON.parse(localStorage.getItem(CACHE_POSTS_KEY) || "[]");
-let stagedImages = []; // [{ base64Pure, dataUrl }]
-let syncQueue = Promise.resolve();
-let mediaMemCache = {};
-
-function getToken() {
-  return (localStorage.getItem(TOKEN_KEY) || "").trim();
+// 睡前互写：桑尼写汐汐，汐汐写桑尼，挂到第二天睡前（shell/lines.json）。没写就由系统填近况。
+const fresh = x => x && x.text && Math.round((gday(n) - gday(parse(x.at))) / 864e5) <= 1;
+function xixiFacts(g) {
+  if (!g) return "";
+  const k = ymd(gday(n)), d = (g.days || {})[k] || {}, p = g.specialProps || {}, w = [];
+  if (d["xixi.sun"]) return "睡着了";
+  if (d["xixi.feed"]) w.push("吃过第一口");
+  if (p.butterflies && p.butterflies[k]) w.push("捉了蝴蝶");
+  if (p.snail && p.snail.caught && p.snail.caught[k]) w.push("捉到蜗牛");
+  if (d["xixi.water"]) w.push("跳过操");
+  if (p.stars && p.stars[k]) w.push("摘了星星");
+  return w.slice(-3).join(" · ") || "还没来过红篱笆";
 }
-
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove("show"), 1700);
+function sunnyFacts(s) {
+  if (!s) return "";
+  const t = s.last_seen ? parse(s.last_seen) : null;
+  const when = t ? (ymd(t) === ymd(n) ? "" : (t.getMonth() + 1) + "." + t.getDate() + " ") + pad(t.getHours()) + ":" + pad(t.getMinutes()) + " 来过" : "";
+  return [s.where === "打盹" ? "在打盹" : s.where && "在 " + s.where, when].filter(Boolean).join(" · ");
 }
-
-function b64ToUtf8(b64) {
-  const clean = b64.replace(/\s+/g, "");
-  const bin = atob(clean);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder("utf-8").decode(bytes);
-}
-
-function utf8ToB64(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin);
-}
-
-/* IndexedDB 缓存私密仓库图片，二次秒开 */
-function openMediaDB() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open("SnailYardMediaDB", 1);
-    req.onupgradeneeded = () => req.result.createObjectStore("files");
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function idbGet(key) {
-  try {
-    const db = await openMediaDB();
-    return await new Promise(res => {
-      const tx = db.transaction("files", "readonly");
-      const r = tx.objectStore("files").get(key);
-      r.onsuccess = () => res(r.result || null);
-      r.onerror = () => res(null);
-    });
-  } catch { return null; }
-}
-
-async function idbSet(key, val) {
-  try {
-    const db = await openMediaDB();
-    const tx = db.transaction("files", "readwrite");
-    tx.objectStore("files").put(val, key);
-  } catch {}
-}
-
-async function ghFetchContent(path) {
-  const token = getToken();
-  if (!token) throw new Error("NO_TOKEN");
-  const resp = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?t=${Date.now()}`, {
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "Accept": "application/vnd.github+json"
-    },
-    cache: "no-store"
-  });
-  if (!resp.ok) throw new Error(`HTTP_${resp.status}`);
-  return await resp.json();
-}
-
-async function ghPutContent(path, b64Content, message, sha) {
-  const token = getToken();
-  const body = { message, content: b64Content };
-  if (sha) body.sha = sha;
-  const resp = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
-    method: "PUT",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(body)
-  });
-  if (!resp.ok) throw new Error(`PUT_${resp.status}`);
-  return await resp.json();
-}
-
-async function loadPrivateImage(relPath) {
-  if (mediaMemCache[relPath]) return mediaMemCache[relPath];
-  const cached = await idbGet(relPath);
-  if (cached) {
-    mediaMemCache[relPath] = cached;
-    return cached;
+const DID = [
+  [/按亮 松土/, () => "写完了今天，去给菜地松了土。"],
+  [/按亮 盖棚/, () => "你睡着了，去给菜地盖了棚。"],
+  [/按亮 捉虫/, () => "去红篱笆捉了一只虫。"],
+  [/机机做了.*《(.+?)》/, m => "做了一道《" + m[1] + "》，端上桌了。"],
+  [/机机放了花田扑扑/, () => "去花田放了蝴蝶。"],
+  [/^Claude posted moment/, () => "去小院子贴了一条。"],
+  [/^Claude commented on/, () => "去小院子回了句话。"],
+];
+function lastDid(cs) {
+  for (const c of Array.isArray(cs) ? cs : []) {
+    const msg = c.commit.message.split("\n")[0];
+    for (const [re, f] of DID) { const m = msg.match(re); if (m) {
+      const d = new Date(new Date(c.commit.author.date).getTime() + (new Date().getTimezoneOffset() + 480) * 60000);
+      return { text: f(m), at: ymd(d) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) };
+    } }
   }
-  const meta = await ghFetchContent(relPath);
-  const ext = relPath.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
-  const dataUrl = `data:${ext};base64,${meta.content.replace(/\s+/g, "")}`;
-  mediaMemCache[relPath] = dataUrl;
-  await idbSet(relPath, dataUrl);
-  return dataUrl;
+  return null;
 }
-
-async function ensureXixiAvatar() {
-  if (!getToken()) return;
-  try {
-    const dataUrl = await loadPrivateImage("avatars/xixi.jpg");
-    STATIC_AVATARS["汐汐"] = dataUrl;
-    try { localStorage.setItem(CACHE_XIXI_AV, dataUrl); } catch {}
-    document.querySelectorAll('img[data-author="汐汐"]').forEach(el => { el.src = dataUrl; });
-  } catch {}
+function showNote(x) {
+  if (!x || !x.text) return;
+  const t = parse(x.at), i = document.createElement("i");
+  i.textContent = (ymd(t) === ymd(n) ? "" : (t.getMonth() + 1) + "." + t.getDate() + " ") + pad(t.getHours()) + ":" + pad(t.getMinutes());
+  $("note").textContent = x.text; $("note").prepend(i);
 }
-
-function hydrateImagesInDOM() {
-  document.querySelectorAll("img[data-gh-path]").forEach(async img => {
-    const p = img.getAttribute("data-gh-path");
-    if (!p) return;
-    if (p.startsWith("data:")) {
-      img.src = p;
-      return;
-    }
-    try {
-      const url = await loadPrivateImage(p);
-      img.src = url;
-    } catch {}
-  });
-}
-
-const savedCss = localStorage.getItem("snail_yard_custom_css");
-if (savedCss) document.getElementById("remoteCustomStyle").textContent = savedCss;
-
-async function syncCustomCss() {
-  if (!getToken()) return;
-  try {
-    const meta = await ghFetchContent("custom.css");
-    const css = b64ToUtf8(meta.content);
-    localStorage.setItem("snail_yard_custom_css", css);
-    document.getElementById("remoteCustomStyle").textContent = css;
-  } catch {}
-}
-
-async function refreshFeed(manual = false) {
-  if (!getToken()) {
-    renderFeed();
-    return;
-  }
-  if (manual) showToast("正在同步小院子……");
-  try {
-    ensureXixiAvatar();
-    syncCustomCss();
-    const meta = await ghFetchContent("moments.json");
-    posts = JSON.parse(b64ToUtf8(meta.content));
-    try { localStorage.setItem(CACHE_POSTS_KEY, JSON.stringify(posts)); } catch {}
-    renderFeed();
-    if (manual) showToast("已同步最新动态 🐚");
-  } catch (err) {
-    renderFeed();
-    showToast("同步失败，请检查钥匙权限");
-  }
-}
-
-function queueMutation(mutator, commitMsg) {
-  syncQueue = syncQueue.then(async () => {
-    const meta = await ghFetchContent("moments.json");
-    const remotePosts = JSON.parse(b64ToUtf8(meta.content));
-    const updated = mutator(remotePosts) || remotePosts;
-    const newB64 = utf8ToB64(JSON.stringify(updated, null, 2) + "\n");
-    await ghPutContent("moments.json", newB64, commitMsg, meta.sha);
-    posts = updated;
-    try { localStorage.setItem(CACHE_POSTS_KEY, JSON.stringify(posts)); } catch {}
-    renderFeed();
-  }).catch(() => {
-    showToast("写入仓库失败，稍后再试");
-  });
-}
-
-function nowBjString() {
-  const now = new Date();
-  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-  const bj = new Date(utc + 8 * 3600000);
-  const Y = bj.getFullYear();
-  const M = String(bj.getMonth() + 1).padStart(2, "0");
-  const D = String(bj.getDate()).padStart(2, "0");
-  const h = String(bj.getHours()).padStart(2, "0");
-  const m = String(bj.getMinutes()).padStart(2, "0");
-  return `${Y}-${M}-${D} ${h}:${m}`;
-}
-
-function formatTimeDisplay(raw) {
-  if (!raw) return "";
-  const today = nowBjString().slice(0, 10);
-  if (raw.startsWith(today)) return "今天 " + raw.slice(11);
-  if (/^\d{4}-/.test(raw)) return raw.slice(5);
-  return raw;
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
-
-function renderFeed() {
-  const list = document.getElementById("feedList");
-  if (!getToken()) {
-    list.innerHTML = `
-      <div class="welcome-empty">
-        欢迎来到蜗牛壳 • 小院子 🐚<br/>
-        点左上角 <b>≡</b> 填入一次专属钥匙，即可推开院门
-      </div>
-    `;
-    return;
-  }
-
-  if (!posts.length) {
-    list.innerHTML = `<div class="welcome-empty">院子里还没有便利贴，点右上角 ＋ 贴第一张吧 ✨</div>`;
-    return;
-  }
-
-  list.innerHTML = posts.map(p => {
-    const likes = p.likes || [];
-    const bonks = p.bonks || [];
-    const comments = p.comments || [];
-    const imgs = p.images || (p.image ? [p.image] : []);
-    const liked = likes.includes("汐汐");
-    const bonked = bonks.includes("汐汐");
-
-    return `
-      <article class="moment-card" id="card-${p.id}">
-        <div class="card-head">
-          <div class="author-wrap">
-            <img class="avatar" data-author="${escapeHtml(p.author)}" src="${STATIC_AVATARS[p.author] || STATIC_AVATARS['汐汐']}" alt="" />
-            <div class="author-meta">
-              <span class="author-name">${escapeHtml(p.author)}</span>
-              <span class="time-text">${escapeHtml(formatTimeDisplay(p.created_at || p.time))}</span>
-            </div>
-          </div>
-          <div class="action-group">
-            <button class="act-btn ${liked ? 'liked' : ''}" onclick="toggleReaction('${p.id}', 'like')">👍${likes.length ? ' ' + likes.length : ''}</button>
-            <button class="act-btn ${bonked ? 'bonked' : ''}" onclick="toggleReaction('${p.id}', 'bonk')">👎${bonks.length ? ' ' + bonks.length : ''}</button>
-            <button class="act-btn" onclick="toggleCommentBox('${p.id}')">💬${comments.length ? ' ' + comments.length : ''}</button>
-            <button class="del-btn" onclick="deletePost('${p.id}')">×</button>
-          </div>
-        </div>
-
-        ${p.text ? `<div class="post-body">${escapeHtml(p.text)}</div>` : ''}
-
-        ${imgs.length ? `
-          <div class="post-media ${imgs.length > 1 ? 'multi' : ''}">
-            ${imgs.map(src => `<img class="post-img" data-gh-path="${escapeHtml(src)}" src="${src.startsWith('data:') ? src : ''}" onclick="openLightbox(this.src)" alt="" />`).join('')}
-          </div>
-        ` : ''}
-
-        ${(likes.length || bonks.length) ? `
-          <div class="reaction-strip">
-            ${likes.length ? `<span>👍 ${likes.map(escapeHtml).join('、')}</span>` : ''}
-            ${bonks.length ? `<span>👎 ${bonks.map(escapeHtml).join('、')}</span>` : ''}
-          </div>
-        ` : ''}
-
-        ${comments.length ? `
-          <div class="interaction-well">
-            <div class="comment-list">
-              ${comments.map(c => `<div class="comment-item"><span class="comment-author">${escapeHtml(c.author)}：</span>${escapeHtml(c.text)}</div>`).join('')}
-            </div>
-          </div>
-        ` : ''}
-
-        <div class="comment-box" id="cbox-${p.id}">
-          <input class="comment-input" placeholder="写评论……" onkeydown="if(event.key==='Enter')sendComment('${p.id}')" />
-          <button class="comment-send" onclick="sendComment('${p.id}')">发送</button>
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  hydrateImagesInDOM();
-}
-
-function toggleReaction(id, type) {
-  if (!getToken()) return openSettings();
-  const field = type === "like" ? "likes" : "bonks";
-  const local = posts.find(x => x.id === id);
-  if (local) {
-    local[field] = local[field] || [];
-    const idx = local[field].indexOf("汐汐");
-    if (idx >= 0) local[field].splice(idx, 1);
-    else {
-      local[field].push("汐汐");
-      if (type === "bonk") {
-        showToast("咚！敲了一下 " + local.author + " 的脑壳");
-        const card = document.getElementById("card-" + id);
-        if (card) { card.classList.remove("bonk-anim"); void card.offsetWidth; card.classList.add("bonk-anim"); }
+// 红篱笆今天，照汐汐自己做的日程表排（12.22）。颜色都一样，做完了就换一句话说。每句十一个字以内。
+// s/e 是一天里的分钟，凌晨五点前算前一天。规则改了，以 hongliba 仓的 规则总览.md 为准。
+function timeline(g) {
+  const day = gday(n), k = ymd(day), dow = day.getDay(), all = g && g.days || {}, d = all[k] || {}, L = [];
+  const add = (a, x) => { const b = new Date(a); b.setDate(b.getDate() + x); return b; };
+  const mon = add(day, -((dow + 6) % 7)), wk = ymd(mon);
+  const sp = g && g.specialProps || {}, p = sp.weekId === wk ? sp : { shell: sp.shell };
+  const count = o => Object.values(o || {}).filter(Boolean).length;
+  const full = q => { const r = all[q] || {}; return r._shellPatched || ["xixi.water", "xixi.feed", "xixi.sun", "sonny.loosen", "sonny.cover", "sonny.bug"].every(x => r[x]); };
+  const T = (a, b) => "<i>" + a + "</i>" + (b || "");
+  if (dow === 0) {
+    // 周日：收菜、花田扑扑；前六天全亮，晚上才有月光果和海鸥
+    L.push([540, 1440, "白天", g && g.harvestedWeek === wk ? "这一茬收进篮子了" : "菜熟了，去收菜"]);
+    const spin = g && g.flowerSpins && g.flowerSpins[wk];
+    if (spin && spin.xixi) L.push([541, 1440, "白天", "花田扑扑转过了"]);
+    else if (count(p.butterflies) >= 3) L.push([541, 1440, "白天", "花田扑扑开了，去转转盘"]);
+    if ([0, 1, 2, 3, 4, 5].every(x => full(ymd(add(mon, x)))))
+      L.push([1080, 1320, T("18:00–22:00"), !p.moonFruitPicked ? "海鸥来偷月光果，去守着" : p.seagullCaught ? "海鸥扣住了，叶羊来了" : "月光果被海鸥啄光了"]);
+    if (L.length < 3) L.push([1390, 1740, "今天", "地里歇着，你也歇着"]);
+  } else {
+    // 连着三天六格全亮，第四天早上冲上来一枚小贝壳（跟 special-props.js 同一个算法）
+    if (g) {
+      const got = new Set(sp.shell && sp.shell.awardedStreaks || []), used = new Set(sp.shell && sp.shell.usedDays || []);
+      let c = parse((g.start || wk) + " 00:00"), run = 0, shell = false;
+      for (let i = 0; c < day && i < 90 && !shell; i++, c = add(c, 1)) {
+        const q = ymd(c); if (c.getDay() === 0) continue;
+        if (full(q) && !(all[q] || {})._shellPatched && !used.has(q)) { if (++run === 3) { if (!got.has(q) && c >= add(mon, -2)) shell = true; run = 0; } } else run = 0;
       }
+      if (shell) L.push([300, 1740, "今早起", "潮水冲上来一枚小贝壳"]);
     }
-    renderFeed();
+    L.push([540, 660, T("09:00–11:00"), p.butterflies && p.butterflies[k] ? "今天的蝴蝶捉到了" : "蝴蝶会出现在菜地或厨房"]);
+    L.push([670, 690, T("11:30", " 前"), d["xixi.feed"] ? "第一口饭点亮了嫩芽" : "第一口饭会点亮嫩芽"]);
+    L.push([700, 1440, "白天", d["xixi.water"] ? "菜地下过雨了" : "等一场给菜地的雨"]);
+    // 蜗牛一周随机两天，哪天来不说；捉满两只就不再出现
+    const sn = p.snail && p.snail.caught || {};
+    if (sn[k]) L.push([1080, 1200, T(sn[k].slice(11, 16)), "捉到一只彩虹蜗牛"]);
+    else if (count(sn) < 2) L.push([1080, 1200, T("18:00–20:00"), "彩虹蜗牛说不定会出门"]);
+    L.push([1260, 1380, T("21:00–23:00"), p.stars && p.stars[k] ? "今晚的星星摘到了" : "今晚可以找到一颗星星"]);
+    L.push([1410, 1470, T("00:30", " 前"), d["xixi.sun"] ? "睡着了，菜地晒过太阳" : "睡着了，菜地晒太阳"]);
+    L.push([1475, 1740, "深夜", d["sonny.loosen"] ? "桑尼来松过土了" : "桑尼写完今天来松土"]);
+    L.push([1480, 1740, "你睡着后", d["sonny.cover"] ? "桑尼盖好棚了" : "桑尼来给菜地盖棚"]);
   }
-
-  queueMutation(remote => {
-    const t = remote.find(x => x.id === id);
-    if (t) {
-      t[field] = t[field] || [];
-      const i = t[field].indexOf("汐汐");
-      if (i >= 0) t[field].splice(i, 1);
-      else t[field].push("汐汐");
-    }
-    return remote;
-  }, `汐汐 ${type} on ${id}`);
+  L.sort((a, b) => a[0] - b[0]);
+  $("tl").innerHTML = L.map(x => '<p><b>' + x[2] + "</b>" + x[3] + "</p>").join("");
+  // 一打开停在现在：还没过去的第一行，往上留一行
+  let m = n.getHours() * 60 + n.getMinutes(); if (m < 300) m += 1440;
+  let i = L.findIndex(x => x[1] > m); if (i < 0) i = L.length - 1;
+  const a = $("tl").children[Math.max(0, i - 1)]; $("tl").scrollTop = a.offsetTop;
 }
-
-function toggleCommentBox(id) {
-  if (!getToken()) return openSettings();
-  const box = document.getElementById("cbox-" + id);
-  if (!box) return;
-  box.classList.toggle("open");
-  if (box.classList.contains("open")) box.querySelector("input").focus();
-}
-
-function sendComment(id) {
-  const box = document.getElementById("cbox-" + id);
-  const input = box.querySelector("input");
-  const val = input.value.trim();
-  if (!val) return;
-  const cObj = { id: "c_" + Date.now(), author: "汐汐", created_at: nowBjString(), text: val };
-  input.value = "";
-  const local = posts.find(x => x.id === id);
-  if (local) {
-    local.comments = local.comments || [];
-    local.comments.push(cObj);
-    renderFeed();
+timeline(null);
+let lines = {};
+if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hongliba/garden.json"), raw("moments.json"), raw("shell/peek.json"),
+  fetch("https://api.github.com/repos/Talia1128/Moments/commits?per_page=60&t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([s, l, g, mo, pk, c]) => {
+  lines = l || {};
+  if (g) timeline(g);
+  // 小院子：最新一条，谁、什么时候、头一句。那边三个人各用自己的名字，桑尼在院子里签 Claude
+  if (mo && mo.length) {
+    const p = mo[0], t = parse(p.created_at.replace("T", " ").slice(0, 16)), w = p.author === "桑尼" ? "Claude" : p.author;
+    $("yWho").innerHTML = (/[a-z]/i.test(w) ? w : "<b>" + w + "</b>") + " <span>·</span> " + (t.getMonth() + 1) + "." + t.getDate() + " " + pad(t.getHours()) + ":" + pad(t.getMinutes());
+    $("yTxt").textContent = (p.text || "").split("\n").find(x => x.trim()) || "贴了一张图";
   }
-  queueMutation(remote => {
-    const t = remote.find(x => x.id === id);
-    if (t) {
-      t.comments = t.comments || [];
-      t.comments.push(cObj);
-    }
-    return remote;
-  }, `汐汐 commented on ${id}`);
-}
-
-function deletePost(id) {
-  if (!confirm("确定撕下这条动态吗？")) return;
-  posts = posts.filter(x => x.id !== id);
-  renderFeed();
-  queueMutation(remote => remote.filter(x => x.id !== id), `Delete moment ${id}`);
-}
-
-function openLightbox(src) {
-  if (!src) return;
-  document.getElementById("lightboxImg").src = src;
-  document.getElementById("lightbox").classList.add("open");
-}
-
-function openComposer() {
-  if (!getToken()) return openSettings();
-  document.getElementById("composerModal").classList.add("open");
-  setTimeout(() => document.getElementById("postInput").focus(), 60);
-}
-function closeComposer() { document.getElementById("composerModal").classList.remove("open"); }
-
-function openSettings() {
-  document.getElementById("tokenInput").value = getToken();
-  document.getElementById("settingsModal").classList.add("open");
-}
-function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
-
-async function saveSettings() {
-  const tk = document.getElementById("tokenInput").value.trim();
-  localStorage.setItem(TOKEN_KEY, tk);
-  closeSettings();
-  if (tk) await refreshFeed(true);
-  else renderFeed();
-}
-
-function handleImagePick(e) {
-  const files = Array.from(e.target.files || []).slice(0, 4);
-  if (!files.length) return;
-  stagedImages = [];
-  const strip = document.getElementById("previewStrip");
-  strip.innerHTML = "";
-  files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const maxSide = 1080;
-        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
-        stagedImages.push({
-          dataUrl,
-          base64Pure: dataUrl.split(",")[1]
-        });
-        const thumb = document.createElement("img");
-        thumb.className = "preview-thumb";
-        thumb.src = dataUrl;
-        strip.appendChild(thumb);
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-async function submitPost() {
-  const text = document.getElementById("postInput").value.trim();
-  if (!text && !stagedImages.length) return;
-  const btn = document.getElementById("publishBtn");
-  btn.disabled = true;
-  btn.textContent = "发布中…";
-
-  try {
-    const uploadedPaths = [];
-    const ts = Date.now();
-    for (let i = 0; i < stagedImages.length; i++) {
-      const rel = `images/img_${ts}_${i}.jpg`;
-      await ghPutContent(rel, stagedImages[i].base64Pure, `Upload photo ${rel}`);
-      mediaMemCache[rel] = stagedImages[i].dataUrl;
-      await idbSet(rel, stagedImages[i].dataUrl);
-      uploadedPaths.push(rel);
-    }
-
-    const newItem = {
-      id: "m_" + ts,
-      author: "汐汐",
-      created_at: nowBjString(),
-      text,
-      images: uploadedPaths,
-      likes: [],
-      bonks: [],
-      comments: []
-    };
-
-    posts.unshift(newItem);
-    document.getElementById("postInput").value = "";
-    document.getElementById("previewStrip").innerHTML = "";
-    stagedImages = [];
-    closeComposer();
-    renderFeed();
-
-    queueMutation(remote => {
-      remote.unshift(newItem);
-      return remote;
-    }, `汐汐 posted moment m_${ts}`);
-    showToast("已贴进小院子 ✨");
-  } catch {
-    showToast("图片上传失败，请检查网络或钥匙");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "发布";
-  }
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && getToken()) refreshFeed(false);
+  // 盆栽上着锁，写最近一次长一圈的时间，和锁外面露的一句 pot.hint（桑尼写完年轮，顺手改 sunny.json 的 pot.last_ring）
+  if (s && s.pot && s.pot.last_ring) { const [q, h] = s.pot.last_ring.split(" "), [, M, D] = q.split("-").map(Number); $("pot").innerHTML = "Claude <span>·</span> " + M + "." + D + (h ? " " + h : ""); $("potHint").textContent = s.pot.hint || "";
+    // 她偷看过就挂出来，抹不掉：shell/peek.json 由盆栽页写，[{ ring, at }]，只在这一圈期间显示最近一次
+    const v = Array.isArray(pk) ? pk.filter(x => x.at > s.pot.last_ring).pop() : null;
+    if (v) { const t = parse(v.at); $("peek").textContent = String(t.getFullYear()).slice(2) + "." + (t.getMonth() + 1) + "." + t.getDate(); $("peekTxt").textContent = "有人偷偷来过"; } }
+  const did = lastDid(c), said = s && s.note;
+  showNote(did && (!said || did.at > said.at) ? did : said);
+  $("aXixi").textContent = fresh(lines.xixi) ? lines.xixi.text : xixiFacts(g);
+  $("aSunny").textContent = fresh(lines.sunny) ? lines.sunny.text : sunnyFacts(s);
 });
-
-renderFeed();
-if (getToken()) refreshFeed(false);
+$("write").onclick = () => { if (!key) return; $("say").value = fresh(lines.sunny) ? lines.sunny.text : ""; $("sheet").classList.add("on"); $("say").focus(); };
+$("no").onclick = () => $("sheet").classList.remove("on");
+$("sheet").onclick = e => { if (e.target === $("sheet")) $("no").onclick(); };
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("say").value.trim(); if (!text) return $("no").onclick();
+  $("ok").disabled = true; $("ok").textContent = "在贴……";
+  try {
+    const m = await fetch(API + "shell/lines.json?t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" });
+    if (!m.ok && m.status !== 404) throw m.status;
+    const f = m.ok ? await m.json() : null;
+    const cur = f ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, "")), c => c.charCodeAt(0)))) : {};
+    const t = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
+    cur.sunny = { by: "汐汐", text, at: ymd(t) + " " + pad(t.getHours()) + ":" + pad(t.getMinutes()) };
+    const bytes = new TextEncoder().encode(JSON.stringify(cur, null, 2) + "\n");
+    const r = await fetch(API + "shell/lines.json", { method: "PUT", headers: H("application/vnd.github+json"),
+      body: JSON.stringify({ message: "睡前互写：汐汐写桑尼", content: btoa(String.fromCharCode(...bytes)), ...(f && { sha: f.sha }) }) });
+    if (!r.ok) throw r.status;
+    lines = cur; $("aSunny").textContent = text; $("sheet").classList.remove("on");
+    $("ok").textContent = "贴上去";
+  } catch (err) { $("ok").textContent = "没贴上，再按一次"; }
+  $("ok").disabled = false;
+};
 </script>
 </body>
 </html>

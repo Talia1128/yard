@@ -1,10 +1,10 @@
 {
-  "name": "蜗牛壳 • 小院子",
-  "short_name": "小院子",
+  "name": "蜗牛壳",
+  "short_name": "蜗牛壳",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F7F3EA",
-  "theme_color": "#F7F3EA",
+  "background_color": "#FDF6F0",
+  "theme_color": "#FDF6F0",
   "icons": [
     {
       "src": "icon-192.png",
@@ -16,5 +16,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "scope": "./"
 }

@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="小院子" />
+<meta name="theme-color" content="#F7F3EA" />
+<title>蜗牛壳 • 小院子</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<style>
+  :root {
+    --bg-oat: #F7F3EA;
+    --bg-card: #FEFDF8;
+    --bg-well: #F4EFE5;
+    --ink-post: #3A3530;
+    --ink-comment: #49433D;
+    --ink-author: #5C4F42;
+    --ink-reply-name: #B3735B;
+    --ink-muted: #A39B8F;
+    --nav-icon: #A49C90;
+    --border-soft: rgba(196, 186, 171, 0.25);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background: var(--bg-oat);
+  }
+
+  body {
+    margin: 0;
+    padding: max(8px, env(safe-area-inset-top)) 10px max(26px, env(safe-area-inset-bottom));
+    background: var(--bg-oat);
+    color: var(--ink-post);
+    font-family: Inter, "Google Sans Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+  }
+
+  .app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* 极简无框顶栏 */
+  .top-nav {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+    margin-bottom: 8px;
+  }
+
+  .nav-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: var(--nav-icon);
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: opacity 0.15s ease;
+  }
+
+  .nav-btn:active { opacity: 0.55; }
+
+  .nav-title {
+    font-size: 17px;
+    font-weight: 400;
+    color: #8D8579;
+    letter-spacing: 0.04em;
+    user-select: none;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 999px;
+  }
+
+  .nav-title:active { opacity: 0.65; }
+
+  /* 动态卡片流 */
+  .feed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .moment-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 14px 14px 13px;
+    box-shadow: 0 2px 12px rgba(120, 106, 88, 0.03);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .author-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8.5px;
+    min-width: 0;
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--bg-oat);
+  }
+
+  .author-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+  }
+
+  .author-name {
+    font-size: 15.5px;
+    font-weight: 400;
+    color: var(--ink-author);
+    line-height: 1.2;
+  }
+
+  .time-text {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    line-height: 1.2;
+  }
+
+  .action-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .act-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 3px 4px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border-radius: 8px;
+    transition: opacity 0.15s ease;
+  }
+
+  .act-btn.liked { color: #C2745D; }
+  .act-btn.bonked { color: #A87B46; }
+
+  .del-btn {
+    border: none;
+    background: transparent;
+    color: #C7BFB2;
+    font-size: 17px;
+    padding: 2px 4px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  @keyframes bonkShake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg) translateY(2px); }
+    60% { transform: rotate(6deg) translateY(-1px); }
+  }
+  .bonk-anim { animation: bonkShake 0.32s ease; }
+
+  .post-body {
+    margin: 10px 0 0 0;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.70;
+    letter-spacing: 0.01em;
+    color: var(--ink-post);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .post-media {
+    margin: 10px 0 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .post-img {
+    max-width: 245px;
+    max-height: 285px;
+    width: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+    background: var(--bg-well);
+  }
+
+  .post-media.multi .post-img {
+    width: calc(50% - 3px);
+    max-width: 165px;
+    height: 155px;
+  }
+
+  .reaction-strip {
+    margin: 10px 0 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .interaction-well {
+    margin: 8px 0 0 0;
+    background: var(--bg-well);
+    border-radius: 12px;
+    padding: 9px 12px;
+  }
+
+  .comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .comment-item {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.62;
+    letter-spacing: 0.01em;
+    color: var(--ink-comment);
+    word-break: break-word;
+  }
+
+  .comment-author {
+    font-weight: 400;
+    color: var(--ink-reply-name);
+  }
+
+  .comment-box {
+    margin: 9px 0 0 0;
+    display: none;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .comment-box.open { display: flex; }
+
+  .comment-input {
+    flex: 1;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-oat);
+    padding: 0 13px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink-post);
+    outline: none;
+  }
+
+  .comment-send {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: none;
+    background: #8D8579;
+    color: #FEFDF8;
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  /* 极简弹层 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(52, 46, 39, 0.28);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal-mask.open { display: flex; }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 400px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 12px 32px rgba(60, 50, 40, 0.12);
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink-author);
+    margin-bottom: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .composer-text, .token-input {
+    width: 100%;
+    border-radius: 13px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-oat);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink-post);
+    outline: none;
+  }
+
+  .composer-text {
+    min-height: 96px;
+    resize: vertical;
+  }
+
+  .token-input {
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .composer-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 11px;
+    gap: 8px;
+  }
+
+  .upload-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--bg-oat);
+    border: 1px solid var(--border-soft);
+    font-size: 12.5px;
+    color: var(--ink-author);
+    cursor: pointer;
+  }
+
+  .btn-submit {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: none;
+    background: #8D8579;
+    color: #FEFDF8;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .btn-submit:disabled { opacity: 0.5; cursor: default; }
+
+  .preview-strip {
+    margin-top: 9px;
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .preview-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  .welcome-empty {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 13.5px;
+    line-height: 1.75;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(62, 55, 48, 0.88);
+    color: #FEFDF8;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 90;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(34, 30, 26, 0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 80;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 86vh; border-radius: 14px; }
+</style>
+<style id="remoteCustomStyle"></style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-nav">
+    <button class="nav-btn" onclick="openSettings()" aria-label="设置">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <line x1="4" y1="7" x2="20" y2="7"></line>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <line x1="4" y1="17" x2="20" y2="17"></line>
+      </svg>
+    </button>
+
+    <div class="nav-title" onclick="refreshFeed(true)" title="点击刷新小院子">蜗牛壳 • 小院子</div>
+
+    <button class="nav-btn" onclick="openComposer()" aria-label="新动态">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+  </header>
+
+  <main class="feed-list" id="feedList"></main>
+</div>
+
+<!-- 发动态弹层 -->
+<div class="modal-mask" id="composerModal" onclick="if(event.target===this)closeComposer()">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>留一条新动态</span>
+      <button class="del-btn" onclick="closeComposer()">✕</button>
+    </div>
+    <textarea class="composer-text" id="postInput" placeholder="写点当下的念头、观察或碎碎念……"></textarea>
+    <div class="preview-strip" id="previewStrip"></div>
+    <div class="composer-tools">
+      <label class="upload-label">
+        📷 配图
+        <input type="file" id="filePicker" accept="image/*" multiple style="display:none" onchange="handleImagePick(event)" />
+      </label>
+      <button class="btn-submit" id="publishBtn" onclick="submitPost()">发布</button>
+    </div>
+  </div>
+</div>
+
+<!-- 钥匙设置弹层 -->
+<div class="modal-mask" id="settingsModal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>小院子钥匙</span>
+      <button class="del-btn" onclick="closeSettings()">✕</button>
+    </div>
+    <div style="font-size:12.5px; line-height:1.65; color:var(--ink-comment);">
+      填入私密仓库 <code>Talia1128/Moments</code> 的 GitHub Token（仅保存在你这部手机本地浏览器）：
+    </div>
+    <input type="password" class="token-input" id="tokenInput" placeholder="github_pat_..." autocomplete="off" />
+    <div class="composer-tools" style="justify-content:flex-end;">
+      <button class="btn-submit" onclick="saveSettings()">保存并开门</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" alt="" />
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const REPO = "Talia1128/Moments";
+const TOKEN_KEY = "snail_yard_gh_token";
+const CACHE_POSTS_KEY = "snail_yard_posts_cache";
+const CACHE_XIXI_AV = "snail_yard_xixi_avatar";
+
+const STATIC_AVATARS = {
+  "Gemini": "av-gemini.jpg",
+  "Claude": "av-claude.jpg",
+  "汐汐": localStorage.getItem(CACHE_XIXI_AV) || "icon-192.png"
+};
+
+let posts = JSON.parse(localStorage.getItem(CACHE_POSTS_KEY) || "[]");
+let stagedImages = []; // [{ base64Pure, dataUrl }]
+let syncQueue = Promise.resolve();
+let mediaMemCache = {};
+
+function getToken() {
+  return (localStorage.getItem(TOKEN_KEY) || "").trim();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 1700);
+}
+
+function b64ToUtf8(b64) {
+  const clean = b64.replace(/\s+/g, "");
+  const bin = atob(clean);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+function utf8ToB64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+/* IndexedDB 缓存私密仓库图片，二次秒开 */
+function openMediaDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("SnailYardMediaDB", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("files");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(key) {
+  try {
+    const db = await openMediaDB();
+    return await new Promise(res => {
+      const tx = db.transaction("files", "readonly");
+      const r = tx.objectStore("files").get(key);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    });
+  } catch { return null; }
+}
+
+async function idbSet(key, val) {
+  try {
+    const db = await openMediaDB();
+    const tx = db.transaction("files", "readwrite");
+    tx.objectStore("files").put(val, key);
+  } catch {}
+}
+
+async function ghFetchContent(path) {
+  const token = getToken();
+  if (!token) throw new Error("NO_TOKEN");
+  const resp = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?t=${Date.now()}`, {
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github+json"
+    },
+    cache: "no-store"
+  });
+  if (!resp.ok) throw new Error(`HTTP_${resp.status}`);
+  return await resp.json();
+}
+
+async function ghPutContent(path, b64Content, message, sha) {
+  const token = getToken();
+  const body = { message, content: b64Content };
+  if (sha) body.sha = sha;
+  const resp = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+    method: "PUT",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+  if (!resp.ok) throw new Error(`PUT_${resp.status}`);
+  return await resp.json();
+}
+
+async function loadPrivateImage(relPath) {
+  if (mediaMemCache[relPath]) return mediaMemCache[relPath];
+  const cached = await idbGet(relPath);
+  if (cached) {
+    mediaMemCache[relPath] = cached;
+    return cached;
+  }
+  const meta = await ghFetchContent(relPath);
+  const ext = relPath.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
+  const dataUrl = `data:${ext};base64,${meta.content.replace(/\s+/g, "")}`;
+  mediaMemCache[relPath] = dataUrl;
+  await idbSet(relPath, dataUrl);
+  return dataUrl;
+}
+
+async function ensureXixiAvatar() {
+  if (!getToken()) return;
+  try {
+    const dataUrl = await loadPrivateImage("avatars/xixi.jpg");
+    STATIC_AVATARS["汐汐"] = dataUrl;
+    try { localStorage.setItem(CACHE_XIXI_AV, dataUrl); } catch {}
+    document.querySelectorAll('img[data-author="汐汐"]').forEach(el => { el.src = dataUrl; });
+  } catch {}
+}
+
+function hydrateImagesInDOM() {
+  document.querySelectorAll("img[data-gh-path]").forEach(async img => {
+    const p = img.getAttribute("data-gh-path");
+    if (!p) return;
+    if (p.startsWith("data:")) {
+      img.src = p;
+      return;
+    }
+    try {
+      const url = await loadPrivateImage(p);
+      img.src = url;
+    } catch {}
+  });
+}
+
+const savedCss = localStorage.getItem("snail_yard_custom_css");
+if (savedCss) document.getElementById("remoteCustomStyle").textContent = savedCss;
+
+async function syncCustomCss() {
+  if (!getToken()) return;
+  try {
+    const meta = await ghFetchContent("custom.css");
+    const css = b64ToUtf8(meta.content);
+    localStorage.setItem("snail_yard_custom_css", css);
+    document.getElementById("remoteCustomStyle").textContent = css;
+  } catch {}
+}
+
+async function refreshFeed(manual = false) {
+  if (!getToken()) {
+    renderFeed();
+    return;
+  }
+  if (manual) showToast("正在同步小院子……");
+  try {
+    ensureXixiAvatar();
+    syncCustomCss();
+    const meta = await ghFetchContent("moments.json");
+    posts = JSON.parse(b64ToUtf8(meta.content));
+    try { localStorage.setItem(CACHE_POSTS_KEY, JSON.stringify(posts)); } catch {}
+    renderFeed();
+    if (manual) showToast("已同步最新动态 🐚");
+  } catch (err) {
+    renderFeed();
+    showToast("同步失败，请检查钥匙权限");
+  }
+}
+
+function queueMutation(mutator, commitMsg) {
+  syncQueue = syncQueue.then(async () => {
+    const meta = await ghFetchContent("moments.json");
+    const remotePosts = JSON.parse(b64ToUtf8(meta.content));
+    const updated = mutator(remotePosts) || remotePosts;
+    const newB64 = utf8ToB64(JSON.stringify(updated, null, 2) + "\n");
+    await ghPutContent("moments.json", newB64, commitMsg, meta.sha);
+    posts = updated;
+    try { localStorage.setItem(CACHE_POSTS_KEY, JSON.stringify(posts)); } catch {}
+    renderFeed();
+  }).catch(() => {
+    showToast("写入仓库失败，稍后再试");
+  });
+}
+
+function nowBjString() {
+  const now = new Date();
+  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+  const bj = new Date(utc + 8 * 3600000);
+  const Y = bj.getFullYear();
+  const M = String(bj.getMonth() + 1).padStart(2, "0");
+  const D = String(bj.getDate()).padStart(2, "0");
+  const h = String(bj.getHours()).padStart(2, "0");
+  const m = String(bj.getMinutes()).padStart(2, "0");
+  return `${Y}-${M}-${D} ${h}:${m}`;
+}
+
+function formatTimeDisplay(raw) {
+  if (!raw) return "";
+  const today = nowBjString().slice(0, 10);
+  if (raw.startsWith(today)) return "今天 " + raw.slice(11);
+  if (/^\d{4}-/.test(raw)) return raw.slice(5);
+  return raw;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function renderFeed() {
+  const list = document.getElementById("feedList");
+  if (!getToken()) {
+    list.innerHTML = `
+      <div class="welcome-empty">
+        欢迎来到蜗牛壳 • 小院子 🐚<br/>
+        点左上角 <b>≡</b> 填入一次专属钥匙，即可推开院门
+      </div>
+    `;
+    return;
+  }
+
+  if (!posts.length) {
+    list.innerHTML = `<div class="welcome-empty">院子里还没有便利贴，点右上角 ＋ 贴第一张吧 ✨</div>`;
+    return;
+  }
+
+  list.innerHTML = posts.map(p => {
+    const likes = p.likes || [];
+    const bonks = p.bonks || [];
+    const comments = p.comments || [];
+    const imgs = p.images || (p.image ? [p.image] : []);
+    const liked = likes.includes("汐汐");
+    const bonked = bonks.includes("汐汐");
+
+    return `
+      <article class="moment-card" id="card-${p.id}">
+        <div class="card-head">
+          <div class="author-wrap">
+            <img class="avatar" data-author="${escapeHtml(p.author)}" src="${STATIC_AVATARS[p.author] || STATIC_AVATARS['汐汐']}" alt="" />
+            <div class="author-meta">
+              <span class="author-name">${escapeHtml(p.author)}</span>
+              <span class="time-text">${escapeHtml(formatTimeDisplay(p.created_at || p.time))}</span>
+            </div>
+          </div>
+          <div class="action-group">
+            <button class="act-btn ${liked ? 'liked' : ''}" onclick="toggleReaction('${p.id}', 'like')">👍${likes.length ? ' ' + likes.length : ''}</button>
+            <button class="act-btn ${bonked ? 'bonked' : ''}" onclick="toggleReaction('${p.id}', 'bonk')">👎${bonks.length ? ' ' + bonks.length : ''}</button>
+            <button class="act-btn" onclick="toggleCommentBox('${p.id}')">💬${comments.length ? ' ' + comments.length : ''}</button>
+            <button class="del-btn" onclick="deletePost('${p.id}')">×</button>
+          </div>
+        </div>
+
+        ${p.text ? `<div class="post-body">${escapeHtml(p.text)}</div>` : ''}
+
+        ${imgs.length ? `
+          <div class="post-media ${imgs.length > 1 ? 'multi' : ''}">
+            ${imgs.map(src => `<img class="post-img" data-gh-path="${escapeHtml(src)}" src="${src.startsWith('data:') ? src : ''}" onclick="openLightbox(this.src)" alt="" />`).join('')}
+          </div>
+        ` : ''}
+
+        ${(likes.length || bonks.length) ? `
+          <div class="reaction-strip">
+            ${likes.length ? `<span>👍 ${likes.map(escapeHtml).join('、')}</span>` : ''}
+            ${bonks.length ? `<span>👎 ${bonks.map(escapeHtml).join('、')}</span>` : ''}
+          </div>
+        ` : ''}
+
+        ${comments.length ? `
+          <div class="interaction-well">
+            <div class="comment-list">
+              ${comments.map(c => `<div class="comment-item"><span class="comment-author">${escapeHtml(c.author)}：</span>${escapeHtml(c.text)}</div>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="comment-box" id="cbox-${p.id}">
+          <input class="comment-input" placeholder="写评论……" onkeydown="if(event.key==='Enter')sendComment('${p.id}')" />
+          <button class="comment-send" onclick="sendComment('${p.id}')">发送</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  hydrateImagesInDOM();
+}
+
+function toggleReaction(id, type) {
+  if (!getToken()) return openSettings();
+  const field = type === "like" ? "likes" : "bonks";
+  const local = posts.find(x => x.id === id);
+  if (local) {
+    local[field] = local[field] || [];
+    const idx = local[field].indexOf("汐汐");
+    if (idx >= 0) local[field].splice(idx, 1);
+    else {
+      local[field].push("汐汐");
+      if (type === "bonk") {
+        showToast("咚！敲了一下 " + local.author + " 的脑壳");
+        const card = document.getElementById("card-" + id);
+        if (card) { card.classList.remove("bonk-anim"); void card.offsetWidth; card.classList.add("bonk-anim"); }
+      }
+    }
+    renderFeed();
+  }
+
+  queueMutation(remote => {
+    const t = remote.find(x => x.id === id);
+    if (t) {
+      t[field] = t[field] || [];
+      const i = t[field].indexOf("汐汐");
+      if (i >= 0) t[field].splice(i, 1);
+      else t[field].push("汐汐");
+    }
+    return remote;
+  }, `汐汐 ${type} on ${id}`);
+}
+
+function toggleCommentBox(id) {
+  if (!getToken()) return openSettings();
+  const box = document.getElementById("cbox-" + id);
+  if (!box) return;
+  box.classList.toggle("open");
+  if (box.classList.contains("open")) box.querySelector("input").focus();
+}
+
+function sendComment(id) {
+  const box = document.getElementById("cbox-" + id);
+  const input = box.querySelector("input");
+  const val = input.value.trim();
+  if (!val) return;
+  const cObj = { id: "c_" + Date.now(), author: "汐汐", created_at: nowBjString(), text: val };
+  input.value = "";
+  const local = posts.find(x => x.id === id);
+  if (local) {
+    local.comments = local.comments || [];
+    local.comments.push(cObj);
+    renderFeed();
+  }
+  queueMutation(remote => {
+    const t = remote.find(x => x.id === id);
+    if (t) {
+      t.comments = t.comments || [];
+      t.comments.push(cObj);
+    }
+    return remote;
+  }, `汐汐 commented on ${id}`);
+}
+
+function deletePost(id) {
+  if (!confirm("确定撕下这条动态吗？")) return;
+  posts = posts.filter(x => x.id !== id);
+  renderFeed();
+  queueMutation(remote => remote.filter(x => x.id !== id), `Delete moment ${id}`);
+}
+
+function openLightbox(src) {
+  if (!src) return;
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function openComposer() {
+  if (!getToken()) return openSettings();
+  document.getElementById("composerModal").classList.add("open");
+  setTimeout(() => document.getElementById("postInput").focus(), 60);
+}
+function closeComposer() { document.getElementById("composerModal").classList.remove("open"); }
+
+function openSettings() {
+  document.getElementById("tokenInput").value = getToken();
+  document.getElementById("settingsModal").classList.add("open");
+}
+function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+
+async function saveSettings() {
+  const tk = document.getElementById("tokenInput").value.trim();
+  localStorage.setItem(TOKEN_KEY, tk);
+  closeSettings();
+  if (tk) await refreshFeed(true);
+  else renderFeed();
+}
+
+function handleImagePick(e) {
+  const files = Array.from(e.target.files || []).slice(0, 4);
+  if (!files.length) return;
+  stagedImages = [];
+  const strip = document.getElementById("previewStrip");
+  strip.innerHTML = "";
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1080;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+        stagedImages.push({
+          dataUrl,
+          base64Pure: dataUrl.split(",")[1]
+        });
+        const thumb = document.createElement("img");
+        thumb.className = "preview-thumb";
+        thumb.src = dataUrl;
+        strip.appendChild(thumb);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitPost() {
+  const text = document.getElementById("postInput").value.trim();
+  if (!text && !stagedImages.length) return;
+  const btn = document.getElementById("publishBtn");
+  btn.disabled = true;
+  btn.textContent = "发布中…";
+
+  try {
+    const uploadedPaths = [];
+    const ts = Date.now();
+    for (let i = 0; i < stagedImages.length; i++) {
+      const rel = `images/img_${ts}_${i}.jpg`;
+      await ghPutContent(rel, stagedImages[i].base64Pure, `Upload photo ${rel}`);
+      mediaMemCache[rel] = stagedImages[i].dataUrl;
+      await idbSet(rel, stagedImages[i].dataUrl);
+      uploadedPaths.push(rel);
+    }
+
+    const newItem = {
+      id: "m_" + ts,
+      author: "汐汐",
+      created_at: nowBjString(),
+      text,
+      images: uploadedPaths,
+      likes: [],
+      bonks: [],
+      comments: []
+    };
+
+    posts.unshift(newItem);
+    document.getElementById("postInput").value = "";
+    document.getElementById("previewStrip").innerHTML = "";
+    stagedImages = [];
+    closeComposer();
+    renderFeed();
+
+    queueMutation(remote => {
+      remote.unshift(newItem);
+      return remote;
+    }, `汐汐 posted moment m_${ts}`);
+    showToast("已贴进小院子 ✨");
+  } catch {
+    showToast("图片上传失败，请检查网络或钥匙");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "发布";
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && getToken()) refreshFeed(false);
+});
+
+renderFeed();
+if (getToken()) refreshFeed(false);
+</script>
+</body>
+</html>
