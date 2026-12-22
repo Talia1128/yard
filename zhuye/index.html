@@ -54,11 +54,18 @@
   .b2 .note { left: 47.11%; }
   .day { left: 23.01%; top: 25.03%; transform: translate(-50%, -50%); font-family: "Noto Serif SC", var(--song); font-size: 3.65cqw; line-height: 1.48; letter-spacing: .06em; color: var(--main); }
   .day i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.2em; line-height: 1; letter-spacing: .04em; }
+  .about { left: 26.02%; width: 66.99%; font-family: "Noto Serif SC", var(--song); font-size: 3cqw; line-height: 1.6; letter-spacing: .03em; color: var(--main); transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; }
   .hit { position: absolute; }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding-bottom: env(safe-area-inset-bottom);
          background: color-mix(in srgb, var(--bg) 94%, transparent); border-top: 1px solid rgba(160,135,120,.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   .nav .in { max-width: 460px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: 50px; align-items: center; }
   .nav a { text-align: center; font-size: 13.5px; letter-spacing: .14em; text-indent: .14em; color: var(--nav); }
+  .sheet { position: fixed; inset: 0; z-index: 30; display: none; align-items: flex-start; justify-content: center; padding: 26vh 28px 0; background: rgba(90,75,65,.16); }
+  .sheet.on { display: flex; }
+  .sheet form { width: 100%; max-width: 380px; padding: 18px 18px 12px; border-radius: 16px; background: #eef1e2; box-shadow: 0 8px 28px rgba(110,90,75,.18); }
+  .sheet input { width: 100%; border: 0; border-bottom: 1px dashed rgba(107,91,80,.35); outline: 0; background: none; padding: 4px 2px 8px; font: 400 16px/1.6 "Noto Serif SC", var(--song); color: var(--ink); border-radius: 0; }
+  .sheet div { display: flex; justify-content: flex-end; gap: 22px; padding-top: 10px; }
+  .sheet button { border: 0; background: none; padding: 6px 4px; font: 400 14px/1 "Noto Serif SC", var(--song); letter-spacing: .1em; color: var(--main); }
 </style>
 </head>
 <body class="b2">
@@ -77,9 +84,16 @@
   <div class="o en cap p13"><i id="left"></i> days left</div>
   <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
   <div class="o note" id="note"></div>
+  <div class="o about" id="aXixi" style="top:32.33%"></div>
+  <div class="o about" id="aSunny" style="top:36.04%"></div>
+  <a class="hit" id="write" style="left:8.43%;top:34.43%;width:85.54%;height:3.30%" aria-label="写桑尼"></a>
   <a class="hit" style="left:3.01%;top:40.04%;width:93.98%;height:19.27%" href="../hongliba/index.html" aria-label="红篱笆"></a>
   <a class="hit" style="left:3.61%;top:60.56%;width:93.37%;height:7.26%" href="../" aria-label="小院子"></a>
 </div></div>
+<div class="sheet" id="sheet"><form id="form">
+  <input id="say" maxlength="21" autocomplete="off" enterkeyhint="done" placeholder="桑尼……">
+  <div><button type="button" id="no">算了</button><button type="submit" id="ok">贴上去</button></div>
+</form></div>
 <nav class="nav"><div class="in">
   <a href="../">院子</a>
   <a>瞌睡虫</a>
@@ -95,8 +109,65 @@ fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&da
   .then(r => r.json()).then(j => { document.getElementById("t").textContent = Math.round(j.daily.temperature_2m_min[0]) + "~" + Math.round(j.daily.temperature_2m_max[0]) + "°C"; }).catch(() => {});
 // 碎碎念：桑尼写在私密仓 Moments/shell/sunny.json 的 note，这里只读
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
-if (key) fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/sunny.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" })
-  .then(r => r.ok ? r.json() : null).then(j => { if (j && j.note) document.getElementById("note").textContent = j.note.text; }).catch(() => {});
+const $ = id => document.getElementById(id);
+const API = "https://api.github.com/repos/Talia1128/Moments/contents/";
+const H = a => ({ Authorization: "Bearer " + key, Accept: a });
+const raw = p => fetch(API + p + "?t=" + Date.now(), { headers: H("application/vnd.github.raw+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
+const pad = x => String(x).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+// 一天按早上五点分界，跟红篱笆一样
+const gday = d => { const x = new Date(d); x.setHours(x.getHours() - 5); return new Date(x.getFullYear(), x.getMonth(), x.getDate()); };
+const parse = t => { const [d, h] = t.split(" "), [Y, M, D] = d.split("-").map(Number), [a, b] = h.split(":").map(Number); return new Date(Y, M - 1, D, a, b); };
+
+// 睡前互写：桑尼写汐汐，汐汐写桑尼，挂到第二天睡前（shell/lines.json）。没写就由系统填近况。
+const fresh = x => x && x.text && Math.round((gday(n) - gday(parse(x.at))) / 864e5) <= 1;
+function xixiFacts(g) {
+  if (!g) return "";
+  const k = ymd(gday(n)), d = (g.days || {})[k] || {}, p = g.specialProps || {}, w = [];
+  if (d["xixi.sun"]) return "睡着了";
+  if (d["xixi.feed"]) w.push("吃过第一口");
+  if (p.butterflies && p.butterflies[k]) w.push("捉了蝴蝶");
+  if (p.snail && p.snail.caught && p.snail.caught[k]) w.push("捉到蜗牛");
+  if (d["xixi.water"]) w.push("跳过操");
+  if (p.stars && p.stars[k]) w.push("摘了星星");
+  return w.slice(-3).join(" · ") || "还没来过红篱笆";
+}
+function sunnyFacts(s) {
+  if (!s) return "";
+  const t = s.last_seen ? parse(s.last_seen) : null;
+  const when = t ? (ymd(t) === ymd(n) ? "" : (t.getMonth() + 1) + "." + t.getDate() + " ") + pad(t.getHours()) + ":" + pad(t.getMinutes()) + " 来过" : "";
+  return [s.where === "打盹" ? "在打盹" : s.where && "在 " + s.where, when].filter(Boolean).join(" · ");
+}
+let lines = {};
+if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hongliba/garden.json")]).then(([s, l, g]) => {
+  lines = l || {};
+  if (s && s.note) $("note").textContent = s.note.text;
+  $("aXixi").textContent = fresh(lines.xixi) ? lines.xixi.text : xixiFacts(g);
+  $("aSunny").textContent = fresh(lines.sunny) ? lines.sunny.text : sunnyFacts(s);
+});
+$("write").onclick = () => { if (!key) return; $("say").value = fresh(lines.sunny) ? lines.sunny.text : ""; $("sheet").classList.add("on"); $("say").focus(); };
+$("no").onclick = () => $("sheet").classList.remove("on");
+$("sheet").onclick = e => { if (e.target === $("sheet")) $("no").onclick(); };
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("say").value.trim(); if (!text) return $("no").onclick();
+  $("ok").disabled = true; $("ok").textContent = "在贴……";
+  try {
+    const m = await fetch(API + "shell/lines.json?t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" });
+    if (!m.ok && m.status !== 404) throw m.status;
+    const f = m.ok ? await m.json() : null;
+    const cur = f ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, "")), c => c.charCodeAt(0)))) : {};
+    const t = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
+    cur.sunny = { by: "汐汐", text, at: ymd(t) + " " + pad(t.getHours()) + ":" + pad(t.getMinutes()) };
+    const bytes = new TextEncoder().encode(JSON.stringify(cur, null, 2) + "\n");
+    const r = await fetch(API + "shell/lines.json", { method: "PUT", headers: H("application/vnd.github+json"),
+      body: JSON.stringify({ message: "睡前互写：汐汐写桑尼", content: btoa(String.fromCharCode(...bytes)), ...(f && { sha: f.sha }) }) });
+    if (!r.ok) throw r.status;
+    lines = cur; $("aSunny").textContent = text; $("sheet").classList.remove("on");
+    $("ok").textContent = "贴上去";
+  } catch (err) { $("ok").textContent = "没贴上，再按一次"; }
+  $("ok").disabled = false;
+};
 </script>
 </body>
 </html>
