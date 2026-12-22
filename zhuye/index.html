@@ -56,13 +56,13 @@
   .day i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.2em; line-height: 1; letter-spacing: .04em; }
   .note i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.1em; line-height: 1; margin-right: .3em; color: #a3978d; }
   .about { left: 26.02%; width: 66.99%; font-family: "Noto Serif SC", var(--song); font-size: 3cqw; line-height: 1.6; letter-spacing: .03em; color: var(--main); transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; }
-  .tl { position: absolute; z-index: 1; left: 10.12%; top: 47.90%; width: 60.24%; height: 22cqw; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; color: var(--gray);
+  .tl { position: absolute; z-index: 1; left: 10.12%; top: 48.05%; width: 60.24%; height: 21cqw; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; color: var(--gray);
          -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1cqw, #000 calc(100% - 1cqw), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 1cqw, #000 calc(100% - 1cqw), transparent 100%); }
   .tl::-webkit-scrollbar { display: none; }
-  .tl a { scroll-snap-align: start; position: relative; display: flex; align-items: center; height: 5.5cqw; padding-left: 4cqw; font-family: "Noto Serif SC", var(--song); font-size: 3cqw; letter-spacing: .02em; white-space: nowrap; }
-  .tl a::before { content: ""; position: absolute; left: .75cqw; top: 0; bottom: 0; border-left: 1px solid; opacity: .6; }
-  .tl a:first-child::before { top: .6cqw; } .tl a:last-child::before { bottom: .6cqw; }
-  .tl a::after { content: ""; position: absolute; left: calc(.75cqw + .5px); top: 50%; width: 1.5cqw; height: 1.5cqw; transform: translate(-50%, -50%); border: 1px solid; border-radius: 50%; background: #fef5ec; box-sizing: border-box; }
+  .tl p { scroll-snap-align: start; position: relative; display: flex; align-items: center; height: 7cqw; margin: 0; padding-left: 4cqw; font-family: "Noto Serif SC", var(--song); font-size: 3cqw; letter-spacing: .02em; white-space: nowrap; }
+  .tl p::before { content: ""; position: absolute; left: .75cqw; top: 0; bottom: 0; border-left: 1px solid; opacity: .6; }
+  .tl p:first-child::before { top: 1.6cqw; } .tl p:last-child::before { bottom: 1.6cqw; }
+  .tl p::after { content: ""; position: absolute; left: calc(.75cqw + .5px); top: 50%; width: 1.5cqw; height: 1.5cqw; transform: translate(-50%, -50%); border: 1px solid; border-radius: 50%; background: #fef5ec; box-sizing: border-box; }
   .tl b { flex: none; width: 20.6cqw; font-weight: 400; }
   .tl i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.12em; letter-spacing: .03em; }
   .hit { position: absolute; }
@@ -98,7 +98,6 @@
   <div class="o about" id="aXixi" style="top:32.33%"></div>
   <div class="o about" id="aSunny" style="top:36.04%"></div>
   <a class="hit" id="write" style="left:8.43%;top:34.43%;width:85.54%;height:3.30%" aria-label="写桑尼"></a>
-  <a class="hit" style="left:3.01%;top:40.04%;width:93.98%;height:19.27%" href="../hongliba/index.html" aria-label="红篱笆"></a>
   <a class="hit" style="left:3.61%;top:60.56%;width:93.37%;height:7.26%" href="../" aria-label="小院子"></a>
 </div></div>
 <div class="sheet" id="sheet"><form id="form">
@@ -189,7 +188,7 @@ function timeline(g) {
   L.push([1475, 1740, "深夜", d["sonny.loosen"] ? "桑尼来松过土了" : "桑尼写完今天来松土"]);
   L.push([1480, 1740, "你睡着后", d["sonny.cover"] ? "桑尼盖好棚了" : "桑尼来给菜地盖棚"]);
   L.sort((a, b) => a[0] - b[0]);
-  $("tl").innerHTML = L.map(x => '<a href="../hongliba/index.html"><b>' + x[2] + "</b>" + x[3] + "</a>").join("");
+  $("tl").innerHTML = L.map(x => '<p><b>' + x[2] + "</b>" + x[3] + "</p>").join("");
   // 一打开停在现在：还没过去的第一行，往上留一行
   let m = n.getHours() * 60 + n.getMinutes(); if (m < 300) m += 1440;
   let i = L.findIndex(x => x[1] > m); if (i < 0) i = L.length - 1;
