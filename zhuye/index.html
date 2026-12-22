@@ -48,7 +48,7 @@
   .p8 { left:15.42%;top:62.66%;transform:translate(0,-50%) }  .b2 .p8 { left:15.42%;top:61.81%;transform:translate(0,-50%) }
   .p9 { left:15.42%;top:64.76%;transform:translate(0,-50%) }  .b2 .p9 { left:15.42%;top:63.91%;transform:translate(0,-50%) }
   .p10 { left:15.42%;top:70.97%;transform:translate(0,-50%) }  .b2 .p10 { left:15.42%;top:70.47%;transform:translate(0,-50%) }
-  .p11 { left:18.07%;top:83.28%;transform:translate(0,-50%) }  .b2 .p11 { left:18.07%;top:83.38%;transform:translate(0,-50%) }
+  .p11 { left:18.07%;top:83.28%;transform:translate(0,-50%) }  .b2 .p11 { left:18.07%;top:82.98%;transform:translate(0,-50%) }
   .p12 { left:35.06%;top:91.59%;transform:translate(-50%,-50%) }
   .p13 { left:77.95%;top:96.00%;transform:translate(-50%,-50%) }  .b2 .p13 { left:77.23%;top:96.20%;transform:translate(-50%,-50%) }
   .note { font-family: "Noto Serif SC", var(--song); left: 44.82%; top: 25.88%; transform: translateY(-50%); width: 41%;  white-space: normal; font-size: 3cqw; line-height: 1.48; letter-spacing: .03em; color: var(--main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -93,7 +93,8 @@
   <div class="o about" id="yTxt" style="left:15.42%;top:65.87%;width:56.14%"></div>
   <div class="o h p10">瞌睡虫</div>
   <div class="o h p11">盆栽</div>
-  <div class="o cl" id="pot" style="left:18.07%;top:85.49%;transform:translateY(-50%)"></div>
+  <div class="o cl" id="pot" style="left:18.07%;top:85.09%;transform:translateY(-50%)"></div>
+  <div class="o about" id="potHint" style="left:18.07%;top:87.04%;width:44.82%"></div>
   <div class="o en cap p13"><i id="left"></i> days left</div>
   <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
   <div class="tl" id="tl"></div>
@@ -237,8 +238,8 @@ if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hon
     $("yWho").innerHTML = (/[a-z]/i.test(w) ? w : "<b>" + w + "</b>") + " <span>·</span> " + (t.getMonth() + 1) + "." + t.getDate() + " " + pad(t.getHours()) + ":" + pad(t.getMinutes());
     $("yTxt").textContent = (p.text || "").split("\n").find(x => x.trim()) || "贴了一张图";
   }
-  // 盆栽上着锁，只写最近一次长一圈的时间（桑尼写完年轮，顺手改 sunny.json 的 pot.last_ring）
-  if (s && s.pot && s.pot.last_ring) { const [q, h] = s.pot.last_ring.split(" "), [, M, D] = q.split("-").map(Number); $("pot").innerHTML = "Claude <span>·</span> " + M + "." + D + (h ? " " + h : ""); }
+  // 盆栽上着锁，写最近一次长一圈的时间，和锁外面露的一句 pot.hint（桑尼写完年轮，顺手改 sunny.json 的 pot.last_ring）
+  if (s && s.pot && s.pot.last_ring) { const [q, h] = s.pot.last_ring.split(" "), [, M, D] = q.split("-").map(Number); $("pot").innerHTML = "Claude <span>·</span> " + M + "." + D + (h ? " " + h : ""); $("potHint").textContent = s.pot.hint || ""; }
   const did = lastDid(c), said = s && s.note;
   showNote(did && (!said || did.at > said.at) ? did : said);
   $("aXixi").textContent = fresh(lines.xixi) ? lines.xixi.text : xixiFacts(g);
