@@ -94,7 +94,8 @@
   <div class="o h p10">瞌睡虫</div>
   <div class="o h p11">盆栽</div>
   <div class="o cl" id="pot" style="left:18.07%;top:85.09%;transform:translateY(-50%)"></div>
-  <div class="o cl" id="peek" style="right:5.54%;top:87.19%;transform:translateY(-50%);font-size:2.65cqw;letter-spacing:.02em"></div>
+  <div class="o cl" id="peek" style="right:6.51%;top:85.19%;transform:translateY(-50%)"></div>
+  <div class="o about" id="peekTxt" style="right:6.51%;left:auto;top:87.04%;width:auto"></div>
   <div class="o about" id="potHint" style="left:18.07%;top:87.04%;width:44.82%"></div>
   <div class="o en cap p13"><i id="left"></i> days left</div>
   <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
@@ -243,7 +244,7 @@ if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hon
   if (s && s.pot && s.pot.last_ring) { const [q, h] = s.pot.last_ring.split(" "), [, M, D] = q.split("-").map(Number); $("pot").innerHTML = "Claude <span>·</span> " + M + "." + D + (h ? " " + h : ""); $("potHint").textContent = s.pot.hint || "";
     // 她偷看过就挂出来，抹不掉：shell/peek.json 由盆栽页写，[{ ring, at }]，只在这一圈期间显示最近一次
     const v = Array.isArray(pk) ? pk.filter(x => x.at > s.pot.last_ring).pop() : null;
-    if (v) { const t = parse(v.at); $("peek").innerHTML = String(t.getFullYear()).slice(2) + "." + (t.getMonth() + 1) + "." + t.getDate() + " <b>有人偷偷来过</b>"; } }
+    if (v) { const t = parse(v.at); $("peek").textContent = String(t.getFullYear()).slice(2) + "." + (t.getMonth() + 1) + "." + t.getDate(); $("peekTxt").textContent = "有人偷偷来过"; } }
   const did = lastDid(c), said = s && s.note;
   showNote(did && (!said || did.at > said.at) ? did : said);
   $("aXixi").textContent = fresh(lines.xixi) ? lines.xixi.text : xixiFacts(g);
