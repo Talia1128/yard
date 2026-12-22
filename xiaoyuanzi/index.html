@@ -459,11 +459,9 @@
 <body>
 <div class="app-shell">
   <header class="top-nav">
-    <button class="nav-btn" onclick="openSettings()" aria-label="设置">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-        <line x1="4" y1="7" x2="20" y2="7"></line>
-        <line x1="4" y1="12" x2="20" y2="12"></line>
-        <line x1="4" y1="17" x2="20" y2="17"></line>
+    <button class="nav-btn" onclick="location.href='../'" aria-label="回主页">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 5 8 12 15 19"></polyline>
       </svg>
     </button>
 
@@ -478,6 +476,7 @@
   </header>
 
   <main class="feed-list" id="feedList"></main>
+  <div onclick="openSettings()" style="text-align:center;padding:14px 0 26px;font-size:12px;letter-spacing:.1em;color:var(--ink-comment);opacity:.55;cursor:pointer">换钥匙</div>
 </div>
 
 <!-- 发动态弹层 -->
@@ -743,9 +742,9 @@ function renderFeed() {
   const list = document.getElementById("feedList");
   if (!getToken()) {
     list.innerHTML = `
-      <div class="welcome-empty">
+      <div class="welcome-empty" onclick="openSettings()">
         欢迎来到蜗牛壳 • 小院子 🐚<br/>
-        点左上角 <b>≡</b> 填入一次专属钥匙，即可推开院门
+        点这里填入一次专属钥匙，即可推开院门
       </div>
     `;
     return;
