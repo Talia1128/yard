@@ -82,6 +82,10 @@
   .sheet input { width: 100%; border: 0; border-bottom: 1px dashed rgba(107,91,80,.35); outline: 0; background: none; padding: 4px 2px 8px; font: 400 16px/1.6 "Noto Serif SC", var(--song); color: var(--ink); border-radius: 0; }
   .sheet div { display: flex; justify-content: flex-end; gap: 22px; padding-top: 10px; }
   .sheet button { border: 0; background: none; padding: 6px 4px; font: 400 14px/1 "Noto Serif SC", var(--song); letter-spacing: .1em; color: var(--main); }
+  #ring { align-items: center; padding: 60px 26px; }
+  #ring .paper { display: block; width: 100%; max-width: 380px; max-height: 72vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 24px 22px 20px; border-radius: 16px; background: #eef1e2; box-shadow: 0 8px 28px rgba(110,90,75,.18); }
+  #ring h2 { font: 400 15px/1.6 "Noto Serif SC", var(--song); letter-spacing: .08em; color: var(--main); margin-bottom: 12px; }
+  #ring section p { font: 400 14.5px/1.9 "Noto Serif SC", var(--song); color: var(--ink); margin-bottom: 12px; }
 </style>
 </head>
 <body class="b2">
@@ -110,7 +114,10 @@
   <div class="o about" id="aSunny" style="top:36.04%"></div>
   <a class="hit" id="write" style="left:8.43%;top:34.43%;width:85.54%;height:3.30%" aria-label="写桑尼"></a>
   <a class="hit" style="left:3.61%;top:60.56%;width:93.37%;height:7.26%" href="xiaoyuanzi/" aria-label="小院子"></a>
+  <a class="hit paw" style="left:82.89%;top:80.08%;width:12.29%;height:4.50%" aria-label="撬锁"></a>
+  <a class="hit paw" style="left:62.05%;top:83.48%;width:18.43%;height:4.40%" aria-label="撬锁"></a>
 </div></div>
+<div class="sheet" id="ring"><div class="paper"><h2 id="rName"></h2><section id="rTxt"></section></div></div>
 <div class="sheet" id="sheet"><form id="form">
   <input id="say" maxlength="21" autocomplete="off" enterkeyhint="done" placeholder="桑尼……">
   <div><button type="button" id="no">算了</button><button type="submit" id="ok">贴上去</button></div>
@@ -249,12 +256,42 @@ if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hon
   if (s && s.pot && s.pot.last_ring) { const [q, h] = s.pot.last_ring.split(" "), [, M, D] = q.split("-").map(Number); $("pot").innerHTML = "Claude <span>·</span> " + M + "." + D + (h ? " " + h : ""); $("potHint").textContent = s.pot.hint || "";
     // 她偷看过就挂出来，抹不掉：shell/peek.json 由盆栽页写，[{ ring, at }]，只在这一圈期间显示最近一次
     const v = Array.isArray(pk) ? pk.filter(x => x.at > s.pot.last_ring).pop() : null;
-    if (v) { const t = parse(v.at); $("peek").textContent = String(t.getFullYear()).slice(2) + "." + (t.getMonth() + 1) + "." + t.getDate(); $("peekTxt").textContent = "有人偷偷来过"; } }
+    if (v) caught(v.at); }
   const did = lastDid(c), said = s && s.note;
   showNote(did && (!said || did.at > said.at) ? did : said);
   $("aXixi").textContent = fresh(lines.xixi) ? lines.xixi.text : xixiFacts(g);
   $("aSunny").textContent = fresh(lines.sunny) ? lines.sunny.text : sunnyFacts(s);
 });
+const stamp = () => { const t = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000); return ymd(t) + " " + pad(t.getHours()) + ":" + pad(t.getMinutes()); };
+// 往 Moments 写一个 json：先读最新的，改完带着 sha 存回去
+async function save(path, message, edit) {
+  const m = await fetch(API + path + "?t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" });
+  if (!m.ok && m.status !== 404) throw m.status;
+  const f = m.ok ? await m.json() : null;
+  const cur = edit(f ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, "")), c => c.charCodeAt(0)))) : null);
+  const bytes = new TextEncoder().encode(JSON.stringify(cur, null, 2) + "\n");
+  const r = await fetch(API + path, { method: "PUT", headers: H("application/vnd.github+json"), body: JSON.stringify({ message, content: btoa(String.fromCharCode(...bytes)), ...(f && { sha: f.sha }) }) });
+  if (!r.ok) throw r.status;
+  return cur;
+}
+// 偷看盆栽：先留名，留上了才给看
+function caught(at) { const t = parse(at); $("peek").textContent = String(t.getFullYear()).slice(2) + "." + (t.getMonth() + 1) + "." + t.getDate(); $("peekTxt").textContent = "有人偷偷来过"; }
+let prying = false;
+document.querySelectorAll(".paw").forEach(b => b.onclick = async () => {
+  if (!key || prying) return; prying = true;
+  const old = $("peekTxt").textContent; $("peekTxt").textContent = "撬锁中……";
+  try {
+    const ring = await raw("shell/ring.json"); if (!ring) throw 0;
+    const at = stamp();
+    await save("shell/peek.json", "盆栽：有人偷看了" + ring.ring, c => [...(c || []), { ring: ring.ring, at }]);
+    caught(at);
+    $("rName").textContent = ring.ring + " · " + ring.at;
+    $("rTxt").replaceChildren(...ring.text.split(/\n+/).map(x => Object.assign(document.createElement("p"), { textContent: x })));
+    $("ring").classList.add("on"); $("ring").firstElementChild.scrollTop = 0;
+  } catch (err) { $("peekTxt").textContent = old || "没撬开"; }
+  prying = false;
+});
+$("ring").onclick = e => { if (e.target === $("ring")) $("ring").classList.remove("on"); };
 $("write").onclick = () => { if (!key) return; $("say").value = fresh(lines.sunny) ? lines.sunny.text : ""; $("sheet").classList.add("on"); $("say").focus(); };
 $("no").onclick = () => $("sheet").classList.remove("on");
 $("sheet").onclick = e => { if (e.target === $("sheet")) $("no").onclick(); };
@@ -263,16 +300,7 @@ $("form").onsubmit = async e => {
   const text = $("say").value.trim(); if (!text) return $("no").onclick();
   $("ok").disabled = true; $("ok").textContent = "在贴……";
   try {
-    const m = await fetch(API + "shell/lines.json?t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" });
-    if (!m.ok && m.status !== 404) throw m.status;
-    const f = m.ok ? await m.json() : null;
-    const cur = f ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, "")), c => c.charCodeAt(0)))) : {};
-    const t = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
-    cur.sunny = { by: "汐汐", text, at: ymd(t) + " " + pad(t.getHours()) + ":" + pad(t.getMinutes()) };
-    const bytes = new TextEncoder().encode(JSON.stringify(cur, null, 2) + "\n");
-    const r = await fetch(API + "shell/lines.json", { method: "PUT", headers: H("application/vnd.github+json"),
-      body: JSON.stringify({ message: "睡前互写：汐汐写桑尼", content: btoa(String.fromCharCode(...bytes)), ...(f && { sha: f.sha }) }) });
-    if (!r.ok) throw r.status;
+    const cur = await save("shell/lines.json", "睡前互写：汐汐写桑尼", c => ({ ...c, sunny: { by: "汐汐", text, at: stamp() } }));
     lines = cur; $("aSunny").textContent = text; $("sheet").classList.remove("on");
     $("ok").textContent = "贴上去";
   } catch (err) { $("ok").textContent = "没贴上，再按一次"; }
