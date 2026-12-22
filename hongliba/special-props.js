@@ -305,11 +305,13 @@
 
   // --- 每周随机选 2 天 18:00–20:00 蜗牛出巡日程（确定性、每回一致） ---
   function getWeeklySnailSchedule(weekId) {
-    // 从周一(0)..周六(5) 中挑出 2 个不相邻或错开的自然日
-    const h = hashStr("snail-week:" + weekId);
-    const d1 = h % 3;              // 周一/二/三
-    const d2 = 3 + ((h >>> 4) % 3); // 周四/五/六
-    const slots = [d1, d2].map((offset, idx) => {
+    // 汐汐的规矩：周一到周六真随机两天，十五种搭配都可能，挨着也行（12.22 从“前半周一只后半周一只”改回来）
+    const pairs = [];
+    for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) pairs.push([a, b]);
+    let pick = pairs[(hashStr("snail-pair:" + weekId) >>> 7) % pairs.length];
+    // 改的这一周周一已经捉过一只，第二只在周三到周六里随机
+    if (weekId === "2026-12-21") pick = [0, 2 + (hashStr("snail-rest:" + weekId) >>> 7) % 4];
+    const slots = pick.map((offset, idx) => {
       const dateStr = addDays(weekId, offset);
       const hs = hashStr(`snail-slot:${weekId}:${idx}`);
       // 18:00–19:00 之间整 5 分钟出发，持续 60 分钟（最晚 20:00 收）
