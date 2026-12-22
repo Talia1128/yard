@@ -36,6 +36,7 @@
   .cap { font-size: 3.5cqw; letter-spacing: .04em; }
   .cap i { font-size: 1.35em; }
   .cl span { font-style: normal; }
+  .cl b { font: 400 .92em/1 "Noto Serif SC", var(--song); }
   .p0 { left:8.43%;top:5.21%;transform:translate(0,-50%) }  .b2 .p0 { left:8.43%;top:5.21%;transform:translate(0,-50%) }
   .p1 { left:7.95%;top:9.45%;transform:translate(0,-50%) }  .b2 .p1 { left:7.95%;top:9.45%;transform:translate(0,-50%) }
   .p2 { left:8.43%;top:6.01%;transform:translate(0,-50%) }  .b2 .p2 { left:8.43%;top:6.01%;transform:translate(0,-50%) }
@@ -44,8 +45,8 @@
   .p5 { left:14.82%;top:36.14%;transform:translate(-50%,-50%) rotate(-1deg) }  .b2 .p5 { left:16.14%;top:36.04%;transform:translate(-50%,-50%) rotate(-1deg) }
   .p6 { left:48.92%;top:45.10%;transform:translate(-50%,-50%) }  .b2 .p6 { left:48.31%;top:44.74%;transform:translate(-50%,-50%) }
   .p7 { left:48.92%;top:47.15%;transform:translate(-50%,-50%) }  .b2 .p7 { left:48.31%;top:46.80%;transform:translate(-50%,-50%) }
-  .p8 { left:15.42%;top:62.66%;transform:translate(0,-50%) }  .b2 .p8 { left:15.42%;top:62.16%;transform:translate(0,-50%) }
-  .p9 { left:15.42%;top:64.76%;transform:translate(0,-50%) }  .b2 .p9 { left:15.42%;top:64.26%;transform:translate(0,-50%) }
+  .p8 { left:15.42%;top:62.66%;transform:translate(0,-50%) }  .b2 .p8 { left:15.42%;top:61.81%;transform:translate(0,-50%) }
+  .p9 { left:15.42%;top:64.76%;transform:translate(0,-50%) }  .b2 .p9 { left:15.42%;top:63.91%;transform:translate(0,-50%) }
   .p10 { left:15.42%;top:70.97%;transform:translate(0,-50%) }  .b2 .p10 { left:15.42%;top:70.47%;transform:translate(0,-50%) }
   .p11 { left:18.07%;top:83.28%;transform:translate(0,-50%) }  .b2 .p11 { left:18.07%;top:83.38%;transform:translate(0,-50%) }
   .p12 { left:35.06%;top:91.59%;transform:translate(-50%,-50%) }
@@ -88,7 +89,8 @@
   <div class="o h fence p6">红篱笆</div>
   <div class="o en sub p7">TODAY IN RED FENCE</div>
   <div class="o h p8">小院子</div>
-  <div class="o cl p9">Claude <span>·</span> 12.20 23:57</div>
+  <div class="o cl p9" id="yWho"></div>
+  <div class="o about" id="yTxt" style="left:15.42%;top:65.87%;width:56.14%"></div>
   <div class="o h p10">瞌睡虫</div>
   <div class="o h p11">盆栽</div>
   <div class="o en cap p13"><i id="left"></i> days left</div>
@@ -224,10 +226,16 @@ function timeline(g) {
 }
 timeline(null);
 let lines = {};
-if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hongliba/garden.json"),
-  fetch("https://api.github.com/repos/Talia1128/Moments/commits?per_page=60&t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([s, l, g, c]) => {
+if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hongliba/garden.json"), raw("moments.json"),
+  fetch("https://api.github.com/repos/Talia1128/Moments/commits?per_page=60&t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([s, l, g, mo, c]) => {
   lines = l || {};
   if (g) timeline(g);
+  // 小院子：最新一条，谁、什么时候、头一句。那边三个人各用自己的名字，桑尼在院子里签 Claude
+  if (mo && mo.length) {
+    const p = mo[0], t = parse(p.created_at.replace("T", " ").slice(0, 16)), w = p.author === "桑尼" ? "Claude" : p.author;
+    $("yWho").innerHTML = (/[a-z]/i.test(w) ? w : "<b>" + w + "</b>") + " <span>·</span> " + (t.getMonth() + 1) + "." + t.getDate() + " " + pad(t.getHours()) + ":" + pad(t.getMinutes());
+    $("yTxt").textContent = (p.text || "").split("\n").find(x => x.trim()) || "贴了一张图";
+  }
   const did = lastDid(c), said = s && s.note;
   showNote(did && (!said || did.at > said.at) ? did : said);
   $("aXixi").textContent = fresh(lines.xixi) ? lines.xixi.text : xixiFacts(g);
