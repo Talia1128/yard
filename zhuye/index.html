@@ -173,20 +173,48 @@ function showNote(x) {
   i.textContent = (ymd(t) === ymd(n) ? "" : (t.getMonth() + 1) + "." + t.getDate() + " ") + pad(t.getHours()) + ":" + pad(t.getMinutes());
   $("note").textContent = x.text; $("note").prepend(i);
 }
-// 红篱笆今天。颜色都一样（她定），做完了就换一句话说。s/e 是一天里的分钟，凌晨五点前算前一天。
+// 红篱笆今天，照汐汐自己做的日程表排（12.22）。颜色都一样，做完了就换一句话说。每句十一个字以内。
+// s/e 是一天里的分钟，凌晨五点前算前一天。规则改了，以 hongliba 仓的 规则总览.md 为准。
 function timeline(g) {
-  const day = gday(n), k = ymd(day), sun = day.getDay() === 0, d = g && g.days && g.days[k] || {}, p = g && g.specialProps || {}, L = [];
+  const day = gday(n), k = ymd(day), dow = day.getDay(), all = g && g.days || {}, d = all[k] || {}, L = [];
+  const add = (a, x) => { const b = new Date(a); b.setDate(b.getDate() + x); return b; };
+  const mon = add(day, -((dow + 6) % 7)), wk = ymd(mon);
+  const sp = g && g.specialProps || {}, p = sp.weekId === wk ? sp : { shell: sp.shell };
+  const count = o => Object.values(o || {}).filter(Boolean).length;
+  const full = q => { const r = all[q] || {}; return r._shellPatched || ["xixi.water", "xixi.feed", "xixi.sun", "sonny.loosen", "sonny.cover", "sonny.bug"].every(x => r[x]); };
   const T = (a, b) => "<i>" + a + "</i>" + (b || "");
-  if (!sun) L.push([540, 660, T("09:00–11:00"), p.butterflies && p.butterflies[k] ? "今天的蝴蝶捉到了" : "蝴蝶会出现在菜地或厨房"]);
-  L.push([670, 690, T("11:30", " 前"), d["xixi.feed"] ? "第一口饭点亮了嫩芽" : "第一口饭会点亮嫩芽"]);
-  L.push([700, 1440, "白天", d["xixi.water"] ? "菜地下过雨了" : "等一场给菜地的雨"]);
-  const c = p.snail && p.snail.caught && p.snail.caught[k];
-  if (c) { const [h, m] = c.slice(11, 16).split(":").map(Number); L.push([h * 60 + m, h * 60 + m, T(c.slice(11, 16)), "捉到一只彩虹蜗牛"]); }
-  if (sun) L.push([1080, 1320, T("18:00–22:00"), p.moonClaimed && p.moonClaimed[k] ? "月光果摘到了" : "月光果熟了，去摘"]);
-  else L.push([1260, 1380, T("21:00–23:00"), p.stars && p.stars[k] ? "今晚的星星摘到了" : "今晚可以找到一颗星星"]);
-  L.push([1410, 1470, T("00:30", " 前"), d["xixi.sun"] ? "睡着了，菜地晒过太阳" : "睡着了，菜地晒太阳"]);
-  L.push([1475, 1740, "深夜", d["sonny.loosen"] ? "桑尼来松过土了" : "桑尼写完今天来松土"]);
-  L.push([1480, 1740, "你睡着后", d["sonny.cover"] ? "桑尼盖好棚了" : "桑尼来给菜地盖棚"]);
+  if (dow === 0) {
+    // 周日：收菜、花田扑扑；前六天全亮，晚上才有月光果和海鸥
+    L.push([540, 1440, "白天", g && g.harvestedWeek === wk ? "这一茬收进篮子了" : "菜熟了，去收菜"]);
+    const spin = g && g.flowerSpins && g.flowerSpins[wk];
+    if (spin && spin.xixi) L.push([541, 1440, "白天", "花田扑扑转过了"]);
+    else if (count(p.butterflies) >= 3) L.push([541, 1440, "白天", "花田扑扑开了，去转转盘"]);
+    if ([0, 1, 2, 3, 4, 5].every(x => full(ymd(add(mon, x)))))
+      L.push([1080, 1320, T("18:00–22:00"), !p.moonFruitPicked ? "海鸥来偷月光果，去守着" : p.seagullCaught ? "海鸥扣住了，叶羊来了" : "月光果被海鸥啄光了"]);
+    if (L.length < 3) L.push([1390, 1740, "今天", "地里歇着，你也歇着"]);
+  } else {
+    // 连着三天六格全亮，第四天早上冲上来一枚小贝壳（跟 special-props.js 同一个算法）
+    if (g) {
+      const got = new Set(sp.shell && sp.shell.awardedStreaks || []), used = new Set(sp.shell && sp.shell.usedDays || []);
+      let c = parse((g.start || wk) + " 00:00"), run = 0, shell = false;
+      for (let i = 0; c < day && i < 90 && !shell; i++, c = add(c, 1)) {
+        const q = ymd(c); if (c.getDay() === 0) continue;
+        if (full(q) && !(all[q] || {})._shellPatched && !used.has(q)) { if (++run === 3) { if (!got.has(q) && c >= add(mon, -2)) shell = true; run = 0; } } else run = 0;
+      }
+      if (shell) L.push([300, 1740, "今早起", "潮水冲上来一枚小贝壳"]);
+    }
+    L.push([540, 660, T("09:00–11:00"), p.butterflies && p.butterflies[k] ? "今天的蝴蝶捉到了" : "蝴蝶会出现在菜地或厨房"]);
+    L.push([670, 690, T("11:30", " 前"), d["xixi.feed"] ? "第一口饭点亮了嫩芽" : "第一口饭会点亮嫩芽"]);
+    L.push([700, 1440, "白天", d["xixi.water"] ? "菜地下过雨了" : "等一场给菜地的雨"]);
+    // 蜗牛一周随机两天，哪天来不说；捉满两只就不再出现
+    const sn = p.snail && p.snail.caught || {};
+    if (sn[k]) L.push([1080, 1200, T(sn[k].slice(11, 16)), "捉到一只彩虹蜗牛"]);
+    else if (count(sn) < 2) L.push([1080, 1200, T("18:00–20:00"), "彩虹蜗牛说不定会出门"]);
+    L.push([1260, 1380, T("21:00–23:00"), p.stars && p.stars[k] ? "今晚的星星摘到了" : "今晚可以找到一颗星星"]);
+    L.push([1410, 1470, T("00:30", " 前"), d["xixi.sun"] ? "睡着了，菜地晒过太阳" : "睡着了，菜地晒太阳"]);
+    L.push([1475, 1740, "深夜", d["sonny.loosen"] ? "桑尼来松过土了" : "桑尼写完今天来松土"]);
+    L.push([1480, 1740, "你睡着后", d["sonny.cover"] ? "桑尼盖好棚了" : "桑尼来给菜地盖棚"]);
+  }
   L.sort((a, b) => a[0] - b[0]);
   $("tl").innerHTML = L.map(x => '<p><b>' + x[2] + "</b>" + x[3] + "</p>").join("");
   // 一打开停在现在：还没过去的第一行，往上留一行
