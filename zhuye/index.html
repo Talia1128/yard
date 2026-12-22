@@ -56,6 +56,15 @@
   .day i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.2em; line-height: 1; letter-spacing: .04em; }
   .note i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.1em; line-height: 1; margin-right: .3em; color: #a3978d; }
   .about { left: 26.02%; width: 66.99%; font-family: "Noto Serif SC", var(--song); font-size: 3cqw; line-height: 1.6; letter-spacing: .03em; color: var(--main); transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; }
+  .tl { position: absolute; z-index: 1; left: 10.12%; top: 47.90%; width: 60.24%; height: 22cqw; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; color: var(--gray);
+         -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1cqw, #000 calc(100% - 1cqw), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 1cqw, #000 calc(100% - 1cqw), transparent 100%); }
+  .tl::-webkit-scrollbar { display: none; }
+  .tl a { scroll-snap-align: start; position: relative; display: flex; align-items: center; height: 5.5cqw; padding-left: 4cqw; font-family: "Noto Serif SC", var(--song); font-size: 3cqw; letter-spacing: .02em; white-space: nowrap; }
+  .tl a::before { content: ""; position: absolute; left: .75cqw; top: 0; bottom: 0; border-left: 1px solid; opacity: .6; }
+  .tl a:first-child::before { top: .6cqw; } .tl a:last-child::before { bottom: .6cqw; }
+  .tl a::after { content: ""; position: absolute; left: calc(.75cqw + .5px); top: 50%; width: 1.5cqw; height: 1.5cqw; transform: translate(-50%, -50%); border: 1px solid; border-radius: 50%; background: #fef5ec; box-sizing: border-box; }
+  .tl b { flex: none; width: 20.6cqw; font-weight: 400; }
+  .tl i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.12em; letter-spacing: .03em; }
   .hit { position: absolute; }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding-bottom: env(safe-area-inset-bottom);
          background: color-mix(in srgb, var(--bg) 94%, transparent); border-top: 1px solid rgba(160,135,120,.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -84,6 +93,7 @@
   <div class="o h p11">盆栽</div>
   <div class="o en cap p13"><i id="left"></i> days left</div>
   <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
+  <div class="tl" id="tl"></div>
   <div class="o note" id="note"></div>
   <div class="o about" id="aXixi" style="top:32.33%"></div>
   <div class="o about" id="aSunny" style="top:36.04%"></div>
@@ -164,10 +174,33 @@ function showNote(x) {
   i.textContent = (ymd(t) === ymd(n) ? "" : (t.getMonth() + 1) + "." + t.getDate() + " ") + pad(t.getHours()) + ":" + pad(t.getMinutes());
   $("note").textContent = x.text; $("note").prepend(i);
 }
+// 红篱笆今天。颜色都一样（她定），做完了就换一句话说。s/e 是一天里的分钟，凌晨五点前算前一天。
+function timeline(g) {
+  const day = gday(n), k = ymd(day), sun = day.getDay() === 0, d = g && g.days && g.days[k] || {}, p = g && g.specialProps || {}, L = [];
+  const T = (a, b) => "<i>" + a + "</i>" + (b || "");
+  if (!sun) L.push([540, 660, T("09:00–11:00"), p.butterflies && p.butterflies[k] ? "今天的蝴蝶捉到了" : "蝴蝶会出现在菜地或厨房"]);
+  L.push([670, 690, T("11:30", " 前"), d["xixi.feed"] ? "第一口饭点亮了嫩芽" : "第一口饭会点亮嫩芽"]);
+  L.push([700, 1440, "白天", d["xixi.water"] ? "菜地下过雨了" : "等一场给菜地的雨"]);
+  const c = p.snail && p.snail.caught && p.snail.caught[k];
+  if (c) { const [h, m] = c.slice(11, 16).split(":").map(Number); L.push([h * 60 + m, h * 60 + m, T(c.slice(11, 16)), "捉到一只彩虹蜗牛"]); }
+  if (sun) L.push([1080, 1320, T("18:00–22:00"), p.moonClaimed && p.moonClaimed[k] ? "月光果摘到了" : "月光果熟了，去摘"]);
+  else L.push([1260, 1380, T("21:00–23:00"), p.stars && p.stars[k] ? "今晚的星星摘到了" : "今晚可以找到一颗星星"]);
+  L.push([1410, 1470, T("00:30", " 前"), d["xixi.sun"] ? "睡着了，菜地晒过太阳" : "睡着了，菜地晒太阳"]);
+  L.push([1475, 1740, "深夜", d["sonny.loosen"] ? "桑尼来松过土了" : "桑尼写完今天来松土"]);
+  L.push([1480, 1740, "你睡着后", d["sonny.cover"] ? "桑尼盖好棚了" : "桑尼来给菜地盖棚"]);
+  L.sort((a, b) => a[0] - b[0]);
+  $("tl").innerHTML = L.map(x => '<a href="../hongliba/index.html"><b>' + x[2] + "</b>" + x[3] + "</a>").join("");
+  // 一打开停在现在：还没过去的第一行，往上留一行
+  let m = n.getHours() * 60 + n.getMinutes(); if (m < 300) m += 1440;
+  let i = L.findIndex(x => x[1] > m); if (i < 0) i = L.length - 1;
+  const a = $("tl").children[Math.max(0, i - 1)]; $("tl").scrollTop = a.offsetTop;
+}
+timeline(null);
 let lines = {};
 if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hongliba/garden.json"),
   fetch("https://api.github.com/repos/Talia1128/Moments/commits?per_page=60&t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([s, l, g, c]) => {
   lines = l || {};
+  if (g) timeline(g);
   const did = lastDid(c), said = s && s.note;
   showNote(did && (!said || did.at > said.at) ? did : said);
   $("aXixi").textContent = fresh(lines.xixi) ? lines.xixi.text : xixiFacts(g);
