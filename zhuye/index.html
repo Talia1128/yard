@@ -50,11 +50,10 @@
   .p11 { left:18.07%;top:83.28%;transform:translate(0,-50%) }  .b2 .p11 { left:18.07%;top:83.38%;transform:translate(0,-50%) }
   .p12 { left:35.06%;top:91.59%;transform:translate(-50%,-50%) }
   .p13 { left:77.95%;top:96.00%;transform:translate(-50%,-50%) }  .b2 .p13 { left:77.23%;top:96.20%;transform:translate(-50%,-50%) }
-  .note { font-family: "Noto Serif SC", var(--song); left: 44.82%; top: 25.68%; transform: translateY(-50%); width: 48%; white-space: pre-line; font-size: 3cqw; line-height: 1.48; letter-spacing: .03em; color: var(--main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .b2 .note { left: 47.23%; }
-  .day { left: 11.08%; top: 25.68%; transform: translateY(-50%); font-family: "Noto Serif SC", var(--song); font-size: 3cqw; line-height: 1.48; letter-spacing: .06em; color: var(--main); }
+  .note { font-family: "Noto Serif SC", var(--song); left: 44.82%; top: 25.68%; transform: translate(-50%, -50%); width: max-content; max-width: 46%; white-space: pre-line; font-size: 3cqw; line-height: 1.48; letter-spacing: .03em; color: var(--main); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .b2 .note { left: 68.2%; }
+  .day { left: 23.01%; top: 25.68%; transform: translate(-50%, -50%); font-family: "Noto Serif SC", var(--song); font-size: 3cqw; line-height: 1.48; letter-spacing: .06em; color: var(--main); }
   .day i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.2em; line-height: 1; letter-spacing: .04em; }
-  .day .big1 { font-size: 2.05em; margin-right: .18em; }
   .hit { position: absolute; }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding-bottom: env(safe-area-inset-bottom);
          background: color-mix(in srgb, var(--bg) 94%, transparent); border-top: 1px solid rgba(160,135,120,.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -76,7 +75,7 @@
   <div class="o h p10">瞌睡虫</div>
   <div class="o h p11">盆栽</div>
   <div class="o en cap p13"><i id="left"></i> days left</div>
-  <div class="o day"><div><i class="big1" id="d"></i><span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
+  <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
   <div class="o note" id="note"></div>
   <a class="hit" style="left:3.01%;top:40.04%;width:93.98%;height:19.27%" href="../hongliba/index.html" aria-label="红篱笆"></a>
   <a class="hit" style="left:3.61%;top:60.56%;width:93.37%;height:7.26%" href="../" aria-label="小院子"></a>
@@ -92,8 +91,8 @@ const n = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
 document.getElementById("left").textContent = Math.max(0, Math.round((Date.UTC(2028, 0, 29) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5));
 document.getElementById("d").textContent = (n.getMonth() + 1) + "." + n.getDate();
 document.getElementById("w").textContent = "周" + "日一二三四五六"[n.getDay()];
-fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&current=temperature_2m&timezone=Asia%2FShanghai")
-  .then(r => r.json()).then(j => { document.getElementById("t").textContent = Math.round(j.current.temperature_2m) + "°C"; }).catch(() => {});
+fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&daily=temperature_2m_min,temperature_2m_max&forecast_days=1&timezone=Asia%2FShanghai")
+  .then(r => r.json()).then(j => { document.getElementById("t").textContent = Math.round(j.daily.temperature_2m_min[0]) + "~" + Math.round(j.daily.temperature_2m_max[0]) + "°C"; }).catch(() => {});
 // 碎碎念：桑尼写在私密仓 Moments/shell/sunny.json 的 note，这里只读
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
 if (key) fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/sunny.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" })
