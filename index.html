@@ -279,12 +279,14 @@ function caught(at) { const t = parse(at); $("peek").textContent = String(t.getF
 let prying = false;
 document.querySelectorAll(".paw").forEach(b => b.onclick = async () => {
   if (!key || prying) return; prying = true;
-  const old = $("peekTxt").textContent; $("peekTxt").textContent = "撬锁中……";
+  // 桑尼点头开了这一圈（sunny.json 的 pot.locked = false），就不算撬，不留名
+  const old = $("peekTxt").textContent; 
   try {
     const ring = await raw("shell/ring.json"); if (!ring) throw 0;
-    const at = stamp();
+    const at = stamp(), st = await raw("shell/sunny.json"), opened = st && st.pot && st.pot.locked === false;
+    if (!opened) { $("peekTxt").textContent = "撬锁中……";
     await save("shell/peek.json", "盆栽：有人偷看了" + ring.ring, c => [...(c || []), { ring: ring.ring, at }]);
-    caught(at);
+    caught(at); }
     $("rName").textContent = ring.ring + " · " + ring.at;
     $("rTxt").replaceChildren(...ring.text.split(/\n+/).map(x => Object.assign(document.createElement("p"), { textContent: x })));
     $("ring").classList.add("on"); $("ring").firstElementChild.scrollTop = 0;
