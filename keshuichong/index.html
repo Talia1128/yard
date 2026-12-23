@@ -16,7 +16,10 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; background: var(--bg); color: var(--main); font: 400 15px/1.75 "Noto Serif SC", "Songti SC", serif; letter-spacing: .03em; }
   a { color: inherit; text-decoration: none; }
-  .page { position: relative; z-index: 0; max-width: 460px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 60px); }
+  /* 画固定在上头，只有底下的纸条自己滚（12.24 她提的） */
+  html, body { height: 100%; overflow: hidden; }
+  .page { position: relative; z-index: 0; display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 460px; margin: 0 auto; padding-top: calc(env(safe-area-inset-top) + 14px); }
+  .bar, .room { flex: none; }
   .bar { display: flex; align-items: baseline; justify-content: space-between; padding: 0 24px 14px; }
   .bar a, .bar span { width: 76px; font-size: 14px; }
   h1 { margin: 0; font: 400 19px/1 "T", "Songti SC", serif; letter-spacing: .14em; text-indent: .14em; color: var(--ink); }
@@ -30,7 +33,9 @@
   @keyframes up { 0% { opacity: .3; } 40% { opacity: 1; transform: translate(-50%, -50%) scale(1.7); } 100% { opacity: .4; } }
   .quilt { position: absolute; left: 14%; top: 46%; width: 58%; height: 32%; border: 0; padding: 0; background: none; }
   /* 一条动态一根长条，四角圆，平色，间距一样。上行：时间＋干什么；下行：具体内容，最多三行，点开看全 */
-  .log { margin: 8px 20px 0; }
+  .log { flex: 1; min-height: 0; margin-top: 2px; padding: 0 20px calc(env(safe-area-inset-bottom) + 60px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none;
+         -webkit-mask: linear-gradient(transparent, #000 18px); mask: linear-gradient(transparent, #000 18px); }
+  .log::-webkit-scrollbar { display: none; }
   .d { margin: 20px 0 10px 6px; font: italic 15px/1 "EB", serif; letter-spacing: .05em; color: var(--gray); }
   .d b { font: 400 13px/1 "Noto Serif SC", serif; }
   .n { display: block; width: 100%; margin-top: 10px; padding: 15px 20px 16px; border: 0; border-radius: 18px; background: #f4ede7; color: var(--ink); font: inherit; letter-spacing: inherit; text-align: left; }
