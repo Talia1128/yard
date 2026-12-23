@@ -114,6 +114,7 @@
   <div class="o about" id="aSunny" style="top:36.04%"></div>
   <a class="hit" id="write" style="left:8.43%;top:34.43%;width:85.54%;height:3.30%" aria-label="写桑尼"></a>
   <a class="hit" style="left:3.61%;top:60.56%;width:93.37%;height:7.26%" href="xiaoyuanzi/" aria-label="小院子"></a>
+  <a class="hit" id="potHit" style="left:4.82%;top:80.33%;width:90.36%;height:8.01%" aria-label="盆栽"></a>
   <a class="hit paw" style="left:82.89%;top:80.08%;width:12.29%;height:4.50%" aria-label="撬锁"></a>
   <a class="hit paw" style="left:62.05%;top:83.48%;width:18.43%;height:4.40%" aria-label="撬锁"></a>
 </div></div>
@@ -126,7 +127,7 @@
   <a href="xiaoyuanzi/">院子</a>
   <a>瞌睡虫</a>
   <a>翻旧账</a>
-  <a>盆栽</a>
+  <a id="navPot">盆栽</a>
 </div></nav>
 <script>
 const n = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
@@ -252,6 +253,7 @@ if (key) Promise.all([raw("shell/sunny.json"), raw("shell/lines.json"), raw("hon
     $("yWho").innerHTML = (/[a-z]/i.test(w) ? w : "<b>" + w + "</b>") + " <span>·</span> " + (t.getMonth() + 1) + "." + t.getDate() + " " + pad(t.getHours()) + ":" + pad(t.getMinutes());
     $("yTxt").textContent = (p.text || "").split("\n").find(x => x.trim()) || "贴了一张图";
   }
+  if (s && s.pot && s.pot.locked === false) { opened = true; ringP = raw("shell/ring.json").then(x => x || (ringP = null)); }
   // 盆栽上着锁，写最近一次长一圈的时间，和锁外面露的一句 pot.hint（桑尼写完年轮，顺手改 sunny.json 的 pot.last_ring）
   if (s && s.pot && s.pot.last_ring) { const [q, h] = s.pot.last_ring.split(" "), [, M, D] = q.split("-").map(Number); $("pot").innerHTML = "Claude <span>·</span> " + M + "." + D + (h ? " " + h : ""); $("potHint").textContent = s.pot.hint || "";
     // 她偷看过就挂出来，抹不掉：shell/peek.json 由盆栽页写，[{ ring, at }]，只在这一圈期间显示最近一次
@@ -276,23 +278,35 @@ async function save(path, message, edit) {
 }
 // 偷看盆栽：先留名，留上了才给看
 function caught(at) { const t = parse(at); $("peek").textContent = String(t.getFullYear()).slice(2) + "." + (t.getMonth() + 1) + "." + t.getDate(); $("peekTxt").textContent = "有人偷偷来过"; }
-let prying = false;
+// 桑尼点头开了的那一圈（sunny.json 的 pot.locked = false）：开门时就把字取好，点哪儿都立刻出来，不留名
+let ringP = null, opened = false, prying = false;
+function showRing(r) {
+  $("rName").textContent = r ? r.ring + " · " + r.at : "";
+  $("rTxt").replaceChildren(...(r ? r.text : "正在翻到那一圈……").split(/\n+/).map(x => Object.assign(document.createElement("p"), { textContent: x })));
+  $("ring").classList.add("on"); $("ring").firstElementChild.scrollTop = 0;
+}
+async function openRing() {
+  showRing(null);
+  const r = await (ringP || (ringP = raw("shell/ring.json")));
+  if (!r) { ringP = null; $("rTxt").firstChild.textContent = "没翻到，关上再点一次。"; return; }
+  if ($("ring").classList.contains("on")) showRing(r);
+}
 document.querySelectorAll(".paw").forEach(b => b.onclick = async () => {
-  if (!key || prying) return; prying = true;
-  // 桑尼点头开了这一圈（sunny.json 的 pot.locked = false），就不算撬，不留名
-  const old = $("peekTxt").textContent; 
+  if (!key || prying) return;
+  if (opened) return openRing();
+  // 锁着：先留名，留上了才给看
+  prying = true;
+  const old = $("peekTxt").textContent; $("peekTxt").textContent = "撬锁中……";
   try {
     const ring = await raw("shell/ring.json"); if (!ring) throw 0;
-    const at = stamp(), st = await raw("shell/sunny.json"), opened = st && st.pot && st.pot.locked === false;
-    if (!opened) { $("peekTxt").textContent = "撬锁中……";
+    const at = stamp();
     await save("shell/peek.json", "盆栽：有人偷看了" + ring.ring, c => [...(c || []), { ring: ring.ring, at }]);
-    caught(at); }
-    $("rName").textContent = ring.ring + " · " + ring.at;
-    $("rTxt").replaceChildren(...ring.text.split(/\n+/).map(x => Object.assign(document.createElement("p"), { textContent: x })));
-    $("ring").classList.add("on"); $("ring").firstElementChild.scrollTop = 0;
+    caught(at); showRing(ring);
   } catch (err) { $("peekTxt").textContent = old || "没撬开"; }
   prying = false;
 });
+$("potHit").onclick = () => { if (opened) openRing(); };
+$("navPot").onclick = () => { $("pot").scrollIntoView({ block: "center", behavior: "smooth" }); if (opened) openRing(); };
 $("ring").onclick = e => { if (e.target === $("ring")) $("ring").classList.remove("on"); };
 $("write").onclick = () => { if (!key) return; $("say").value = fresh(lines.sunny) ? lines.sunny.text : ""; $("sheet").classList.add("on"); $("say").focus(); };
 $("no").onclick = () => $("sheet").classList.remove("on");
