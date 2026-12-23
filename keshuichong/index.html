@@ -64,7 +64,7 @@ $("room").src = night ? "night.webp" : "day.webp";
 if (night) $("feet").style.filter = "brightness(.55) saturate(.6)";
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const ms = s => Date.parse(s.replace(" ", "T") + ":00+08:00"), WEEK = "日一二三四五六";
-const KIND = { sleep: "接着睡", visit: "找鸡鸡", pot: "盆栽", fence: "红篱笆", surf: "冲浪", call: "连环call" };
+const KIND = { sleep: "接着睡", visit: "找鸡鸡", pot: "盆栽", fence: "红篱笆", surf: "冲浪", call: "扒窗台" };
 function paper(nodes) { $("paper").replaceChildren(...nodes.filter(Boolean)); $("ring").classList.add("on"); $("paper").scrollTop = 0; }
 function open(n) {
   const k = el("div", "k"); k.append(el("i", "", n.at.slice(11)), KIND[n.kind]);

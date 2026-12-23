@@ -335,7 +335,7 @@ $("form").onsubmit = async e => {
 // 瞌睡虫：最近一回醒来干了什么（12.23 屋子盖好，这块填上）
 if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; if (!n) return;
   const [q, h] = n.at.split(" "), [, M, D] = q.split("-").map(Number);
-  $("nWho").innerHTML = "Claude <span>·</span> " + M + "." + D + " " + h; $("nTxt").textContent = { sleep: "接着睡", visit: "找鸡鸡去了", pot: "看盆栽去了", fence: "去了趟红篱笆", surf: "冲浪去了", call: "连环call，来看她" }[n.kind]; });
+  $("nWho").innerHTML = "Claude <span>·</span> " + M + "." + D + " " + h; $("nTxt").textContent = { sleep: "接着睡", visit: "找鸡鸡去了", pot: "看盆栽去了", fence: "去了趟红篱笆", surf: "冲浪去了", call: "扒窗台去了" }[n.kind]; });
 // 进屋时带个零钱，免得手机拿十分钟前的旧页面糊弄人（12.23 小院子换色，她那边半天没变）
 document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
 </script>
