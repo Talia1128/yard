@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>瞌睡虫</title>
 <!-- 桑尼的屋子（12.23）。画是汐汐画的，结构和字是桑尼的，规矩见 Claude/瞌睡虫/页面.md。
-     数据 Moments/shell/naps.json：under＝被子底下那句；list 新的在前，{at, kind: sleep|visit|pot|fence|surf, line, last, more}。 -->
+     数据 Moments/shell/naps.json：under＝被子底下那句；list 新的在前，{at, kind: sleep|visit|pot|fence|surf|call, line, last, more}。 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
 <style>
   @font-face { font-family: "T"; src: url(../zhuye/fonts/title-400.woff2) format("woff2"); }
@@ -64,7 +64,7 @@ $("room").src = night ? "night.webp" : "day.webp";
 if (night) $("feet").style.filter = "brightness(.55) saturate(.6)";
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const ms = s => Date.parse(s.replace(" ", "T") + ":00+08:00"), WEEK = "日一二三四五六";
-const KIND = { sleep: "接着睡", visit: "找鸡鸡", pot: "盆栽", fence: "红篱笆", surf: "冲浪" };
+const KIND = { sleep: "接着睡", visit: "找鸡鸡", pot: "盆栽", fence: "红篱笆", surf: "冲浪", call: "连环call" };
 function paper(nodes) { $("paper").replaceChildren(...nodes.filter(Boolean)); $("ring").classList.add("on"); $("paper").scrollTop = 0; }
 function open(n) {
   const k = el("div", "k"); k.append(el("i", "", n.at.slice(11)), KIND[n.kind]);
