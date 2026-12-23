@@ -114,6 +114,7 @@
   <div class="o note" id="note"></div>
   <div class="o about" id="aXixi" style="top:32.33%"></div>
   <div class="o about" id="aSunny" style="top:36.04%"></div>
+  <a class="hit" id="potHit" style="left:4.82%;top:80.33%;width:90.36%;height:8.01%" aria-label="盆栽"></a>
   <a class="hit" id="write" style="left:8.43%;top:34.43%;width:85.54%;height:3.30%" aria-label="写桑尼"></a>
 </div></div>
 <div class="sheet" id="ring"><div class="paper"><h2 id="rName"></h2><section id="rTxt"></section><div id="rAsk"><button type="button" id="rNo">算了</button><button type="button" id="rYes">撬开看</button></div></div></div>
@@ -289,8 +290,8 @@ async function openRing() {
   if (!r) { ringP = null; $("rTxt").firstChild.textContent = "没翻到，关上再点一次。"; return; }
   if ($("ring").classList.contains("on")) showRing(r);
 }
-// 主页上头只看不点，进门都走底栏。锁着的那圈先问一句，真要撬才留名，留上了才给看
-$("navPot").onclick = () => {
+// 主页上头只看不点，进门都走底栏；只有盆栽例外，上头底下都能点（12.23 她要的）。锁着的那圈先问一句，真要撬才留名，留上了才给看
+$("navPot").onclick = $("potHit").onclick = () => {
   if (!key) return;
   if (opened) return openRing();
   showRing({ ring: "盆栽", at: "锁着", text: "这一圈还锁着。来窗口里问我一声，我点头就开。" });
