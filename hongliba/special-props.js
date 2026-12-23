@@ -961,24 +961,27 @@
     const sp = data ? ensureSpecialPropsObj(data, now.weekId) : null;
     const map = (sp && sp.butterflies) || {};
     const count = Object.keys(map).filter(k => !!map[k]).length;
-    const caughtToday = !!map[now.calDate];
-    // 2026-12-20 首秀周日免 6 只钥匙直接开放花田扑扑；2026-12-21（下周一）起严格满 6 只解锁
+    // 12.23 分天：周一到周三的蝴蝶归汐汐（蓝紫），周四到周六归桑尼（陶土橘，他用 Opus/红篱笆/butterfly.py catch 抓）
+    const sonnyDay = now.dayOfWeek >= 4 && now.dayOfWeek <= 6;
+    const sonnyMap = (sp && sp.sonnyButterflies) || {};
+    const caughtToday = sonnyDay ? !!sonnyMap[now.calDate] : !!map[now.calDate];
+    // 2026-12-20 首秀周日免 6 只钥匙直接开放花田扑扑；2026-12-21（下周一）起满 3 只解锁（12.19 改两人各 3 只，12.23 才发现这里还写着 6）
     const isDebutSunday = now.weekId === "2026-12-14";
-    const wheelUnlocked = isDebutSunday || count >= 6 || TEST_PROP === "wheel" || params.get("bf_test") === "1";
-    return { count, caughtToday, wheelUnlocked, isDebutSunday, weekId: now.weekId, calDate: now.calDate };
+    const wheelUnlocked = isDebutSunday || count >= 3 || TEST_PROP === "wheel" || params.get("bf_test") === "1";
+    return { count, caughtToday, sonnyDay, wheelUnlocked, isDebutSunday, weekId: now.weekId, calDate: now.calDate };
   }
 
   async function recordButterflyCatch() {
     const now = getBJNow();
     if (TEST_PROP === "catch") {
-      return { count: 1, total: 6, isTest: true };
+      return { count: 1, total: 3, isTest: true };
     }
     let finalCount = 1;
     await saveSpecialMutation((d, s) => {
       s.butterflies[now.calDate] = true;
       finalCount = Object.keys(s.butterflies).filter(k => !!s.butterflies[k]).length;
     }, `红篱笆：用捕虫网抓到蓝紫蝴蝶 (${now.calDate})`);
-    return { count: finalCount, total: 6, isTest: false };
+    return { count: finalCount, total: 3, isTest: false };
   }
 
   function init() {

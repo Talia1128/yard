@@ -130,7 +130,7 @@
         day, hour, isSunday: false, isWeekdayMorning: true,
         showInKitchen: true,
         showInGarden: true,
-        action: "catch",
+        action: prog.sonnyDay ? "watch" : "catch",   // 桑尼那三天她只看，网留给他
         prog,
       };
     }
@@ -250,6 +250,16 @@
     hosts: {},
   };
 
+  // 两只蝴蝶：汐汐的蓝紫，桑尼的陶土橘（12.23 他自己挑的颜色）。形状、大小、翅根位置一模一样，只换图
+  const SKIN = { xixi: "butterfly-", sonny: "butterfly-sonny-" };
+  const rigImgs = who => [["kb-wing-l", "wing-left"], ["kb-wing-r", "wing-right"], ["kb-body", "body"]]
+    .map(([c, f]) => `<img class="kb-part ${c}" data-part="${f}" src="${ASSET_BASE}${SKIN[who]}${f}.webp" alt="" draggable="false">`).join("");
+  function setSkin(els, who) {
+    if (els.skin === who) return;
+    els.skin = who;
+    els.host.querySelectorAll("img[data-part]").forEach(im => { im.src = `${ASSET_BASE}${SKIN[who]}${im.dataset.part}.webp`; });
+  }
+
   function ensureHostDom(sceneName) {
     if (state.hosts[sceneName]) return state.hosts[sceneName];
     const hostId = sceneName === "garden" ? "g-butterfly-layer" : "k-butterfly-layer";
@@ -258,20 +268,8 @@
 
     host.innerHTML = `
       <div class="kb-trail-layer"></div>
-      <div class="kb-shadow-wrap">
-        <div class="kb-rig">
-          <img class="kb-part kb-wing-l" src="${ASSET_BASE}butterfly-wing-left.webp" alt="" draggable="false">
-          <img class="kb-part kb-wing-r" src="${ASSET_BASE}butterfly-wing-right.webp" alt="" draggable="false">
-          <img class="kb-part kb-body"   src="${ASSET_BASE}butterfly-body.webp" alt="" draggable="false">
-        </div>
-      </div>
-      <button type="button" class="kb-bf-btn" aria-label="花田扑扑蝴蝶">
-        <div class="kb-rig">
-          <img class="kb-part kb-wing-l" src="${ASSET_BASE}butterfly-wing-left.webp" alt="" draggable="false">
-          <img class="kb-part kb-wing-r" src="${ASSET_BASE}butterfly-wing-right.webp" alt="" draggable="false">
-          <img class="kb-part kb-body"   src="${ASSET_BASE}butterfly-body.webp" alt="" draggable="false">
-        </div>
-      </button>
+      <div class="kb-shadow-wrap"><div class="kb-rig">${rigImgs("xixi")}</div></div>
+      <button type="button" class="kb-bf-btn" aria-label="花田扑扑蝴蝶"><div class="kb-rig">${rigImgs("xixi")}</div></button>
     `;
 
     const els = {
@@ -289,6 +287,12 @@
     els.btn.addEventListener("click", e => {
       e.stopPropagation();
       if (state.action === "catch") return;
+      if (state.action === "watch") {   // 桑尼的蝴蝶：碰一下就受惊飞开
+        if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.pop) window.KITCHEN.sfx.pop();
+        state.seg = buildRoamSegment(sceneName, els.host, { x: state.x, y: state.y }, state.lastSpotId);
+        state.phaseStart = performance.now();
+        return;
+      }
       handleWheelEntry();
     });
 
@@ -307,7 +311,7 @@
     const sched = getScheduleState();
     if (!sched.prog.wheelUnlocked) {
       const c = sched.prog.count || 0;
-      window.HONGLIBA && window.HONGLIBA.toast(`🦋 ${c}/6`);
+      window.HONGLIBA && window.HONGLIBA.toast(`🦋 ${c}/3`);
       return;
     }
     openHuatianPupu();
@@ -726,6 +730,7 @@
       const els = state.hosts[sc];
       if (!els) return;
       const showThis = targetScene === sc;
+      setSkin(els, sched.action === "watch" ? "sonny" : "xixi");
       els.host.classList.toggle("show", showThis);
       els.host.classList.toggle("catch-ready", showThis && sched.action === "catch");
       if (showThis) els.btn.classList.remove("caught");
@@ -873,7 +878,7 @@
       onCollect: (result) => {
         if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
         hlSaveSpin(result);
-        setTimeout(() => { lastJarCount = -1; syncJar(); }, 300);
+        setTimeout(() => { lastJar = null; syncJar(); }, 300);
         closeHuatianPupu();
       },
     });
@@ -902,8 +907,8 @@
   }
 
   // ==========================================================================
-  // 蝴蝶罐（12.20 上架）：两人的蝴蝶混在同一个透明罐里，抓几只装几只，无数字；周日各自开转盘放飞
-  // 支持预览：网址加 ?view=kitchen&test_jar=3（1–6）即可马上看罐里蝴蝶扇翅效果
+  // 蝴蝶罐（12.20 上架）：两人的蝴蝶同一个透明罐，她的蓝、我的橘，抓几只装几只，无数字；周日各自开转盘放飞
+  // 支持预览：网址加 ?view=kitchen&test_jar=3&test_jar_sonny=2即可马上看罐里蝴蝶扇翅效果
   // ==========================================================================
   const JAR_SLOTS = [
     { x: 34, y: 44, w: 46, r: -16, dx: 4,  d: 3.4, f: 1.45, delay: -0.2 },
@@ -913,46 +918,36 @@
     { x: 70, y: 76, w: 42, r: -14, dx: -3, d: 3.7, f: 1.50, delay: -1.6 },
     { x: 52, y: 34, w: 43, r: 10,  dx: -2, d: 3.5, f: 1.20, delay: -2.4 },
   ];
-  let lastJarCount = -1;
+  let lastJar = null;
 
-  function computeJarCount() {
-    const testN = Number(params.get("test_jar"));
-    if (testN > 0) return Math.min(6, Math.max(0, Math.round(testN)));
+  // 罐里有谁的：先她的蓝，再我的橘，插着放。预览 test_jar=她几只，test_jar_sonny=我几只
+  function computeJar() {
+    const mix = (a, b) => { const o = []; for (let k = 0; k < 3; k++) { if (k < a) o.push("xixi"); if (k < b) o.push("sonny"); } return o; };
+    const cap = v => Math.min(3, Math.max(0, Math.round(Number(v) || 0)));
+    if (params.get("test_jar") || params.get("test_jar_sonny")) return mix(cap(params.get("test_jar")), cap(params.get("test_jar_sonny")));
     const K = window.KITCHEN;
     const d = K && K.getData && K.getData();
-    if (!d) return 0;
+    if (!d) return [];
     const wk = hlWeekId();
     const sp = d.specialProps && d.specialProps.weekId === wk ? d.specialProps : null;
-    if (!sp) return 0;
+    if (!sp) return [];
     const spins = (d.flowerSpins && d.flowerSpins[wk]) || {};
-    const xixiMap = sp.butterflies || {};
-    const sonnyMap = sp.sonnyButterflies || {};
-    const xixiCaught = Object.keys(xixiMap).filter(k => !!xixiMap[k]).length;
-    const sonnyCaught = Object.keys(sonnyMap).filter(k => k >= wk && !!sonnyMap[k]).length; // 只数本周的
-    const xixiInJar = (hlIsSunday() && spins.xixi) ? 0 : Math.min(3, xixiCaught);
-    const sonnyInJar = (hlIsSunday() && spins.sonny) ? 0 : Math.min(3, sonnyCaught);
-    return Math.min(6, xixiInJar + sonnyInJar);
+    const caught = m => Object.keys(m || {}).filter(k => k >= wk && !!m[k]).length;   // 只数本周的
+    return mix((hlIsSunday() && spins.xixi) ? 0 : cap(caught(sp.butterflies)),
+               (hlIsSunday() && spins.sonny) ? 0 : cap(caught(sp.sonnyButterflies)));
   }
 
   function syncJar() {
     const jar = document.getElementById("k-butterfly-jar");
     const box = document.getElementById("k-jar-flies");
     if (!jar || !box) return;
-    const count = computeJarCount();
-    jar.classList.toggle("has-flies", count > 0);
-    if (count === lastJarCount) return;
-    lastJarCount = count;
-    if (count <= 0) {
-      box.innerHTML = "";
-      return;
-    }
-    box.innerHTML = JAR_SLOTS.slice(0, count).map(s => `
+    const who = computeJar(), key = who.join();
+    jar.classList.toggle("has-flies", who.length > 0);
+    if (key === lastJar) return;
+    lastJar = key;
+    box.innerHTML = JAR_SLOTS.slice(0, who.length).map((s, n) => `
       <div class="kb-jar-bf" style="--jx:${s.x}%;--jy:${s.y}%;--jw:${s.w}%;--jr:${s.r}deg;--jdx:${s.dx}px;--jd:${s.d}s;--jf:${s.f}s;--jdelay:${s.delay}s;">
-        <div class="kb-rig">
-          <img class="kb-part kb-wing-l" src="${ASSET_BASE}butterfly-wing-left.webp" alt="" draggable="false">
-          <img class="kb-part kb-wing-r" src="${ASSET_BASE}butterfly-wing-right.webp" alt="" draggable="false">
-          <img class="kb-part kb-body"   src="${ASSET_BASE}butterfly-body.webp" alt="" draggable="false">
-        </div>
+        <div class="kb-rig">${rigImgs(who[n])}</div>
       </div>
     `).join("");
   }
