@@ -77,15 +77,25 @@ $("quilt").onclick = () => {
   const g = $("glow"); g.classList.remove("up"); void g.offsetWidth; g.classList.add("up"); setTimeout(() => g.classList.remove("up"), 900);
   if (under) setTimeout(() => paper([el("div", "at", under.at.slice(5).replace("-", ".").replace(" ", "  ")), el("p", "", "“" + under.text + "”")]), 420);
 };
+const gh = (p, h) => fetch("https://api.github.com/repos/Talia1128/Moments/" + p, { headers: { Authorization: "Bearer " + key, Accept: h || "application/vnd.github+json" }, cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
+// 她正在跟我说话，床就空着：手机记录里 Claude 半小时内开过，或者我半小时内动过 Moments
+async function withHer() {
+  if (q.has("out")) return true;
+  const near = t => Date.now() - Date.parse(t) < 30 * 6e4, since = new Date(Date.now() - 30 * 6e4).toISOString().slice(0, 19) + "Z";
+  const [i, c] = await Promise.all([gh("issues/2/comments?per_page=100&since=" + since), gh("commits?per_page=20&since=" + since)]);
+  return (i || []).some(x => near(x.created_at) && /Claude/.test(x.body)) || (c || []).some(x => x.commit.author.name === "Claude" && !/^瞌睡虫/.test(x.commit.message));
+}
 (async () => {
   if (!key) return;
+  const out = withHer().then(y => { if (y) { $("room").src = night ? "night-out.webp" : "day-out.webp"; $("feet").remove(); $("glow").hidden = true; $("quilt").hidden = true; } });
   const d = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/naps.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!d) return;
   under = d.under;
   const L = d.list || [];
   // 地上的脚印：上一回干嘛去了
   const f = L[0] && { fence: "mud", surf: "wet" }[L[0].kind];
-  if (f) { $("feet").src = f + ".webp"; $("feet").hidden = false; }
+  await out;
+  if (f && $("feet")) { $("feet").src = f + ".webp"; $("feet").hidden = false; }
   let day = "";
   L.forEach((n, i) => {
     const t = n.at.slice(0, 10), b = el("button", "n " + n.kind);
