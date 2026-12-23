@@ -928,7 +928,7 @@
     const xixiMap = sp.butterflies || {};
     const sonnyMap = sp.sonnyButterflies || {};
     const xixiCaught = Object.keys(xixiMap).filter(k => !!xixiMap[k]).length;
-    const sonnyCaught = Object.keys(sonnyMap).filter(k => !!sonnyMap[k]).length;
+    const sonnyCaught = Object.keys(sonnyMap).filter(k => k >= wk && !!sonnyMap[k]).length; // 只数本周的
     const xixiInJar = (hlIsSunday() && spins.xixi) ? 0 : Math.min(3, xixiCaught);
     const sonnyInJar = (hlIsSunday() && spins.sonny) ? 0 : Math.min(3, sonnyCaught);
     return Math.min(6, xixiInJar + sonnyInJar);
