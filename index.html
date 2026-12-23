@@ -330,6 +330,8 @@ $("form").onsubmit = async e => {
   } catch (err) { $("ok").textContent = "没贴上，再按一次"; }
   $("ok").disabled = false;
 };
+// 进屋时带个零钱，免得手机拿十分钟前的旧页面糊弄人（12.23 小院子换色，她那边半天没变）
+document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
 </script>
 </body>
 </html>
