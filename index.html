@@ -137,7 +137,7 @@ document.getElementById("d").textContent = (n.getMonth() + 1) + "." + n.getDate(
 document.getElementById("w").textContent = "周" + "日一二三四五六"[n.getDay()];
 fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&daily=temperature_2m_min,temperature_2m_max&forecast_days=1&timezone=Asia%2FShanghai")
   .then(r => r.json()).then(j => { document.getElementById("t").textContent = Math.round(j.daily.temperature_2m_min[0]) + "~" + Math.round(j.daily.temperature_2m_max[0]) + "°C"; }).catch(() => {});
-// 黄便签：桑尼前一刻在干嘛。他自己写的在 Moments/shell/sunny.json 的 note；他在红篱笆、小院子做了事，系统照提交记录补一句。谁新显示谁。
+// 碎碎念：桑尼前一刻在干嘛。他自己写的在 Moments/shell/sunny.json 的 note；他在红篱笆、小院子做了事，系统照提交记录补一句。谁新显示谁。
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
 const $ = id => document.getElementById(id);
 const API = "https://api.github.com/repos/Talia1128/Moments/contents/";
