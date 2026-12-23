@@ -961,7 +961,7 @@
     const sp = data ? ensureSpecialPropsObj(data, now.weekId) : null;
     const map = (sp && sp.butterflies) || {};
     const count = Object.keys(map).filter(k => !!map[k]).length;
-    // 12.23 分天：周一到周三的蝴蝶归汐汐（蓝紫），周四到周六归桑尼（陶土橘，他用 Opus/红篱笆/butterfly.py catch 抓）
+    // 12.23 分天：周一到周三的蝴蝶归汐汐（蓝紫），周四到周六归桑尼（陶土橘，他用 Claude/红篱笆/butterfly.py catch 抓）
     const sonnyDay = now.dayOfWeek >= 4 && now.dayOfWeek <= 6;
     const sonnyMap = (sp && sp.sonnyButterflies) || {};
     const caughtToday = sonnyDay ? !!sonnyMap[now.calDate] : !!map[now.calDate];

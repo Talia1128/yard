@@ -800,7 +800,7 @@
   }
 
   // 12.19 桑尼加：花田扑扑结果存进 garden.json 的 flowerSpins[本周周一].xixi
-  // （桑尼那一轮由 Opus/红篱笆/butterfly.py 写进 flowerSpins[本周周一].sonny，格式相同）
+  // （桑尼那一轮由 Claude/红篱笆/butterfly.py 写进 flowerSpins[本周周一].sonny，格式相同）
   // 只有真正的周日那一轮算数；平时试玩不存、不锁。周日放过一轮，这周就不再开。
   function hlGameNow() { return new Date(Date.now() + 8 * 3600e3 - 5 * 3600e3); }
   function hlIsSunday() { return hlGameNow().getUTCDay() === 0; }
