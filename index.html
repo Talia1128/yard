@@ -103,6 +103,8 @@
   <div class="o cl p9" id="yWho"></div>
   <div class="o about" id="yTxt" style="left:15.42%;top:65.87%;width:56.14%"></div>
   <div class="o h p10">瞌睡虫</div>
+  <div class="o cl" id="nWho" style="left:15.42%;top:72.57%;transform:translate(0,-50%)"></div>
+  <div class="o about" id="nTxt" style="left:15.42%;top:74.53%;width:38%"></div>
   <div class="o h p11">盆栽</div>
   <div class="o cl" id="pot" style="left:18.07%;top:85.09%;transform:translateY(-50%)"></div>
   <div class="o cl" id="peek" style="font-size:2.85cqw;right:9.04%;top:85.19%;transform:translateY(-50%)"></div>
@@ -330,6 +332,10 @@ $("form").onsubmit = async e => {
   } catch (err) { $("ok").textContent = "没贴上，再按一次"; }
   $("ok").disabled = false;
 };
+// 瞌睡虫：最近一回醒来干了什么（12.23 屋子盖好，这块填上）
+if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; if (!n) return;
+  const [q, h] = n.at.split(" "), [, M, D] = q.split("-").map(Number);
+  $("nWho").innerHTML = "Claude <span>·</span> " + M + "." + D + " " + h; $("nTxt").textContent = { sleep: "接着睡", fence: "去了趟红篱笆", surf: "冲浪去了" }[n.kind]; });
 // 进屋时带个零钱，免得手机拿十分钟前的旧页面糊弄人（12.23 小院子换色，她那边半天没变）
 document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
 </script>
