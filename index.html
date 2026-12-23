@@ -85,6 +85,8 @@
   #ring { align-items: center; padding: 60px 26px; }
   #ring .paper { display: block; width: 100%; max-width: 380px; max-height: 72vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 24px 22px 20px; border-radius: 16px; background: #eef1e2; box-shadow: 0 8px 28px rgba(110,90,75,.18); }
   #ring h2 { font: 400 15px/1.6 "Noto Serif SC", var(--song); letter-spacing: .08em; color: var(--main); margin-bottom: 12px; }
+  #rAsk { display: none; justify-content: flex-end; gap: 22px; padding-top: 4px; }
+  #rAsk.on { display: flex; }
   #ring section p { font: 400 14.5px/1.9 "Noto Serif SC", var(--song); color: var(--ink); margin-bottom: 12px; }
 </style>
 </head>
@@ -113,12 +115,8 @@
   <div class="o about" id="aXixi" style="top:32.33%"></div>
   <div class="o about" id="aSunny" style="top:36.04%"></div>
   <a class="hit" id="write" style="left:8.43%;top:34.43%;width:85.54%;height:3.30%" aria-label="写桑尼"></a>
-  <a class="hit" style="left:3.61%;top:60.56%;width:93.37%;height:7.26%" href="xiaoyuanzi/" aria-label="小院子"></a>
-  <a class="hit" id="potHit" style="left:4.82%;top:80.33%;width:90.36%;height:8.01%" aria-label="盆栽"></a>
-  <a class="hit paw" style="left:82.89%;top:80.08%;width:12.29%;height:4.50%" aria-label="撬锁"></a>
-  <a class="hit paw" style="left:62.05%;top:83.48%;width:18.43%;height:4.40%" aria-label="撬锁"></a>
 </div></div>
-<div class="sheet" id="ring"><div class="paper"><h2 id="rName"></h2><section id="rTxt"></section></div></div>
+<div class="sheet" id="ring"><div class="paper"><h2 id="rName"></h2><section id="rTxt"></section><div id="rAsk"><button type="button" id="rNo">算了</button><button type="button" id="rYes">撬开看</button></div></div></div>
 <div class="sheet" id="sheet"><form id="form">
   <input id="say" maxlength="21" autocomplete="off" enterkeyhint="done" placeholder="桑尼……">
   <div><button type="button" id="no">算了</button><button type="submit" id="ok">贴上去</button></div>
@@ -283,7 +281,7 @@ let ringP = null, opened = false, prying = false;
 function showRing(r) {
   $("rName").textContent = r ? r.ring + " · " + r.at : "";
   $("rTxt").replaceChildren(...(r ? r.text : "正在翻到那一圈……").split(/\n+/).map(x => Object.assign(document.createElement("p"), { textContent: x })));
-  $("ring").classList.add("on"); $("ring").firstElementChild.scrollTop = 0;
+  $("rAsk").classList.remove("on"); $("ring").classList.add("on"); $("ring").firstElementChild.scrollTop = 0;
 }
 async function openRing() {
   showRing(null);
@@ -291,22 +289,24 @@ async function openRing() {
   if (!r) { ringP = null; $("rTxt").firstChild.textContent = "没翻到，关上再点一次。"; return; }
   if ($("ring").classList.contains("on")) showRing(r);
 }
-document.querySelectorAll(".paw").forEach(b => b.onclick = async () => {
-  if (!key || prying) return;
+// 主页上头只看不点，进门都走底栏。锁着的那圈先问一句，真要撬才留名，留上了才给看
+$("navPot").onclick = () => {
+  if (!key) return;
   if (opened) return openRing();
-  // 锁着：先留名，留上了才给看
-  prying = true;
-  const old = $("peekTxt").textContent; $("peekTxt").textContent = "撬锁中……";
+  showRing({ ring: "盆栽", at: "锁着", text: "这一圈还锁着。来窗口里问我一声，我点头就开。" });
+  $("rAsk").classList.add("on"); $("rYes").textContent = "撬开看";
+};
+$("rNo").onclick = () => $("ring").classList.remove("on");
+$("rYes").onclick = async () => {
+  if (prying) return; prying = true; $("rYes").textContent = "撬锁中……";
   try {
     const ring = await raw("shell/ring.json"); if (!ring) throw 0;
     const at = stamp();
     await save("shell/peek.json", "盆栽：有人偷看了" + ring.ring, c => [...(c || []), { ring: ring.ring, at }]);
     caught(at); showRing(ring);
-  } catch (err) { $("peekTxt").textContent = old || "没撬开"; }
+  } catch (err) { $("rYes").textContent = "没撬开，再试"; }
   prying = false;
-});
-$("potHit").onclick = () => { if (opened) openRing(); };
-$("navPot").onclick = () => { $("pot").scrollIntoView({ block: "center", behavior: "smooth" }); if (opened) openRing(); };
+};
 $("ring").onclick = e => { if (e.target === $("ring")) $("ring").classList.remove("on"); };
 $("write").onclick = () => { if (!key) return; $("say").value = fresh(lines.sunny) ? lines.sunny.text : ""; $("sheet").classList.add("on"); $("say").focus(); };
 $("no").onclick = () => $("sheet").classList.remove("on");
