@@ -110,6 +110,8 @@
   <div class="o cl" id="peek" style="font-size:2.85cqw;right:9.04%;top:85.19%;transform:translateY(-50%)"></div>
   <div class="o about" id="peekTxt" style="font-size:2.6cqw;right:10.60%;left:auto;top:87.04%;width:auto"></div>
   <div class="o about" id="potHint" style="left:18.07%;top:87.04%;width:44.82%"></div>
+  <div class="o cl" id="fWho" style="font-size:3cqw;left:25.3%;top:92.75%;transform:translate(0,-50%)"></div>
+  <div class="o about" id="fTxt" style="left:25.3%;top:95.2%;width:29%;white-space:nowrap"></div>
   <div class="o en cap p13"><i id="left"></i> days left</div>
   <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
   <div class="tl" id="tl"></div>
@@ -333,6 +335,9 @@ $("form").onsubmit = async e => {
   $("ok").disabled = false;
 };
 // 瞌睡虫：最近一回醒来干了什么（12.23 屋子盖好，这块填上）
+// 翻旧账：不写标题，只写最近搬进来那篇是哪天、第几篇，下一行是篇名（12.24 夜她定）
+if (key) raw("shell/fanjiu.json").then(d => { const ps = d && d.pieces; if (!ps || !ps.length) return; const x = ps[ps.length - 1], [, M, D] = (x.moved || "").split("-").map(Number);
+  $("fWho").innerHTML = M + "." + D + " <span>·</span> 第 " + ps.length + " 篇"; $("fTxt").textContent = x.title; });
 if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; if (!n) return;
   const [q, h] = n.at.split(" "), [, M, D] = q.split("-").map(Number);
   $("nWho").innerHTML = "Claude <span>·</span> " + M + "." + D + " " + h; $("nTxt").textContent = { sleep: "接着睡", visit: "找鸡鸡去了", pot: "看盆栽去了", fence: "去了趟红篱笆", surf: "冲浪去了", call: "扒窗台去了" }[n.kind]; });
