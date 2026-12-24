@@ -1,8 +1,10 @@
 /* ==========================================================================
    红篱笆 · 海鸥偷啄扣网小游戏（每日 3 次日常捣蛋 ＋ 周日 18:00–22:00 月光果守卫）
    - 规则（12.20 晚更新）：
-     * 平时每天（周一～周日，按早 5 点换日）海鸥都能飞到菜园里，来的时候切蜗牛曲《Dewdrop Walk》，
-       抓到后立刻切回正常音乐；每天最多抓 3 次。
+     * 平时每天（周一～周日，按早 5 点换日）海鸥来三回：午后 13–16 点、傍晚 17–20 点、夜里 20:30–23:30
+       各挑一个随机时刻（按日子定，刷新也不变），每回待 5 分钟；5 分钟里没抓到，它飞回海上就不再来，
+       这一回算过去；抓到了这一回也结束。来的时候切蜗牛曲《Dewdrop Walk》，走了切回正常音乐；每天最多抓 3 次。
+       （12.24 晚汐汐定：“我说的是每天都来，没说每时每刻”。之前抓一只隔二十几秒又来一只，是写错了。）
      * 平时来访会随机挑田里任意一株作物（花田＋菜田都会啄），纯玩闹抖一抖叶、数量绝不减少，
        手感与网子完全沿用 123 木头人扣网机制。
      * 周日 18:00–22:00（前六天全满）：十字泥土走道冒出 3 颗月光果，此时被啄会真的减少（3→2→1→0）；
@@ -22,6 +24,11 @@
   const IS_DRY_RUN = IS_TEST || IS_TIME_SIM;
 
   const DAILY_MAX = 3;
+  // 一天三回，单位：从当天 0 点起的分钟（凌晨 0–5 点算前一天，往后加 1440）
+  const VISIT_WINDOWS = [[780, 960], [1020, 1200], [1230, 1410]];
+  const VISIT_MIN = 5;
+  function visitHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; }
+  function visitStart(gameDate, i) { const [a, b] = VISIT_WINDOWS[i]; return Math.round(a + visitHash(gameDate + "#" + i) * (b - a - VISIT_MIN)); }
   const IMG_BASE = "img/seagull/";
   const PROP_BASE = "img/props/";
 
@@ -111,6 +118,7 @@
     cooldownTimer: 0,
     dailyCooldownUntil: 0,
     localDailyCatches: {},
+    localVisitsDone: {},
     dryDailyCatches: 0,
 
     // 海鸥位姿（x, y 为脚心所在舞台百分比；alt 为离地高度 0..1）
@@ -198,6 +206,29 @@
     return Math.max(stored, local);
   }
 
+  // 现在是不是海鸥来的那 5 分钟；是就返回第几回（0/1/2），不是返回 -1
+  function currentVisit(now) {
+    let m = now.hh * 60 + now.mm;
+    if (now.hh < 5) m += 1440;
+    for (let i = 0; i < VISIT_WINDOWS.length; i++) {
+      const a = visitStart(now.gameDate, i);
+      if (m >= a && m < a + VISIT_MIN) return i;
+    }
+    return -1;
+  }
+  function visitDone(gameDate, i) {
+    if (IS_TEST_DAILY) return false;
+    if (st.localVisitsDone[gameDate + "#" + i]) return true;
+    const d = getStoreData();
+    const v = d && d.seagullVisitsDone && d.seagullVisitsDone[gameDate];
+    return Array.isArray(v) && v.indexOf(i) >= 0;
+  }
+  function inOpenVisit() {
+    if (IS_TEST_DAILY) return true;
+    const now = getBJNow(), i = currentVisit(now);
+    return i >= 0 && !visitDone(now.gameDate, i);
+  }
+
   function isButterflyCatchBlocking() {
     const fb = window.FLOWER_BUTTERFLY;
     if (!fb || !fb.getScheduleState) return false;
@@ -252,6 +283,7 @@
 
     const now = getBJNow();
     if (getDailyCatchCount(now.gameDate) >= DAILY_MAX) return null;
+    if (!inOpenVisit()) return null;
     return "daily";
   }
 
@@ -960,6 +992,8 @@
     const dayKey = now.gameDate;
     const prev = getDailyCatchCount(dayKey);
     const nextCount = Math.min(DAILY_MAX, prev + 1);
+    const visitIdx = currentVisit(now);
+    if (visitIdx >= 0 && !IS_TEST_DAILY) st.localVisitsDone[dayKey + "#" + visitIdx] = true;
 
     if (IS_TEST_DAILY) {
       st.resetTimer = setTimeout(() => {
@@ -979,6 +1013,14 @@
           const dk = bjNow.gameDate;
           const cur = Number(d.seagullDaily[dk]) || 0;
           d.seagullDaily[dk] = Math.min(DAILY_MAX, cur + 1);
+          if (visitIdx >= 0) {
+            d.seagullVisitsDone = (d.seagullVisitsDone && typeof d.seagullVisitsDone === "object") ? d.seagullVisitsDone : {};
+            const arr = Array.isArray(d.seagullVisitsDone[dk]) ? d.seagullVisitsDone[dk] : [];
+            if (arr.indexOf(visitIdx) < 0) arr.push(visitIdx);
+            d.seagullVisitsDone[dk] = arr;
+            const vk = Object.keys(d.seagullVisitsDone).sort();
+            while (vk.length > 14) { delete d.seagullVisitsDone[vk.shift()]; }
+          }
           const keys = Object.keys(d.seagullDaily).sort();
           while (keys.length > 14) { delete d.seagullDaily[keys.shift()]; }
         }, `红篱笆：抓到田里捣蛋海鸥 (${dayKey} 第 ${nextCount}/${DAILY_MAX} 次)`);
@@ -1113,7 +1155,8 @@
     switch (st.mode) {
       case "away_circling": {
         if (elapsed >= st.phaseDur && (st.gameMode === "daily" || remainingFruits() > 0) && !st.roundEnded) {
-          enterApproach(now);
+          if (st.gameMode === "daily" && !inOpenVisit()) { st.mode = "done"; setTimeout(sync, 50); }
+          else enterApproach(now);
         }
         break;
       }
@@ -1359,7 +1402,7 @@
         if (u >= 1) {
           st.birdEl.style.opacity = "0";
           st.shadowEl.style.opacity = "0";
-          if (st.mode === "flee_circle" && (st.gameMode === "daily" || remainingFruits() > 0) && !st.roundEnded) {
+          if (st.mode === "flee_circle" && ((st.gameMode === "daily" && inOpenVisit()) || (st.gameMode !== "daily" && remainingFruits() > 0)) && !st.roundEnded) {
             // 盘旋 3.8–5.2 秒后卷土重来（平时模式顺便换一株随机花或菜）
             if (st.gameMode === "daily") assignDailyTarget();
             st.mode = "away_circling";
@@ -1470,6 +1513,11 @@
       if (wantMode === "moonfruit") syncSeagullBgm(true);
     } else if (!wantMode && st.active) {
       if (st.roundEnded && !st.inKitchen) return;
+      if (!st.inKitchen && st.gameMode === "daily" && ["away_circling", "done", "flee_circle", "released_flee", "netted"].indexOf(st.mode) < 0) {
+        triggerSpook(performance.now());
+        return;
+      }
+      if (!st.inKitchen && st.gameMode === "daily" && (st.mode === "flee_circle" || st.mode === "released_flee" || st.mode === "netted")) return;
       st.active = false;
       st.hasAppearedOnce = false;
       clearTimeout(st.resetTimer);
