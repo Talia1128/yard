@@ -47,13 +47,13 @@
   .n .l { margin-top: 1px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.75; color: #8a786f; }
 
   /* 批注签子：夹在长条右边，一半探出去；上面一张是汐汐，下面一张是桑尼，位置固定，谁没批谁那格空着 */
-  .n { position: relative; padding-right: 36px; }
+  .n { position: relative; padding-right: 40px; }
   #list .log { padding-right: 28px; }
-  .tg { position: absolute; right: -11px; width: 36px; height: 17px; display: grid; place-items: center; font: 400 10.5px/1 "T", "Songti SC", serif; letter-spacing: .08em; text-indent: .08em; }
+  .tg { position: absolute; right: -13px; width: 43px; height: 20px; display: grid; place-items: center; font: 400 12px/1 "T", "Songti SC", serif; letter-spacing: .08em; text-indent: .08em; }
   .tg svg { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); overflow: visible; }
   .tg span { position: relative; }
   .tg.x { top: 14px; transform: rotate(-3deg); color: #8c5a48; }
-  .tg.s { top: 36px; transform: rotate(2deg); color: #55616d; }
+  .tg.s { top: 40px; transform: rotate(2deg); color: #55616d; }
 
   /* 浮起来的纸：照主页盆栽年轮那张，一张干净的米色纸，不画线 */
   .sheet { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 60px 26px;
@@ -147,7 +147,7 @@ function underline(t, qs) {
   r.forEach(([a, b]) => { h += esc(t.slice(k, a)) + `<span class="u">${esc(t.slice(a, b))}</span>`; k = b; });
   return h + esc(t.slice(k));
 }
-const tag = (c, name) => `<div class="tg ${c}"><svg viewBox="0 0 42 23" preserveAspectRatio="none"><rect x="3" y="3" width="36" height="17" rx="4" fill="url(#g${c})" filter="url(#deckle)" stroke="${c === "x" ? "#e7c3b2" : "#c9d2da"}" stroke-width=".6"/></svg><span>${name}</span></div>`;
+const tag = (c, name) => `<div class="tg ${c}"><svg viewBox="0 0 49 26" preserveAspectRatio="none"><rect x="3" y="3" width="43" height="20" rx="5" fill="url(#g${c})" filter="url(#deckle)" stroke="${c === "x" ? "#e7c3b2" : "#c9d2da"}" stroke-width=".6"/></svg><span>${name}</span></div>`;
 function renderList() {
   $("lLog").innerHTML = book.pieces.slice().reverse().map(x => {
     const ns = x.notes || [], has = n => ns.some(y => y.by === n);
@@ -168,7 +168,6 @@ function renderBook() {
       h += `<div class="note ${c}"><div class="by"><span class="i">${md2(n.at)}</span>&nbsp; ${n.by}</div><div class="t">${esc(n.text)}</div></div>`;
     });
   });
-  if (by("汐汐") && by("桑尼")) h += `<div class="seal">✦</div>`;
   $("pBook").innerHTML = h;
   $("pBook").querySelectorAll(".note").forEach(e => e.onclick = () => e.classList.toggle("open"));
 }
