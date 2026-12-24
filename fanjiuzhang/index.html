@@ -117,7 +117,8 @@ const API = "https://api.github.com/repos/Talia1128/Moments/contents/";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-const md2 = s => { const [, M, D] = s.split("-").map(Number); return M + "." + D; };
+// 批注落款带年份：26.12.24（她 12.24 说，将来看的时候要知道是哪一年一起批的）
+const md2 = s => { const [Y, M, D] = s.split("-").map(Number); return String(Y).slice(2) + "." + M + "." + D; };
 const pad = x => String(x).padStart(2, "0");
 const today = () => { const d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 6e4); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._h); e._h = setTimeout(() => e.classList.remove("show"), 1800); }
@@ -215,7 +216,9 @@ async function write(p, q) {
 function open(id) { $(id).classList.add("on"); }
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
 $("book").onclick = () => { if (book) $("list").classList.add("on"); else toast(key ? "还在拿本子" : "还没填钥匙"); };
-$("lBack").onclick = e => { e.preventDefault(); $("list").classList.remove("on"); };
+const HAS_ART = !!document.querySelector("#art img");
+if (!HAS_ART) { $("list").classList.add("on"); $("lBack").textContent = "‹ 主页"; $("lBack").href = "../"; }
+$("lBack").onclick = e => { if (!HAS_ART) return; e.preventDefault(); $("list").classList.remove("on"); };
 
 (async () => {
   if (!key) { toast("还没填钥匙"); return; }
