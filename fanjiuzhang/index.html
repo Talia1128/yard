@@ -7,7 +7,7 @@
 <title>翻旧账</title>
 <!-- 翻旧账（12.24 平安夜搭的第一版，书房的画还没来，先用米色占着）。
      进门是一整屏书房的画，画上不写字；点本子浮起一张信纸读旧作（留声机是另一页，不在这里），四周露出半透明的画，点四周收回去。
-     批注是撕边色块＋回形针：汐汐奶油黄，桑尼小斗篷灰蓝。数据 Moments/shell/fanjiu.json。规矩见 Claude/旧壳感悟/README.md。 -->
+     批注是圆角色块（跟瞌睡虫纸条一样）：汐汐淡奶黄，桑尼淡雾蓝；批的是哪几个字，底下划一道浅灰线。数据 Moments/shell/fanjiu.json。规矩见 Claude/旧壳感悟/README.md。 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
 <style>
   @font-face { font-family: "EB"; font-style: italic; src: url(../zhuye/fonts/eb-i.woff2) format("woff2"); }
@@ -43,19 +43,18 @@
   .paper::-webkit-scrollbar { display: none; }
   .sheet.on .paper { transform: none; }
   .paper h2 { margin: 0 0 12px; font: 400 15px/1.6 "Noto Serif SC", "Songti SC", serif; letter-spacing: .08em; color: var(--main); }
-  .para { margin: 0 0 12px; font-size: 14.5px; line-height: 1.9; color: var(--ink); white-space: pre-line; -webkit-user-select: none; user-select: none; border-radius: 6px; transition: background .2s; }
-  .para.press { background: rgba(241, 223, 166, .3); }
+  .para { margin: 0 0 12px; font-size: 14.5px; line-height: 1.9; color: var(--ink); white-space: pre-line; }
 
-  /* 批注：撕边色块＋回形针 */
-  .note { position: relative; margin: 2px 0 16px; padding: 12px 15px 11px 16px; font-size: 13.5px; line-height: 1.8;
-          -webkit-mask: var(--torn) 0 0 / 100% 100%; mask: var(--torn) 0 0 / 100% 100%; }
-  .note.xixi { background: var(--xixi); color: #6e5a2a; }
-  .note.sonny { background: var(--sonny); color: #4a5869; }
+  /* 划线：批的是哪几个字，底下一道很浅的灰 */
+  .u { text-decoration: underline; text-decoration-color: rgba(133, 117, 106, .32); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  /* 批注：跟瞌睡虫纸条一样的圆角色块，颜色比纸深一点点 */
+  .note { margin: 0 0 14px; padding: 11px 16px 12px; border-radius: 14px; font-size: 13.5px; line-height: 1.8; }
+  .note.xixi { background: #f3e9cf; color: #75633a; }
+  .note.sonny { background: #e5e9ed; color: #55616d; }
   .note .by { font-size: 12px; opacity: .7; margin-bottom: 1px; }
   .note .t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .note.open .t { display: block; }
-  .wrap { position: relative; }
-  .clip { position: absolute; left: -6px; top: -10px; width: 16px; height: 34px; z-index: 2; pointer-events: none; }
+  #pen { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 26px); transform: translateX(-50%); z-index: 15; display: none; border: 0; border-radius: 18px; padding: 8px 20px; background: #f3e9cf; color: #75633a; font: inherit; font-size: 14px; box-shadow: 0 3px 12px rgba(110, 90, 75, .18); }
   .seal { width: 34px; height: 34px; margin: 18px auto 2px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #cf9a8e, #b07a6e 60%, #956157); box-shadow: 0 2px 6px rgba(120, 80, 70, .3); display: grid; place-items: center; color: rgba(255, 240, 230, .85); font-size: 14px; }
 
   .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 30px); transform: translateX(-50%); z-index: 20; background: rgba(107, 91, 80, .88); color: #fff; font-size: 13px; padding: 8px 16px; border-radius: 16px; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
@@ -70,6 +69,7 @@
 </div>
 
 <div class="sheet" id="sBook"><div class="paper" id="pBook"></div></div>
+<button id="pen" type="button">批一句</button>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -82,16 +82,6 @@ const md2 = s => { const [, M, D] = s.split("-").map(Number); return M + "." + D
 const pad = x => String(x).padStart(2, "0");
 const today = () => { const d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 6e4); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._h); e._h = setTimeout(() => e.classList.remove("show"), 1800); }
-
-// 撕边：一条毛毛的上下边，做成蒙版
-(function () {
-  let top = "M0,4", bot = "";
-  for (let x = 0; x <= 100; x += 4) top += ` L${x},${(2 + Math.sin(x * 1.7) * 1.4 + (x % 8 ? .8 : 0)).toFixed(2)}`;
-  for (let x = 100; x >= 0; x -= 4) bot += ` L${x},${(98 - Math.cos(x * 1.3) * 1.4 - (x % 12 ? .6 : 0)).toFixed(2)}`;
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='${top} L100,4 L99.4,50 L100,96${bot} L0,96 L.6,50 Z' fill='black'/></svg>`;
-  document.documentElement.style.setProperty("--torn", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
-})();
-const CLIP = `<svg class="clip" viewBox="0 0 16 34"><path d="M5 30 V8 a3.5 3.5 0 0 1 7 0 V26 a5 5 0 0 1 -10 0 V10" fill="none" stroke="#b9a89a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
 let book = null, bookSha = "";
 async function getJSON(p) {
@@ -107,6 +97,14 @@ async function putJSON(p, data, sha, msg) {
   return (await r.json()).content.sha;
 }
 
+function underline(t, qs) {
+  const r = [];
+  qs.forEach(q => { const i = q ? t.indexOf(q) : -1; if (i >= 0 && !r.some(x => i < x[1] && i + q.length > x[0])) r.push([i, i + q.length]); });
+  r.sort((a, b) => a[0] - b[0]);
+  let h = "", k = 0;
+  r.forEach(([a, b]) => { h += esc(t.slice(k, a)) + `<span class="u">${esc(t.slice(a, b))}</span>`; k = b; });
+  return h + esc(t.slice(k));
+}
 function renderBook() {
   const ps = book.pieces, cur = ps[ps.length - 1];
   const notes = cur.notes || [], by = n => notes.some(x => x.by === n);
@@ -114,33 +112,40 @@ function renderBook() {
   const clean = t => t.replace(/^[^\u4e00-\u9fa5A-Za-z"“]+/, "").replace(/\*\*/g, "");
   let h = `<h2>${esc(cur.title)} · ${cur.id}</h2>`;
   cur.paras.forEach((p, i) => {
-    if (i > 0) h += `<div class="para" data-p="${i}">${esc(clean(p))}</div>`;
-    notes.filter(n => n.p === i).forEach(n => {
+    const mine = notes.filter(n => n.p === i);
+    if (i > 0) h += `<div class="para" data-p="${i}">${underline(clean(p), mine.map(n => n.q))}</div>`;
+    mine.forEach(n => {
       const c = n.by === "汐汐" ? "xixi" : "sonny";
-      h += `<div class="wrap">${CLIP}<div class="note ${c}"><div class="by">${n.by} · <span class="i">${md2(n.at)}</span></div><div class="t">${esc(n.text)}</div></div></div>`;
+      h += `<div class="note ${c}"><div class="by">${n.by} · <span class="i">${md2(n.at)}</span></div><div class="t">${esc(n.text)}</div></div>`;
     });
   });
   if (by("汐汐") && by("桑尼")) h += `<div class="seal">✦</div>`;
   $("pBook").innerHTML = h;
   $("pBook").querySelectorAll(".note").forEach(e => e.onclick = () => e.classList.toggle("open"));
-  $("pBook").querySelectorAll(".para").forEach(e => {
-    let t = 0;
-    const start = () => { e.classList.add("press"); t = setTimeout(() => { e.classList.remove("press"); write(+e.dataset.p); }, 550); };
-    const stop = () => { clearTimeout(t); e.classList.remove("press"); };
-    e.addEventListener("touchstart", start, { passive: true }); e.addEventListener("touchend", stop); e.addEventListener("touchmove", stop, { passive: true });
-    e.addEventListener("mousedown", start); e.addEventListener("mouseup", stop); e.addEventListener("mouseleave", stop);
-  });
 }
-async function write(p) {
+// 选中几个字，底下冒出“批一句”
+let picked = null;
+document.addEventListener("selectionchange", () => {
+  const sel = getSelection(), t = sel.toString().trim();
+  const el = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+  const para = el && el.closest && el.closest(".para");
+  const end = sel.focusNode && (sel.focusNode.nodeType === 1 ? sel.focusNode : sel.focusNode.parentElement);
+  picked = t && para && end && end.closest(".para") === para ? { p: +para.dataset.p, q: t } : null;
+  $("pen").style.display = picked && $("sBook").classList.contains("on") ? "block" : "none";
+});
+$("pen").addEventListener("pointerdown", e => e.preventDefault());
+$("pen").onclick = () => { if (picked) write(picked.p, picked.q); };
+async function write(p, q) {
   if (!key) { toast("还没填钥匙"); return; }
-  const text = (prompt("在这段后面写一张：") || "").trim();
+  const text = (prompt("「" + (q.length > 16 ? q.slice(0, 16) + "…" : q) + "」") || "").trim();
   if (!text) return;
   try {
     const fresh = await getJSON("shell/fanjiu.json");
     book = fresh.data; bookSha = fresh.sha;
     const cur = book.pieces[book.pieces.length - 1];
-    (cur.notes = cur.notes || []).push({ p, by: "汐汐", text, at: today() });
-    bookSha = await putJSON("shell/fanjiu.json", book, bookSha, `翻旧账：汐汐在《${cur.title}》第 ${p} 段写了一张`);
+    (cur.notes = cur.notes || []).push({ p, q, by: "汐汐", text, at: today() });
+    getSelection().removeAllRanges(); $("pen").style.display = "none";
+    bookSha = await putJSON("shell/fanjiu.json", book, bookSha, `翻旧账：汐汐在《${cur.title}》划了一句`);
     renderBook(); toast("夹进去了");
   } catch (e) { toast("没存上，等一下再试"); }
 }
