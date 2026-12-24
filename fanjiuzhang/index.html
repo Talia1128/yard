@@ -12,8 +12,7 @@
 <style>
   @font-face { font-family: "EB"; font-style: italic; src: url(../zhuye/fonts/eb-i.woff2) format("woff2"); }
   :root { --bg: #f9f6f1; --main: #85756a; --ink: #6b5b50; --gray: #a3978d;
-          --xixi: #f1dfa6; --xixi-ink: #8a6f2e; --sonny: #c4cfdc; --sonny-ink: #566577;
-          --line: rgba(150, 165, 190, .22); --margin: rgba(200, 120, 110, .28); }
+          --xixi: #f1dfa6; --xixi-ink: #8a6f2e; --sonny: #c4cfdc; --sonny-ink: #566577; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; overflow: hidden; }
   body { background: var(--bg); color: var(--ink); font: 400 15px/1.75 "Noto Serif SC", "Songti SC", serif; letter-spacing: .03em; }
@@ -33,57 +32,31 @@
   .spot.new::after { content: ""; position: absolute; inset: -6px; border-radius: 22px; box-shadow: 0 0 0 0 rgba(241, 223, 166, .0); animation: glow 3s ease-in-out infinite; }
   @keyframes glow { 50% { box-shadow: 0 0 18px 4px rgba(241, 223, 166, .55); } }
 
-  /* 浮起来的纸 */
-  .sheet { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; padding: calc(env(safe-area-inset-top) + 64px) 14px 0;
-           background: rgba(249, 246, 241, .38); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
+  /* 浮起来的纸：照主页盆栽年轮那张，一张干净的米色纸，不画线 */
+  .sheet { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 60px 26px;
+           background: rgba(249, 246, 241, .35); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
            opacity: 0; pointer-events: none; transition: opacity .35s; }
   .sheet.on { opacity: 1; pointer-events: auto; }
-  .paper { position: relative; width: 100%; max-width: 420px; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none;
-           background: linear-gradient(90deg, transparent 21px, var(--margin) 21px, var(--margin) 22px, transparent 22px) var(--bg); background-attachment: local; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 30px rgba(110, 90, 75, .16);
-           padding: 26px 20px calc(env(safe-area-inset-bottom) + 40px) 34px;
-           transform: translateY(24px); transition: transform .45s cubic-bezier(.2, 1, .3, 1); }
+  .paper { width: 100%; max-width: 380px; max-height: 78vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none;
+           background: #faf5ec; border-radius: 16px; box-shadow: 0 8px 28px rgba(110, 90, 75, .18);
+           padding: 24px 22px 22px; transform: translateY(14px); transition: transform .45s cubic-bezier(.2, 1, .3, 1); }
   .paper::-webkit-scrollbar { display: none; }
   .sheet.on .paper { transform: none; }
-  /* 作文本页边那根淡红线：画在纸的背景上，跟着内容一起滚到底 */
-
-  .head { margin-bottom: 18px; }
-  .head .no { font-size: 13px; color: var(--gray); }
-  .head h1 { margin: 2px 0 4px; font-weight: 400; font-size: 21px; letter-spacing: .1em; color: var(--ink); }
-  .head .who { font-size: 12.5px; color: var(--gray); }
-
-  /* 正文：每段自己铺横线，跟行对齐；批注夹在两段之间不压线 */
-  .para { --lh: 30px; margin: 0 0 14px; font-size: 15.5px; line-height: var(--lh); color: var(--ink);
-          background-image: repeating-linear-gradient(180deg, transparent 0, transparent calc(var(--lh) - 1px), var(--line) calc(var(--lh) - 1px), var(--line) var(--lh));
-          white-space: pre-line; -webkit-user-select: none; user-select: none; }
-  .para.meta { font-size: 13px; --lh: 26px; color: var(--gray); }
-  .para b { font-weight: 400; color: var(--main); }
-  .para.press { background-color: rgba(241, 223, 166, .25); }
+  .paper h2 { margin: 0 0 12px; font: 400 15px/1.6 "Noto Serif SC", "Songti SC", serif; letter-spacing: .08em; color: var(--main); }
+  .para { margin: 0 0 12px; font-size: 14.5px; line-height: 1.9; color: var(--ink); white-space: pre-line; -webkit-user-select: none; user-select: none; border-radius: 6px; transition: background .2s; }
+  .para.press { background: rgba(241, 223, 166, .3); }
 
   /* 批注：撕边色块＋回形针 */
-  .note { position: relative; margin: 4px 0 20px 6px; padding: 14px 16px 12px 18px; font-size: 14px; line-height: 1.8;
+  .note { position: relative; margin: 2px 0 16px; padding: 12px 15px 11px 16px; font-size: 13.5px; line-height: 1.8;
           -webkit-mask: var(--torn) 0 0 / 100% 100%; mask: var(--torn) 0 0 / 100% 100%; }
   .note.xixi { background: var(--xixi); color: #6e5a2a; }
   .note.sonny { background: var(--sonny); color: #4a5869; }
-  .note .by { font-size: 12.5px; opacity: .75; margin-bottom: 2px; }
+  .note .by { font-size: 12px; opacity: .7; margin-bottom: 1px; }
   .note .t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .note.open .t { display: block; }
   .wrap { position: relative; }
-  .clip { position: absolute; left: 0; top: -10px; width: 16px; height: 34px; z-index: 2; pointer-events: none; }
-
-  .end { margin-top: 26px; text-align: center; color: var(--gray); font-size: 13px; }
-  .seal { width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #cf9a8e, #b07a6e 60%, #956157); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .12), 0 2px 6px rgba(120, 80, 70, .3); display: grid; place-items: center; color: rgba(255, 240, 230, .85); font-size: 18px; }
-  .spines { display: flex; gap: 8px; overflow-x: auto; padding: 14px 2px 4px; scrollbar-width: none; }
-  .spine { flex: none; width: 34px; height: 92px; border-radius: 4px; background: #d9cdbd; color: #6b5b50; writing-mode: vertical-rl; font-size: 12px; padding: 8px 0; text-align: center; letter-spacing: .1em; box-shadow: inset -3px 0 0 rgba(0,0,0,.06); }
-  .spine.now { background: var(--sonny); }
-
-  /* 留声机：一张一张唱片 */
-  .rec { display: flex; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px dashed rgba(133, 117, 106, .18); }
-  .disc { flex: none; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle, var(--lab) 0 26%, #2f2a28 27% 30%, #3b3532 31% 100%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.05), 0 2px 5px rgba(0,0,0,.2); position: relative; }
-  .disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 3px, rgba(255,255,255,.04) 3px 4px); }
-  .rec.play .disc { animation: spin 3s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .rec .q { flex: 1; font-size: 15px; line-height: 1.8; }
-  .rec .m { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .clip { position: absolute; left: -6px; top: -10px; width: 16px; height: 34px; z-index: 2; pointer-events: none; }
+  .seal { width: 34px; height: 34px; margin: 18px auto 2px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #cf9a8e, #b07a6e 60%, #956157); box-shadow: 0 2px 6px rgba(120, 80, 70, .3); display: grid; place-items: center; color: rgba(255, 240, 230, .85); font-size: 14px; }
 
   .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 30px); transform: translateX(-50%); z-index: 20; background: rgba(107, 91, 80, .88); color: #fff; font-size: 13px; padding: 8px 16px; border-radius: 16px; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
   .toast.show { opacity: 1; }
@@ -120,7 +93,7 @@ function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("sh
 })();
 const CLIP = `<svg class="clip" viewBox="0 0 16 34"><path d="M5 30 V8 a3.5 3.5 0 0 1 7 0 V26 a5 5 0 0 1 -10 0 V10" fill="none" stroke="#b9a89a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
-let book = null, bookSha = "", quotes = [];
+let book = null, bookSha = "";
 async function getJSON(p) {
   const r = await fetch(API + p + "?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github+json" }, cache: "no-store" });
   if (!r.ok) throw new Error(r.status);
@@ -135,20 +108,19 @@ async function putJSON(p, data, sha, msg) {
 }
 
 function renderBook() {
-  const ps = book.pieces, cur = ps[ps.length - 1], idx = ps.length;
-  const notes = cur.notes || [], by = n => notes.filter(x => x.by === n).length;
-  const who = [by("桑尼") ? `桑尼批了 ${by("桑尼")} 处` : "桑尼还没批", by("汐汐") ? `你批了 ${by("汐汐")} 处` : "你还没来"].join(" · ");
-  let h = `<div class="head"><div class="no">第 ${idx} 篇 · <span class="i">${cur.id}</span></div><h1>${esc(cur.title)}</h1><div class="who">${who}</div></div>`;
+  const ps = book.pieces, cur = ps[ps.length - 1];
+  const notes = cur.notes || [], by = n => notes.some(x => x.by === n);
+  // 段首的小图标和 **…** 只是旧壳的排版记号，页面上去掉；第 0 段（日期、标签、概要）不上纸，原文还在仓库里
+  const clean = t => t.replace(/^[^\u4e00-\u9fa5A-Za-z"“]+/, "").replace(/\*\*/g, "");
+  let h = `<h2>${esc(cur.title)} · ${md2(cur.id.replace(/\./g, "-"))}</h2>`;
   cur.paras.forEach((p, i) => {
-    h += `<div class="para${i === 0 ? " meta" : ""}" data-p="${i}">${md(p)}</div>`;
+    if (i > 0) h += `<div class="para" data-p="${i}">${esc(clean(p))}</div>`;
     notes.filter(n => n.p === i).forEach(n => {
       const c = n.by === "汐汐" ? "xixi" : "sonny";
       h += `<div class="wrap">${CLIP}<div class="note ${c}"><div class="by">${n.by} · <span class="i">${md2(n.at)}</span></div><div class="t">${esc(n.text)}</div></div></div>`;
     });
   });
-  const both = by("汐汐") && by("桑尼");
-  h += `<div class="end">${both ? '<div class="seal">✦</div>这一篇翻完了' : "长按哪一段，就在那段后面写一张"}</div>`;
-  h += `<div class="spines">${ps.map((p, i) => `<div class="spine${i === ps.length - 1 ? " now" : ""}">${esc(p.title)}</div>`).join("")}</div>`;
+  if (by("汐汐") && by("桑尼")) h += `<div class="seal">✦</div>`;
   $("pBook").innerHTML = h;
   $("pBook").querySelectorAll(".note").forEach(e => e.onclick = () => e.classList.toggle("open"));
   $("pBook").querySelectorAll(".para").forEach(e => {
