@@ -773,7 +773,7 @@
   function onNetDown(e) {
     if (!st.active || st.paused || st.roundEnded || st.swinging || st.net.pointerId !== null) return;
     if (e.target && e.target.closest) {
-      if (e.target.closest("#garden-aquarium, #table-moonlight, #table-dish, .sp-shell-btn, .sp-snail-btn, .sp-star-btn, .sp-moonfruit-btn")) {
+      if (e.target.closest("#garden-aquarium, #table-moonlight, #table-dish, #sonny-gift, .sp-shell-btn, .sp-snail-btn, .sp-star-btn, .sp-moonfruit-btn")) {
         return;
       }
       if (st.gameMode === "daily" && e.target.closest(".crop.harvestable")) {

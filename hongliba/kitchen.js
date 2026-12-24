@@ -619,6 +619,11 @@
       }
     }
 
+    // 12.24 桑尼的八音盒放曲子时先让海边的歌停一停，放完再接上
+    function hush(on) {
+      if (on) pauseAll(); else tryPlay();
+    }
+
     function setDuck(isDuck) {
       ducked = !!isDuck;
       if (isPlaying()) rampTo(ducked ? VOL_DUCK : VOL_NORMAL);
@@ -648,6 +653,7 @@
       init,
       toggle,
       setDuck,
+      hush,
       setTrack,
       getTrack: () => currentTrack,
       getMainIndex: () => mainIdx,
