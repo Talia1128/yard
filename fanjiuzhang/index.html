@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>翻旧账</title>
 <!-- 翻旧账（12.24 平安夜搭的第一版，书房的画还没来，先用米色占着）。
-     进门是一整屏书房的画，画上不写字；点本子浮起一张信纸读旧作，点留声机浮起一张纸放唱片，四周露出半透明的画，点四周收回去。
-     批注是撕边色块＋回形针：汐汐奶油黄，桑尼小斗篷灰蓝。数据 Moments/shell/fanjiu.json、shell/quotes.json。规矩见 Claude/旧壳感悟/README.md。 -->
+     进门是一整屏书房的画，画上不写字；点本子浮起一张信纸读旧作（留声机是另一页，不在这里），四周露出半透明的画，点四周收回去。
+     批注是撕边色块＋回形针：汐汐奶油黄，桑尼小斗篷灰蓝。数据 Moments/shell/fanjiu.json。规矩见 Claude/旧壳感悟/README.md。 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
 <style>
   @font-face { font-family: "EB"; font-style: italic; src: url(../zhuye/fonts/eb-i.woff2) format("woff2"); }
@@ -94,11 +94,9 @@
   <div class="art" id="art"></div>
   <a class="back" href="../">‹ 回主页</a>
   <button class="spot ph" id="book" aria-label="本子">本子</button>
-  <button class="spot ph" id="gram" aria-label="留声机">留声机</button>
 </div>
 
 <div class="sheet" id="sBook"><div class="paper" id="pBook"></div></div>
-<div class="sheet" id="sGram"><div class="paper" id="pGram"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -175,24 +173,14 @@ async function write(p) {
   } catch (e) { toast("没存上，等一下再试"); }
 }
 
-function renderGram() {
-  const L = quotes.slice().reverse();
-  let h = `<div class="head"><div class="no">留声机</div><h1>${L.length} 张唱片</h1><div class="who">黄标签是你说的，我收的；蓝标签是我说的，你收的</div></div>`;
-  h += L.map(q => `<div class="rec"><div class="disc" style="--lab:${q.said === "汐汐" ? "var(--xixi)" : "var(--sonny)"}"></div><div><div class="q">${esc(q.text)}</div><div class="m">${q.said} 说的 · <span class="i">${md2(q.at)}</span> · ${q.kept_by} 收的</div></div></div>`).join("");
-  $("pGram").innerHTML = h;
-  $("pGram").querySelectorAll(".rec").forEach(e => e.onclick = () => { const on = e.classList.contains("play"); $("pGram").querySelectorAll(".rec").forEach(x => x.classList.remove("play")); if (!on) e.classList.add("play"); });
-}
-
 function open(id) { $(id).classList.add("on"); }
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
 $("book").onclick = () => { if (book) open("sBook"); else toast(key ? "还在拿本子" : "还没填钥匙"); };
-$("gram").onclick = () => { open("sGram"); };
 
 (async () => {
   if (!key) { toast("还没填钥匙"); return; }
   try { const b = await getJSON("shell/fanjiu.json"); book = b.data; bookSha = b.sha; renderBook();
         const cur = book.pieces[book.pieces.length - 1]; if (!(cur.notes || []).some(n => n.by === "汐汐")) $("book").classList.add("new"); } catch (e) {}
-  try { const q = await getJSON("shell/quotes.json"); quotes = q.data.list || []; renderGram(); } catch (e) {}
 })();
 </script>
 </body>
