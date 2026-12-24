@@ -54,7 +54,7 @@
   .note .by { font-size: 12px; opacity: .7; margin-bottom: 1px; }
   .note .t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .note.open .t { display: block; }
-  #pen { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 26px); transform: translateX(-50%); z-index: 15; display: none; border: 0; border-radius: 18px; padding: 8px 20px; background: #f3e9cf; color: #75633a; font: inherit; font-size: 14px; box-shadow: 0 3px 12px rgba(110, 90, 75, .18); }
+  #pen { position: fixed; left: 50%; top: 50%; transform: translateX(-50%); z-index: 15; display: none; border: 0; border-radius: 18px; padding: 8px 20px; background: #f3e9cf; color: #75633a; font: inherit; font-size: 14px; box-shadow: 0 3px 12px rgba(110, 90, 75, .18); }
   .seal { width: 34px; height: 34px; margin: 18px auto 2px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #cf9a8e, #b07a6e 60%, #956157); box-shadow: 0 2px 6px rgba(120, 80, 70, .3); display: grid; place-items: center; color: rgba(255, 240, 230, .85); font-size: 14px; }
 
   .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 30px); transform: translateX(-50%); z-index: 20; background: rgba(107, 91, 80, .88); color: #fff; font-size: 13px; padding: 8px 16px; border-radius: 16px; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
@@ -123,18 +123,24 @@ function renderBook() {
   $("pBook").innerHTML = h;
   $("pBook").querySelectorAll(".note").forEach(e => e.onclick = () => e.classList.toggle("open"));
 }
-// 选中几个字，底下冒出“批一句”
-let picked = null;
+// 选中几个字，选区底下冒出“批一句”。iPhone 点按钮时选区会先被收起，所以选中的字留四秒
+let picked = null, lose = 0;
 document.addEventListener("selectionchange", () => {
   const sel = getSelection(), t = sel.toString().trim();
   const el = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
   const para = el && el.closest && el.closest(".para");
   const end = sel.focusNode && (sel.focusNode.nodeType === 1 ? sel.focusNode : sel.focusNode.parentElement);
-  picked = t && para && end && end.closest(".para") === para ? { p: +para.dataset.p, q: t } : null;
-  $("pen").style.display = picked && $("sBook").classList.contains("on") ? "block" : "none";
+  if (t && para && end && end.closest(".para") === para && $("sBook").classList.contains("on")) {
+    clearTimeout(lose); picked = { p: +para.dataset.p, q: t };
+    const r = sel.getRangeAt(0).getBoundingClientRect(), pen = $("pen");
+    pen.style.display = "block";
+    pen.style.top = Math.min(innerHeight - 120, r.bottom + 14) + "px";
+  } else if (picked) {
+    clearTimeout(lose); lose = setTimeout(() => { picked = null; $("pen").style.display = "none"; }, 4000);
+  }
 });
 $("pen").addEventListener("pointerdown", e => e.preventDefault());
-$("pen").onclick = () => { if (picked) write(picked.p, picked.q); };
+$("pen").onclick = () => { if (picked) { clearTimeout(lose); const k = picked; picked = null; $("pen").style.display = "none"; write(k.p, k.q); } };
 async function write(p, q) {
   if (!key) { toast("还没填钥匙"); return; }
   const text = (prompt("「" + (q.length > 16 ? q.slice(0, 16) + "…" : q) + "」") || "").trim();
@@ -144,7 +150,7 @@ async function write(p, q) {
     book = fresh.data; bookSha = fresh.sha;
     const cur = book.pieces[book.pieces.length - 1];
     (cur.notes = cur.notes || []).push({ p, q, by: "汐汐", text, at: today() });
-    getSelection().removeAllRanges(); $("pen").style.display = "none";
+    getSelection().removeAllRanges();
     bookSha = await putJSON("shell/fanjiu.json", book, bookSha, `翻旧账：汐汐在《${cur.title}》划了一句`);
     renderBook(); toast("夹进去了");
   } catch (e) { toast("没存上，等一下再试"); }
