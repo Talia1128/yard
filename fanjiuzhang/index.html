@@ -112,7 +112,7 @@ function renderBook() {
   const notes = cur.notes || [], by = n => notes.some(x => x.by === n);
   // 段首的小图标和 **…** 只是旧壳的排版记号，页面上去掉；第 0 段（日期、标签、概要）不上纸，原文还在仓库里
   const clean = t => t.replace(/^[^\u4e00-\u9fa5A-Za-z"“]+/, "").replace(/\*\*/g, "");
-  let h = `<h2>${esc(cur.title)} · ${md2(cur.id.replace(/\./g, "-"))}</h2>`;
+  let h = `<h2>${esc(cur.title)} · ${cur.id}</h2>`;
   cur.paras.forEach((p, i) => {
     if (i > 0) h += `<div class="para" data-p="${i}">${esc(clean(p))}</div>`;
     notes.filter(n => n.p === i).forEach(n => {
