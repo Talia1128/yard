@@ -6,10 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>翻旧账</title>
 <!-- 翻旧账（12.24 平安夜搭的第一版，书房的画还没来，先用米色占着）。
-     进门是一整屏书房的画，画上不写字；点本子浮起一张信纸读旧作（留声机是另一页，不在这里），四周露出半透明的画，点四周收回去。
+     进门是一整屏书房的画，画上不写字；点本子先到目录（瞌睡虫那样的长条，一篇一条），点一条浮起一张信纸读全文（留声机是另一页，不在这里），四周露出半透明的画，点四周收回去。
      批注是圆角色块（跟瞌睡虫纸条一样）：汐汐是她画的音符上那朵玫瑰的杏粉（很淡），桑尼是淡雾蓝（12.24 定的）；批的是哪几个字，底下划一道浅灰线。数据 Moments/shell/fanjiu.json。规矩见 Claude/旧壳感悟/README.md。 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
 <style>
+  @font-face { font-family: "T"; src: url(../zhuye/fonts/title-400.woff2) format("woff2"); }
   @font-face { font-family: "EB"; font-style: italic; src: url(../zhuye/fonts/eb-i.woff2) format("woff2"); }
   :root { --bg: #f9f6f1; --main: #85756a; --ink: #6b5b50; --gray: #a3978d;
           --xixi: #f1dfa6; --xixi-ink: #8a6f2e; --sonny: #c4cfdc; --sonny-ink: #566577; }
@@ -31,6 +32,19 @@
   /* 有新东西：画里的东西自己轻轻动一下，不写字 */
   .spot.new::after { content: ""; position: absolute; inset: -6px; border-radius: 22px; box-shadow: 0 0 0 0 rgba(241, 223, 166, .0); animation: glow 3s ease-in-out infinite; }
   @keyframes glow { 50% { box-shadow: 0 0 18px 4px rgba(241, 223, 166, .55); } }
+
+  /* 点本子先到目录：跟瞌睡虫那页一样的底色和长条，一篇一条，上行日子＋标题，下行开头一两句 */
+  #list { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; max-width: 460px; margin: 0 auto; background: var(--bg); padding-top: calc(env(safe-area-inset-top) + 14px); }
+  #list.on { display: flex; }
+  #list .bar { flex: none; display: flex; align-items: baseline; justify-content: space-between; padding: 0 24px 14px; }
+  #list .bar a, #list .bar span { width: 76px; font-size: 14px; color: var(--main); }
+  #list h1 { margin: 0; font: 400 19px/1 "T", "Songti SC", serif; letter-spacing: .14em; text-indent: .14em; color: var(--ink); }
+  #list .log { flex: 1; min-height: 0; padding: 0 20px calc(env(safe-area-inset-bottom) + 60px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
+  #list .log::-webkit-scrollbar { display: none; }
+  .n { display: block; width: 100%; margin-top: 10px; padding: 15px 20px 16px; border: 0; border-radius: 18px; background: #f4ede7; color: var(--ink); font: inherit; letter-spacing: inherit; text-align: left; }
+  .n .k { font-size: 14px; line-height: 1.75; letter-spacing: .03em; }
+  .n .k i { margin-right: .65em; font: italic 1.12em/1 "EB", serif; font-variant-numeric: lining-nums; letter-spacing: .03em; color: #a88f84; }
+  .n .l { margin-top: 1px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.75; color: #8a786f; }
 
   /* 浮起来的纸：照主页盆栽年轮那张，一张干净的米色纸，不画线 */
   .sheet { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 60px 26px;
@@ -77,6 +91,7 @@
   <button class="spot ph" id="book" aria-label="本子">本子</button>
 </div>
 
+<div id="list"><div class="bar"><a href="#" id="lBack">‹ 书房</a><h1>翻旧账</h1><span></span></div><div class="log" id="lLog"></div></div>
 <div class="sheet" id="sBook"><div class="paper" id="pBook"></div></div>
 <button id="pen" type="button">批一句</button>
 <div id="compose"><form id="cf"><div class="q" id="cq"></div><textarea id="ct" placeholder="汐汐……"></textarea><div class="bt"><button type="button" id="cno">算了</button><button type="submit">夹进去</button></div></form></div>
@@ -93,7 +108,10 @@ const pad = x => String(x).padStart(2, "0");
 const today = () => { const d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 6e4); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._h); e._h = setTimeout(() => e.classList.remove("show"), 1800); }
 
-let book = null, bookSha = "";
+let book = null, bookSha = "", curId = "";
+const clean = t => t.replace(/^[^\u4e00-\u9fa5A-Za-z"“]+/, "").replace(/\*\*/g, "");
+const dotDate = id => id.split(".").map((x, i) => i ? String(+x) : x).join(".");
+const curPiece = () => book.pieces.find(x => x.id === curId) || book.pieces[book.pieces.length - 1];
 async function getJSON(p) {
   const r = await fetch(API + p + "?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github+json" }, cache: "no-store" });
   if (!r.ok) throw new Error(r.status);
@@ -115,12 +133,16 @@ function underline(t, qs) {
   r.forEach(([a, b]) => { h += esc(t.slice(k, a)) + `<span class="u">${esc(t.slice(a, b))}</span>`; k = b; });
   return h + esc(t.slice(k));
 }
+function renderList() {
+  $("lLog").innerHTML = book.pieces.slice().reverse().map(x =>
+    `<button class="n" data-id="${esc(x.id)}"><div class="k"><i>${dotDate(x.id)}</i>${esc(x.title)}</div><div class="l">${esc(clean(x.paras[1] || ""))}</div></button>`).join("");
+  $("lLog").querySelectorAll(".n").forEach(e => e.onclick = () => { curId = e.dataset.id; renderBook(); $("pBook").scrollTop = 0; open("sBook"); });
+}
 function renderBook() {
-  const ps = book.pieces, cur = ps[ps.length - 1];
+  const cur = curPiece();
   const notes = cur.notes || [], by = n => notes.some(x => x.by === n);
-  // 段首的小图标和 **…** 只是旧壳的排版记号，页面上去掉；第 0 段（日期、标签、概要）不上纸，原文还在仓库里
-  const clean = t => t.replace(/^[^\u4e00-\u9fa5A-Za-z"“]+/, "").replace(/\*\*/g, "");
-  let h = `<h2>${esc(cur.title)} · ${cur.id}</h2>`;
+  // 段首的小图标和 **…** 只是旧壳的排版记号，页面上去掉（clean）；第 0 段（日期、标签、概要）不上纸，原文还在仓库里
+  let h = `<h2>${esc(cur.title)} · ${dotDate(cur.id)}</h2>`;
   cur.paras.forEach((p, i) => {
     const mine = notes.filter(n => n.p === i);
     if (i > 0) h += `<div class="para" data-p="${i}">${underline(clean(p), mine.map(n => n.q))}</div>`;
@@ -166,21 +188,22 @@ async function write(p, q) {
   try {
     const fresh = await getJSON("shell/fanjiu.json");
     book = fresh.data; bookSha = fresh.sha;
-    const cur = book.pieces[book.pieces.length - 1];
+    const cur = curPiece();
     (cur.notes = cur.notes || []).push({ p, q, by: "汐汐", text, at: today() });
     getSelection().removeAllRanges();
     bookSha = await putJSON("shell/fanjiu.json", book, bookSha, `翻旧账：汐汐在《${cur.title}》划了一句`);
-    renderBook(); toast("夹进去了");
+    renderBook(); renderList(); toast("夹进去了");
   } catch (e) { toast("没存上，等一下再试"); }
 }
 
 function open(id) { $(id).classList.add("on"); }
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
-$("book").onclick = () => { if (book) open("sBook"); else toast(key ? "还在拿本子" : "还没填钥匙"); };
+$("book").onclick = () => { if (book) $("list").classList.add("on"); else toast(key ? "还在拿本子" : "还没填钥匙"); };
+$("lBack").onclick = e => { e.preventDefault(); $("list").classList.remove("on"); };
 
 (async () => {
   if (!key) { toast("还没填钥匙"); return; }
-  try { const b = await getJSON("shell/fanjiu.json"); book = b.data; bookSha = b.sha; renderBook();
+  try { const b = await getJSON("shell/fanjiu.json"); book = b.data; bookSha = b.sha; renderList();
         const cur = book.pieces[book.pieces.length - 1]; if (!(cur.notes || []).some(n => n.by === "汐汐")) $("book").classList.add("new"); } catch (e) {}
 })();
 </script>
