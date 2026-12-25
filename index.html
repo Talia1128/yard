@@ -385,7 +385,7 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
   const FLY = ["fly-1", "fly-2", "fly-3", "fly-4"], WALK = ["walk-3", "walk-4", "walk-1", "walk-2"], PECK = ["peck-1", "peck-2", "peck-3", "peck-2"];
   [...FLY, ...WALK, ...PECK, "land", "stand", "prep"].forEach(n => { const i = new Image(); i.src = F(n); });
   const g = document.createElement("div"), im = new Image(); g.className = "gull"; im.alt = ""; g.appendChild(im);
-  const GW = 27.5, TIPX = .264 * GW, TIPY = .10 * GW;                   // 啄下去时嘴尖离脚底的位置（量过 peck-3 那张）
+  const GW = 27.5, TIPX = .23 * GW, TIPY = .10 * GW;                   // 啄下去时嘴尖离脚底的位置（量过 peck-3 那张）
   let tick = 0, gone = false, here = false, cx = 73, cy = 20.35, mat = "leaf"; const T = [];
   const later = (ms, f) => T.push(setTimeout(f, ms));
   const HW = () => L.offsetWidth / L.offsetHeight;
@@ -417,9 +417,9 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
   // 要啄的东西：嘴尖要碰到的那一点（占页面宽、高的百分比），站哪一边，什么声音
   const SPOTS = {
     plant: { x: 54.5, y: 19.3, f: -1, m: "leaf" },  bird: { x: 88, y: 19.4, f: 1, m: "china" },
-    tagX:  { x: 23, y: 32.4, f: -1, m: "paper" },   tagS: { x: 23, y: 36.1, f: -1, m: "paper" },
-    clip:  { x: 85.5, y: 23.5, f: 1, m: "metal" },  jar:  { x: 76.5, y: 55, f: 1, m: "china" },
-    bed:   { x: 67, y: 73, f: 1, m: "soft" },
+    tagX:  { x: 21, y: 32.6, f: -1, m: "paper" },   tagS: { x: 21, y: 36.3, f: -1, m: "paper" },
+    clip:  { x: 88, y: 23.8, f: 1, m: "metal" },    jar:  { x: 78.5, y: 55.2, f: 1, m: "china" },
+    bed:   { x: 70.5, y: 73.2, f: 1, m: "soft" },
   };
   // 走过去或者飞过去，嘴尖对准那一点，啄两轮
   const visit = (sp, then) => { if (gone) return;
@@ -448,7 +448,7 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
   const snailSpot = () => { const sn = window.__snail; if (!sn) return null; const w = sn.where();
     if (w.hidden || w.entering || w.held) return null;
     const f = w.x * 100 > cx ? 1 : -1, H = 7.4 * HW();                         // 蜗牛的高（占页面高的百分比）
-    return { x: w.x * 100 - f * 2.4, y: w.top - .43 * H, f, m: "shell", before: () => {}, hit: () => sn.poke(), rest: 3500 }; };
+    return { x: w.x * 100 - f * 1.2, y: w.top - .43 * H, f, m: "shell", before: () => {}, hit: () => sn.poke(), rest: 3500 }; };
   const goSnail = then => { const sp = snailSpot(); if (!sp) return false; window.__snail.hold(true); visit(sp, then); return true; };
   let lastKey = "", n = 0;
   const wander = () => { if (gone) return; n++;
@@ -470,6 +470,7 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
     later(25000 + Math.random() * 5000, () => { T.forEach(clearTimeout); T.length = 0; hunt(); });   // 露面二十五到三十秒，去找蜗牛
     setTimeout(leave, 8 * 60000);                                                       // 八分钟没人戳，自己走
   });
+  window.__gullGo = k => { if (!here || gone) return; T.forEach(clearTimeout); T.length = 0; visit(SPOTS[k], () => {}); };   // 对位置用
   g.addEventListener("pointerdown", e => { e.stopPropagation(); if (here) leave(); });   // 戳到它才飞
 })();
 </script>
