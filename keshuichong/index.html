@@ -22,6 +22,8 @@
   .bar, .room { flex: none; }
   .bar { display: flex; align-items: baseline; justify-content: space-between; padding: 0 24px 14px; }
   .bar a, .bar span { width: 76px; font-size: 14px; }
+  /* 三个分页左上角统一一个细箭头，不写字：以后进门换成后花园，回的就不一定是主页了（12.25 她提的统一） */
+  .bar .back { display: flex; align-items: center; height: 22px; margin-left: -6px; color: var(--main); }
   h1 { margin: 0; font: 400 19px/1 "T", "Songti SC", serif; letter-spacing: .14em; text-indent: .14em; color: var(--ink); }
   .room { position: relative; width: 95%; margin: 0 auto; aspect-ratio: 3 / 2; }
   .room img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -53,7 +55,7 @@
 </head>
 <body>
 <div class="page">
-  <div class="bar"><a href="../">‹ 回主页</a><h1>瞌睡虫</h1><span></span></div>
+  <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>瞌睡虫</h1><span></span></div>
   <div class="room"><div class="bite" id="bite"><img id="room" alt="桑尼的屋子"><img id="feet" alt="" hidden></div><div class="glow" id="glow"></div><button class="quilt" id="quilt" aria-label="被子"></button></div>
   <div class="log" id="log"></div>
 </div>

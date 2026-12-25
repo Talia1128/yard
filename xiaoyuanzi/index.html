@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="小院子" />
 <meta name="theme-color" content="#F4EDE7" />
-<title>蜗牛壳 • 小院子</title>
+<title>小院子</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
@@ -42,7 +43,9 @@
     padding: max(8px, env(safe-area-inset-top)) 10px max(26px, env(safe-area-inset-bottom));
     background: var(--bg-oat);
     color: var(--ink-post);
-    font-family: Inter, "Google Sans Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    /* 跟瞌睡虫、翻旧账一样的宋体（12.25 她说三页字体要统一） */
+    font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+    letter-spacing: .02em;
     font-weight: 400;
     min-height: 100vh;
   }
@@ -67,7 +70,7 @@
     height: 36px;
     border: none;
     background: transparent;
-    color: var(--nav-icon);
+    color: #85756a;
     padding: 0;
     display: flex;
     align-items: center;
@@ -79,11 +82,11 @@
 
   .nav-btn:active { opacity: 0.55; }
 
+  @font-face { font-family: "T"; src: url(../zhuye/fonts/title-400.woff2) format("woff2"); }
   .nav-title {
-    font-size: 17px;
-    font-weight: 400;
-    color: #8D8579;
-    letter-spacing: 0.04em;
+    font: 400 19px/1 "T", "Songti SC", serif;
+    color: #6b5b50;
+    letter-spacing: .14em; text-indent: .14em;
     user-select: none;
     cursor: pointer;
     padding: 6px 10px;
@@ -460,12 +463,12 @@
 <div class="app-shell">
   <header class="top-nav">
     <button class="nav-btn" onclick="location.href='../'" aria-label="回主页">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="15 5 8 12 15 19"></polyline>
       </svg>
     </button>
 
-    <div class="nav-title" onclick="refreshFeed(true)" title="点击刷新小院子">蜗牛壳 • 小院子</div>
+    <div class="nav-title" onclick="refreshFeed(true)" title="点击刷新小院子">小院子</div>
 
     <button class="nav-btn" onclick="openComposer()" aria-label="新动态">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">

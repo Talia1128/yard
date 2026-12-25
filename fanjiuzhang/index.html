@@ -38,6 +38,7 @@
   #list.on { display: flex; }
   #list .bar { flex: none; display: flex; align-items: baseline; justify-content: space-between; padding: 0 24px 14px; }
   #list .bar a, #list .bar span { width: 76px; font-size: 14px; color: var(--main); }
+  #list .bar .bk { display: flex; align-items: center; height: 22px; margin-left: -6px; }
   #list h1 { margin: 0; font: 400 19px/1 "T", "Songti SC", serif; letter-spacing: .14em; text-indent: .14em; color: var(--ink); }
   #list .log { flex: 1; min-height: 0; padding: 0 20px calc(env(safe-area-inset-bottom) + 60px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
   #list .log::-webkit-scrollbar { display: none; }
@@ -105,7 +106,7 @@
   <radialGradient id="gx" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#fdf3ec"/><stop offset=".7" stop-color="#fae8df"/><stop offset="1" stop-color="#f2d3c4"/></radialGradient>
   <radialGradient id="gs" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#f1f4f6"/><stop offset=".7" stop-color="#e5e9ed"/><stop offset="1" stop-color="#cfd7df"/></radialGradient>
 </defs></svg>
-<div id="list"><div class="bar"><a href="#" id="lBack">‹ 书房</a><h1>翻旧账</h1><span></span></div><div class="log" id="lLog"></div></div>
+<div id="list"><div class="bar"><a href="#" id="lBack" class="bk" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>翻旧账</h1><span></span></div><div class="log" id="lLog"></div></div>
 <div class="sheet" id="sBook"><div class="paper" id="pBook"></div></div>
 <button id="pen" type="button">批一句</button>
 <div id="compose"><form id="cf"><div class="q" id="cq"></div><textarea id="ct" placeholder="汐汐……"></textarea><div class="bt"><button type="button" id="cno">算了</button><button type="submit">夹进去</button></div></form></div>
@@ -217,7 +218,7 @@ function open(id) { $(id).classList.add("on"); }
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
 $("book").onclick = () => { if (book) $("list").classList.add("on"); else toast(key ? "还在拿本子" : "还没填钥匙"); };
 const HAS_ART = !!document.querySelector("#art img");
-if (!HAS_ART) { $("list").classList.add("on"); $("lBack").textContent = "‹ 主页"; $("lBack").href = "../"; }
+if (!HAS_ART) { $("list").classList.add("on"); $("lBack").href = "../"; }
 $("lBack").onclick = e => { if (!HAS_ART) return; e.preventDefault(); $("list").classList.remove("on"); };
 
 (async () => {
