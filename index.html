@@ -96,8 +96,8 @@
   .tune.on { opacity: 1; }
   .tune.on img { animation: tuneSway 3.4s ease-in-out infinite; }
   @keyframes tuneSway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
-  /* 拱窗里偷偷落下来的海鸥（12.25 她想的）：不是每回都来；来了就落在石子路上走几步、啄两口，点一下屏幕就飞走 */
-  .gull { position: absolute; width: 15%; aspect-ratio: 1; transform: translate(-50%, -78%) scaleX(var(--f, 1)); z-index: 4; pointer-events: none; }
+  /* 拱窗里偷偷落下来的海鸥（12.25 她想的）：不是每回都来；来了就在窗台上来回溜达，戳到它才飞走 */
+  .gull { position: absolute; width: 15%; aspect-ratio: 1; transform: translate(-50%, -78%) scaleX(var(--f, 1)); z-index: 4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .gull img { width: 100%; height: 100%; display: block; }
   .gull::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 19.5%; height: 5%; border-radius: 50%; background: rgba(60, 50, 30, .28); filter: blur(1px); opacity: 0; transition: opacity .4s; z-index: -1; }
   .gull.ground::after { opacity: 1; }
@@ -406,9 +406,9 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
     later(7000, () => g.style.setProperty("--f", 1));                                   // 回头看一眼
     later(7800, () => g.style.setProperty("--f", -1));                                  // 没人
     later(8400, () => roam(1));
-    later(150000, leave);                                                                // 一直没人理它，自己也走
+    later(300000, leave);                                                                // 五分钟没人戳它，自己也走
   });
-  document.addEventListener("pointerdown", () => { if (here) leave(); }, true);
+  g.addEventListener("pointerdown", e => { e.stopPropagation(); if (here) leave(); });   // 戳到它才飞（12.25 她说碰哪儿都飞，一下就没了）
 })();
 </script>
 </body>
