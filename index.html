@@ -101,6 +101,10 @@
   .gull img { width: 100%; height: 100%; display: block; }
   .gull::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 19.5%; height: 5%; border-radius: 50%; background: rgba(60, 50, 30, .28); filter: blur(1px); opacity: 0; transition: opacity .4s; z-index: -1; }
   .gull.ground::after { opacity: 1; }
+  /* 主页常住的小蜗牛（12.25 她画的）：一直在，沿着瞌睡虫底下那条细线慢慢爬，随走随停会掉头；划页面不理，戳它才缩进壳里 */
+  .snail { position: absolute; width: 11%; aspect-ratio: 240 / 175; transform: translate(-50%, -94%) scaleX(var(--f, 1)); z-index: 5; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .snail img { width: 100%; height: 100%; display: block; }
+  .snail::after { content: ""; position: absolute; left: 12%; right: 8%; bottom: 3%; height: 6%; border-radius: 50%; background: rgba(90, 70, 55, .16); filter: blur(1.5px); z-index: -1; }
 </style>
 </head>
 <body class="b2">
@@ -409,6 +413,40 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
     later(300000, leave);                                                                // 五分钟没人戳它，自己也走
   });
   g.addEventListener("pointerdown", e => { e.stopPropagation(); if (here) leave(); });   // 戳到它才飞（12.25 她说碰哪儿都飞，一下就没了）
+})();
+</script>
+<script>
+// 小蜗牛：每次进门落在细线上随便哪儿，爬一阵、歇一阵、有时掉头；戳它：吓一跳→缩脖子→躲进壳，过一会儿再探出来
+(() => {
+  const B = "zhuye/a/snail/", F = n => B + n + ".webp", L = document.querySelector(".long");
+  ["stretch", "neutral", "tuck", "startled", "hidden"].forEach(n => { const i = new Image(); i.src = F(n); });
+  const LEDGES = [79.2];                                           // 瞌睡虫和盆栽中间那条带蓝花的细线，它就住在线上
+  const X0 = 22, X1 = 78, SPEED = .22;                             // 横向范围、每秒爬多少（占宽度百分比）
+  const s = document.createElement("div"), im = new Image(); s.className = "snail"; im.alt = ""; s.appendChild(im); L.appendChild(s);
+  let x = X0 + Math.random() * (X1 - X0), d = Math.random() < .5 ? 1 : -1, mode = "crawl", until = 0, hidden = false, last = 0, step = 0;
+  s.style.top = LEDGES[Math.floor(Math.random() * LEDGES.length)] + "%";
+  const frame = n => { im.src = F(n); };
+  const place = () => { s.style.left = x + "%"; s.style.setProperty("--f", d); };
+  const plan = now => { if (mode === "crawl") { mode = "rest"; until = now + 3000 + Math.random() * 6000; frame("neutral"); }
+    else { if (Math.random() < .4) d = -d; mode = "crawl"; until = now + 9000 + Math.random() * 14000; } };
+  place(); frame("neutral"); until = performance.now() + 1500 + Math.random() * 3000; mode = "rest";
+  const tick = now => {
+    const dt = last ? Math.min(now - last, 100) / 1000 : 0; last = now;
+    if (!hidden) {
+      if (now > until) plan(now);
+      if (mode === "crawl") {
+        x += d * SPEED * dt; if (x < X0 || x > X1) { x = Math.max(X0, Math.min(X1, x)); d = -d; }
+        step += dt; frame(Math.floor(step / 1.1) % 2 ? "stretch" : "neutral"); place();
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  s.addEventListener("pointerdown", e => { e.stopPropagation(); if (hidden) return; hidden = true;
+    frame("startled"); setTimeout(() => frame("tuck"), 260); setTimeout(() => frame("hidden"), 560);
+    setTimeout(() => frame("tuck"), 5000 + Math.random() * 3000);
+    setTimeout(() => { frame("neutral"); hidden = false; mode = "rest"; until = performance.now() + 2500; }, 8600 + Math.random() * 1000);
+  });
 })();
 </script>
 </body>
