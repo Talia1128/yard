@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>留声机</title>
 <!-- 留声机（12.25 排的骨架）。翻旧账的第二页：我收她说的，她收我说的，原话带日子。
+     不点开，全文就在纸条上；一个月一面，底下 ‹ 月份 › 翻。
      数据 Moments/shell/quotes.json：list 按时间往后加，{said, kept_by, text, at}。页面新的在前。
      纸条：纸色是说话的人（她杏粉、我雾蓝），角上的签是收话的人，一张贴左上一张贴右上，交替往下。
      签子 tag-l / tag-r 是她 12.25 跟 🍌 画的，原图原样拷过来；上面那块等留声机的画。 -->
@@ -30,7 +31,7 @@
   .log { flex: 1; min-height: 0; padding: 6px 32px calc(env(safe-area-inset-bottom) + 60px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none;
          -webkit-mask: linear-gradient(transparent, #000 18px); mask: linear-gradient(transparent, #000 18px); }
   .log::-webkit-scrollbar { display: none; }
-  .slip { position: relative; display: block; width: calc(100% - 12px); margin: 26px 0 0; padding: 20px 22px 18px; border: 0; background: none; text-align: left; font: inherit; letter-spacing: inherit; color: var(--ink); }
+  .slip { position: relative; display: block; cursor: default; width: calc(100% - 12px); margin: 26px 0 0; padding: 20px 22px 18px; border: 0; background: none; text-align: left; font: inherit; letter-spacing: inherit; color: var(--ink); }
   .slip.l { margin-right: 12px; transform: rotate(-.6deg); }
   .slip.r { margin-left: 12px; transform: rotate(.6deg); }
   .pp { position: absolute; inset: 0; border-radius: 4px; filter: url(#soft); }
@@ -40,7 +41,7 @@
   .m { margin-top: 2px; font-size: 12px; color: #a08a7e; }
   .slip.s .m { color: #7d8894; }
   .m i { margin-right: .5em; font: italic 13px/1 "EB", serif; letter-spacing: .03em; }
-  .q { margin-top: 4px; font-size: 14.5px; line-height: 1.8; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+  .q { margin-top: 4px; font-size: 14.5px; line-height: 1.8; white-space: pre-line; }
   /* 签子是她画的两张（12.25，透明底，原图原样），丝带在外头那一端，名字写在签身上 */
   .tg { position: absolute; top: -9px; z-index: 2; width: 72px; height: 31px; display: grid; place-items: center; font: 400 13px/1 "T", serif; letter-spacing: .08em; text-indent: .08em; color: #8a6f66; }
   .tg img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -48,13 +49,11 @@
   .tg.l span { margin-left: 22%; } .tg.r span { margin-right: 22%; }
   .tg.l { left: -14px; transform: rotate(-10deg); }
   .tg.r { right: -14px; transform: rotate(10deg); }
-  #ring { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 26px; background: rgba(120, 100, 88, .2); }
-  #ring.on { display: flex; }
-  .paper { width: 100%; max-width: 400px; max-height: 74vh; overflow-y: auto; padding: 26px 26px 24px; border-radius: 16px; box-shadow: 0 10px 34px rgba(110, 90, 78, .18); color: var(--ink); }
-  .paper.x { background: #fbeee6; } .paper.s { background: #edf1f4; }
-  .paper .m { font-size: 13px; }
-  .paper .who { margin-left: .6em; }
-  .paper p { margin: 12px 0 0; font-size: 15px; line-height: 1.85; white-space: pre-line; }
+  /* 一个月一面，像唱片翻面（12.25 她说以后会滑很长） */
+  .flip { flex: none; display: flex; align-items: center; justify-content: center; gap: 22px; padding: 14px 0 0; color: var(--gray); }
+  .flip b { font: italic 400 16px/1 "EB", serif; letter-spacing: .06em; color: #8f8077; }
+  .flip button { width: 30px; height: 26px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
+  .flip button:disabled { opacity: .22; }
 </style>
 </head>
 <body>
@@ -64,30 +63,35 @@
 <div class="page">
   <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>留声机</h1><span></span></div>
   <div class="hero" id="hero"></div>
+  <div class="flip"><button id="prev" aria-label="前一个月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button><b id="mon"></b><button id="next" aria-label="后一个月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button></div>
   <div class="log" id="log"></div>
 </div>
-<div id="ring"><div class="paper" id="paper"></div></div>
 <script>
 const $ = id => document.getElementById(id);
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const ymd = s => { const [y, m, d] = s.split("-"); return `${y.slice(2)}.${+m}.${+d}`; };
-function show(x) {
-  const p = $("paper"); p.className = "paper " + (x.said === "汐汐" ? "x" : "s");
-  const m = el("div", "m"); m.append(el("i", "", ymd(x.at)), x.said + "说的", el("span", "who", "· " + x.kept_by + "收的"));
-  p.replaceChildren(m, el("p", "", x.text)); $("ring").classList.add("on"); p.scrollTop = 0;
-}
-$("ring").onclick = e => { if (e.target === $("ring")) $("ring").classList.remove("on"); };
+let ALL = [], months = [], cur = 0;
 function draw(list) {
-  const rows = list.map((x, i) => ({ x, i })).sort((a, b) => (b.x.at > a.x.at) - (b.x.at < a.x.at) || b.i - a.i);
-  $("log").replaceChildren(...rows.map(({ x }, n) => {
-    const side = n % 2 ? "r" : "l", b = el("button", "slip " + side + " " + (x.said === "汐汐" ? "x" : "s"));
-    const t = el("div", "tg " + side); t.append(Object.assign(el("img"), { src: "tag-" + side + ".png", alt: "" })); t.append(el("span", "", x.kept_by));
-    const m = el("div", "m"); m.append(el("i", "", ymd(x.at)), x.said);
-    const tx = el("div", "tx"); tx.append(m, el("div", "q", x.text));
-    b.append(t, el("div", "pp"), tx); b.onclick = () => show(x); return b;
-  }));
+  ALL = list.map((x, i) => ({ x, i })).sort((a, b) => (b.x.at > a.x.at) - (b.x.at < a.x.at) || b.i - a.i);
+  months = [...new Set(ALL.map(r => r.x.at.slice(0, 7)))];
+  cur = 0; page();
 }
+function page() {
+  const m = months[cur] || "";
+  $("mon").textContent = m ? m.slice(2, 4) + "." + +m.slice(5) : "";
+  $("prev").disabled = cur >= months.length - 1; $("next").disabled = cur <= 0;
+  $("log").replaceChildren(...ALL.filter(r => r.x.at.startsWith(m)).map(({ x }, n) => {
+    const side = n % 2 ? "r" : "l", b = el("div", "slip " + side + " " + (x.said === "汐汐" ? "x" : "s"));
+    const t = el("div", "tg " + side); t.append(Object.assign(el("img"), { src: "tag-" + side + ".png", alt: "" }), el("span", "", x.kept_by));
+    const mm = el("div", "m"); mm.append(el("i", "", ymd(x.at)), x.said);
+    const tx = el("div", "tx"); tx.append(mm, el("div", "q", x.text));
+    b.append(t, el("div", "pp"), tx); return b;
+  }));
+  $("log").scrollTop = 0;
+}
+$("prev").onclick = () => { if (cur < months.length - 1) { cur++; page(); } };
+$("next").onclick = () => { if (cur > 0) { cur--; page(); } };
 (async () => {
   if (!key) return;
   const d = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/quotes.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
