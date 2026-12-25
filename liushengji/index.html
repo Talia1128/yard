@@ -8,7 +8,7 @@
 <!-- 留声机（12.25 排的骨架）。翻旧账的第二页：我收她说的，她收我说的，原话带日子。
      数据 Moments/shell/quotes.json：list 按时间往后加，{said, kept_by, text, at}。页面新的在前。
      纸条：纸色是说话的人（她杏粉、我雾蓝），角上的签是收话的人，一张贴左上一张贴右上，交替往下。
-     签子现在是代码做的占位，等她找 🍌 画的那对签来了换成图（不缩不压，原样用）；上面那块等留声机的画。 -->
+     签子 tag-l / tag-r 是她 12.25 跟 🍌 画的，原图原样拷过来；上面那块等留声机的画。 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
 <style>
   @font-face { font-family: "T"; src: url(../zhuye/fonts/title-400.woff2) format("woff2"); }
@@ -41,9 +41,11 @@
   .slip.s .m { color: #7d8894; }
   .m i { margin-right: .5em; font: italic 13px/1 "EB", serif; letter-spacing: .03em; }
   .q { margin-top: 4px; font-size: 14.5px; line-height: 1.8; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
-  .tg { position: absolute; top: -11px; z-index: 2; width: 52px; height: 24px; display: grid; place-items: center; font: 400 13px/1 "T", serif; letter-spacing: .08em; text-indent: .08em; color: #8a786f; }
-  .tg svg { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); overflow: visible; }
+  /* 签子是她画的两张（12.25，透明底，原图原样），丝带在外头那一端，名字写在签身上 */
+  .tg { position: absolute; top: -13px; z-index: 2; width: 72px; height: 31px; display: grid; place-items: center; font: 400 13px/1 "T", serif; letter-spacing: .08em; text-indent: .08em; color: #8a6f66; }
+  .tg img { position: absolute; inset: 0; width: 100%; height: 100%; }
   .tg span { position: relative; }
+  .tg.l span { margin-left: 22%; } .tg.r span { margin-right: 22%; }
   .tg.l { left: -8px; transform: rotate(-10deg); }
   .tg.r { right: -8px; transform: rotate(10deg); }
   #ring { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 26px; background: rgba(120, 100, 88, .2); }
@@ -58,8 +60,6 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <filter id="soft" x="-5%" y="-8%" width="110%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.4"/></filter>
-  <filter id="deckle" x="-10%" y="-25%" width="120%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"/></filter>
-  <radialGradient id="gk" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#f8f3ee"/><stop offset=".7" stop-color="#f4ede7"/><stop offset="1" stop-color="#eadfd6"/></radialGradient>
 </defs></svg>
 <div class="page">
   <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>留声机</h1><span></span></div>
@@ -72,7 +72,6 @@ const $ = id => document.getElementById(id);
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const ymd = s => { const [y, m, d] = s.split("-"); return `${y.slice(2)}.${+m}.${+d}`; };
-const TAG = '<svg viewBox="0 0 49 26" preserveAspectRatio="none"><rect x="3" y="3" width="43" height="20" rx="5" fill="url(#gk)" filter="url(#deckle)" stroke="#e8dcd2" stroke-width=".7"/></svg>';
 function show(x) {
   const p = $("paper"); p.className = "paper " + (x.said === "汐汐" ? "x" : "s");
   const m = el("div", "m"); m.append(el("i", "", ymd(x.at)), x.said + "说的", el("span", "who", "· " + x.kept_by + "收的"));
@@ -83,7 +82,7 @@ function draw(list) {
   const rows = list.map((x, i) => ({ x, i })).sort((a, b) => (b.x.at > a.x.at) - (b.x.at < a.x.at) || b.i - a.i);
   $("log").replaceChildren(...rows.map(({ x }, n) => {
     const side = n % 2 ? "r" : "l", b = el("button", "slip " + side + " " + (x.said === "汐汐" ? "x" : "s"));
-    const t = el("div", "tg " + side); t.innerHTML = TAG; t.append(el("span", "", x.kept_by));
+    const t = el("div", "tg " + side); t.append(Object.assign(el("img"), { src: "tag-" + side + ".png", alt: "" })); t.append(el("span", "", x.kept_by));
     const m = el("div", "m"); m.append(el("i", "", ymd(x.at)), x.said);
     const tx = el("div", "tx"); tx.append(m, el("div", "q", x.text));
     b.append(t, el("div", "pp"), tx); b.onclick = () => show(x); return b;
