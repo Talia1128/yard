@@ -32,12 +32,8 @@
          -webkit-mask: linear-gradient(transparent, #000 18px); mask: linear-gradient(transparent, #000 18px); }
   .log::-webkit-scrollbar { display: none; }
   .n { position: relative; display: block; width: 100%; margin-top: 10px; padding: 15px 20px 16px; border: 0; border-radius: 18px; text-align: left; font: inherit; letter-spacing: inherit; color: var(--ink);
-       background: none; isolation: isolate; }
-  /* 12.25 她要看留声机那种纸：边是水彩洇开的毛边，一张往左歪一点、一张往右歪一点（平涂那版是 #efefe5，border-radius 18px） */
-  .n::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 4px; filter: url(#soft);
-       background: radial-gradient(120% 90% at 50% 45%, #f3f2e8 0, #eeeee2 70%, #e5e6d6 100%); }
-  .n:nth-child(odd) { transform: rotate(-.5deg); } .n:nth-child(even) { transform: rotate(.5deg); }
-  .n:first-child { margin-top: 18px; } .n + .n { margin-top: 14px; }
+       background: #efefe5; }  /* 12.25 平涂，跟瞌睡虫的长条一样安静；渐变一圈一圈晕着太吵 */
+  .n:first-child { margin-top: 18px; }
   .k { font-size: 14px; line-height: 1.75; }
   .k i { margin-right: .65em; font: italic 1.12em/1 "EB", serif; font-variant-numeric: lining-nums; letter-spacing: .03em; color: #a88f84; }
   .l { margin-top: 1px; font-size: 14px; line-height: 1.75; color: var(--dim); }
@@ -61,7 +57,6 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="soft" x="-5%" y="-8%" width="110%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.4"/></filter></svg>
 <div class="page">
   <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>盆栽</h1><span></span></div>
   <div class="hero" id="hero"></div>
