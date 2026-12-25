@@ -94,8 +94,8 @@
   .tune::after { content: ""; position: absolute; inset: -60%; }
   .tune img { width: 100%; height: 100%; display: block; transform-origin: 50% 90%; }
   .tune.on { opacity: 1; }
-  .tune.on img { animation: tuneSway 1.9s ease-in-out infinite; }
-  @keyframes tuneSway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+  .tune.on img { animation: tuneSway 3.4s ease-in-out infinite; }
+  @keyframes tuneSway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
   /* 拱窗里偷偷落下来的海鸥（12.25 她想的）：不是每回都来；来了就落在石子路上走几步、啄两口，点一下屏幕就飞走 */
   .gull { position: absolute; width: 15%; aspect-ratio: 1; transform: translate(-50%, -78%) scaleX(var(--f, 1)); z-index: 4; pointer-events: none; }
   .gull img { width: 100%; height: 100%; display: block; }
@@ -354,9 +354,9 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
 document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
 </script>
 <script>
-// 主页的歌：红篱笆那几首轮着放，菜园那首先（12.25 她想主页也有红篱笆的音乐）。手机不让一进门就出声，所以点了才响
+// 主页的歌：红篱笆海边厨房那首（12.25 她想主页也有红篱笆的音乐）。手机不让一进门就出声，所以点了才响
 (() => {
-  const L = ["hongliba/audio/bgm-snail.mp3", "hongliba/audio/bgm-seaside.mp3", "hongliba/audio/bgm-seaside-2.mp3", "hongliba/audio/bgm-flower.mp3"];
+  const L = ["hongliba/audio/bgm-seaside.mp3"];   // 12.25 她说菜园那首不放，放海边厨房那首，一首循环
   const b = document.getElementById("tune"); let i = 0, a = null;
   const load = () => { a = new Audio(L[i]); a.volume = .55; a.onended = () => { i = (i + 1) % L.length; load(); a.play().catch(() => b.classList.remove("on")); }; };
   b.onclick = e => { e.stopPropagation(); if (!a) load();
