@@ -427,39 +427,40 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
     bed:   { x: 70.5, y: 73.2, f: 1, m: "soft" },
   };
   // 走过去或者飞过去，嘴尖对准那一点，啄两轮
-  const visit = (sp, then) => { if (gone) return;
+  // budget：从上一站啄完，到这一站落地，一共几毫秒（站着歇＋路上），12.26 她说 5–7 秒就够
+  const visit = (sp, then, budget = 0) => { if (gone) return;
     const f = sp.f, sx = sp.x - f * TIPX, sy = sp.y + TIPY * HW(), dx = sx - cx, dy = (sy - cy) / HW();
-    const travel = dx === 0 ? f : Math.sign(dx);
-    let t = 0;
-    if (Math.abs(sy - cy) < 1.2 && Math.abs(dx) < 22) {                          // 同一排，走过去
-      const ms = Math.max(500, Math.abs(dx) * 190); play(WALK, 160); go(sx, sy, ms, travel); t = ms;
+    const travel = dx === 0 ? f : Math.sign(dx), walk = Math.abs(sy - cy) < 1.2 && Math.abs(dx) < 22;
+    const ms = walk ? Math.max(500, Math.abs(dx) * 190) : Math.max(1400, Math.min(3200, 1100 + Math.hypot(dx, dy) * 22));
+    const w = budget ? Math.max(500, budget - (walk ? ms : 180 + ms + 400)) : 0;      // 先站着歇一会儿再动身
+    let t = w;
+    if (walk) {                                                                    // 同一排，走过去
+      later(w, () => { play(WALK, 160); go(sx, sy, ms, travel); }); t += ms;
     } else {                                                                       // 远，飞过去
-      const ms = Math.max(1400, Math.min(3200, 1100 + Math.hypot(dx, dy) * 22));
-      g.classList.remove("ground"); play(["prep"], 0);
-      later(180, () => { play(FLY, 100); go(sx, sy, ms, travel, GW, true); });
-      later(180 + ms, () => { play(["land"], 0); g.classList.add("ground"); });
-      t = 180 + ms + 400;
+      later(w, () => { g.classList.remove("ground"); play(["prep"], 0); });
+      later(w + 180, () => { play(FLY, 100); go(sx, sy, ms, travel, GW, true); });
+      later(w + 180 + ms, () => { play(["land"], 0); g.classList.add("ground"); });
+      t += 180 + ms + 400;
     }
     later(t, () => { play(["stand"], 0); g.style.setProperty("--f", f); });
-    sp.before && later(t + 300, sp.before);
     later(t + 700, () => { mat = sp.m; play(PECK, 170); });
     sp.hit && later(t + 700 + 340, sp.hit);
     later(t + 2100, () => play(["stand"], 0));
     later(t + 2800, () => play(PECK, 170));
-    later(t + 4200, () => play(["stand"], 0));
-    later(t + 4200 + (sp.rest || 5000 + Math.random() * 3000), then);
+    later(t + 4200, () => { play(["stand"], 0); then(); });
   };
+
   // 蜗牛：它在哪就去哪，先按住它，啄一口它缩，再啄两口壳
   const snailSpot = () => { const sn = window.__snail; if (!sn) return null; const w = sn.where();
     if (w.hidden || w.entering || w.held) return null;
     const f = w.x * 100 > cx ? 1 : -1, H = 7.4 * HW();                         // 蜗牛的高（占页面高的百分比）
-    return { x: w.x * 100 - f * 1.2, y: w.top - .43 * H, f, m: "shell", before: () => {}, hit: () => sn.poke(), rest: 3500 }; };
-  const goSnail = then => { const sp = snailSpot(); if (!sp) return false; window.__snail.hold(true); visit(sp, then); return true; };
+    return { x: w.x * 100 - f * 1.2, y: w.top - .43 * H, f, m: "shell", hit: () => sn.poke() }; };
+  const goSnail = (then, budget) => { const sp = snailSpot(); if (!sp) return false; window.__snail.hold(true); visit(sp, then, budget); return true; };
   let lastKey = "", n = 0;
-  const wander = () => { if (gone) return; n++;
-    if (n % 3 === 0 && goSnail(wander)) return;                                   // 隔两站去逗一回蜗牛
+  const wander = () => { if (gone) return; n++; const bud = 5000 + Math.random() * 2000;
+    if (n % 3 === 0 && goSnail(wander, bud)) return;                                   // 隔两站去逗一回蜗牛
     const keys = Object.keys(SPOTS).filter(k => k !== lastKey), k = keys[Math.floor(Math.random() * keys.length)]; lastKey = k;
-    visit(SPOTS[k], wander);
+    visit(SPOTS[k], wander, bud);
   };
   const hunt = () => { if (gone) return; if (!goSnail(wander)) later(4000, hunt); };
   later(5000 + Math.random() * 9000, () => {
