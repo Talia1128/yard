@@ -354,14 +354,20 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
 document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
 </script>
 <script>
-// 主页的歌：红篱笆海边厨房那首（12.25 她想主页也有红篱笆的音乐）。手机不让一进门就出声，所以点了才响
+// 主页的歌：红篱笆那两首（海边厨房两首），每次随机挑一首，放完再随机挑（12.25 她要的）。
+// 一进门就放、小蜗牛就晃；手机不让网页没碰过就出声，被拦下时小蜗牛照样晃，手指头第一次碰到页面就响。点小蜗牛关掉
 (() => {
-  const L = ["hongliba/audio/bgm-seaside.mp3"];   // 12.25 她说菜园那首不放，放海边厨房那首，一首循环
-  const b = document.getElementById("tune"); let i = 0, a = null;
-  const load = () => { a = new Audio(L[i]); a.volume = .55; a.onended = () => { i = (i + 1) % L.length; load(); a.play().catch(() => b.classList.remove("on")); }; };
-  b.onclick = e => { e.stopPropagation(); if (!a) load();
-    if (a.paused) { a.play().then(() => b.classList.add("on")).catch(() => {}); } else { a.pause(); b.classList.remove("on"); } };
-  document.addEventListener("visibilitychange", () => { if (document.hidden && a && !a.paused) { a.pause(); b.classList.remove("on"); } });
+  const L = ["hongliba/audio/bgm-seaside.mp3?v=3", "hongliba/audio/bgm-seaside-2.mp3?v=1"];
+  const b = document.getElementById("tune"); let a = null, want = true, pend = false;
+  const pick = () => { a = new Audio(L[Math.floor(Math.random() * L.length)]); a.volume = .95; a.onended = () => { pick(); go(); }; };
+  const go = () => { if (!want) return; b.classList.add("on");
+    a.play().then(() => { pend = false; }).catch(() => { pend = true; }); };
+  pick(); go();
+  const wake = e => { if (pend && want && !b.contains(e.target)) go(); };
+  ["pointerdown", "touchend", "keydown"].forEach(t => document.addEventListener(t, wake, true));
+  b.onclick = e => { e.stopPropagation(); want = !want;
+    if (want) go(); else { a.pause(); pend = false; b.classList.remove("on"); } };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) a.pause(); else if (want) go(); });
 })();
 </script>
 <script>
