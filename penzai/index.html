@@ -39,10 +39,15 @@
   .l { margin-top: 1px; font-size: 14px; line-height: 1.75; color: var(--dim); }
   .lock { position: absolute; right: 18px; top: 16px; width: 15px; height: 17px; color: #9aa088; }
   /* 偷看过的圈：角上一串小鸡脚印，抹不掉 */
-  .feet { position: absolute; right: 16px; bottom: 12px; display: flex; gap: 5px; color: #8a7a6c; opacity: .7; }
+  /* 斜着一串往右上走，跟主页那串一样有偷感（12.25 她要的） */
+  .feet { position: absolute; right: 22px; bottom: 10px; width: 62px; height: 34px; color: #8a7a6c; opacity: .75; }
+  .feet svg { position: absolute; transform: rotate(38deg); }
+  .feet svg:nth-child(1) { left: 0; bottom: 0; }
+  .feet svg:nth-child(2) { left: 22px; bottom: 9px; transform: rotate(30deg); }
+  .feet svg:nth-child(3) { left: 44px; bottom: 20px; transform: rotate(42deg); }
   #ring { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 26px; background: rgba(100, 104, 84, .18); }
   #ring.on { display: flex; }
-  .paper { width: 100%; max-width: 400px; max-height: 74vh; overflow-y: auto; padding: 26px 26px 22px; border-radius: 16px; background: #f3f2e7; box-shadow: 0 10px 34px rgba(90, 96, 74, .18); }
+  .paper { width: 100%; max-width: 400px; max-height: 74vh; overflow-y: auto; padding: 26px 26px 22px; border-radius: 16px; background: #f4f6ea; box-shadow: 0 10px 34px rgba(90, 96, 74, .18); }
   .paper h2 { margin: 0 0 4px; font: 400 15px/1.6 "Noto Serif SC", serif; letter-spacing: .08em; color: var(--ink); }
   .paper h2 i { margin-left: .5em; font: italic 15px/1 "EB", serif; color: var(--dim); }
   .paper p { margin: 12px 0 0; font-size: 14.5px; line-height: 1.9; }
@@ -70,7 +75,7 @@ const pad = x => String(x).padStart(2, "0");
 const stamp = () => { const t = new Date(Date.now() + 8 * 3600e3); return t.toISOString().slice(0, 10) + " " + pad(t.getUTCHours()) + ":" + pad(t.getUTCMinutes()); };
 const md = s => +s.slice(5, 7) + "." + +s.slice(8, 10);
 const LOCK = '<svg viewBox="0 0 15 17" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="7" width="12" height="9" rx="2"/><path d="M4.2 7V5a3.3 3.3 0 0 1 6.6 0v2"/></svg>';
-const FOOT = '<svg width="11" height="12" viewBox="0 0 11 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5.5 11.5V5M5.5 5L1.5 1.5M5.5 5V.8M5.5 5l4-3.5"/></svg>';
+const FOOT = '<svg width="13" height="14" viewBox="0 0 13 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 13V6.2M6.5 6.2L2 1.8M6.5 6.2V1M6.5 6.2L11 1.8"/></svg>';
 // 往 Moments 写一个 json：先读最新的，改完带着 sha 存回去（跟主页同一个写法）
 async function save(path, message, edit) {
   const m = await fetch(API + path + "?t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" });
