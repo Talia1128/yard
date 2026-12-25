@@ -88,11 +88,20 @@
   #rAsk { display: none; justify-content: flex-end; gap: 22px; padding-top: 4px; }
   #rAsk.on { display: flex; }
   #ring section p { font: 400 14.5px/1.9 "Noto Serif SC", var(--song); color: var(--ink); margin-bottom: 12px; }
+  /* 左上角便利签上别着的小蜗牛音符（12.25 她画的）：点一下放红篱笆的歌，再点停；放着的时候轻轻晃 */
+  .tune { position: absolute; left: 8.6%; top: 2.6%; width: 5.6%; aspect-ratio: 200 / 287; transform: translate(-50%, -50%) rotate(-14deg); z-index: 6; border: 0; padding: 0; background: none; cursor: pointer;
+          filter: drop-shadow(0 2px 3px rgba(110, 90, 75, .2)); opacity: .82; transition: opacity .4s; -webkit-tap-highlight-color: transparent; }
+  .tune::after { content: ""; position: absolute; inset: -60%; }
+  .tune img { width: 100%; height: 100%; display: block; transform-origin: 50% 90%; }
+  .tune.on { opacity: 1; }
+  .tune.on img { animation: tuneSway 1.9s ease-in-out infinite; }
+  @keyframes tuneSway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
 </style>
 </head>
 <body class="b2">
 <div class="page"><div class="long">
   <img id="bg" src="zhuye/a/b2.webp" alt="">
+  <button class="tune" id="tune" type="button" aria-label="放红篱笆的歌"><img src="zhuye/a/note-snail.webp" alt=""></button>
   <div class="o big p1">蜗牛壳</div>
   <div class="o en s p2">Since 2025.01.29</div>
   <div class="o h tag p4">汐汐</div>
@@ -338,6 +347,17 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
   $("nWho").innerHTML = "Claude <span>·</span> " + M + "." + D + " " + h; $("nTxt").textContent = { sleep: "接着睡", visit: "找鸡鸡去了", pot: "看盆栽去了", book: "翻旧账去了", disc: "收留声机去了", fence: "去了趟红篱笆", surf: "冲浪去了", call: "扒窗台去了" }[n.kind]; });
 // 进屋时带个零钱，免得手机拿十分钟前的旧页面糊弄人（12.23 小院子换色，她那边半天没变）
 document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
+</script>
+<script>
+// 主页的歌：红篱笆那几首轮着放，菜园那首先（12.25 她想主页也有红篱笆的音乐）。手机不让一进门就出声，所以点了才响
+(() => {
+  const L = ["hongliba/audio/bgm-snail.mp3", "hongliba/audio/bgm-seaside.mp3", "hongliba/audio/bgm-seaside-2.mp3", "hongliba/audio/bgm-flower.mp3"];
+  const b = document.getElementById("tune"); let i = 0, a = null;
+  const load = () => { a = new Audio(L[i]); a.volume = .55; a.onended = () => { i = (i + 1) % L.length; load(); a.play().catch(() => b.classList.remove("on")); }; };
+  b.onclick = e => { e.stopPropagation(); if (!a) load();
+    if (a.paused) { a.play().then(() => b.classList.add("on")).catch(() => {}); } else { a.pause(); b.classList.remove("on"); } };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && a && !a.paused) { a.pause(); b.classList.remove("on"); } });
+})();
 </script>
 </body>
 </html>
