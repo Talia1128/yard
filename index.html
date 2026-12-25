@@ -416,9 +416,9 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
     play(["prep"], 0); setTimeout(() => { play(FLY, 90); go(cx > 50 ? 108 : -8, cy - 18, 1500, cx > 50 ? 1 : -1); setTimeout(() => { clearInterval(tick); g.remove(); }, 1600); }, 160); };
   // 要啄的东西：嘴尖要碰到的那一点（占页面宽、高的百分比），站哪一边，什么声音
   const SPOTS = {
-    plant: { x: 54.5, y: 19.3, f: -1, m: "leaf" },  bird: { x: 88, y: 19.4, f: 1, m: "china" },
-    tagX:  { x: 21, y: 32.6, f: -1, m: "paper" },   tagS: { x: 21, y: 36.3, f: -1, m: "paper" },
-    clip:  { x: 88, y: 23.8, f: 1, m: "metal" },    jar:  { x: 78.5, y: 55.2, f: 1, m: "china" },
+    plant: { x: 54.5, y: 19.3, f: -1, m: "leaf" },  bird: { x: 89.6, y: 19.1, f: 1, m: "china" },
+    tagX:  { x: 18.2, y: 32.1, f: -1, m: "paper" }, tagS: { x: 18.2, y: 35.8, f: -1, m: "paper" },
+    clip:  { x: 87.7, y: 23.0, f: 1, m: "metal" },    jar:  { x: 78.5, y: 55.2, f: 1, m: "china" },
     bed:   { x: 70.5, y: 73.2, f: 1, m: "soft" },
   };
   // 走过去或者飞过去，嘴尖对准那一点，啄两轮
