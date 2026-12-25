@@ -378,11 +378,10 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
   const go = (x, y, ms, f, w) => { g.style.transition = `left ${ms}ms ease-in-out, top ${ms}ms cubic-bezier(.3,.1,.4,1), width ${ms}ms ease-in-out`; g.style.left = x + "%"; g.style.top = y + "%"; g.style.setProperty("--f", f); if (w) g.style.width = w + "%"; };
   const leave = () => { if (gone) return; gone = true; T.forEach(clearTimeout); g.classList.remove("ground");
     play(["prep"], 0); setTimeout(() => { play(FLY, 90); go(106, -6, 1500, 1); setTimeout(() => { clearInterval(tick); g.remove(); }, 1600); }, 160); };
-  // 窗台上来回溜达（她画的红线里）：往一边走一段，啄两口，站七八秒，再掉头往另一边
-  const X0 = 44, X1 = 90, Y = 20.35; let x = 73;
+  // 窗台上来回溜达（她划的红线里）：往左走就去啄花瓶那盆枝子，往右走就去啄那只小瓷鸟，啄完站七八秒再掉头
+  const Y = 20.35; let x = 73;
   const roam = d => { if (gone) return;
-    if (d > 0 ? X1 - x < 10 : x - X0 < 10) d = -d;
-    const near = d > 0 ? x + 10 : x - 10, far = d > 0 ? X1 : X0, t = near + Math.random() * (far - near), ms = Math.abs(t - x) * 200;
+    const t = (d > 0 ? 82.5 : 60.5) + (Math.random() - .5) * 1.2, ms = Math.max(600, Math.abs(t - x) * 200);
     play(WALK, 160); go(t, Y, ms, d); x = t;
     later(ms, () => play(["stand"], 0));
     later(ms + 600, () => play(PECK, 170));
