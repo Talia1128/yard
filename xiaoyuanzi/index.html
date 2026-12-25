@@ -741,6 +741,10 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 
+let shownCount = 10;
+const feedSentinel = new IntersectionObserver(es => {
+  if (es.some(e => e.isIntersecting) && posts.length > shownCount) { shownCount += 10; renderFeed(); }
+}, { rootMargin: "400px 0px" });
 function renderFeed() {
   const list = document.getElementById("feedList");
   if (!getToken()) {
@@ -758,7 +762,9 @@ function renderFeed() {
     return;
   }
 
-  list.innerHTML = posts.map(p => {
+  // 一次只摆十张，滑到底再多摆十张（12.25 她说迟早越来越多；图也只拉看得见的那些）
+  const more = posts.length > shownCount;
+  list.innerHTML = posts.slice(0, shownCount).map(p => {
     const likes = p.likes || [];
     const bonks = p.bonks || [];
     const comments = p.comments || [];
@@ -813,9 +819,11 @@ function renderFeed() {
         </div>
       </article>
     `;
-  }).join("");
+  }).join("") + (more ? `<div class="feed-more" id="feedMore" style="height:1px"></div>` : "");
 
   hydrateImagesInDOM();
+  feedSentinel.disconnect();
+  if (more) feedSentinel.observe(document.getElementById("feedMore"));
 }
 
 function toggleReaction(id, type) {
