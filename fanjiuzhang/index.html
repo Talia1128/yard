@@ -94,6 +94,11 @@
   #compose button { border: 0; background: none; padding: 6px 4px; font: 400 14px/1 "Noto Serif SC", "Songti SC", serif; letter-spacing: .1em; color: #8c5a48; }
   .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 30px); transform: translateX(-50%); z-index: 20; background: rgba(107, 91, 80, .88); color: #fff; font-size: 13px; padding: 8px 16px; border-radius: 16px; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
   .toast.show { opacity: 1; }
+  /* 翻页（12.25 她说迟早越来越多）：跟留声机同一行 ‹ … › */
+  .flip { flex: none; display: flex; align-items: center; justify-content: center; gap: 22px; padding: 12px 0 2px; color: var(--gray); }
+  .flip b { font: italic 400 16px/1 "EB", serif; letter-spacing: .06em; color: #8f8077; }
+  .flip button { width: 30px; height: 26px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
+  .flip button:disabled { opacity: .22; }
 </style>
 </head>
 <body>
@@ -108,7 +113,7 @@
   <radialGradient id="gx" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#fdf3ec"/><stop offset=".7" stop-color="#fae8df"/><stop offset="1" stop-color="#f2d3c4"/></radialGradient>
   <radialGradient id="gs" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#f1f4f6"/><stop offset=".7" stop-color="#e5e9ed"/><stop offset="1" stop-color="#cfd7df"/></radialGradient>
 </defs></svg>
-<div id="list"><div class="bar"><a href="#" id="lBack" class="bk" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>翻旧账</h1><span></span></div><div class="log" id="lLog"></div></div>
+<div id="list"><div class="bar"><a href="#" id="lBack" class="bk" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>翻旧账</h1><span></span></div><div class="flip"><button id="prev" aria-label="往前翻"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button><b id="mon"></b><button id="next" aria-label="往后翻"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button></div><div class="log" id="lLog"></div></div>
 <div class="sheet" id="sBook"><div class="paper" id="pBook"></div></div>
 <button id="pen" type="button">批一句</button>
 <div id="compose"><form id="cf"><div class="q" id="cq"></div><textarea id="ct" placeholder="汐汐……"></textarea><div class="bt"><button type="button" id="cno">算了</button><button type="submit">夹进去</button></div></form></div>
@@ -152,8 +157,16 @@ function underline(t, qs) {
   return h + esc(t.slice(k));
 }
 const tag = (c, name) => `<div class="tg ${c}"><svg viewBox="0 0 49 26" preserveAspectRatio="none"><rect x="3" y="3" width="43" height="20" rx="5" fill="url(#g${c})" filter="url(#deckle)" stroke="${c === "x" ? "#e7c3b2" : "#c9d2da"}" stroke-width=".6"/></svg><span>${name}</span></div>`;
+// 一个月一面，按搬进来的月份（12.25，跟留声机一样）
+let fCur = 0;
+const fMonths = () => !book ? [] : [...new Set(book.pieces.slice().reverse().map(x => (x.moved || "").slice(0, 7)))];
+$("prev").onclick = () => { if (fCur < fMonths().length - 1) { fCur++; renderList(); $("lLog").scrollTop = 0; } };
+$("next").onclick = () => { if (fCur > 0) { fCur--; renderList(); $("lLog").scrollTop = 0; } };
 function renderList() {
-  $("lLog").innerHTML = book.pieces.slice().reverse().map(x => {
+  const ms = fMonths(), m = ms[fCur] || "";
+  $("mon").textContent = m ? m.slice(2, 4) + "." + +m.slice(5) : "";
+  $("prev").disabled = fCur >= ms.length - 1; $("next").disabled = fCur <= 0;
+  $("lLog").innerHTML = book.pieces.slice().reverse().filter(x => (x.moved || "").startsWith(m)).map(x => {
     const ns = x.notes || [], has = n => ns.some(y => y.by === n);
     return `<button class="n" data-id="${esc(x.id)}"><div class="k"><i>${dotDate(x.id)}</i>${esc(x.title)}</div><div class="l">${esc(clean(x.paras[1] || ""))}</div>${has("汐汐") ? tag("x", "汐汐") : ""}${has("桑尼") ? tag("s", "桑尼") : ""}</button>`;
   }).join("");

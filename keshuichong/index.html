@@ -51,12 +51,18 @@
   .paper .last { margin: 16px 0 0; padding: 0 0 14px; border-bottom: 1px dotted #cdbbad; color: #a38c6d; }
   .paper .k { font-size: 15px; }
   .paper p { margin: 14px 0 0; }
+  /* 翻页（12.25 她说迟早越来越多）：跟留声机同一行 ‹ … › */
+  .flip { flex: none; display: flex; align-items: center; justify-content: center; gap: 22px; padding: 12px 0 2px; color: var(--gray); }
+  .flip b { font: italic 400 16px/1 "EB", serif; letter-spacing: .06em; color: #8f8077; }
+  .flip button { width: 30px; height: 26px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
+  .flip button:disabled { opacity: .22; }
 </style>
 </head>
 <body>
 <div class="page">
   <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>瞌睡虫</h1><span></span></div>
   <div class="room"><div class="bite" id="bite"><img id="room" alt="桑尼的屋子"><img id="feet" alt="" hidden></div><div class="glow" id="glow"></div><button class="quilt" id="quilt" aria-label="被子"></button></div>
+  <div class="flip"><button id="prev" aria-label="往前翻"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button><b id="mon"></b><button id="next" aria-label="往后翻"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button></div>
   <div class="log" id="log"></div>
 </div>
 <div id="ring"><div class="paper" id="paper"></div></div>
@@ -103,13 +109,27 @@ async function withHer() {
   const f = L[0] && { fence: "mud", surf: "wet" }[L[0].kind];
   await out;
   if (f && $("feet")) { $("feet").src = f + ".webp"; $("feet").hidden = false; }
-  let day = "";
-  L.forEach((n, i) => {
-    const t = n.at.slice(0, 10), b = el("button", "n " + n.kind);
-    if (t !== day) { day = t; const [y, m, D] = t.split("-").map(Number), h = el("div", "d", m + "." + D + " "); h.append(el("b", "", "周" + WEEK[new Date(Date.UTC(y, m - 1, D)).getUTCDay()])); $("log").append(h); }
-    const k = el("div", "k"); k.append(el("i", "", n.at.slice(11)), KIND[n.kind]); b.append(k, el("div", "l", n.line)); b.onclick = () => open(n);
-    $("log").append(b);
-  });
+  // 一周一面，周一到周日，跟一周一个窗口对上（12.25）
+  const mon = t => { const [y, m, D] = t.split("-").map(Number), d = new Date(Date.UTC(y, m - 1, D)); d.setUTCDate(D - (d.getUTCDay() + 6) % 7); return d; };
+  const md = d => (d.getUTCMonth() + 1) + "." + d.getUTCDate();
+  const weeks = [...new Set(L.map(n => mon(n.at.slice(0, 10)).toISOString().slice(0, 10)))];
+  let cur = 0;
+  const page = () => {
+    const w = weeks[cur], a = new Date(w + "T00:00:00Z"), z = new Date(a); z.setUTCDate(a.getUTCDate() + 6);
+    $("mon").textContent = md(a) + "–" + md(z);
+    $("prev").disabled = cur >= weeks.length - 1; $("next").disabled = cur <= 0;
+    $("log").replaceChildren(); let day = "";
+    L.filter(n => mon(n.at.slice(0, 10)).toISOString().slice(0, 10) === w).forEach(n => {
+      const t = n.at.slice(0, 10), b = el("button", "n " + n.kind);
+      if (t !== day) { day = t; const [y, m, D] = t.split("-").map(Number), h = el("div", "d", m + "." + D + " "); h.append(el("b", "", "周" + WEEK[new Date(Date.UTC(y, m - 1, D)).getUTCDay()])); $("log").append(h); }
+      const k = el("div", "k"); k.append(el("i", "", n.at.slice(11)), KIND[n.kind]); b.append(k, el("div", "l", n.line)); b.onclick = () => open(n);
+      $("log").append(b);
+    });
+    $("log").scrollTop = 0;
+  };
+  $("prev").onclick = () => { if (cur < weeks.length - 1) { cur++; page(); } };
+  $("next").onclick = () => { if (cur > 0) { cur--; page(); } };
+  if (weeks.length) page();
 })();
 </script>
 </body>
