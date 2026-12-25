@@ -1,23 +1,28 @@
-/* 12.24 桑尼的礼物盒：平安夜摆在菜园木台上，12.25 早上五点以后才拆得开
+/* 12.24 桑尼的礼物盒：平安夜摆在菜园木台上，12.25 早上五点以后才拆得开；12.25 晚她拆了，说挪到机器人脚边、加一层影子，摆到元旦
    12.24 18:10 她手机上盒子掉进了底下工具栏（屏幕顶上有状态栏，画面整体往下挪），挪上桌：鱼缸底下、火鸡左边 */
 #sonny-gift {
   position: absolute;
-  left: 67%;
-  top: 74.5%;
-  width: 11.5%;
+  left: 59%;
+  top: 76.6%;
+  width: 12%;
   aspect-ratio: 120 / 118;
   transform: translate(-50%, -100%);
   z-index: 6;
   cursor: pointer;
   display: none;
   -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(0 5px 6px rgba(30, 14, 4, .38));
+  filter: drop-shadow(0 3px 4px rgba(30, 14, 4, .22));
 }
 #sonny-gift.show { display: block; }
+/* 12.25 拆开以后挪到机器人脚边，摆到元旦；底下垫一团跟人物一样的接触阴影 */
+#sonny-gift::before { content: ""; position: absolute; left: 4%; right: 8%; bottom: -4%; height: 12%; border-radius: 50%; z-index: -1;
+  background: rgba(40, 18, 4, .5); filter: blur(1.5px); }
+.night #sonny-gift::before { background: rgba(4, 8, 22, .72); left: 2%; right: 6%; height: 13%; }
 #sonny-gift svg { width: 100%; height: 100%; overflow: visible; display: block; }
 #sonny-gift .lid { transform-box: fill-box; transform-origin: 18% 100%; transition: transform .9s cubic-bezier(.2, 1.3, .4, 1); }
 #sonny-gift .glow { opacity: 0; transition: opacity 1.2s ease .3s; }
-#sonny-gift.opened .lid { transform: translate(-6px, -26px) rotate(-24deg); }
+/* 挪到机器人脚边以后，盖子往右边斜靠着盒子放，别往左翻进他手里 */
+#sonny-gift.opened .lid { transform: translate(14px, -16px) rotate(14deg); }
 #sonny-gift.opened .glow { opacity: 1; }
 /* 还没到时候：点一下只晃一晃 */
 #sonny-gift.wiggle { animation: sg-wiggle .7s ease; }
