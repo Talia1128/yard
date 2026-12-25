@@ -370,68 +370,107 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
   pick(); go();
   const wake = e => { if (pend && want && !b.contains(e.target)) go(); };
   ["pointerdown", "touchend", "keydown"].forEach(t => document.addEventListener(t, wake, true));
+  window.__tune = { on: () => want };
   b.onclick = e => { e.stopPropagation(); want = !want;
     if (want) go(); else { a.pause(); pend = false; b.classList.remove("on"); } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) a.pause(); else if (want) go(); });
 })();
 </script>
 <script>
+// 海鸥（12.25 她想的）：每回都来。从拱窗外飞进来，顺着石子路走出拱门站到窗台上，溜达一阵；露面二十五到三十秒后飞去啄蜗牛，
+// 啄完不走，满页逛：告小状的两张签、黄纸上的别针、红篱笆的青花罐、瞌睡虫的床、拱门口的枝子和小瓷鸟，挨个啄。戳到它才飞走。
+// 啄的声音是现合成的，跟红篱笆的音效一个做法；小蜗牛音符关了，声音也一起关
 (() => {
-  const q = new URLSearchParams(location.search);
   const B = "hongliba/img/seagull/", F = n => B + n + ".webp?v=2", L = document.querySelector(".long");
   const FLY = ["fly-1", "fly-2", "fly-3", "fly-4"], WALK = ["walk-3", "walk-4", "walk-1", "walk-2"], PECK = ["peck-1", "peck-2", "peck-3", "peck-2"];
   [...FLY, ...WALK, ...PECK, "land", "stand", "prep"].forEach(n => { const i = new Image(); i.src = F(n); });
   const g = document.createElement("div"), im = new Image(); g.className = "gull"; im.alt = ""; g.appendChild(im);
-  let tick = 0, gone = false, here = false; const T = [];
+  const GW = 27.5, TIPX = .264 * GW, TIPY = .10 * GW;                   // 啄下去时嘴尖离脚底的位置（量过 peck-3 那张）
+  let tick = 0, gone = false, here = false, cx = 73, cy = 20.35, mat = "leaf"; const T = [];
   const later = (ms, f) => T.push(setTimeout(f, ms));
-  const play = (names, ms) => { clearInterval(tick); let k = 0; im.src = F(names[0]); if (names.length > 1) tick = setInterval(() => { k = (k + 1) % names.length; im.src = F(names[k]); }, ms); };
-  const go = (x, y, ms, f, w) => { g.style.transition = `left ${ms}ms ease-in-out, top ${ms}ms cubic-bezier(.3,.1,.4,1), width ${ms}ms ease-in-out`; g.style.left = x + "%"; g.style.top = y + "%"; g.style.setProperty("--f", f); if (w) g.style.width = w + "%"; };
-  const leave = () => { if (gone) return; gone = true; T.forEach(clearTimeout); g.classList.remove("ground");
-    play(["prep"], 0); setTimeout(() => { play(FLY, 90); go(106, -6, 1500, 1); setTimeout(() => { clearInterval(tick); g.remove(); }, 1600); }, 160); };
-  // 窗台上来回溜达（她划的红线里）：往左走就去啄花瓶那盆枝子，往右走就去啄那只小瓷鸟，啄完站七八秒再掉头
-  const Y = 20.35; let x = 73;
-  const roam = d => { if (gone) return;
-    const t = (d > 0 ? 82 : 61) + (Math.random() - .5) * 1.2, ms = Math.max(600, Math.abs(t - x) * 200);
-    play(WALK, 160); go(t, Y, ms, d); x = t;
-    later(ms, () => play(["stand"], 0));
-    later(ms + 600, () => play(PECK, 170));
-    later(ms + 2000, () => play(["stand"], 0));
-    later(ms + 2700, () => play(PECK, 170));
-    later(ms + 4100, () => play(["stand"], 0));
-    later(ms + 4100 + 7000 + Math.random() * 1000, () => roam(-d));
+  const HW = () => L.offsetWidth / L.offsetHeight;
+  // —— 啄的声音 ——
+  let actx = null;
+  const tone = (fq, dur, type, vol, dl = 0) => { try {
+      if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = new AC(); }
+      if (actx.state === "suspended") actx.resume();
+      const o = actx.createOscillator(), v = actx.createGain(), t0 = actx.currentTime + dl, pk = Math.min(.48, vol * 3.2);
+      o.type = type; o.frequency.value = fq; v.gain.setValueAtTime(.0001, t0); v.gain.exponentialRampToValueAtTime(pk, t0 + .008); v.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      o.connect(v); v.connect(actx.destination); o.start(t0); o.stop(t0 + dur + .02); } catch (_) {} };
+  const SND = {
+    leaf:   () => { tone(950, .035, "sine", .07); tone(1500, .025, "triangle", .04, .006); },
+    china:  () => { tone(2650, .16, "sine", .08); tone(3980, .09, "sine", .045, .004); },     // 青花、小瓷鸟：叮
+    paper:  () => { tone(430, .04, "triangle", .09); tone(1150, .02, "triangle", .04, .004); },
+    metal:  () => { tone(3200, .11, "triangle", .06); tone(4700, .07, "sine", .04, .005); },
+    soft:   () => { tone(240, .07, "sine", .1); tone(480, .03, "triangle", .03, .005); },      // 床：噗
+    shell:  () => { tone(1850, .05, "triangle", .08); tone(2750, .04, "sine", .05, .006); },   // 蜗牛壳：笃
   };
-  // 去啄蜗牛（12.25 她想看）：从窗台飞到蜗牛边上，落地，啄一口它就缩进壳里，再啄两口壳，然后飞走
-  const hunt = () => { const sn = window.__snail; if (gone || !sn) return;
-    const w = sn.where(); if (w.hidden || w.entering || w.held) { later(10000, hunt); return; }
-    T.forEach(clearTimeout); T.length = 0; sn.hold(true);
-    const fromLeft = w.x > .45, f = fromLeft ? 1 : -1, tx = w.x * 100 - f * 10.5, ty = w.top;
-    g.classList.remove("ground"); g.classList.add("hunt"); play(["prep"], 0);
-    later(200, () => { play(FLY, 100); go(tx, ty, 2000, f, 27.5); });
-    later(2200, () => { play(["land"], 0); g.classList.add("ground"); });
-    later(2600, () => play(["stand"], 0));
-    later(3400, () => play(["peck-1", "peck-2", "peck-3"], 140));
-    later(3700, () => sn.poke());                                                     // 啄到了，它一缩
-    later(3820, () => play(["stand"], 0));
-    later(5000, () => g.style.setProperty("--f", -f));                                 // 愣一下，回头看看
-    later(5700, () => g.style.setProperty("--f", f));
-    later(6300, () => play(PECK, 170));                                                // 再啄两口壳，啄不动
-    later(7700, () => play(["stand"], 0));
-    later(9000, leave);
+  const peckSound = () => { if (!window.__tune || window.__tune.on()) (SND[mat] || SND.leaf)(); };
+  ["pointerdown", "touchend"].forEach(t => document.addEventListener(t, () => { try { if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); } if (actx && actx.state === "suspended") actx.resume(); } catch (_) {} }, { capture: true, once: false }));
+  // —— 动作 ——
+  const play = (names, ms) => { clearInterval(tick); let k = 0; const show = n => { im.src = F(n); if (n === "peck-3") peckSound(); };
+    show(names[0]); if (names.length > 1) tick = setInterval(() => { k = (k + 1) % names.length; show(names[k]); }, ms); };
+  const go = (x, y, ms, f, w, fly) => { g.style.transition = `left ${ms}ms ${fly ? "cubic-bezier(.4,0,.6,1)" : "linear"}, top ${ms}ms ${fly ? "cubic-bezier(.3,.1,.4,1)" : "linear"}, width ${ms}ms ease-in-out`;
+    g.style.left = x + "%"; g.style.top = y + "%"; g.style.setProperty("--f", f); if (w) g.style.width = w + "%"; cx = x; cy = y; };
+  const leave = () => { if (gone) return; gone = true; T.forEach(clearTimeout); g.classList.remove("ground"); const sn = window.__snail; if (sn) sn.hold(false);
+    play(["prep"], 0); setTimeout(() => { play(FLY, 90); go(cx > 50 ? 108 : -8, cy - 18, 1500, cx > 50 ? 1 : -1); setTimeout(() => { clearInterval(tick); g.remove(); }, 1600); }, 160); };
+  // 要啄的东西：嘴尖要碰到的那一点（占页面宽、高的百分比），站哪一边，什么声音
+  const SPOTS = {
+    plant: { x: 54.5, y: 19.3, f: -1, m: "leaf" },  bird: { x: 88, y: 19.4, f: 1, m: "china" },
+    tagX:  { x: 23, y: 32.4, f: -1, m: "paper" },   tagS: { x: 23, y: 36.1, f: -1, m: "paper" },
+    clip:  { x: 85.5, y: 23.5, f: 1, m: "metal" },  jar:  { x: 76.5, y: 55, f: 1, m: "china" },
+    bed:   { x: 67, y: 73, f: 1, m: "soft" },
   };
+  // 走过去或者飞过去，嘴尖对准那一点，啄两轮
+  const visit = (sp, then) => { if (gone) return;
+    const f = sp.f, sx = sp.x - f * TIPX, sy = sp.y + TIPY * HW(), dx = sx - cx, dy = (sy - cy) / HW();
+    const travel = dx === 0 ? f : Math.sign(dx);
+    let t = 0;
+    if (Math.abs(sy - cy) < 1.2 && Math.abs(dx) < 22) {                          // 同一排，走过去
+      const ms = Math.max(500, Math.abs(dx) * 190); play(WALK, 160); go(sx, sy, ms, travel); t = ms;
+    } else {                                                                       // 远，飞过去
+      const ms = Math.max(1400, Math.min(3200, 1100 + Math.hypot(dx, dy) * 22));
+      g.classList.remove("ground"); play(["prep"], 0);
+      later(180, () => { play(FLY, 100); go(sx, sy, ms, travel, GW, true); });
+      later(180 + ms, () => { play(["land"], 0); g.classList.add("ground"); });
+      t = 180 + ms + 400;
+    }
+    later(t, () => { play(["stand"], 0); g.style.setProperty("--f", f); });
+    sp.before && later(t + 300, sp.before);
+    later(t + 700, () => { mat = sp.m; play(PECK, 170); });
+    sp.hit && later(t + 700 + 340, sp.hit);
+    later(t + 2100, () => play(["stand"], 0));
+    later(t + 2800, () => play(PECK, 170));
+    later(t + 4200, () => play(["stand"], 0));
+    later(t + 4200 + (sp.rest || 5000 + Math.random() * 3000), then);
+  };
+  // 蜗牛：它在哪就去哪，先按住它，啄一口它缩，再啄两口壳
+  const snailSpot = () => { const sn = window.__snail; if (!sn) return null; const w = sn.where();
+    if (w.hidden || w.entering || w.held) return null;
+    const f = w.x * 100 > cx ? 1 : -1, H = 6.7 * HW();                         // 蜗牛的高（占页面高的百分比）
+    return { x: w.x * 100 - f * 2.4, y: w.top - .43 * H, f, m: "shell", before: () => {}, hit: () => sn.poke(), rest: 3500 }; };
+  const goSnail = then => { const sp = snailSpot(); if (!sp) return false; window.__snail.hold(true); visit(sp, then); return true; };
+  let lastKey = "", n = 0;
+  const wander = () => { if (gone) return; n++;
+    if (n % 3 === 0 && goSnail(wander)) return;                                   // 隔两站去逗一回蜗牛
+    const keys = Object.keys(SPOTS).filter(k => k !== lastKey), k = keys[Math.floor(Math.random() * keys.length)]; lastKey = k;
+    visit(SPOTS[k], wander);
+  };
+  const hunt = () => { if (gone) return; if (!goSnail(wander)) later(4000, hunt); };
   later(5000 + Math.random() * 9000, () => {
     g.style.left = "99%"; g.style.top = "-5%"; g.style.setProperty("--f", -1); L.appendChild(g); here = true;
-    play(FLY, 110); requestAnimationFrame(() => go(78, 17.2, 2600, -1, 15.5));          // 从窗外飞进来，落在拱门里的石子路上
+    play(FLY, 110); requestAnimationFrame(() => go(78, 17.2, 2600, -1, 15.5, true));     // 从窗外飞进来，落在拱门里的石子路上
     later(2600, () => { play(["land"], 0); g.classList.add("ground"); });
     later(3000, () => play(["stand"], 0));
-    later(3700, () => { play(WALK, 160); go(73, 20.3, 2600, -1, 27.5); });               // 顺着石子路走出拱门，越走越近，站到窗台上
+    later(3700, () => { play(WALK, 160); go(73, 20.35, 2600, -1, GW); });               // 顺着石子路走出拱门，越走越近，站到窗台上
     later(6300, () => play(["stand"], 0));
     later(7000, () => g.style.setProperty("--f", 1));                                   // 回头看一眼
     later(7800, () => g.style.setProperty("--f", -1));                                  // 没人
-    later(8400, () => roam(1));
-    later(30000 + Math.random() * 25000, hunt);                                          // 溜达一阵，看见蜗牛了
-    later(300000, leave);                                                                // 五分钟没人戳它，自己也走
+    later(8400, () => visit(SPOTS.plant, () => {}));                                    // 先啄一口门口的枝子
+    later(25000 + Math.random() * 5000, () => { T.forEach(clearTimeout); T.length = 0; hunt(); });   // 露面二十五到三十秒，去找蜗牛
+    setTimeout(leave, 8 * 60000);                                                       // 八分钟没人戳，自己走
   });
-  g.addEventListener("pointerdown", e => { e.stopPropagation(); if (here) leave(); });   // 戳到它才飞（12.25 她说碰哪儿都飞，一下就没了）
+  g.addEventListener("pointerdown", e => { e.stopPropagation(); if (here) leave(); });   // 戳到它才飞
 })();
 </script>
 <script>
