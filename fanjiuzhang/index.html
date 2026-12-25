@@ -52,11 +52,12 @@
   /* 批注签子：夹在长条右边，一半探出去；上面一张是汐汐，下面一张是桑尼，位置固定，谁没批谁那格空着 */
   .n { position: relative; padding-right: 40px; }
   #list .log { padding-right: 28px; }
-  .tg { position: absolute; right: -13px; width: 43px; height: 20px; display: grid; place-items: center; font: 400 12px/1 "T", "Songti SC", serif; letter-spacing: .08em; text-indent: .08em; }
-  .tg svg { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); overflow: visible; }
-  .tg span { position: relative; }
-  .tg.x { top: 14px; transform: rotate(-3deg); color: #8c5a48; }
-  .tg.s { top: 40px; transform: rotate(2deg); color: #55616d; }
+  /* 签子用留声机那一对（她 12.25 画的）：她批过的贴粉签蓝丝带，我批过的贴雾蓝签粉丝带，丝带朝外 */
+  .tg { position: absolute; right: -12px; width: 60px; height: 26px; display: grid; place-items: center; font: 400 12px/1 "T", "Songti SC", serif; letter-spacing: .08em; text-indent: .08em; color: #8a6f66; }
+  .tg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tg span { position: relative; top: -9%; margin-right: 22%; }
+  .tg.x { top: 10px; transform: rotate(-3deg); }
+  .tg.s { top: 38px; transform: rotate(2deg); }
 
   /* 浮起来的纸：照主页盆栽年轮那张，一张干净的米色纸，不画线 */
   .sheet { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 60px 26px;
@@ -156,7 +157,7 @@ function underline(t, qs) {
   r.forEach(([a, b]) => { h += esc(t.slice(k, a)) + `<span class="u">${esc(t.slice(a, b))}</span>`; k = b; });
   return h + esc(t.slice(k));
 }
-const tag = (c, name) => `<div class="tg ${c}"><svg viewBox="0 0 49 26" preserveAspectRatio="none"><rect x="3" y="3" width="43" height="20" rx="5" fill="url(#g${c})" filter="url(#deckle)" stroke="${c === "x" ? "#e7c3b2" : "#c9d2da"}" stroke-width=".6"/></svg><span>${name}</span></div>`;
+const tag = (c, name) => `<div class="tg ${c}"><img src="../liushengji/tag-${c}-r.png" alt=""><span>${name}</span></div>`;
 // 一个月一面，按搬进来的月份（12.25，跟留声机一样）
 let fCur = 0;
 const fMonths = () => !book ? [] : [...new Set(book.pieces.slice().reverse().map(x => (x.moved || "").slice(0, 7)))];
