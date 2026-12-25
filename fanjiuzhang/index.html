@@ -157,7 +157,7 @@ function underline(t, qs) {
   r.forEach(([a, b]) => { h += esc(t.slice(k, a)) + `<span class="u">${esc(t.slice(a, b))}</span>`; k = b; });
   return h + esc(t.slice(k));
 }
-const tag = (c, name) => `<div class="tg ${c}"><img src="../liushengji/tag-${c}-r.png" alt=""><span>${name}</span></div>`;
+const tag = (c, name) => `<div class="tg ${c}"><img src="../liushengji/tag-${c}-r.webp" alt=""><span>${name}</span></div>`;
 // 一个月一面，按搬进来的月份（12.25，跟留声机一样）
 let fCur = 0;
 const fMonths = () => !book ? [] : [...new Set(book.pieces.slice().reverse().map(x => (x.moved || "").slice(0, 7)))];

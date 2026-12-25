@@ -83,7 +83,7 @@ function page() {
   $("prev").disabled = cur >= months.length - 1; $("next").disabled = cur <= 0;
   $("log").replaceChildren(...ALL.filter(r => r.x.at.startsWith(m)).map(({ x }, n) => {
     const side = n % 2 ? "r" : "l", b = el("div", "slip " + side + " " + (x.said === "汐汐" ? "x" : "s"));
-    const t = el("div", "tg " + side); t.append(Object.assign(el("img"), { src: "tag-" + (x.kept_by === "汐汐" ? "x" : "s") + "-" + side + ".png", alt: "" }), el("span", "", x.kept_by));
+    const t = el("div", "tg " + side); t.append(Object.assign(el("img"), { src: "tag-" + (x.kept_by === "汐汐" ? "x" : "s") + "-" + side + ".webp", alt: "" }), el("span", "", x.kept_by));
     const mm = el("div", "m"); mm.append(el("i", "", ymd(x.at)), x.said);
     const tx = el("div", "tx"); tx.append(mm, el("div", "q", x.text));
     b.append(t, el("div", "pp"), tx); return b;
