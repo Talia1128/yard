@@ -97,9 +97,9 @@
   .tune.on img { animation: tuneSway 1.9s ease-in-out infinite; }
   @keyframes tuneSway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
   /* 拱窗里偷偷落下来的海鸥（12.25 她想的）：不是每回都来；来了就落在石子路上走几步、啄两口，点一下屏幕就飞走 */
-  .gull { position: absolute; width: 12%; aspect-ratio: 1; transform: translate(-50%, -86%) scaleX(var(--f, 1)); z-index: 4; pointer-events: none; }
+  .gull { position: absolute; width: 15%; aspect-ratio: 1; transform: translate(-50%, -78%) scaleX(var(--f, 1)); z-index: 4; pointer-events: none; }
   .gull img { width: 100%; height: 100%; display: block; }
-  .gull::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 10%; height: 7%; border-radius: 50%; background: rgba(60, 50, 30, .28); filter: blur(1px); opacity: 0; transition: opacity .4s; z-index: -1; }
+  .gull::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 19.5%; height: 5%; border-radius: 50%; background: rgba(60, 50, 30, .28); filter: blur(1px); opacity: 0; transition: opacity .4s; z-index: -1; }
   .gull.ground::after { opacity: 1; }
 </style>
 </head>
@@ -369,26 +369,27 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
   const q = new URLSearchParams(location.search);
   if (!q.has("gull") && Math.random() > .4) return;
   const B = "hongliba/img/seagull/", F = n => B + n + ".webp?v=2", L = document.querySelector(".long");
-  const FLY = ["fly-1", "fly-2", "fly-3", "fly-4"], WALK = ["walk-1", "walk-2", "walk-3", "walk-4"], PECK = ["peck-1", "peck-2", "peck-3", "peck-2"];
+  const FLY = ["fly-1", "fly-2", "fly-3", "fly-4"], WALK = ["walk-3", "walk-4", "walk-1", "walk-2"], PECK = ["peck-1", "peck-2", "peck-3", "peck-2"];
   [...FLY, ...WALK, ...PECK, "land", "stand", "prep"].forEach(n => { const i = new Image(); i.src = F(n); });
   const g = document.createElement("div"), im = new Image(); g.className = "gull"; im.alt = ""; g.appendChild(im);
   let tick = 0, gone = false, here = false; const T = [];
   const later = (ms, f) => T.push(setTimeout(f, ms));
   const play = (names, ms) => { clearInterval(tick); let k = 0; im.src = F(names[0]); if (names.length > 1) tick = setInterval(() => { k = (k + 1) % names.length; im.src = F(names[k]); }, ms); };
-  const go = (x, y, ms, f) => { g.style.transition = `left ${ms}ms ease-in-out, top ${ms}ms cubic-bezier(.3,.1,.4,1)`; g.style.left = x + "%"; g.style.top = y + "%"; g.style.setProperty("--f", f); };
+  const go = (x, y, ms, f, w) => { g.style.transition = `left ${ms}ms ease-in-out, top ${ms}ms cubic-bezier(.3,.1,.4,1), width ${ms}ms ease-in-out`; g.style.left = x + "%"; g.style.top = y + "%"; g.style.setProperty("--f", f); if (w) g.style.width = w + "%"; };
   const leave = () => { if (gone) return; gone = true; T.forEach(clearTimeout); g.classList.remove("ground");
     play(["prep"], 0); setTimeout(() => { play(FLY, 90); go(106, -6, 1500, 1); setTimeout(() => { clearInterval(tick); g.remove(); }, 1600); }, 160); };
   later(5000 + Math.random() * 9000, () => {
     g.style.left = "99%"; g.style.top = "-5%"; g.style.setProperty("--f", -1); L.appendChild(g); here = true;
-    play(FLY, 110); requestAnimationFrame(() => go(79, 18.3, 2600, -1));
+    play(FLY, 110); requestAnimationFrame(() => go(78, 17.4, 2600, -1, 14));          // 从窗外飞进来，落在拱门里的石子路上
     later(2600, () => { play(["land"], 0); g.classList.add("ground"); });
     later(3000, () => play(["stand"], 0));
-    later(3900, () => { play(WALK, 150); go(75.5, 18.7, 1800, -1); });                 // 偷偷往左挪几步
-    later(5700, () => play(["stand"], 0));
-    later(6400, () => { g.style.setProperty("--f", 1); });                               // 回头看一眼
-    later(7300, () => { g.style.setProperty("--f", -1); play(PECK, 170); });             // 没人，低头啄两口
-    later(8700, () => play(["stand"], 0));
-    later(10500, () => { play(WALK, 150); go(73.5, 18.95, 1100, -1); });
+    later(3700, () => { play(WALK, 160); go(73, 20.3, 2600, -1, 24); });               // 顺着石子路走出拱门，越走越近，站到窗台上
+    later(6300, () => play(["stand"], 0));
+    later(7000, () => g.style.setProperty("--f", 1));                                   // 回头看一眼
+    later(7800, () => g.style.setProperty("--f", -1));                                  // 没人
+    later(8400, () => { play(WALK, 160); go(65.5, 20.4, 1500, -1); });                  // 再往花瓶那边挪一点
+    later(9900, () => play(PECK, 170));                                                 // 啄啄拱门左边那盆枝子
+    later(10700, () => play(["stand"], 0));
     later(11600, () => play(PECK, 170));
     later(13000, () => play(["stand"], 0));
     later(40000, leave);                                                                 // 没人理它，自己也走
