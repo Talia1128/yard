@@ -131,7 +131,7 @@
   <a href="keshuichong/">瞌睡虫</a>
   <a href="fanjiuzhang/">翻旧账</a>
   <a href="liushengji/">留声机</a>
-  <a id="navPot">盆栽</a>
+  <a id="navPot" href="penzai/">盆栽</a>
 </div></nav>
 <script>
 const n = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
@@ -302,13 +302,7 @@ $("potHit").onclick = () => {
   if (!key) return;
   showRing(opened ? { ring: "盆栽", at: "开着", text: "这一圈我给你开了，从底下的盆栽进来看。" } : { ring: "盆栽", at: "锁着", text: LOCKED });
 };
-// 底栏的盆栽是门：锁着先问“算了／撬开”。盆栽自己的页面做好以后，openRing 和撬开后都改成走进那一页
-$("navPot").onclick = () => {
-  if (!key) return;
-  if (opened) return openRing();
-  showRing({ ring: "盆栽", at: "锁着", text: LOCKED });
-  $("rAsk").classList.add("on"); $("rYes").textContent = "撬开";
-};
+// 底栏的盆栽是门：12.25 盆栽有了自己的页面，直接走进去，锁和撬锁都在那一页
 $("rNo").onclick = () => $("ring").classList.remove("on");
 $("rYes").onclick = async () => {
   if (prying) return; prying = true; $("rYes").textContent = "撬锁中……";
