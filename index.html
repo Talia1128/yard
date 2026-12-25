@@ -359,20 +359,25 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
 document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
 </script>
 <script>
-// 主页的歌：红篱笆那两首（海边厨房两首），每次随机挑一首，放完再随机挑（12.25 她要的）。
-// 一进门就放、小蜗牛就晃；手机不让网页没碰过就出声，被拦下时小蜗牛照样晃，手指头第一次碰到页面就响。点小蜗牛关掉
+// 主页的歌：红篱笆那两首（海边厨房两首）。进门随机挑一首，放完换另一首，不会一直重复同一首（12.26 她说老听一首）。
+// 一进门就放、小蜗牛就晃；手机不让网页没碰过就出声，被拦下时小蜗牛照样晃，手指头第一次碰到页面就响。
+// 点小蜗牛：放着的时候点一下换另一首，再点一下停；停着的时候点一下又放
 (() => {
   const L = ["hongliba/audio/bgm-seaside.mp3?v=3", "hongliba/audio/bgm-seaside-2.mp3?v=1"];
-  const b = document.getElementById("tune"); let a = null, want = true, pend = false;
-  const pick = () => { a = new Audio(L[Math.floor(Math.random() * L.length)]); a.volume = .95; a.onended = () => { pick(); go(); }; };
+  const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0;
+  const load = () => { if (a) { a.pause(); a.onended = null; } a = new Audio(L[i]); a.volume = .95; a.onended = () => { i = (i + 1) % L.length; load(); go(); }; };
   const go = () => { if (!want) return; b.classList.add("on");
     a.play().then(() => { pend = false; }).catch(() => { pend = true; }); };
-  pick(); go();
+  load(); go();
   const wake = e => { if (pend && want && !b.contains(e.target)) go(); };
   ["pointerdown", "touchend", "keydown"].forEach(t => document.addEventListener(t, wake, true));
   window.__tune = { on: () => want };
-  b.onclick = e => { e.stopPropagation(); want = !want;
-    if (want) go(); else { a.pause(); pend = false; b.classList.remove("on"); } };
+  b.onclick = e => { e.stopPropagation();
+    if (!want) { want = true; taps = 0; i = (i + 1) % L.length; load(); go(); return; }        // 停着：放（接着换一首）
+    if (pend) { go(); return; }                                                                 // 被手机拦着没响：这一下先让它响
+    if (taps === 0) { taps = 1; i = (i + 1) % L.length; load(); go(); return; }                 // 放着：换另一首
+    want = false; taps = 0; a.pause(); b.classList.remove("on");                                // 再点：停
+  };
   document.addEventListener("visibilitychange", () => { if (document.hidden) a.pause(); else if (want) go(); });
 })();
 </script>
