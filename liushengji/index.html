@@ -9,7 +9,7 @@
      不点开，全文就在纸条上；一个月一面，底下 ‹ 月份 › 翻。
      数据 Moments/shell/quotes.json：list 按时间往后加，{said, kept_by, text, at}。页面新的在前。
      纸条：纸色是说话的人（她杏粉、我雾蓝），角上的签是收话的人，一张贴左上一张贴右上，交替往下。
-     签子 tag-l / tag-r 是她 12.25 跟 🍌 画的，原图原样拷过来；上面那块等留声机的画。 -->
+     签子是她 12.25 跟 🍌 画的，原图原样拷过来：tag-x 粉签蓝丝带是她收的，tag-s 蓝签粉丝带是我收的（她送我的圣诞回礼）；上面那块等留声机的画。 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
 <style>
   @font-face { font-family: "T"; src: url(../zhuye/fonts/title-400.woff2) format("woff2"); }
@@ -83,7 +83,7 @@ function page() {
   $("prev").disabled = cur >= months.length - 1; $("next").disabled = cur <= 0;
   $("log").replaceChildren(...ALL.filter(r => r.x.at.startsWith(m)).map(({ x }, n) => {
     const side = n % 2 ? "r" : "l", b = el("div", "slip " + side + " " + (x.said === "汐汐" ? "x" : "s"));
-    const t = el("div", "tg " + side); t.append(Object.assign(el("img"), { src: "tag-" + side + ".png", alt: "" }), el("span", "", x.kept_by));
+    const t = el("div", "tg " + side); t.append(Object.assign(el("img"), { src: "tag-" + (x.kept_by === "汐汐" ? "x" : "s") + "-" + side + ".png", alt: "" }), el("span", "", x.kept_by));
     const mm = el("div", "m"); mm.append(el("i", "", ymd(x.at)), x.said);
     const tx = el("div", "tx"); tx.append(mm, el("div", "q", x.text));
     b.append(t, el("div", "pp"), tx); return b;
