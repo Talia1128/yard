@@ -101,7 +101,7 @@
   .gull img { width: 100%; height: 100%; display: block; }
   .gull::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 19.5%; height: 5%; border-radius: 50%; background: rgba(60, 50, 30, .28); filter: blur(1px); opacity: 0; transition: opacity .4s; z-index: -1; }
   .gull.ground::after { opacity: 1; }
-  /* 主页常住的小蜗牛（12.25 她画的）：进门三秒从左边爬进来，随便斜着横着在整页上溜达，压着字也不躲；身后拖一道会淡掉的水痕；划页面不理，戳它才缩进壳里 */
+  /* 主页常住的小蜗牛（12.25 她画的）：进门三秒从左边爬进来，随便斜着横着在整页上溜达，压着字也不躲；身后拖一道会慢慢糊掉的细印子；划页面不理，戳它才缩进壳里 */
   .snail { position: absolute; width: 11%; aspect-ratio: 240 / 175; transform: translate(-50%, -88%) rotate(var(--r, 0deg)) scaleX(var(--f, 1)); transform-origin: 50% 88%; z-index: 5; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .snail img { width: 100%; height: 100%; display: block; }
   .snail::after { content: ""; position: absolute; left: 12%; right: 8%; bottom: 3%; height: 6%; border-radius: 50%; background: rgba(90, 70, 55, .16); filter: blur(1.5px); z-index: -1; }
@@ -418,7 +418,7 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
 </script>
 <script>
 // 小蜗牛：进门三秒从左边（“Every day with you”底下）爬进来，方向一点点拐，斜着横着随便爬，快到边上自己拐回来，偶尔停下伸脖子看看、掉个头；
-// 身后拖一道银白带点彩虹的水痕，七八秒淡掉；戳它：吓一跳→缩脖子→躲进壳，过一会儿再探出来
+// 身后拖一道细细的印子，越旧越糊，七八秒化没；戳它：吓一跳→缩脖子→躲进壳，过一会儿再探出来
 (() => {
   const B = "zhuye/a/snail/", F = n => B + n + ".webp", L = document.querySelector(".long");
   ["stretch", "neutral", "tuck", "startled", "hidden"].forEach(n => { const i = new Image(); i.src = F(n); });
@@ -438,11 +438,10 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
   const draw = now => {
     cx.clearRect(0, 0, W, H); while (pts.length && now - pts[0].t > LIFE) pts.shift();
     for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i]; if (q.t - p.t > 400) continue;
-      const a = 1 - (now - q.t) / LIFE, x1 = p.x * W, y1 = p.y * W, x2 = q.x * W, y2 = q.y * W;
-      cx.lineCap = "round";
-      cx.strokeStyle = `rgba(150,128,115,${.07 * a})`; cx.lineWidth = W * .022; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
-      cx.strokeStyle = `rgba(255,255,255,${.6 * a})`; cx.lineWidth = W * .014; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
-      cx.strokeStyle = `hsla(${(q.h) % 360},80%,82%,${.35 * a})`; cx.lineWidth = W * .005; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+      const u = (now - q.t) / LIFE, a = 1 - u, x1 = p.x * W, y1 = p.y * W, x2 = q.x * W, y2 = q.y * W;   // 越旧越糊越淡，像慢慢化开
+      cx.lineCap = "round"; cx.shadowColor = `rgba(170,150,138,${.22 * a})`; cx.shadowBlur = 1 + 9 * u;
+      cx.strokeStyle = `rgba(255,255,255,${.5 * a * a})`; cx.lineWidth = W * .007 * (1 + 1.6 * u);
+      cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
     }
   };
   const tick = now => {
