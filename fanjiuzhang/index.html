@@ -101,7 +101,8 @@
   .flip button { width: 30px; height: 26px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
   .flip button:disabled { opacity: .22; }
   /* 头图（12.26 她画的：沙发上那本日记本，花园里同一本），跟瞌睡虫、盆栽一样的 3:2 */
-  #list .hero { flex: none; position: relative; width: 95%; margin: 0 auto; aspect-ratio: 3 / 2; border-radius: 10px; overflow: hidden; background: #efe6dc; }
+  #list .hero { position: relative; width: 95%; margin: 0 auto; aspect-ratio: 3 / 2; }
+  #list .hero .bite { position: absolute; inset: 0; -webkit-mask: var(--k) 0 0 / 100% 100% no-repeat; mask: var(--k) 0 0 / 100% 100% no-repeat; }   /* 毛边跟瞌睡虫同一套，按天换（12.26 她要的） */
   #list .hero img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 </style>
 </head>
@@ -117,7 +118,7 @@
   <radialGradient id="gx" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#fdf3ec"/><stop offset=".7" stop-color="#fae8df"/><stop offset="1" stop-color="#f2d3c4"/></radialGradient>
   <radialGradient id="gs" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#f1f4f6"/><stop offset=".7" stop-color="#e5e9ed"/><stop offset="1" stop-color="#cfd7df"/></radialGradient>
 </defs></svg>
-<div id="list"><div class="bar"><a href="#" id="lBack" class="bk" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>翻旧账</h1><span></span></div><div class="hero"><img src="hero.webp" alt="沙发上的日记本"></div><div class="flip"><button id="prev" aria-label="往前翻"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button><b id="mon"></b><button id="next" aria-label="往后翻"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button></div><div class="log" id="lLog"></div></div>
+<div id="list"><div class="bar"><a href="#" id="lBack" class="bk" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>翻旧账</h1><span></span></div><div class="hero"><div class="bite" id="bite"><img src="hero.webp" alt="沙发上的日记本"></div></div><div class="flip"><button id="prev" aria-label="往前翻"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button><b id="mon"></b><button id="next" aria-label="往后翻"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button></div><div class="log" id="lLog"></div></div>
 <div class="sheet" id="sBook"><div class="paper" id="pBook"></div></div>
 <button id="pen" type="button">批一句</button>
 <div id="compose"><form id="cf"><div class="q" id="cq"></div><textarea id="ct" placeholder="汐汐……"></textarea><div class="bt"><button type="button" id="cno">算了</button><button type="submit">夹进去</button></div></form></div>
@@ -250,5 +251,6 @@ $("lBack").onclick = e => { if (!HAS_ART) return; e.preventDefault(); $("list").
 // 从花园走进来的，回去也回花园（12.26 导航栏搬进花园）
 if (/\/huayuan\//.test(document.referrer)) document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); location.href = "../huayuan/"; }, true);
 </script>
+<script>(() => { const d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).getDay(); document.getElementById("bite").style.setProperty("--k", `url(../keshuichong/k${(d + 6) % 7}.webp)`); })();</script>
 </body>
 </html>
