@@ -84,6 +84,7 @@
     const bj = new Date(Date.now() + 8 * 3600e3);
     return {
       dayOfWeek: bj.getUTCDay(),
+      gameDow: new Date(bj.getTime() - 5 * 3600e3).getUTCDay(),
       hh: bj.getUTCHours(),
       calDate: bj.toISOString().slice(0, 10),
     };
@@ -92,7 +93,8 @@
   // 按北京时间（UTC+8）与 2026-12-21 正式切换节点判定蝴蝶状态
   function getScheduleState() {
     const now = getBJTime();
-    const day = now.dayOfWeek;
+    // 12.27 她定：周日从早上五点才开始（跟收菜、存转盘结果一个钟）。原来这里按日历，零点一过就开了转盘，转完却存不上
+    const day = now.gameDow !== undefined ? now.gameDow : now.dayOfWeek;
     const hour = now.hh;
     const calDate = now.calDate;
 
