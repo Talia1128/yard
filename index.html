@@ -23,7 +23,7 @@
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font-family: var(--song); font-weight: 400; }
   a { color: inherit; text-decoration: none; }
-  .page { max-width: 460px; margin: 0 auto; padding: env(safe-area-inset-top) 0 calc(48px + max(env(safe-area-inset-bottom) - 16px, 0px)); }
+  .page { max-width: 460px; margin: 0 auto; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }   /* 底下的导航栏 12.26 撤了，五个门都长进花园里 */
   .long { position: relative; container-type: inline-size; }
   .long > img { display: block; width: 100%; height: auto; aspect-ratio: 852 / 2052; }
   .b2 .long > img { aspect-ratio: 852 / 2045; }
@@ -71,11 +71,6 @@
   .tl b { flex: none; width: 20.6cqw; font-weight: 400; }
   .tl i { font-family: "EB", Georgia, serif; font-variant-numeric: lining-nums; font-size: 1.12em; letter-spacing: .03em; }
   .hit { position: absolute; }
-  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-         background: color-mix(in srgb, var(--bg) 94%, transparent); border-top: 1px solid rgba(160,135,120,.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  .nav .in { max-width: 460px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
-  .nav .in > * { line-height: 34px; padding-bottom: max(env(safe-area-inset-bottom) - 16px, 0px); }
-  .nav a { text-align: center; font-size: 13.5px; letter-spacing: .14em; text-indent: .14em; color: var(--nav); }
   .sheet { position: fixed; inset: 0; z-index: 30; display: none; align-items: flex-start; justify-content: center; padding: 26vh 28px 0; background: rgba(90,75,65,.16); }
   .sheet.on { display: flex; }
   .sheet form { width: 100%; max-width: 380px; padding: 18px 18px 12px; border-radius: 16px; background: #eef1e2; box-shadow: 0 8px 28px rgba(110,90,75,.18); }
@@ -149,13 +144,6 @@
   <input id="say" maxlength="21" autocomplete="off" enterkeyhint="done" placeholder="桑尼……">
   <div><button type="button" id="no">算了</button><button type="submit" id="ok">贴上去</button></div>
 </form></div>
-<nav class="nav"><div class="in">
-  <a href="xiaoyuanzi/">院子</a>
-  <a href="keshuichong/">瞌睡虫</a>
-  <a href="fanjiuzhang/">翻旧账</a>
-  <a href="liushengji/">留声机</a>
-  <a id="navPot" href="penzai/">盆栽</a>
-</div></nav>
 <script>
 const n = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
 document.getElementById("left").textContent = Math.max(0, Math.round((Date.UTC(2028, 0, 29) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5));
@@ -360,7 +348,6 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
   const [q, h] = n.at.split(" "), [, M, D] = q.split("-").map(Number);
   $("nWho").innerHTML = "Claude <span>·</span> " + M + "." + D + " " + h; $("nTxt").textContent = { sleep: "接着睡", visit: "找鸡鸡去了", pot: "看盆栽去了", book: "翻旧账去了", disc: "收留声机去了", fence: "去了趟红篱笆", surf: "冲浪去了", call: "扒窗台去了" }[n.kind]; });
 // 进屋时带个零钱，免得手机拿十分钟前的旧页面糊弄人（12.23 小院子换色，她那边半天没变）
-document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
 </script>
 <script>
 // 主页的歌：红篱笆那两首（海边厨房两首）。进门随机挑一首，放完换另一首，不会一直重复同一首（12.26 她说老听一首）。

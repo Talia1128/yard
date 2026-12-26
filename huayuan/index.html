@@ -29,10 +29,17 @@
   .tune svg line { stroke: rgba(255, 248, 232, .84); stroke-width: 1.7; stroke-linecap: round; }
   .tune:not(.on) svg { opacity: 1; }
   @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  /* 花园里的门（12.26 导航栏搬进来）：日记本→翻旧账，马蹄莲→小院子，窗台橄榄树→盆栽，瞌睡虫那扇门→瞌睡虫，留声机→留声机。看不见，点到就进 */
+  .door { position: absolute; z-index: 5; display: block; -webkit-tap-highlight-color: transparent; border-radius: 12px; }
 </style>
 </head>
 <body>
 <div class="g" id="g"><img id="pic" alt="花园">
+  <a class="door" href="../fanjiuzhang/" aria-label="翻旧账" style="left:34%;top:66.8%;width:18%;height:6.8%"></a>
+  <a class="door" href="../xiaoyuanzi/" aria-label="小院子" style="left:0;top:65.5%;width:26%;height:15%"></a>
+  <a class="door" href="../penzai/" aria-label="盆栽" style="left:54.5%;top:25.5%;width:14%;height:10%"></a>
+  <a class="door" href="../keshuichong/" aria-label="瞌睡虫" style="left:77%;top:23%;width:20%;height:16.5%"></a>
+  <a class="door" href="../liushengji/" aria-label="留声机" style="left:78%;top:39.5%;width:22%;height:23%"></a>
   <a class="sign" href="../">去花园</a>
   <button class="tune on" id="tune" type="button" aria-label="背景音乐开关"><img src="../hongliba/img/kitchen/ui-bgm-rose.webp" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="4" x2="20" y2="20"/></svg></button>
 </div>
@@ -61,6 +68,10 @@
     want = false; taps = 0; a.pause(); b.classList.remove("on"); };
   document.addEventListener("visibilitychange", () => { if (document.hidden) a.pause(); else if (want) go(); });
 })();
+</script>
+<script>
+// 进门时带个时间戳，每次都拿最新的页（原来主页导航栏就是这么做的）
+document.querySelectorAll(".door").forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
 </script>
 </body>
 </html>

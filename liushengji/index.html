@@ -98,5 +98,9 @@ $("next").onclick = () => { if (cur > 0) { cur--; page(); } };
   if (d && d.list) draw(d.list);
 })();
 </script>
+<script>
+// 从花园走进来的，回去也回花园（12.26 导航栏搬进花园）
+if (/\/huayuan\//.test(document.referrer)) document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); location.href = "../huayuan/"; }, true);
+</script>
 </body>
 </html>
