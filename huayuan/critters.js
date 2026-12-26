@@ -1,8 +1,8 @@
 /* ==========================================================================
    花园里的小东西：蝴蝶、海鸥、蜗牛（12.26 她要的：“红篱笆那一套也接入花园，加一个花园”）
    时间表、账本跟红篱笆一模一样，读写 Moments 仓库 hongliba/garden.json，花园只是多出来的一个地方：
-   - 蝴蝶：抓还是在菜园、厨房抓（周一到周三她的蓝紫，周四到周六我的陶土橘）。花园里飞的是我最新抓的三只橘、
-           她最新抓的一只蓝，有新的抓到就接班；停 4–5 秒、飞 10 秒，只给人看，不抓（12.26 夜她定：“我要三只🍊🐥”）。
+   - 蝴蝶：抓还是在菜园、厨房抓（周一到周三她的蓝紫，周四到周六我的陶土橘）。花园里只有一对：这周她抓到第一只，
+           就有一只蓝的；我抓到第一只，就有一只橘的；一直飞到周日 23:59，下周重来。停 4–5 秒、飞 10 秒，只给人看，不抓（12.26 夜她定）。
    - 海鸥：一天五回、每回五分钟，时刻跟 hongliba/seagull.js 同一个算法。来了就在花园里落脚，挨个啄她圈的地方
            （屋檐的玫瑰、窗台的橄榄树、白绣球、薰衣草、留声机、茶几、日记本、勿忘我、雏菊）。
            跟红篱笆一样是“一二三木头人”：它低头啄的时候扣网才扣得住；抬头、走路的时候动手，它就飞走，过一会儿再回来。
@@ -249,17 +249,17 @@
     { id: "star", x: 90, y: 75, h: -22 },
   ];
   const BFS = {};
-  // 12.26 夜她定：花园里飞四只，我最新抓的三只陶土橘，围着她最新抓的一只蓝紫（“我要三只🍊🐥”）。
-  // 一直飞，有新的抓到了才接班；记在 garden.json 顶上的 gardenOrange（三个时刻）和 gardenBlue（一个时刻）
+  // 12.26 夜她定：花园里只有一对。这周她抓到第一只，花园里就有一只蓝紫；我抓到第一只，就有一只陶土橘。
+  // 一直飞到周日 23:59，下周一清空，再从头来
   function flying(n) {                        // 现在该在花园里飞的：[{key, who}]
-    if (TEST === "bf") return [{ key: "t-x", who: "xixi" }, { key: "t-s1", who: "sonny" }, { key: "t-s2", who: "sonny" }, { key: "t-s3", who: "sonny" }];
+    if (TEST === "bf") return [{ key: "t-x", who: "xixi" }, { key: "t-s", who: "sonny" }];
     if (!DATA) return [];
-    const sp = DATA.specialProps || {}, out = [];
-    const lastKeys = (map, k) => Object.keys(map || {}).filter(d => map[d]).sort().slice(-k);
-    const orange = Array.isArray(DATA.gardenOrange) ? DATA.gardenOrange.slice(-3) : lastKeys(sp.sonnyButterflies, 3);
-    const blue = DATA.gardenBlue ? [DATA.gardenBlue] : lastKeys(sp.butterflies, 1);
-    orange.forEach(t => out.push({ key: "s" + t, who: "sonny" }));
-    blue.forEach(t => out.push({ key: "x" + t, who: "xixi" }));
+    const sp = DATA.specialProps || {}, cd = new Date(n.calDate + "T00:00:00Z");
+    const mon = new Date(cd.getTime() - ((cd.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10), sun = addDays(mon, 6);   // 按日历算这一周，周日过完就走
+    const has = map => Object.keys(map || {}).some(d => map[d] && d >= mon && d <= sun);
+    const out = [];
+    if (has(sp.butterflies)) out.push({ key: "x" + mon, who: "xixi" });
+    if (has(sp.sonnyButterflies)) out.push({ key: "s" + mon, who: "sonny" });
     return out;
   }
   const taken = me => Object.values(BFS).filter(b => b !== me).map(b => b.seg ? b.seg.id : b.last);
