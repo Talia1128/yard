@@ -355,8 +355,13 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
 // 点小蜗牛：放着的时候点一下换另一首，再点一下停；停着的时候点一下又放
 (() => {
   const L = ["hongliba/audio/bgm-seaside.mp3?v=3", "hongliba/audio/bgm-seaside-2.mp3?v=1"];
-  const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0;
-  const load = () => { if (a) { a.pause(); a.onended = null; } a = new Audio(L[i]); a.volume = .95; a.onended = () => { i = (i + 1) % L.length; load(); go(); }; };
+  const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0, resume = 0;
+  const SNAILMODE = () => false;
+  // 12.27 她说主页到花园歌会断：走之前记下放到哪首、第几秒，到那边接着放（同一对歌）
+  try { const s = JSON.parse(sessionStorage.getItem("snail_bgm") || "null"); if (s && Date.now() - s.at < 20000) { i = s.i % L.length; want = s.want; resume = s.t + (Date.now() - s.at) / 1000; } } catch (_) {}
+  const load = () => { if (a) { a.pause(); a.onended = null; } a = new Audio(L[i]); a.volume = .95; a.onended = () => { i = (i + 1) % L.length; load(); go(); };
+    if (resume) { const r = resume; resume = 0; a.addEventListener("loadedmetadata", () => { if (r < a.duration - 1) a.currentTime = r; }, { once: true }); } };
+  if (!want) b.classList.remove("on");
   const go = () => { if (!want) return; b.classList.add("on");
     a.play().then(() => { pend = false; }).catch(() => { pend = true; }); };
   load(); go();
@@ -370,6 +375,7 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
     want = false; taps = 0; a.pause(); b.classList.remove("on");                                // 再点：停
   };
   document.addEventListener("visibilitychange", () => { if (document.hidden) a.pause(); else if (want) go(); });
+  addEventListener("pagehide", () => { try { sessionStorage.setItem("snail_bgm", JSON.stringify({ i, t: (a && !SNAILMODE()) ? a.currentTime : 0, want, at: Date.now() })); } catch (_) {} });
 })();
 </script>
 <script>
@@ -524,7 +530,9 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
 </script>
 <script>
 // 走进花园：拱窗那块往里推，再翻页
-document.getElementById("arch").addEventListener("click", e => { e.preventDefault(); const L = document.querySelector(".long"); L.classList.add("enter"); setTimeout(() => location.href = "huayuan/", 520); });
+document.getElementById("arch").addEventListener("click", e => { e.preventDefault(); const L = document.querySelector(".long"); L.classList.add("enter"); setTimeout(() => location.href = "huayuan/", 320); });
+// 先把花园那一页和那张大图悄悄拿回来放着，点拱门时就不用现等（12.27 她说进去会卡一下）
+setTimeout(() => { const h = new Date().getHours() + new Date().getMinutes() / 60; fetch("huayuan/", { cache: "force-cache" }).catch(() => {}); new Image().src = (h >= 17.5 || h < 6.5) ? "huayuan/night.jpeg" : "huayuan/day.png"; }, 2500);
 addEventListener("pageshow", () => document.querySelector(".long").classList.remove("enter"));   // 从花园退回来时恢复原样
 </script>
 </body>

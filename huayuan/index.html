@@ -69,8 +69,13 @@
 // 蜗牛在花园爬、海鸥落在花园的时候，换成蜗牛那首《Dewdrop Walk》，走了换回来（跟红篱笆一样，critters.js 来叫）
 (() => {
   const L = ["../hongliba/audio/bgm-seaside.mp3?v=3", "../hongliba/audio/bgm-seaside-2.mp3?v=1"], SNAIL = "../hongliba/audio/bgm-snail.mp3?v=1";
-  const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0, snail = false;
-  const load = () => { if (a) { a.pause(); a.onended = null; } a = new Audio(snail ? SNAIL : L[i]); a.volume = .95; a.loop = snail; a.onended = () => { i = (i + 1) % L.length; load(); go(); }; };
+  const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0, snail = false, resume = 0;
+  const SNAILMODE = () => snail;
+  // 12.27 她说主页到花园歌会断：走之前记下放到哪首、第几秒，到那边接着放（同一对歌）
+  try { const s = JSON.parse(sessionStorage.getItem("snail_bgm") || "null"); if (s && Date.now() - s.at < 20000) { i = s.i % L.length; want = s.want; resume = s.t + (Date.now() - s.at) / 1000; } } catch (_) {}
+  const load = () => { if (a) { a.pause(); a.onended = null; } a = new Audio(snail ? SNAIL : L[i]); a.volume = .95; a.loop = snail; a.onended = () => { i = (i + 1) % L.length; load(); go(); };
+    if (resume && !snail) { const r = resume; resume = 0; a.addEventListener("loadedmetadata", () => { if (r < a.duration - 1) a.currentTime = r; }, { once: true }); } };
+  if (!want) b.classList.remove("on");
   const go = () => { if (!want) return; b.classList.add("on"); a.play().then(() => { pend = false; }).catch(() => { pend = true; }); };
   load(); go();
   const wake = e => { if (pend && want && !b.contains(e.target)) go(); };
@@ -81,6 +86,7 @@
     if (taps === 0 && !snail) { taps = 1; i = (i + 1) % L.length; load(); go(); return; }
     want = false; taps = 0; a.pause(); b.classList.remove("on"); };
   document.addEventListener("visibilitychange", () => { if (document.hidden) a.pause(); else if (want) go(); });
+  addEventListener("pagehide", () => { try { sessionStorage.setItem("snail_bgm", JSON.stringify({ i, t: (a && !SNAILMODE()) ? a.currentTime : 0, want, at: Date.now() })); } catch (_) {} });
   window.__tune = { on: () => want };
   window.__gbgm = { snail: on => { if (on === snail) return; snail = on; load(); go(); } };
 })();
@@ -88,29 +94,23 @@
 <script src="critters.js?v=4"></script>
 <script>
 // 点哪样东西，就朝那样东西走过去（12.26 夜她要的）：整张花园以那样东西为中心往前放大、变淡，再换成那一页。
-// 那几页头上的图本来就是这几样东西的近景，走过去正好落在它跟前。回来时反着走：先凑近那样东西，再往后退一步，整个花园露出来
+// 那几页头上的图本来就是这几样东西的近景，走过去正好落在它跟前。回花园不走特效（12.27 她说卡），直接退回来
 (() => {
-  const g = document.getElementById("g"), q = new URLSearchParams(location.search);
+  const g = document.getElementById("g");
   const origin = a => { const r = a.getBoundingClientRect(), gr = g.getBoundingClientRect(); return `${r.left - gr.left + r.width / 2}px ${r.top - gr.top + r.height / 2}px`; };
   document.querySelectorAll(".door").forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
     const href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36);
-    try { sessionStorage.setItem("garden_door", a.getAttribute("aria-label")); } catch (_) {}
     g.style.transformOrigin = origin(a);
     g.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(2.6)", opacity: 0 }], { duration: 550, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
-    setTimeout(() => { location.href = href; }, 520);
+    setTimeout(() => { location.href = href; }, 320);       // 早一点动身，新页在路上的时候画面还在往前推
   }));
-  const back = persisted => {
-    let k = null; try { k = sessionStorage.getItem("garden_door"); sessionStorage.removeItem("garden_door"); } catch (_) {}
-    g.getAnimations().forEach(x => x.cancel());
-    const a = k && document.querySelector(`.door[aria-label="${k}"]`);
-    if (!a || !(persisted || q.has("back"))) return;
-    g.classList.add("in"); g.style.transition = "none";
-    requestAnimationFrame(() => { g.style.transformOrigin = origin(a);
-      g.animate([{ transform: "scale(2.4)", opacity: 0 }, { transform: "scale(2.1)", opacity: 1, offset: .22 }, { transform: "scale(1)", opacity: 1 }], { duration: 750, easing: "cubic-bezier(.25,.6,.3,1)" });
-      setTimeout(() => { g.style.transition = ""; }, 800); });
-  };
-  addEventListener("pageshow", e => back(e.persisted));
+  addEventListener("pageshow", () => { g.getAnimations().forEach(x => x.cancel()); g.classList.add("in"); });   // 退回来时恢复原样
+  // 五个门里的页和头图先悄悄拿回来放着，点进去不用现等（12.27 她说会卡一下）
+  setTimeout(() => {
+    ["../fanjiuzhang/", "../penzai/", "../liushengji/", "../keshuichong/", "../xiaoyuanzi/"].forEach(u => fetch(u, { cache: "force-cache" }).catch(() => {}));
+    ["../fanjiuzhang/hero.webp", "../penzai/hero.webp", "../liushengji/hero.webp"].forEach(u => { new Image().src = u; });
+  }, 2500);
 })();
 </script>
 <script>
