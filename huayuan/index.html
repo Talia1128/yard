@@ -66,22 +66,26 @@
 </script>
 <script>
 // 花园的歌：跟主页一个规矩。红篱笆海边厨房那两首，进门随机挑一首，放完换另一首；放着点一下换歌，再点停，停着点一下又放
+// 蜗牛在花园爬、海鸥落在花园的时候，换成蜗牛那首《Dewdrop Walk》，走了换回来（跟红篱笆一样，critters.js 来叫）
 (() => {
-  const L = ["../hongliba/audio/bgm-seaside.mp3?v=3", "../hongliba/audio/bgm-seaside-2.mp3?v=1"];
-  const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0;
-  const load = () => { if (a) { a.pause(); a.onended = null; } a = new Audio(L[i]); a.volume = .95; a.onended = () => { i = (i + 1) % L.length; load(); go(); }; };
+  const L = ["../hongliba/audio/bgm-seaside.mp3?v=3", "../hongliba/audio/bgm-seaside-2.mp3?v=1"], SNAIL = "../hongliba/audio/bgm-snail.mp3?v=1";
+  const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0, snail = false;
+  const load = () => { if (a) { a.pause(); a.onended = null; } a = new Audio(snail ? SNAIL : L[i]); a.volume = .95; a.loop = snail; a.onended = () => { i = (i + 1) % L.length; load(); go(); }; };
   const go = () => { if (!want) return; b.classList.add("on"); a.play().then(() => { pend = false; }).catch(() => { pend = true; }); };
   load(); go();
   const wake = e => { if (pend && want && !b.contains(e.target)) go(); };
   ["pointerdown", "touchend", "keydown"].forEach(t => document.addEventListener(t, wake, true));
   b.onclick = e => { e.stopPropagation();
-    if (!want) { want = true; taps = 0; i = (i + 1) % L.length; load(); go(); return; }
+    if (!want) { want = true; taps = 0; if (!snail) i = (i + 1) % L.length; load(); go(); return; }
     if (pend) { go(); return; }
-    if (taps === 0) { taps = 1; i = (i + 1) % L.length; load(); go(); return; }
+    if (taps === 0 && !snail) { taps = 1; i = (i + 1) % L.length; load(); go(); return; }
     want = false; taps = 0; a.pause(); b.classList.remove("on"); };
   document.addEventListener("visibilitychange", () => { if (document.hidden) a.pause(); else if (want) go(); });
+  window.__tune = { on: () => want };
+  window.__gbgm = { snail: on => { if (on === snail) return; snail = on; load(); go(); } };
 })();
 </script>
+<script src="critters.js?v=1"></script>
 <script>
 // 进门时带个时间戳，每次都拿最新的页（原来主页导航栏就是这么做的）
 document.querySelectorAll(".door").forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));

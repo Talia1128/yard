@@ -317,8 +317,10 @@
       // 18:00–19:00 之间整 5 分钟出发，持续 60 分钟（最晚 20:00 收）
       const startMin = 18 * 60 + ((hs % 13) * 5); // 1080 .. 1140
       const endMin = startMin + 60;
-      const scene = ((hs >>> 6) % 2 === 0) ? "garden" : "kitchen";
-      const pathIdx = (hs >>> 8) % SNAIL_PATHS[scene].length;
+      // 12.26 她要的：花园（主页拱窗走进去那张）也算一处。12.28 那周起三处随机，花园那只由 yard/huayuan/critters.js 画，
+      // 这边不画它，只照常放蜗牛那首歌（像是在说：蜗牛出门了，去找找）
+      const scene = weekId >= "2026-12-28" ? ["garden", "kitchen", "huayuan"][(hs >>> 6) % 3] : (((hs >>> 6) % 2 === 0) ? "garden" : "kitchen");
+      const pathIdx = (hs >>> 8) % (SNAIL_PATHS[scene] || SNAIL_PATHS.garden).length;
       return { id: `${dateStr}#${idx}`, dateStr, startMin, endMin, scene, pathIdx };
     });
     return slots;
@@ -768,7 +770,7 @@
     }
 
     // 2) 渲染彩虹蜗牛（出巡态慢爬 / 躲藏态极淡珠光爬痕＋伪装点点点）
-    if (activeSnail) {
+    if (activeSnail && activeSnail.slot.scene !== "huayuan") {
       const { mode, slot, progress, isTest } = activeSnail;
       const layer = ensureLayer(slot.scene);
       const rawPts = snailPathFor(slot);   // 测试模式也走随机位置，方便预览
