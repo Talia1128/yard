@@ -85,7 +85,7 @@
   window.__gbgm = { snail: on => { if (on === snail) return; snail = on; load(); go(); } };
 })();
 </script>
-<script src="critters.js?v=2"></script>
+<script src="critters.js?v=3"></script>
 <script>
 // 进门时带个时间戳，每次都拿最新的页（原来主页导航栏就是这么做的）
 document.querySelectorAll(".door").forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));

@@ -1,8 +1,8 @@
 /* ==========================================================================
    花园里的小东西：蝴蝶、海鸥、蜗牛（12.26 她要的：“红篱笆那一套也接入花园，加一个花园”）
    时间表、账本跟红篱笆一模一样，读写 Moments 仓库 hongliba/garden.json，花园只是多出来的一个地方：
-   - 蝴蝶：抓还是在菜园、厨房抓（周一到周三她的蓝紫，周四到周六我的陶土橘）。抓到的那只从抓到那一刻起，
-           在花园里自由飞 24 小时，停 4–5 秒、飞 10 秒，只给人看，不抓（12.26 夜她改的）。
+   - 蝴蝶：抓还是在菜园、厨房抓（周一到周三她的蓝紫，周四到周六我的陶土橘）。花园里飞的是我最新抓的三只橘、
+           她最新抓的一只蓝，有新的抓到就接班；停 4–5 秒、飞 10 秒，只给人看，不抓（12.26 夜她定：“我要三只🍊🐥”）。
    - 海鸥：一天五回、每回五分钟，时刻跟 hongliba/seagull.js 同一个算法。来了就在花园里落脚，挨个啄她圈的地方
            （屋檐的玫瑰、窗台的橄榄树、白绣球、薰衣草、留声机、茶几、日记本、勿忘我、雏菊）。
            跟红篱笆一样是“一二三木头人”：它低头啄的时候扣网才扣得住；抬头、走路的时候动手，它就飞走，过一会儿再回来。
@@ -238,9 +238,7 @@
   }
 
   // ======================================================================
-  // 蝴蝶（12.26 夜她改的）：抓还是在菜园和厨房抓；抓到的那只，从抓到那一刻起在花园里飞一整天（24 小时），
-  // 她的蓝紫、我的陶土橘，一起飞。停一个地方 4–5 秒，飞 10 秒，再停。只是飞给人看的，不抓。
-  // 抓到的时刻：红篱笆和 butterfly.py 12.26 起记成 "2026-12-27T09:41"；以前只记了 true 的，按当天 10:30 算
+  // 蝴蝶（12.26 夜她改的）：抓还是在菜园和厨房抓；抓到的飞来花园，停一个地方 4–5 秒，飞 10 秒，再停。只给人看，不抓
   // ======================================================================
   // 落脚的地方：她圈过的，加上几样我挑的（都是花、叶子和我们的东西，不落在光秃秃的桌面上）
   const PERCH = [
@@ -251,15 +249,17 @@
     { id: "star", x: 90, y: 75, h: -22 },
   ];
   const BFS = {};
-  const bjMs = n => Date.parse(n.calDate + "T00:00:00Z") + n.mins * 60000;
+  // 12.26 夜她定：花园里飞四只，我最新抓的三只陶土橘，围着她最新抓的一只蓝紫（“我要三只🍊🐥”）。
+  // 一直飞，有新的抓到了才接班；记在 garden.json 顶上的 gardenOrange（三个时刻）和 gardenBlue（一个时刻）
   function flying(n) {                        // 现在该在花园里飞的：[{key, who}]
-    if (TEST === "bf") return [{ key: "t-x", who: "xixi" }, { key: "t-s", who: "sonny" }];
+    if (TEST === "bf") return [{ key: "t-x", who: "xixi" }, { key: "t-s1", who: "sonny" }, { key: "t-s2", who: "sonny" }, { key: "t-s3", who: "sonny" }];
     if (!DATA) return [];
-    const sp = DATA.specialProps || {}, now = bjMs(n), out = [];
-    const add = (map, who) => Object.keys(map || {}).forEach(d => { const v = map[d]; if (!v) return;
-      const t = (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) ? v.slice(0, 16) : d + "T10:30", ms = Date.parse(t + ":00Z");
-      if (now >= ms && now < ms + 864e5) out.push({ key: who + d, who }); });
-    add(sp.butterflies, "xixi"); add(sp.sonnyButterflies, "sonny");
+    const sp = DATA.specialProps || {}, out = [];
+    const lastKeys = (map, k) => Object.keys(map || {}).filter(d => map[d]).sort().slice(-k);
+    const orange = Array.isArray(DATA.gardenOrange) ? DATA.gardenOrange.slice(-3) : lastKeys(sp.sonnyButterflies, 3);
+    const blue = DATA.gardenBlue ? [DATA.gardenBlue] : lastKeys(sp.butterflies, 1);
+    orange.forEach(t => out.push({ key: "s" + t, who: "sonny" }));
+    blue.forEach(t => out.push({ key: "x" + t, who: "xixi" }));
     return out;
   }
   const taken = me => Object.values(BFS).filter(b => b !== me).map(b => b.seg ? b.seg.id : b.last);
