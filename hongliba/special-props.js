@@ -980,7 +980,8 @@
     }
     let finalCount = 1;
     await saveSpecialMutation((d, s) => {
-      s.butterflies[now.calDate] = true;
+      // 12.26 起记抓到的时刻（北京时间），花园里那只从这一刻起飞 24 小时；以前的 true 照样算抓到
+      s.butterflies[now.calDate] = `${now.calDate}T${String(now.hh).padStart(2, "0")}:${String(now.mm).padStart(2, "0")}`;
       finalCount = Object.keys(s.butterflies).filter(k => !!s.butterflies[k]).length;
     }, `红篱笆：用捕虫网抓到蓝紫蝴蝶 (${now.calDate})`);
     return { count: finalCount, total: 3, isTest: false };

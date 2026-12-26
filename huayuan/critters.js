@@ -1,8 +1,8 @@
 /* ==========================================================================
    花园里的小东西：蝴蝶、海鸥、蜗牛（12.26 她要的：“红篱笆那一套也接入花园，加一个花园”）
    时间表、账本跟红篱笆一模一样，读写 Moments 仓库 hongliba/garden.json，花园只是多出来的一个地方：
-   - 蝴蝶：周一到周六 9–11 点，今天那只还没抓就来，菜园、厨房、花园都看得见。周一到周三是她的（蓝紫，扣网抓），
-           周四到周六是我的（陶土橘，她只能看，我用 Claude/红篱笆/butterfly.py 抓）。记在 specialProps.butterflies[日子]。
+   - 蝴蝶：抓还是在菜园、厨房抓（周一到周三她的蓝紫，周四到周六我的陶土橘）。抓到的那只从抓到那一刻起，
+           在花园里自由飞 24 小时，停 4–5 秒、飞 10 秒，只给人看，不抓（12.26 夜她改的）。
    - 海鸥：一天五回、每回五分钟，时刻跟 hongliba/seagull.js 同一个算法。来了就在花园里落脚，挨个啄她圈的地方
            （屋檐的玫瑰、窗台的橄榄树、白绣球、薰衣草、留声机、茶几、日记本、勿忘我、雏菊）。
            跟红篱笆一样是“一二三木头人”：它低头啄的时候扣网才扣得住；抬头、走路的时候动手，它就飞走，过一会儿再回来。
@@ -10,7 +10,7 @@
    - 蜗牛：12.28 那一周起，每周两天傍晚出门的那只，在菜园、厨房、花园三处里随机（special-props.js 用同一个算法）。
            来花园的那只就在这里爬一小时；没抓到就躲在这里，淡得几乎看不见，戳两下才出来。
    - 蜗牛在爬、海鸥在的时候，换成蜗牛那首《Dewdrop Walk》，走了换回来（跟红篱笆一样）。
-   调试：?t=10:00&d=2026-12-22 模拟时刻（只看不记）；?test=bf | bfs | gull | snail | snailhide 随时看。
+   调试：?t=10:00&d=2026-12-22 模拟时刻（只看不记）；?test=bf（两只一起飞）| gull | snail | snailhide 随时看。
    ========================================================================== */
 (() => {
   "use strict";
@@ -191,7 +191,7 @@
   const placeNet = () => { if (net.el) net.el.style.transform = `translate3d(${net.gx.toFixed(1)}px,${(net.gy + net.dy).toFixed(1)}px,0) rotate(${net.rot.toFixed(2)}deg)`; };
   function dropNet(instant) { clearTimeout(net.timer); const el = net.el; net.el = null; net.held = false; net.pid = null; if (!el) return; if (instant) return el.remove(); el.classList.add("lift"); setTimeout(() => el.remove(), 420); }
   // 谁在场、能不能扣：蝴蝶（她的那只）或者海鸥。离它太远的点，照常是点门
-  function target() { if (BF.on && BF.who === "xixi" && BF.mode !== "netted" && BF.mode !== "leave") return BF; if (GULL.here && !GULL.done) return GULL; return null; }
+  function target() { return (GULL.here && !GULL.done) ? GULL : null; }      // 花园里只扣海鸥；蝴蝶在菜园、厨房抓
   G.addEventListener("pointerdown", e => {
     const t = target(); if (!t || net.busy || net.pid !== null) return;
     if (e.target.closest && e.target.closest(".tune, .sign, .cr-snail")) return;
@@ -238,42 +238,41 @@
   }
 
   // ======================================================================
-  // 蝴蝶
+  // 蝴蝶（12.26 夜她改的）：抓还是在菜园和厨房抓；抓到的那只，从抓到那一刻起在花园里飞一整天（24 小时），
+  // 她的蓝紫、我的陶土橘，一起飞。停一个地方 4–5 秒，飞 10 秒，再停。只是飞给人看的，不抓。
+  // 抓到的时刻：红篱笆和 butterfly.py 12.26 起记成 "2026-12-27T09:41"；以前只记了 true 的，按当天 10:30 算
   // ======================================================================
-  // 她在花园里圈的地方，蝴蝶也落这些；三成多时候随便找个能落的地方
+  // 落脚的地方：她圈过的，加上几样我挑的（都是花、叶子和我们的东西，不落在光秃秃的桌面上）
   const PERCH = [
-    { id: "rose", x: 68.5, y: 17.6, h: 18 }, { id: "rose2", x: 78, y: 17.0, h: -16 }, { id: "olive", x: 61.5, y: 29.5, h: 10 },
-    { id: "hydr", x: 47.5, y: 39.6, h: 16 }, { id: "lav", x: 61, y: 43.2, h: -18 }, { id: "horn", x: 82, y: 40.2, h: -10 },
-    { id: "table", x: 38, y: 57.5, h: 8 }, { id: "diary", x: 44, y: 69.0, h: -12 }, { id: "forget", x: 18.5, y: 88.5, h: 20 },
-    { id: "daisy", x: 63, y: 88.8, h: -20 }, { id: "calla", x: 6.5, y: 69.5, h: 24 },
+    { id: "rose", x: 68.5, y: 17.6, h: 18 },   { id: "rose2", x: 78, y: 17.0, h: -16 },   { id: "olive", x: 61.5, y: 29.5, h: 10 },
+    { id: "hydr", x: 47.5, y: 39.6, h: 16 },   { id: "lav", x: 61, y: 43.2, h: -18 },     { id: "horn", x: 82, y: 40.2, h: -10 },
+    { id: "diary", x: 44, y: 69.0, h: -12 },   { id: "pillow", x: 85, y: 61.5, h: 14 },   { id: "calla", x: 6.5, y: 69.5, h: 24 },
+    { id: "bells", x: 15, y: 76, h: 18 },      { id: "forget", x: 18.5, y: 88.5, h: 20 }, { id: "daisy", x: 63, y: 88.8, h: -20 },
+    { id: "star", x: 90, y: 75, h: -22 },
   ];
-  const BF = { on: false, who: "xixi", mode: "fly", x: 70, y: 30, heading: -20, alt: .85, wp: 0, wa: 20, t0: 0, seg: null, last: null, lt: 0, trailAt: 0, raf: 0, el: null, hitR: .095 };
-  BF.center = () => ({ x: BF.x / 100 * W(), y: BF.y / 100 * H() });
-  function bfWanted(n) {
-    if (TEST === "bf") return local.bf.test ? null : "xixi";
-    if (TEST === "bfs") return "sonny";
-    if (!(n.dayOfWeek >= 1 && n.dayOfWeek <= 6 && n.hh >= 9 && n.hh < 11)) return null;
-    if (!DRY && !DATA) return null;                                     // 账本还没回来，先别闪出来
-    const sp = spOf(n), sonny = n.dayOfWeek >= 4;
-    const map = sonny ? (sp.sonnyButterflies || {}) : (sp.butterflies || {});
-    if (map[n.calDate] || local.bf[n.calDate]) return null;
-    return sonny ? "sonny" : "xixi";
+  const BFS = {};
+  const bjMs = n => Date.parse(n.calDate + "T00:00:00Z") + n.mins * 60000;
+  function flying(n) {                        // 现在该在花园里飞的：[{key, who}]
+    if (TEST === "bf") return [{ key: "t-x", who: "xixi" }, { key: "t-s", who: "sonny" }];
+    if (!DATA) return [];
+    const sp = DATA.specialProps || {}, now = bjMs(n), out = [];
+    const add = (map, who) => Object.keys(map || {}).forEach(d => { const v = map[d]; if (!v) return;
+      const t = (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) ? v.slice(0, 16) : d + "T10:30", ms = Date.parse(t + ":00Z");
+      if (now >= ms && now < ms + 864e5) out.push({ key: who + d, who }); });
+    add(sp.butterflies, "xixi"); add(sp.sonnyButterflies, "sonny");
+    return out;
   }
-  function bfBuild(who) {
-    const skin = who === "sonny" ? "butterfly-sonny-" : "butterfly-", src = p => `${HB}img/flower/${skin}${p}.webp`;
-    const mk = cls => { const d = document.createElement("div"); d.className = cls; d.innerHTML = `<img class="wl" src="${src("wing-left")}" alt=""><img class="wr" src="${src("wing-right")}" alt=""><img class="bd" src="${src("body")}" alt="">`; layer.appendChild(d); return d; };
-    BF.sh = mk("cr-bf-sh"); BF.el = mk("cr-bf"); BF.who = who;
-    BF.wl = BF.el.querySelector(".wl"); BF.wr = BF.el.querySelector(".wr"); BF.swl = BF.sh.querySelector(".wl"); BF.swr = BF.sh.querySelector(".wr");
+  const taken = me => Object.values(BFS).filter(b => b !== me).map(b => b.seg ? b.seg.id : b.last);
+  function freePerch(me, from) {
+    const busy = taken(me), pool = PERCH.filter(p => busy.indexOf(p.id) < 0 && p.id !== me.last && (!from || Math.hypot(p.x - from.x, (p.y - from.y) * 1.4) > 14));
+    return (pool.length ? pool : PERCH)[Math.floor(Math.random() * (pool.length || PERCH.length))];
   }
-  function bfSeg(from) {
-    let tg = null;
-    for (let k = 0; k < 14; k++) { const c = PERCH[Math.floor(Math.random() * PERCH.length)]; if (c.id !== BF.last && Math.hypot(c.x - from.x, (c.y - from.y) * 1.4) > 18) { tg = c; break; } }
-    if (!tg) tg = PERCH[0];
-    if (PIX && PIX !== "fail" && Math.random() < .35) for (let k = 0; k < 40; k++) { const x = rnd(6, 94), y = rnd(14, 90); if (ok(x, y) && Math.hypot(x - from.x, (y - from.y) * 1.4) > 18) { tg = { id: "r" + k, x, y, h: rnd(-16, 16) }; break; } }
+  function bfSeg(me) {
+    const from = { x: me.x, y: me.y }, tg = freePerch(me, from);
     const rx = clamp(from.x + (tg.x >= from.x ? 7 : -7), 6, 94), ry = clamp(from.y - 8, 12, 88), side = Math.random() < .5 ? -1 : 1;
     const m1 = { x: clamp(lerp(rx, tg.x, .36) + side * rnd(14, 28), 6, 94), y: clamp(lerp(ry, tg.y, .34) - 9 + rnd(-5, 5), 12, 88) };
     const m2 = { x: clamp(lerp(rx, tg.x, .72) - side * rnd(12, 24), 6, 94), y: clamp(lerp(ry, tg.y, .68) - 5 + rnd(-5, 5), 12, 90) };
-    return { id: tg.id, pts: [{ x: from.x, y: from.y }, { x: rx, y: ry }, m1, m2, { x: tg.x, y: tg.y }], dur: 10000, land: tg.h + rnd(-6, 6), sway: Math.random() * 6.28 };
+    return { id: tg.id, pts: [from, { x: rx, y: ry }, m1, m2, { x: tg.x, y: tg.y }], dur: 10000, land: tg.h + rnd(-6, 6), sway: Math.random() * 6.28 };
   }
   function cr(pts, u) {
     const n = pts.length - 1, sc = clamp(u, 0, 1) * n, i = Math.min(n - 1, Math.floor(sc)), t = sc - i;
@@ -282,64 +281,58 @@
     const g = k => .5 * ((-p0[k] + p2[k]) + 2 * (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t + 3 * (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t2);
     return { x: f("x"), y: f("y"), dx: g("x"), dy: g("y") };
   }
-  function bfDraw(bob) {
-    const w = W(), h = H(), px = BF.x / 100 * w, py = BF.y / 100 * h + (bob || 0), sc = lerp(.84, 1.06, BF.alt);
-    BF.el.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) rotate(${BF.heading.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
-    const ox = lerp(4, 22, BF.alt) * w / 420, oy = lerp(5, 25, BF.alt) * w / 420;
-    BF.sh.style.opacity = lerp(.3, .12, BF.alt).toFixed(3);
-    BF.sh.style.transform = `translate3d(${(px + ox).toFixed(2)}px,${(py + oy).toFixed(2)}px,0) rotate(${BF.heading.toFixed(2)}deg) scale(${(sc * lerp(.95, .84, BF.alt)).toFixed(4)})`;
-    const a = clamp(BF.wa, -8, 84), r = a * Math.PI / 180, tilt = a * .52, fx = Math.max(.22, Math.cos(r * .84)), sfx = Math.max(.16, Math.cos(r));
-    BF.wl.style.transform = `perspective(360px) rotateY(${tilt.toFixed(2)}deg) scaleX(${fx.toFixed(3)})`;
-    BF.wr.style.transform = `perspective(360px) rotateY(${(-tilt).toFixed(2)}deg) scaleX(${fx.toFixed(3)})`;
-    BF.swl.style.transform = BF.swr.style.transform = `scaleX(${sfx.toFixed(3)})`;
+  function bfMake(key, who) {
+    const skin = who === "sonny" ? "butterfly-sonny-" : "butterfly-", src = q => `${HB}img/flower/${skin}${q}.webp`;
+    const mk = cls => { const d = document.createElement("div"); d.className = cls; d.innerHTML = `<img class="wl" src="${src("wing-left")}" alt=""><img class="wr" src="${src("wing-right")}" alt=""><img class="bd" src="${src("body")}" alt="">`; layer.appendChild(d); return d; };
+    const b = { key, who, sh: mk("cr-bf-sh"), el: mk("cr-bf"), mode: "rest", alt: 0, wp: Math.random() * 6, wa: 40, seg: null, last: null, trailAt: 0, t0: performance.now(), rest: rnd(4000, 5000) };
+    b.wl = b.el.querySelector(".wl"); b.wr = b.el.querySelector(".wr"); b.swl = b.sh.querySelector(".wl"); b.swr = b.sh.querySelector(".wr");
+    const p = freePerch(b); b.x = p.x; b.y = p.y; b.heading = p.h; b.last = p.id; b.rest = rnd(1200, 5000);   // 进门时已经停在哪儿了
+    BFS[key] = b; return b;
+  }
+  function bfDraw(b, bob) {
+    const w = W(), h = H(), px = b.x / 100 * w, py = b.y / 100 * h + (bob || 0), sc = lerp(.84, 1.06, b.alt);
+    b.el.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) rotate(${b.heading.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+    const ox = lerp(4, 22, b.alt) * w / 420, oy = lerp(5, 25, b.alt) * w / 420;
+    b.sh.style.opacity = lerp(.3, .12, b.alt).toFixed(3);
+    b.sh.style.transform = `translate3d(${(px + ox).toFixed(2)}px,${(py + oy).toFixed(2)}px,0) rotate(${b.heading.toFixed(2)}deg) scale(${(sc * lerp(.95, .84, b.alt)).toFixed(4)})`;
+    const a = clamp(b.wa, -8, 84), r = a * Math.PI / 180, tilt = a * .52, fx = Math.max(.22, Math.cos(r * .84)), sfx = Math.max(.16, Math.cos(r));
+    b.wl.style.transform = `perspective(360px) rotateY(${tilt.toFixed(2)}deg) scaleX(${fx.toFixed(3)})`;
+    b.wr.style.transform = `perspective(360px) rotateY(${(-tilt).toFixed(2)}deg) scaleX(${fx.toFixed(3)})`;
+    b.swl.style.transform = b.swr.style.transform = `scaleX(${sfx.toFixed(3)})`;
   }
   function trail(x, y) { const d = document.createElement("div"); d.className = "cr-dot"; d.style.left = (x + rnd(-.7, .7)) + "%"; d.style.top = (y + rnd(-.45, .45)) + "%"; layer.appendChild(d); setTimeout(() => d.remove(), 860); }
+  let bfRaf = 0, bfLt = 0;
   function bfTick(now) {
-    if (!BF.on) { BF.raf = 0; return; }
-    const dt = Math.min(.05, Math.max(.001, (now - (BF.lt || now)) / 1000)); BF.lt = now; let bob = 0;
-    if (BF.mode === "fly") {
-      if (!BF.seg) { BF.seg = bfSeg({ x: BF.x, y: BF.y }); BF.t0 = now; }
-      const t = clamp((now - BF.t0) / BF.seg.dur, 0, 1), p = cr(BF.seg.pts, ease(t)), sw = Math.sin(t * Math.PI * 4 + BF.seg.sway) * Math.sin(Math.PI * t) * 1.1, len = Math.hypot(p.dx, p.dy) || 1;
-      BF.x = clamp(p.x + (-p.dy / len) * sw, 4, 96); BF.y = clamp(p.y + (p.dx / len) * sw, 10, 92);
-      BF.alt = t < .24 ? ease(t / .24) : t > .72 ? 1 - ease((t - .72) / .28) : .94 + Math.sin(t * Math.PI * 3) * .06;
-      const tan = Math.atan2(p.dy, p.dx) * 180 / Math.PI + 90, want = t > .78 ? lerp(tan, BF.seg.land, smooth(.78, 1, t)) : tan;
-      BF.heading += angDelta(BF.heading, want) * (1 - Math.exp(-dt * 4.2));
-      let fq = 1.52, mx = 82, mn = -5;
-      if (t < .18) { fq = lerp(1.85, 1.55, t / .18); mx = 83; mn = -6; } else if (t > .74) { const l = (t - .74) / .26; fq = lerp(1.52, .92, l); mx = lerp(82, 74, l); mn = lerp(-4, 4, l); }
-      BF.wp += dt * fq * Math.PI * 2; BF.wa = lerp(mn, mx, Math.pow((1 - Math.cos(BF.wp)) * .5, .92)); bob = -Math.sin(BF.wp) * 2.6 * BF.alt;
-      if (now - BF.trailAt > 260 && BF.alt > .4) { BF.trailAt = now; trail(BF.x, BF.y); }
-      if (t >= 1) { BF.last = BF.seg.id; BF.mode = "rest"; BF.t0 = now; BF.alt = 0; }
-    } else if (BF.mode === "rest") {
-      const p = clamp((now - BF.t0) / 4000, 0, 1);
-      if (p < .92) { const c = (1 - Math.cos(p / .92 * Math.PI * 4)) * .5; BF.wa += (lerp(4, 76, Math.pow(c, .95)) - BF.wa) * Math.min(1, dt * 8); } else BF.wa = lerp(BF.wa, 78, (p - .92) / .08);
-      if (p >= 1) { BF.mode = "fly"; BF.seg = bfSeg({ x: BF.x, y: BF.y }); BF.t0 = now; }
-    } else if (BF.mode === "netted") {
-      const k = smooth(0, 160, now - BF.t0), jx = Math.sin(now / 95) * .9 + Math.sin(now / 37) * .4, jy = Math.cos(now / 110) * .5 + Math.sin(now / 53) * .3;
-      BF.x = lerp(BF.from.x, BF.np.x, k) + jx * k; BF.y = lerp(BF.from.y, BF.np.y, k) + jy * k; BF.alt = .45;
-      BF.heading += angDelta(BF.heading, Math.sin(now / 180) * 28) * (1 - Math.exp(-dt * 6)); BF.wp += dt * 3.4 * Math.PI * 2; BF.wa = lerp(-4, 82, (1 - Math.cos(BF.wp)) * .5);
-    } else if (BF.mode === "leave") {
-      const t = clamp((now - BF.t0) / 1500, 0, 1), u = t * t * (3 - 2 * t), f = BF.from;
-      BF.x = f.x + u * 12 + Math.sin(t * Math.PI * 3) * 3 * (1 - t); BF.y = f.y - u * (f.y + 12); BF.alt = Math.min(1, .3 + t * 2);
-      BF.heading += angDelta(BF.heading, 14) * (1 - Math.exp(-dt * 5)); BF.wp += dt * 2.2 * Math.PI * 2; BF.wa = lerp(-5, 83, (1 - Math.cos(BF.wp)) * .5); bob = -Math.sin(BF.wp) * 2.4;
-      if (now - BF.trailAt > 160) { BF.trailAt = now; trail(BF.x, BF.y); }
+    const list = Object.values(BFS); if (!list.length) { bfRaf = 0; return; }
+    const dt = Math.min(.05, Math.max(.001, (now - (bfLt || now)) / 1000)); bfLt = now;
+    for (const b of list) {
+      let bob = 0;
+      if (b.mode === "fly") {
+        const t = clamp((now - b.t0) / b.seg.dur, 0, 1), p = cr(b.seg.pts, ease(t)), sw = Math.sin(t * Math.PI * 4 + b.seg.sway) * Math.sin(Math.PI * t) * 1.1, len = Math.hypot(p.dx, p.dy) || 1;
+        b.x = clamp(p.x + (-p.dy / len) * sw, 4, 96); b.y = clamp(p.y + (p.dx / len) * sw, 10, 92);
+        b.alt = t < .24 ? ease(t / .24) : t > .72 ? 1 - ease((t - .72) / .28) : .94 + Math.sin(t * Math.PI * 3) * .06;
+        const tan = Math.atan2(p.dy, p.dx) * 180 / Math.PI + 90, want = t > .78 ? lerp(tan, b.seg.land, smooth(.78, 1, t)) : tan;
+        b.heading += angDelta(b.heading, want) * (1 - Math.exp(-dt * 4.2));
+        let fq = 1.52, mx = 82, mn = -5;
+        if (t < .18) { fq = lerp(1.85, 1.55, t / .18); mx = 83; mn = -6; } else if (t > .74) { const l = (t - .74) / .26; fq = lerp(1.52, .92, l); mx = lerp(82, 74, l); mn = lerp(-4, 4, l); }
+        b.wp += dt * fq * Math.PI * 2; b.wa = lerp(mn, mx, Math.pow((1 - Math.cos(b.wp)) * .5, .92)); bob = -Math.sin(b.wp) * 2.6 * b.alt;
+        if (now - b.trailAt > 260 && b.alt > .4) { b.trailAt = now; trail(b.x, b.y); }
+        if (t >= 1) { b.last = b.seg.id; b.seg = null; b.mode = "rest"; b.t0 = now; b.alt = 0; b.rest = rnd(4000, 5000); }
+      } else {
+        const p = clamp((now - b.t0) / b.rest, 0, 1);
+        if (p < .92) { const c = (1 - Math.cos(p / .92 * Math.PI * 4)) * .5; b.wa += (lerp(4, 76, Math.pow(c, .95)) - b.wa) * Math.min(1, dt * 8); } else b.wa = lerp(b.wa, 78, (p - .92) / .08);
+        if (p >= 1) { b.mode = "fly"; b.seg = bfSeg(b); b.t0 = now; }
+      }
+      bfDraw(b, bob);
     }
-    bfDraw(bob); BF.raf = requestAnimationFrame(bfTick);
+    bfRaf = requestAnimationFrame(bfTick);
   }
-  BF.onCaught = hoop => {
-    BF.mode = "netted"; BF.t0 = performance.now(); BF.from = { x: BF.x, y: BF.y }; BF.np = { x: hoop.x / W() * 100, y: (hoop.y - W() * .004) / H() * 100 };
-    setTimeout(() => {
-      BF.mode = "leave"; BF.t0 = performance.now(); BF.from = { x: BF.x, y: BF.y }; burst(BF.x, BF.y, ["#cfe6ff", "#e8d6ff", "#fff6cc", "#ffffff"]);
-      setTimeout(async () => {
-        const n = bjNow(); BF.el.classList.add("gone"); BF.sh.classList.add("gone");
-        if (TEST === "bf") local.bf.test = true; else local.bf[n.calDate] = true;
-        setTimeout(() => bfStop(), 500);
-        await commit(d => { const sp = ensureSP(d, n.weekId); sp.butterflies[n.calDate] = true; }, `红篱笆：在花园里抓到今天的蝴蝶 (${n.calDate})`);
-      }, 1500);
-    }, 1500);
-  };
-  BF.onMiss = () => { BF.mode = "fly"; BF.seg = bfSeg({ x: BF.x, y: BF.y }); BF.seg.dur = 5800; BF.t0 = performance.now(); };
-  function bfStart(who) { if (BF.on && BF.who === who) return; bfStop(); bfBuild(who); BF.on = true; BF.mode = "fly"; BF.seg = null; BF.x = rnd(20, 80); BF.y = 8; BF.lt = 0; BF.raf = requestAnimationFrame(bfTick); }
-  function bfStop() { BF.on = false; cancelAnimationFrame(BF.raf); BF.raf = 0; if (BF.el) { BF.el.remove(); BF.sh.remove(); BF.el = null; } }
+  function bfSync(n) {
+    const want = flying(n), keys = want.map(x => x.key);
+    Object.keys(BFS).forEach(k => { if (keys.indexOf(k) < 0) { BFS[k].el.remove(); BFS[k].sh.remove(); delete BFS[k]; } });
+    want.forEach(x => { if (!BFS[x.key]) bfMake(x.key, x.who); });
+    if (Object.keys(BFS).length && !bfRaf) { bfLt = 0; bfRaf = requestAnimationFrame(bfTick); }
+  }
 
   // ======================================================================
   // 海鸥
@@ -359,7 +352,6 @@
     const done = DATA && DATA.seagullVisitsDone && DATA.seagullVisitsDone[n.gameDate];
     if ((Array.isArray(done) && done.indexOf(i) >= 0) || local.gull[n.gameDate + "#" + i]) return -1;
     if (((DATA && DATA.seagullDaily && Number(DATA.seagullDaily[n.gameDate])) || 0) >= 5) return -1;
-    if (BF.on && BF.who === "xixi") return -1;                          // 蝴蝶要抓的时候海鸥不来（红篱笆也是这样）
     if (snailCrawlingAnywhere(n)) return -1;                            // 蜗牛在外面爬的时候也不来
     return i;
   }
@@ -535,7 +527,7 @@
   // ---------- 每隔几秒看一眼该谁出来 ----------
   function loop() {
     const n = bjNow();
-    const who = bfWanted(n); if (who) bfStart(who); else if (BF.on && BF.mode !== "netted" && BF.mode !== "leave") bfStop();
+    bfSync(n);
     const st = snailState(n); snailRender(st); snailHere = !!(st && st.mode === "crawl" && st.slot.scene === "huayuan" && !(local.snail[st.slot.dateStr] || local.snail.test));
     const v = gullWanted(n);
     if (v >= 0 && !GULL.here && !GULL.done && !net.busy && performance.now() > (GULL.awayUntil || 0)) { GULL.visit = v; GULL.spooked = false; gullEnter(Math.random() < .5); }
@@ -548,5 +540,5 @@
     loop(); setInterval(loop, 4000);
     if (KEY && !DRY) setInterval(async () => { const c = await pull(); if (c) DATA = c.data; }, 60000);
   })();
-  window.__critters = { tick: loop, bf: BF, gull: GULL, spots: SPOTS, perch: PERCH, visit: k => GULL.here && (clearT(), visit(SPOTS[k], () => {})), snailSchedule };
+  window.__critters = { tick: loop, bfs: BFS, gull: GULL, spots: SPOTS, perch: PERCH, visit: k => GULL.here && (clearT(), visit(SPOTS[k], () => {})), snailSchedule };
 })();
