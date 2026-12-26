@@ -161,7 +161,8 @@ const pad = x => String(x).padStart(2, "0");
 const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 // 一天按早上五点分界，跟红篱笆一样
 const gday = d => { const x = new Date(d); x.setHours(x.getHours() - 5); return new Date(x.getFullYear(), x.getMonth(), x.getDate()); };
-const parse = t => { const [d, h] = t.split(" "), [Y, M, D] = d.split("-").map(Number), [a, b] = h.split(":").map(Number); return new Date(Y, M - 1, D, a, b); };
+const parse = t => { const [d, h] = String(t).replace("T", " ").slice(0, 16).split(" "),   // 12.27：我写过一回带 T 的时刻，整块碎碎念和告小状都没出来，这里两种都认
+   [Y, M, D] = d.split("-").map(Number), [a, b] = h.split(":").map(Number); return new Date(Y, M - 1, D, a, b); };
 
 // 睡前互写：桑尼写汐汐，汐汐写桑尼，挂到第二天睡前（shell/lines.json）。没写就由系统填近况。
 const fresh = x => x && x.text && Math.round((gday(n) - gday(parse(x.at))) / 864e5) <= 1;
