@@ -213,10 +213,12 @@
     gap: 6px;
   }
 
+  /* 12.26 她要的：图一律裁成正方形，点开才是原图原比例 */
   .post-img {
-    max-width: 245px;
-    max-height: 285px;
-    width: 100%;
+    width: 62%;
+    max-width: 220px;
+    aspect-ratio: 1;
+    height: auto;
     border-radius: 12px;
     object-fit: cover;
     display: block;
@@ -224,11 +226,9 @@
     background: var(--bg-well);
   }
 
-  .post-media.multi .post-img {
-    width: calc(50% - 3px);
-    max-width: 165px;
-    height: 155px;
-  }
+  .post-media.multi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; max-width: 300px; }
+  .post-media.multi.c2 { grid-template-columns: repeat(2, 1fr); max-width: 236px; }
+  .post-media.multi .post-img { width: 100%; max-width: none; border-radius: 9px; }
 
   .reaction-strip {
     margin: 10px 0 0 0;
@@ -446,7 +446,9 @@
   .lightbox {
     position: fixed;
     inset: 0;
-    background: rgba(90, 75, 65, .16);  /* 12.25 跟全家点开时的遮罩对齐主页，原来是快黑透的一层 */
+    background: rgba(56, 44, 38, .42);  /* 12.26 她要的：看图比全家的纸条遮罩深一点，后面糊掉（纸条那层还是 .16，跟主页一样） */
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -793,7 +795,7 @@ function renderFeed() {
         ${p.text ? `<div class="post-body">${escapeHtml(p.text)}</div>` : ''}
 
         ${imgs.length ? `
-          <div class="post-media ${imgs.length > 1 ? 'multi' : ''}">
+          <div class="post-media ${imgs.length > 1 ? 'multi' : ''} ${imgs.length === 2 || imgs.length === 4 ? 'c2' : ''}">
             ${imgs.map(src => `<img class="post-img" data-gh-path="${escapeHtml(src)}" src="${src.startsWith('data:') ? src : ''}" onclick="openLightbox(this.src)" alt="" />`).join('')}
           </div>
         ` : ''}
