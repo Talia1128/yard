@@ -31,6 +31,18 @@
   @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
   /* 花园里的门（12.26 导航栏搬进来）：日记本→翻旧账，马蹄莲→小院子，窗台橄榄树→盆栽，瞌睡虫那扇门→瞌睡虫，留声机→留声机。看不见，点到就进 */
   .door { position: absolute; z-index: 5; display: block; -webkit-tap-highlight-color: transparent; border-radius: 12px; }
+  /* 留声机的唱片（12.26）：当天收了新的话才转，标签是最新那句谁说的颜色（她杏粉、我雾蓝）；没收就不出来，露画里那张 */
+  .rec { position: absolute; z-index: 4; left: 82.85%; top: 46.2%; width: 10.9%; height: 0; pointer-events: none; display: none; }
+  .rec.on { display: block; }
+  .rec .tilt { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; margin-top: -50%; transform: scaleY(.232); }
+  .rec .disc { position: absolute; inset: 0; border-radius: 50%; animation: spin 2.4s linear infinite;
+               background: conic-gradient(rgba(255,255,255,.16) 0 16deg, transparent 16deg 180deg, rgba(255,255,255,.1) 180deg 196deg, transparent 196deg),
+                           repeating-radial-gradient(circle, #262c36 0 1.1%, #323a47 1.1% 2.1%);
+               box-shadow: 0 0 0 1.5px #1d222a inset; }
+  .rec .lab { position: absolute; left: 30%; top: 30%; width: 40%; height: 40%; border-radius: 50%; background: conic-gradient(var(--c) 0 290deg, var(--d) 290deg 360deg); }
+  .rec .tilt::after { content: ""; position: absolute; left: 47.5%; top: 47.5%; width: 5%; height: 5%; border-radius: 50%; background: #c9a25a; }
+  .rec .tilt::before { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: 1; background: radial-gradient(60% 40% at 38% 30%, rgba(255,255,255,.18), transparent 70%); }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -40,6 +52,7 @@
   <a class="door" href="../penzai/" aria-label="盆栽" style="left:54.5%;top:25.5%;width:14%;height:10%"></a>
   <a class="door" href="../keshuichong/" aria-label="瞌睡虫" style="left:77.9%;top:24.5%;width:16.1%;height:9.7%"></a>
   <a class="door" href="../liushengji/" aria-label="留声机" style="left:79.6%;top:37%;width:18.4%;height:12.5%"></a>
+  <div class="rec" id="rec"><div class="tilt"><div class="disc"><i class="lab"></i></div></div></div>
   <a class="sign" href="../">见机机</a>
   <button class="tune on" id="tune" type="button" aria-label="背景音乐开关"><img src="../hongliba/img/kitchen/ui-bgm-rose.webp" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="4" x2="20" y2="20"/></svg></button>
 </div>
@@ -72,6 +85,20 @@
 <script>
 // 进门时带个时间戳，每次都拿最新的页（原来主页导航栏就是这么做的）
 document.querySelectorAll(".door").forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
+</script>
+<script>
+// 唱片：Moments/shell/quotes.json 里今天（早上五点分界）收了话就转
+(async () => {
+  const r = document.getElementById("rec"), q = new URLSearchParams(location.search);
+  const C = { x: ["#f0c4b1", "#dea08b"], s: ["#c6d2de", "#9fb0c2"] };
+  const show = w => { r.style.setProperty("--c", C[w][0]); r.style.setProperty("--d", C[w][1]); r.classList.add("on"); };
+  if (q.has("spin")) return show(q.get("spin") === "s" ? "s" : "x");
+  const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim(); if (!key) return;
+  const d = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/quotes.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" }).then(x => x.ok ? x.json() : null).catch(() => null);
+  const L = (d && d.list) || [];
+  const t = new Date(Date.now() + (new Date().getTimezoneOffset() + 480 - 300) * 60000), today = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  const hit = L.filter(x => x.at === today); if (hit.length) show(hit[hit.length - 1].said === "汐汐" ? "x" : "s");
+})();
 </script>
 </body>
 </html>
