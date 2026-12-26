@@ -106,11 +106,15 @@
   .snail { position: absolute; width: 10.2%; aspect-ratio: 240 / 175; transform: translate(-50%, -88%) rotate(var(--r, 0deg)) scaleX(var(--f, 1)); transform-origin: 50% 88%; z-index: 5; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .snail img { width: 100%; height: 100%; display: block; }
   .snail::after { content: ""; position: absolute; left: 12%; right: 8%; bottom: 3%; height: 6%; border-radius: 50%; background: rgba(90, 70, 55, .16); filter: blur(1.5px); z-index: -1; }
+  /* 拱窗是花园的门（12.26）：点一下，镜头往拱窗里推进去，再走进花园 */
+  .arch { position: absolute; left: 60.5%; top: 1.2%; width: 26%; height: 18.6%; z-index: 3; border-radius: 48% 48% 0 0 / 30% 30% 0 0; -webkit-tap-highlight-color: transparent; }
+  .long.enter { transition: transform .55s cubic-bezier(.5,0,.75,0), opacity .55s ease-in; transform-origin: 73.5% 10%; transform: scale(2.6); opacity: 0; }
 </style>
 </head>
 <body class="b2">
 <div class="page"><div class="long">
   <img id="bg" src="zhuye/a/b2.webp" alt="">
+  <a class="arch" id="arch" href="huayuan/" aria-label="走进花园"></a>
   <button class="tune" id="tune" type="button" aria-label="放红篱笆的歌"><img src="zhuye/a/note-snail.webp" alt=""></button>
   <div class="o big p1">蜗牛壳</div>
   <div class="o en s p2">Since 2025.01.29</div>
@@ -530,6 +534,11 @@ document.querySelectorAll('.nav a[href$="/"]').forEach(a => a.addEventListener("
   s.addEventListener("pointerdown", e => { e.stopPropagation(); poke(); });
   window.__snail = { where: () => ({ x, top: y * W / H * 100, hidden, held, entering }), hold: v => { held = v; if (v) frame("neutral"); }, poke };   // 给海鸥用
 })();
+</script>
+<script>
+// 走进花园：拱窗那块往里推，再翻页
+document.getElementById("arch").addEventListener("click", e => { e.preventDefault(); const L = document.querySelector(".long"); L.classList.add("enter"); setTimeout(() => location.href = "huayuan/", 520); });
+addEventListener("pageshow", () => document.querySelector(".long").classList.remove("enter"));   // 从花园退回来时恢复原样
 </script>
 </body>
 </html>
