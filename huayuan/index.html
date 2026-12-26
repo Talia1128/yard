@@ -87,8 +87,31 @@
 </script>
 <script src="critters.js?v=4"></script>
 <script>
-// 进门时带个时间戳，每次都拿最新的页（原来主页导航栏就是这么做的）
-document.querySelectorAll(".door").forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
+// 点哪样东西，就朝那样东西走过去（12.26 夜她要的）：整张花园以那样东西为中心往前放大、变淡，再换成那一页。
+// 那几页头上的图本来就是这几样东西的近景，走过去正好落在它跟前。回来时反着走：先凑近那样东西，再往后退一步，整个花园露出来
+(() => {
+  const g = document.getElementById("g"), q = new URLSearchParams(location.search);
+  const origin = a => { const r = a.getBoundingClientRect(), gr = g.getBoundingClientRect(); return `${r.left - gr.left + r.width / 2}px ${r.top - gr.top + r.height / 2}px`; };
+  document.querySelectorAll(".door").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    const href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36);
+    try { sessionStorage.setItem("garden_door", a.getAttribute("aria-label")); } catch (_) {}
+    g.style.transformOrigin = origin(a);
+    g.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(2.6)", opacity: 0 }], { duration: 550, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+    setTimeout(() => { location.href = href; }, 520);
+  }));
+  const back = persisted => {
+    let k = null; try { k = sessionStorage.getItem("garden_door"); sessionStorage.removeItem("garden_door"); } catch (_) {}
+    g.getAnimations().forEach(x => x.cancel());
+    const a = k && document.querySelector(`.door[aria-label="${k}"]`);
+    if (!a || !(persisted || q.has("back"))) return;
+    g.classList.add("in"); g.style.transition = "none";
+    requestAnimationFrame(() => { g.style.transformOrigin = origin(a);
+      g.animate([{ transform: "scale(2.4)", opacity: 0 }, { transform: "scale(2.1)", opacity: 1, offset: .22 }, { transform: "scale(1)", opacity: 1 }], { duration: 750, easing: "cubic-bezier(.25,.6,.3,1)" });
+      setTimeout(() => { g.style.transition = ""; }, 800); });
+  };
+  addEventListener("pageshow", e => back(e.persisted));
+})();
 </script>
 <script>
 // 唱片：Moments/shell/quotes.json 里今天（早上五点分界）收了话就转

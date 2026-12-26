@@ -249,7 +249,13 @@ $("lBack").onclick = e => { if (!HAS_ART) return; e.preventDefault(); $("list").
 </script>
 <script>
 // 从花园走进来的，回去也回花园（12.26 导航栏搬进花园）
-if (/\/huayuan\//.test(document.referrer)) document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); location.href = "../huayuan/"; }, true);
+if (/\/huayuan\//.test(document.referrer)) {
+  document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); location.href = "../huayuan/?back=1"; }, true);
+  // 从花园朝这样东西走过来的（12.26 夜）：页面从淡到清楚，头图从近一点退到原位
+  const h = document.querySelector(".room, .hero");
+  document.body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
+  if (h) h.animate([{ transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 650, easing: "cubic-bezier(.2,.7,.3,1)" });
+}
 </script>
 <script>(() => { const d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).getDay(); document.getElementById("bite").style.setProperty("--k", `url(../keshuichong/k${(d + 6) % 7}.webp)`); })();</script>
 </body>
