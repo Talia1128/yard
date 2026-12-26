@@ -27,7 +27,7 @@
   document.body.classList.toggle("night", night);
   const pic = document.getElementById("pic");
   pic.onload = () => requestAnimationFrame(() => document.getElementById("g").classList.add("in"));
-  pic.src = night ? "night.webp?v=2" : "day.webp";
+  pic.src = night ? "night.jpeg" : "day.png";   // 整页 CG 用她的原图，原样，不转不压（12.26 她说的）
 </script>
 </body>
 </html>
