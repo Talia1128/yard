@@ -27,7 +27,7 @@
   document.body.classList.toggle("night", night);
   const pic = document.getElementById("pic");
   pic.onload = () => requestAnimationFrame(() => document.getElementById("g").classList.add("in"));
-  pic.src = night ? "night.webp" : "day.webp";
+  pic.src = night ? "night.webp?v=2" : "day.webp";
 </script>
 </body>
 </html>
