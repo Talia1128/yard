@@ -104,10 +104,6 @@ $("next").onclick = () => { if (cur > 0) { cur--; page(); } };
 // 从花园走进来的，回去也回花园（12.26 导航栏搬进花园）
 if (/\/huayuan\//.test(document.referrer)) {
   document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); if (history.length > 1) history.back(); else location.href = "../huayuan/"; }, true);   // 退回花园：直接退，不重新加载
-  // 从花园朝这样东西走过来的（12.26 夜）：页面从淡到清楚，头图从近一点退到原位
-  const h = document.querySelector(".room, .hero");
-  document.body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
-  if (h) h.animate([{ transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 650, easing: "cubic-bezier(.2,.7,.3,1)" });
 }
 </script>
 </body>

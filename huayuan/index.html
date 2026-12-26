@@ -91,22 +91,15 @@
   window.__gbgm = { snail: on => { if (on === snail) return; snail = on; load(); go(); } };
 })();
 </script>
-<script src="critters.js?v=4"></script>
+<script src="critters.js?v=5"></script>
 <script>
-// 点哪样东西，就朝那样东西走过去（12.26 夜她要的）：整张花园以那样东西为中心往前放大、变淡，再换成那一页。
-// 那几页头上的图本来就是这几样东西的近景，走过去正好落在它跟前。回花园不走特效（12.27 她说卡），直接退回来
+// 五个门：12.27 她说特效还是卡，撤了，点了直接进。进门带个时间戳，每次拿最新的页
+// “见机机”木牌：是从主页走进来的，就直接退回去，不再新开一个主页（点多了页面一层层摞起来，手机会卡死）
 (() => {
-  const g = document.getElementById("g");
-  const origin = a => { const r = a.getBoundingClientRect(), gr = g.getBoundingClientRect(); return `${r.left - gr.left + r.width / 2}px ${r.top - gr.top + r.height / 2}px`; };
-  document.querySelectorAll(".door").forEach(a => a.addEventListener("click", e => {
-    e.preventDefault();
-    const href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36);
-    g.style.transformOrigin = origin(a);
-    g.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(2.6)", opacity: 0 }], { duration: 550, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
-    setTimeout(() => { location.href = href; }, 320);       // 早一点动身，新页在路上的时候画面还在往前推
-  }));
-  addEventListener("pageshow", () => { g.getAnimations().forEach(x => x.cancel()); g.classList.add("in"); });   // 退回来时恢复原样
-  // 五个门里的页和头图先悄悄拿回来放着，点进去不用现等（12.27 她说会卡一下）
+  document.querySelectorAll(".door").forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
+  const sign = document.querySelector(".sign");
+  sign.addEventListener("click", e => { if (/\/yard\/(index\.html)?(\?.*)?$/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); } });
+  // 五个门里的页和头图先悄悄拿回来放着，点进去不用现等
   setTimeout(() => {
     ["../fanjiuzhang/", "../penzai/", "../liushengji/", "../keshuichong/", "../xiaoyuanzi/"].forEach(u => fetch(u, { cache: "force-cache" }).catch(() => {}));
     ["../fanjiuzhang/hero.webp", "../penzai/hero.webp", "../liushengji/hero.webp"].forEach(u => { new Image().src = u; });

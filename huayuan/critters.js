@@ -163,7 +163,9 @@
 
   // ---------- 能不能落脚：读白天那张图，偏蓝（天、海）和白云不算（跟红篱笆 crawlable 一样） ----------
   let PIX = null;
-  (() => { const im = new Image(); im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext("2d"); g.drawImage(im, 0, 0); PIX = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; } catch (_) { PIX = "fail"; } if (window.__critters) window.__critters.tick(); }; im.onerror = () => { PIX = "fail"; }; im.src = "day.png"; })();
+  // 12.27：这张像素图要占好几十兆内存，只有蜗牛来花园的时候才读（平时一周里大半天用不上），缩到一半宽也够判断
+  let pixAsked = false;
+  const needPix = () => { if (pixAsked) return; pixAsked = true; const im = new Image(); im.onload = () => { try { const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth / 2); c.height = Math.round(im.naturalHeight / 2); const g = c.getContext("2d"); g.drawImage(im, 0, 0, c.width, c.height); PIX = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; } catch (_) { PIX = "fail"; } if (window.__critters) window.__critters.tick(); }; im.onerror = () => { PIX = "fail"; }; im.src = "day.png"; };
   const ZONE = { x0: 4, x1: 96, y0: 13, y1: 93 }, AVOID = [{ x0: 0, x1: 26, y0: 0, y1: 15 }, { x0: 78, x1: 100, y0: 0, y1: 13 }];
   function ok(x, y) {
     if (x < ZONE.x0 || x > ZONE.x1 || y < ZONE.y0 || y > ZONE.y1) return false;
@@ -477,7 +479,7 @@
   const pathCache = {};
   function snailPath(slot) {
     if (pathCache[slot.id]) return pathCache[slot.id];
-    if (!PIX) return null;
+    if (!PIX) { needPix(); return null; }
     const R = k => (hashStr(`snail-spot:${slot.id}:${k}`) % 100000) / 100000, asp = 1 / HW(), LEN = 12;
     for (let k = 0; k < 600; k++) {
       const sx = R(k * 7 + 1) * 100, sy = R(k * 7 + 2) * 100, th = R(k * 7 + 3) * Math.PI * 2, bend = (R(k * 7 + 4) - .5) * .9, pts = []; let good = true;
