@@ -21,7 +21,10 @@
   .ti img.tea { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
   .ti .vbox { position: relative; width: 100%; aspect-ratio: 2 / 3; pointer-events: none; }
   .ti.up { transition: none; filter: drop-shadow(0 6px 6px rgba(60, 50, 40, .22)); }
-  .ti .bd { position: relative; }   /* 东西本身（图、杯里的茶）包在一起，抬起来时一起抬 */
+  .ti .bd { position: relative; }
+  /* 蕾丝垫（红篱笆插花窗口里那张白蕾丝，原图原样用）：照茶几的透视铺平在桌面上，茶具压在它上面 */
+  #mat { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
+  #mat.on { opacity: .96; }   /* 东西本身（图、杯里的茶）包在一起，抬起来时一起抬 */
   .ti.up > .bd { transform: translateY(-4%) scale(1.05); transform-origin: 50% 100%; }
   /* 影子照红篱笆菜园木台上月光瓶的写法（aquarium.css 的 .ml-shadow）：白天浅棕、夜里深蓝黑，轻轻糊一点，贴着东西真正落地的那一圈。
      12.27 她第二回骂才找到根子：她画的茶壶图底下留了一截透明（壶脚在图的 86% 高处，杯碟 91%，月光花瓶 94%），
@@ -185,6 +188,28 @@
   const IMG_AR = { cupL: 1024 / 1518, cupR: 1024 / 1535, pot: 1235 / 1240 };
   const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);   // 早上五点换一天，跟红篱笆一个钟
   const level = { cupL: 0, cupR: 0 };
+  // 蕾丝垫铺在桌面上哪一块（桌面的 u 左到右、v 后到前）：茶具那一片。垫子原图 1379×1070，桌子当成约 2.2:1 的长桌算比例
+  const MAT = q.has("nomat") ? null : { u0: .43, u1: .93, v0: .1, v1: .9 };
+  if (MAT) {
+    const m = new Image(); m.id = "mat"; m.alt = ""; m.src = "../hongliba/img/kitchen/ui-lace-mat-white.png?v=3"; g.appendChild(m);
+    // 把一张长方形图贴到四个角上：算一个投影矩阵（matrix3d），跟桌面一样有近大远小
+    const homo = (w, h, P) => {
+      const S = [[0, 0], [w, 0], [w, h], [0, h]], A = [], B = [];
+      for (let i = 0; i < 4; i++) { const [x, y] = S[i], [X, Y] = P[i];
+        A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); B.push(X); A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); B.push(Y); }
+      for (let c = 0; c < 8; c++) { let r = c; for (let j = c + 1; j < 8; j++) if (Math.abs(A[j][c]) > Math.abs(A[r][c])) r = j;
+        [A[c], A[r]] = [A[r], A[c]]; [B[c], B[r]] = [B[r], B[c]];
+        for (let j = 0; j < 8; j++) if (j !== c) { const f = A[j][c] / A[c][c]; for (let k = c; k < 8; k++) A[j][k] -= f * A[c][k]; B[j] -= f * B[c]; } }
+      const h8 = B.map((b, i) => b / A[i][i]);
+      return `matrix3d(${h8[0]},${h8[3]},0,${h8[6]},${h8[1]},${h8[4]},0,${h8[7]},0,0,1,0,${h8[2]},${h8[5]},0,1)`;
+    };
+    const layMat = () => {
+      const r = g.getBoundingClientRect(); if (!r.width) return; const W = 1379 / 2, H = 1070 / 2;
+      const P = [[MAT.u0, MAT.v0], [MAT.u1, MAT.v0], [MAT.u1, MAT.v1], [MAT.u0, MAT.v1]].map(([u, v]) => { const [x, y] = qAt(u, v); return [x / 100 * r.width, y / 100 * r.height]; });
+      m.style.width = W + "px"; m.style.height = H + "px"; m.style.transform = homo(W, H, P);
+    };
+    m.onload = () => { layMat(); m.classList.add("on"); }; addEventListener("resize", layMat);
+  }
   Object.keys(SRC).forEach(k => {
     const m = MOUTH[k];
     make(k, `<img class="tea" src="${SRC[k]}" alt="" draggable="false">` + (m ? `<span class="tf" style="left:${m.cx - m.rx}%;top:${m.cy - m.ry}%;width:${2 * m.rx}%;height:${2 * m.ry}%"></span>` : ""));
