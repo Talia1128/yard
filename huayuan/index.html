@@ -15,10 +15,14 @@
   .g.in { opacity: 1; }
   .g img { display: block; width: 100%; height: auto; }
   /* 12.27 茶几右边摆她画的三件杏粉茶具：茶壶在中间，一对杯子一边一只（一只是我的位置）。左边留给我那瓶花 */
-  .g img.tea { position: absolute; z-index: 3; height: auto; pointer-events: none; transform: translate(-50%, -100%); filter: drop-shadow(0 3px 3px rgba(70, 60, 50, .28)); }
+  .g img.tea { position: absolute; z-index: 3; height: auto; pointer-events: none; transform: translate(-50%, -100%); }
+  /* 茶几上每样东西底下一块影子（12.27 她要的，白天夜里都有）：白天跟着画里斜过来的太阳，往右后偏一点、暖一点；夜里只有月光，影子淡而散、正在脚下 */
+  .tsh { position: absolute; z-index: 2; aspect-ratio: 3.2 / 1; border-radius: 50%; pointer-events: none; transform: translate(-42%, -58%);
+         background: radial-gradient(closest-side, rgba(44, 36, 30, .66), rgba(44, 36, 30, .34) 55%, rgba(44, 36, 30, 0)); }
+  body.night .tsh { transform: translate(-50%, -55%) scale(1.12); background: radial-gradient(closest-side, rgba(8, 10, 22, .6), rgba(8, 10, 22, .28) 60%, rgba(8, 10, 22, 0)); }
   #myVase { position: absolute; z-index: 3; left: 30%; top: 49.4%; width: 12.4%; aspect-ratio: 2 / 3; transform: translateX(-50%); pointer-events: none; }
   body.night #myVase { filter: brightness(.68) saturate(.8); }
-  body.night .g img.tea { filter: brightness(.68) saturate(.8) drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
+  body.night .g img.tea { filter: brightness(.68) saturate(.8); }
   /* 左上角木牌、右上角玫瑰音符：跟红篱笆海边厨房同一套（12.26 她要的），木牌比厨房那块小一点，音符一样大 */
   .sign { position: absolute; z-index: 9; left: 2.2%; top: 2.4%; width: 21%; aspect-ratio: 400 / 246; display: flex; align-items: center; justify-content: center;
           padding: 0 0 .4% 2.9%; box-sizing: border-box; background: url(../hongliba/img/kitchen/ui-sign-left.png) center / 100% 100% no-repeat;
@@ -52,9 +56,10 @@
 </head>
 <body>
 <div class="g" id="g"><img id="pic" alt="花园">
-  <img class="tea" src="tea/cup-l.webp" alt="" style="left: 55%; top: 58.5%; width: 9.6%;">
-  <img class="tea" src="tea/pot.webp" alt="" style="left: 64.2%; top: 57.6%; width: 13%;">
-  <img class="tea" src="tea/cup-r.webp" alt="" style="left: 72.6%; top: 58.7%; width: 9.6%;">
+  <i class="tsh" style="left: 55%; top: 58.3%; width: 10.4%;"></i><img class="tea" src="tea/cup-l.webp" alt="" style="left: 55%; top: 58.5%; width: 9.6%;">
+  <i class="tsh" style="left: 64.2%; top: 57.3%; width: 12.6%;"></i><img class="tea" src="tea/pot.webp" alt="" style="left: 64.2%; top: 57.6%; width: 13%;">
+  <i class="tsh" style="left: 72.6%; top: 58.5%; width: 10.4%;"></i><img class="tea" src="tea/cup-r.webp" alt="" style="left: 72.6%; top: 58.7%; width: 9.6%;">
+  <i class="tsh" style="left: 43.6%; top: 57.6%; width: 7%;"></i><img class="tea" src="tea/moon.webp" alt="" style="left: 43.6%; top: 57.9%; width: 6.4%;">
   <a class="door" href="../fanjiuzhang/" aria-label="翻旧账" style="left:34%;top:66.8%;width:18%;height:6.8%"></a>
   <a class="door" href="../xiaoyuanzi/" aria-label="小院子" style="left:0;top:65.5%;width:26%;height:15%"></a>
   <a class="door" href="../penzai/" aria-label="盆栽" style="left:54.5%;top:25.5%;width:14%;height:10%"></a>
@@ -118,7 +123,7 @@
     const id = tv && ["porcelain", "glass"].find(k => tv[k] && tv[k].by === "桑尼" && (tv[k].order || []).length); if (!id) return;
     let box = document.getElementById("myVase");
     if (!box) { box = document.createElement("div"); box.id = "myVase"; g.appendChild(box); }
-    box.innerHTML = FA.renderVaseHtml(id, tv[id].order).replace(/src="img\//g, 'src="../hongliba/img/');
+    box.innerHTML = '<i class="tsh" style="left: 50%; top: 98%; width: 88%;"></i>' + FA.renderVaseHtml(id, tv[id].order).replace(/src="img\//g, 'src="../hongliba/img/');
   };
   const q = new URLSearchParams(location.search);
   if (q.get("vase")) return put({ porcelain: { by: "桑尼", order: q.get("vase").split(",") } });   // 预览：?vase=camellia,tulip,…
