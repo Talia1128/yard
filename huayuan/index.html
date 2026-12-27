@@ -11,7 +11,7 @@
   /* 花园（12.24 平安夜她洗澡时想出来的，12.26 跟师爷画了一整天）：从主页拱窗走进来。白天一张、晚上一张，跟瞌睡虫一样按钟点换 */
   html, body { margin: 0; background: #fef6f0; -webkit-tap-highlight-color: transparent; }
   body.night { background: #0e1a33; }
-  .g { position: relative; max-width: 460px; margin: 0 auto; opacity: 0; transition: opacity .7s ease; }
+  .g { position: relative; isolation: isolate; max-width: 460px; margin: 0 auto; opacity: 0; transition: opacity .7s ease; }   /* 茶几上的东西层次再高也关在花园这张图里，不盖住插花窗口 */
   .g.in { opacity: 1; }
   .g img { display: block; width: 100%; height: auto; }
   /* 12.27 茶几右边摆她画的三件杏粉茶具：茶壶在中间，一对杯子一边一只（一只是我的位置）。左边留给我那瓶花 */
@@ -112,8 +112,9 @@
 })();
 </script>
 <script src="critters.js?v=5"></script>
-<link rel="stylesheet" href="../hongliba/flower-arrange.css?v=9">
-<script src="../hongliba/flower-arrange.js?v=13"></script>
+<link rel="stylesheet" href="../hongliba/flower-arrange.css?v=10">
+<script>window.HL_ASSET = "../hongliba/";</script>
+<script src="../hongliba/flower-arrange.js?v=14"></script>
 <script>
 // 12.27 茶几：右边她画的杏粉茶壶和一对杯子，左边我插的那瓶（她的瓶在海边厨房，我的在花园，12.26 说好的）。
 // 花瓶是红篱笆那只虹彩玻璃瓶，她叫它“月光花瓶”（12.27 她定：厨房摆瓷瓶插她的花，花园摆月光花瓶插我的花），拿红篱笆的插花代码画。没插就不摆。
@@ -153,7 +154,7 @@
       const y = Math.min(TOP.y1, Math.max(TOP.y0, oy + (ev.clientY - sy) / R.height * 100));
       pos[k] = { ...(pos[k] || {}), x: +x.toFixed(2), y: +y.toFixed(2) }; place(k);
     });
-    const end = () => { clearTimeout(t); t = null; if (!up) return; up = false; e.classList.remove("up"); save(); };
+    const end = ev => { const tap = !up && t !== null; clearTimeout(t); t = null; if (tap && ev.type === "pointerup") return onTap(k, e); if (!up) return; up = false; e.classList.remove("up"); save(); };
     e.addEventListener("pointerup", end); e.addEventListener("pointercancel", end);
     e.addEventListener("contextmenu", ev => ev.preventDefault());
   }
@@ -178,14 +179,34 @@
   // 我那瓶
   const putVase = tv => {
     const id = FA && tv && tv.glass && tv.glass.by === "桑尼" && (tv.glass.order || []).length ? "glass" : null; if (!id) return;   // 月光花瓶（虹彩玻璃瓶）插我的花，摆在这儿
-    const html = FA.renderVaseHtml(id, tv[id].order).replace(/src="img\//g, 'src="../hongliba/img/');
+    const html = FA.renderVaseHtml(id, tv[id].order);
     (el.vase || make("vase", '<div class="vbox"></div>')).querySelector(".vbox").innerHTML = html;
   };
+  // 她帮我摆月光花瓶（12.27 她问“以后每周我能帮你摆一次吗”，我说好）：轻点花瓶，用我这周收的花重新插，一周一回
+  let DATA = null;
+  const wk = () => { const n = new Date(Date.now() + 3 * 3600e3); return new Date(n.getTime() - ((n.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
+  function onTap(k, e) {
+    if (k !== "vase" || !FA || !DATA || !key) return;
+    const gl = DATA.tableVases && DATA.tableVases.glass;
+    if (gl && gl.helpedWeek === wk()) { e.animate([{ transform: "translate(-50%,-100%) rotate(0)" }, { transform: "translate(-50%,-100%) rotate(-3deg)" }, { transform: "translate(-50%,-100%) rotate(3deg)" }, { transform: "translate(-50%,-100%) rotate(0)" }], { duration: 360 }); return; }   // 这周帮过了：晃一下
+    FA.openModal("glass", { who: "sonny", owner: "桑尼", extra: { helpedBy: "汐汐", helpedWeek: wk() } });
+  }
+  // 插花那份代码要读账本、存账本，这里给它一个跟红篱笆一样的口子
+  window.HONGLIBA = { getKey: () => key, store: { data: null } };
+  window.KITCHEN = { getData: () => DATA, sfx: {},
+    saveData: async (fn, message) => {
+      const m = await fetch(API + "hongliba/garden.json?t=" + Date.now(), { headers: H("application/vnd.github+json"), cache: "no-store" }); if (!m.ok) throw m.status;
+      const f = await m.json(), d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, "")), c => c.charCodeAt(0))));
+      fn(d);
+      const r = await fetch(API + "hongliba/garden.json", { method: "PUT", headers: H("application/vnd.github+json"), body: JSON.stringify({ message, content: b64(new TextEncoder().encode(JSON.stringify(d, null, 2) + "\n")), sha: f.sha }) });
+      if (!r.ok) throw r.status; DATA = d; window.HONGLIBA.store.data = d;
+    } };
+  addEventListener("fa:vase", ev => { if (ev.detail.vaseId !== "glass") return; DATA = DATA || {}; DATA.tableVases = { ...(DATA.tableVases || {}), glass: ev.detail.entry }; putVase(DATA.tableVases); try { localStorage.setItem("snail_cache:myvase", JSON.stringify(DATA.tableVases)); } catch (_) {} });
   if (q.get("vase")) putVase({ glass: { by: "桑尼", order: q.get("vase").split(",") } });   // 预览：?vase=camellia,tulip,…
   else { try { putVase(JSON.parse(localStorage.getItem("snail_cache:myvase") || "null")); } catch (_) {} }
   if (!key || q.get("vase")) return;
   const raw = p => fetch(API + p + "?t=" + Date.now(), { headers: H("application/vnd.github.raw+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
-  raw("hongliba/garden.json").then(d => { if (!d || !d.tableVases) return; try { localStorage.setItem("snail_cache:myvase", JSON.stringify(d.tableVases)); } catch (_) {} putVase(d.tableVases); });
+  raw("hongliba/garden.json").then(d => { if (d) { DATA = d; window.HONGLIBA.store.data = d; } if (!d || !d.tableVases) return; try { localStorage.setItem("snail_cache:myvase", JSON.stringify(d.tableVases)); } catch (_) {} putVase(d.tableVases); });
   raw("shell/table.json").then(d => { if (!d || !d.items) return; pos = d.items; try { localStorage.setItem("snail_cache:table", JSON.stringify(pos)); } catch (_) {} Object.keys(el).forEach(place); });
 })();
 </script>

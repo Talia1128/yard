@@ -11,6 +11,7 @@
   "use strict";
 
   const LOCAL_KEY = "hongliba_table_vases_v2";
+  const P = window.HL_ASSET || "";   // 12.27：蜗牛壳花园也用这份插花（帮我摆月光花瓶），图片路径从那边要加 ../hongliba/
   const MAX_PICKS = 6;   // 12.27：一人收 6 朵，一瓶插 6 朵（规则总览七·五）
   const SLOT_LEFT_PCTS = [18.1, 34.1, 50.0, 65.9, 81.8];
 
@@ -19,14 +20,14 @@
     glass: {
       id: "glass",
       name: "虹彩玻璃瓶",
-      img: "img/flower/vase-glass.webp",
+      img: P + "img/flower/vase-glass.webp",
       transparent: true,
       table: { leftPct: 671 / 852 * 100, topPct: 1225 / 1846 * 100, wPct: 80 / 852 * 100, hPct: 120 / 1846 * 100, z: 4 },   // 12.20 她划的红线：瓶底落在这一道上
     },
     porcelain: {
       id: "porcelain",
       name: "奶油蓝花瓷瓶",
-      img: "img/flower/vase-porcelain.webp",
+      img: P + "img/flower/vase-porcelain.webp",
       transparent: false,
       table: { leftPct: 772 / 852 * 100, topPct: 1228 / 1846 * 100, wPct: 74 / 852 * 100, hPct: 111 / 1846 * 100, z: 3 },
     },
@@ -38,8 +39,8 @@
       id: "rose-bud",
       name: "玫瑰花苞",
       role: "main",
-      stemImg: "img/flower/stem-rose-bud.webp",
-      headImg: "img/flower/head-rose-bud.webp",
+      stemImg: P + "img/flower/stem-rose-bud.webp",
+      headImg: P + "img/flower/head-rose-bud.webp",
       scaleAdjust: 1.04,
       stripLeft: 58,
       stripRight: 58,
@@ -48,8 +49,8 @@
       id: "rose-greeneye",
       name: "绿心玫瑰",
       role: "main",
-      stemImg: "img/flower/stem-rose-greeneye.webp",
-      headImg: "img/flower/head-rose-greeneye.webp",
+      stemImg: P + "img/flower/stem-rose-greeneye.webp",
+      headImg: P + "img/flower/head-rose-greeneye.webp",
       scaleAdjust: 0.98,
       stripLeft: 53,
       stripRight: 57,
@@ -58,8 +59,8 @@
       id: "rose-cup",
       name: "卷边粉玫瑰",
       role: "main",
-      stemImg: "img/flower/stem-rose-cup.webp",
-      headImg: "img/flower/head-rose-cup.webp",
+      stemImg: P + "img/flower/stem-rose-cup.webp",
+      headImg: P + "img/flower/head-rose-cup.webp",
       scaleAdjust: 0.98,
       stripLeft: 58,
       stripRight: 58,
@@ -74,12 +75,12 @@
     ["calla_lily", "马蹄莲", "calla_lily", "?v=2"], ["lily_of_valley", "铃兰", "lily_of_valley"], ["velvet_flower", "天鹅绒", "velvet_flower"],
     ["forget_me_not", "勿忘我", "forget_me_not"], ["daisy", "小雏菊", "daisy"], ["babys_breath", "满天星", "babys_breath"],
   ].forEach(([id, name, file, v]) => {
-    const img = `img/flower/stems/${file}.webp${v || ""}`;
+    const img = `${P}img/flower/stems/${file}.webp${v || ""}`;
     CATALOG.push({ id, name, role: "garden", stemImg: img, headImg: img, scaleAdjust: 1, stripLeft: 64, stripRight: 64 });
   });
   // 有两种颜色的花（12.27 她说两种都要能挑）：收一朵马蹄莲，黑红的白的随便插哪枝；郁金香有开花的奶油色和含苞的粉色；玫瑰还有原来那三种
   [["calla_lily_white", "白马蹄莲", "calla_lily_white"], ["tulip_bud", "含苞郁金香", "tulip"]].forEach(([id, name, file]) => {
-    const img = `img/flower/stems/${file}.webp`;
+    const img = `${P}img/flower/stems/${file}.webp`;
     CATALOG.push({ id, name, role: "garden", stemImg: img, headImg: img, scaleAdjust: 1, stripLeft: 64, stripRight: 64 });
   });
   const VARIANTS = { calla_lily: ["calla_lily", "calla_lily_white"], tulip: ["tulip", "tulip_bud"], rose: ["rose", "rose-cup", "rose-greeneye", "rose-bud"] };
@@ -100,14 +101,14 @@
   }
   // 底下那排：这周收到的每一种花各一格，有两种颜色的两种都摆出来；能插几枝按收了几朵算（haveOf）
   function palette() {
-    const mine = harvested("xixi");
+    const mine = harvested(modal.who || "xixi");
     if (!mine.length) return CATALOG.filter(f => f.role === "main");
     const out = [];
     [...new Set(mine)].forEach(b => (VARIANTS[b] || [b]).forEach(v => { if (CATALOG_MAP[v] && !out.includes(CATALOG_MAP[v])) out.push(CATALOG_MAP[v]); }));
     return out;
   }
   function haveOf(id) {
-    const mine = harvested("xixi");
+    const mine = harvested(modal.who || "xixi");
     if (!mine.length) return MAX_PICKS;
     return mine.filter(b => b === baseOf(id)).length;
   }
@@ -245,13 +246,14 @@
     return clone(DEFAULT_VASES);
   }
 
-  async function persistVase(vaseId, orderIds, ownerName) {
+  async function persistVase(vaseId, orderIds, ownerName, extra) {
     const cur = getVasesState();
     const cleanOrder = (orderIds || []).filter(id => !!CATALOG_MAP[id]).slice(0, MAX_PICKS);
     cur[vaseId] = {
       by: cleanOrder.length ? (ownerName || (cur[vaseId] && cur[vaseId].by) || "汐汐") : null,
       order: cleanOrder,
       updatedAt: new Date().toISOString().slice(0, 16),
+      ...(extra || {}),
     };
     saveLocalVases(cur);
 
@@ -265,10 +267,11 @@
             d.tableVases = clone(DEFAULT_VASES);
           }
           d.tableVases[vaseId] = clone(cur[vaseId]);
-        }, `红篱笆：在${VASES[vaseId].name}插了 ${cleanOrder.length} 枝花`);
+        }, extra && extra.helpedBy ? `花园：${extra.helpedBy}帮机机重新插了月光花瓶` : `红篱笆：在${VASES[vaseId].name}插了 ${cleanOrder.length} 枝花`);
       }
     }
     renderTableVases();
+    window.dispatchEvent(new CustomEvent("fa:vase", { detail: { vaseId, entry: cur[vaseId] } }));
   }
 
   function stemStyle(stem) {
@@ -407,7 +410,7 @@
         <button type="button" class="fa-page-arrow prev" id="fa-prev-page" aria-label="上一页"></button>
         <button type="button" class="fa-page-arrow next" id="fa-next-page" aria-label="下一页"></button>
         <button type="button" class="fa-done-btn" id="fa-done-btn" aria-label="Done">
-          <img src="img/kitchen/ui-btn-done.png" alt="Done" draggable="false">
+          <img src="${P}img/kitchen/ui-btn-done.png" alt="Done" draggable="false">
         </button>
       </div>
     `;
@@ -478,7 +481,7 @@
       modal.mode = "preview";
       modal.selectedIdx = -1;
       syncModalMode();
-      await persistVase(modal.vaseId, modal.picks, "汐汐");
+      await persistVase(modal.vaseId, modal.picks, modal.owner || "汐汐", modal.extra);
     });
   }
 
@@ -602,8 +605,12 @@
     });
   }
 
-  function openModal(vaseId) {
+  // opts：她帮我摆月光花瓶时（12.27 她问“以后每周我能帮你摆一次吗”，我说好），用我收的花、瓶子还算我的
+  //   { who: "sonny", owner: "桑尼", extra: { helpedBy: "汐汐", helpedWeek } }
+  function openModal(vaseId, opts) {
     if (!VASES[vaseId]) return;
+    opts = opts || {};
+    modal.who = opts.who || "xixi"; modal.owner = opts.owner || "汐汐"; modal.extra = opts.extra || null;
     ensureModalDom();
     const state = getVasesState();
     modal.open = true;

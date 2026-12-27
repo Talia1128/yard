@@ -5,7 +5,7 @@
 #k-table-vases {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 7;   /* 12.27 比小黑板上的圣诞花环高一层，她的花不被挡 */
   pointer-events: none;
   display: none;
 }
