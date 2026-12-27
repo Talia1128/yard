@@ -77,6 +77,14 @@
     const img = `img/flower/stems/${file}.webp${v || ""}`;
     CATALOG.push({ id, name, role: "garden", stemImg: img, headImg: img, scaleAdjust: 1, stripLeft: 64, stripRight: 64 });
   });
+  // 有两种颜色的花（12.27 她说两种都要能挑）：收一朵马蹄莲，黑红的白的随便插哪枝；郁金香有开花的奶油色和含苞的粉色；玫瑰还有原来那三种
+  [["calla_lily_white", "白马蹄莲", "calla_lily_white"], ["tulip_bud", "含苞郁金香", "tulip"]].forEach(([id, name, file]) => {
+    const img = `img/flower/stems/${file}.webp`;
+    CATALOG.push({ id, name, role: "garden", stemImg: img, headImg: img, scaleAdjust: 1, stripLeft: 64, stripRight: 64 });
+  });
+  const VARIANTS = { calla_lily: ["calla_lily", "calla_lily_white"], tulip: ["tulip", "tulip_bud"], rose: ["rose", "rose-cup", "rose-greeneye", "rose-bud"] };
+  const BASE = {}; Object.entries(VARIANTS).forEach(([b, vs]) => vs.forEach(v => { BASE[v] = b; }));
+  const baseOf = id => BASE[id] || id;
 
   const CATALOG_MAP = Object.fromEntries(CATALOG.map(f => [f.id, f]));
 
@@ -90,9 +98,18 @@
     const fh = d && d.flowerHarvest && d.flowerHarvest[weekId()];
     return (fh && Array.isArray(fh[who]) ? fh[who] : []).filter(id => !!CATALOG_MAP[id]);
   }
+  // 底下那排：这周收到的每一种花各一格，有两种颜色的两种都摆出来；能插几枝按收了几朵算（haveOf）
   function palette() {
     const mine = harvested("xixi");
-    return mine.length ? mine.map(id => CATALOG_MAP[id]) : CATALOG.filter(f => f.role === "main");
+    if (!mine.length) return CATALOG.filter(f => f.role === "main");
+    const out = [];
+    [...new Set(mine)].forEach(b => (VARIANTS[b] || [b]).forEach(v => { if (CATALOG_MAP[v] && !out.includes(CATALOG_MAP[v])) out.push(CATALOG_MAP[v]); }));
+    return out;
+  }
+  function haveOf(id) {
+    const mine = harvested("xixi");
+    if (!mine.length) return MAX_PICKS;
+    return mine.filter(b => b === baseOf(id)).length;
   }
 
   // 真实插花物理构图模板（1~5 枝）：以「花瓶口颈部 (nx, ny)」为真实支点旋转交叉入水，
@@ -526,6 +543,8 @@
 
         // 若正选中上方某一枝，点下方花格直接替换该位置的花
         if (modal.selectedIdx >= 0 && modal.selectedIdx < modal.picks.length) {
+          const old = modal.picks[modal.selectedIdx];
+          if (baseOf(old) !== baseOf(fid) && modal.picks.filter(x => baseOf(x) === baseOf(fid)).length >= haveOf(fid)) return;   // 换成别的花，也得手上还有
           modal.picks[modal.selectedIdx] = fid;
           modal.selectedIdx = -1;
           syncModalMode();
@@ -543,8 +562,8 @@
         }
 
         // 收来的花一朵只能插一次：同一种收了两朵，最多插两枝
-        const have = palette().filter(f => f.id === fid).length, used = modal.picks.filter(x => x === fid).length;
-        if (used >= have) return;
+        const used = modal.picks.filter(x => baseOf(x) === baseOf(fid)).length;
+        if (used >= haveOf(fid)) return;
         modal.picks.push(fid);
         syncModalMode();
       });
@@ -559,8 +578,8 @@
     modal.mode = "pick";
     modal.vaseId = vaseId;
     // 瓶里原来插的花，这周手上没有的就不带进来（上周的玫瑰不能接着插）
-    const left = {}; palette().forEach(f => { left[f.id] = (left[f.id] || 0) + 1; });
-    modal.picks = ((state[vaseId] && state[vaseId].order) || []).filter(id => left[id] > 0 && left[id]--);
+    const left = {}, ok = new Set(palette().map(f => f.id));
+    modal.picks = ((state[vaseId] && state[vaseId].order) || []).filter(id => { if (!ok.has(id)) return false; const b = baseOf(id); left[b] = left[b] ?? haveOf(id); return left[b]-- > 0; });
     modal.selectedIdx = -1;
     modal.page = 0;
 
