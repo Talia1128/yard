@@ -83,6 +83,7 @@
   .nav-btn:active { opacity: 0.55; }
 
   @font-face { font-family: "T"; src: url(../zhuye/fonts/title-400.woff2?v=2) format("woff2"); }
+  @font-face { font-family: "EB"; font-style: italic; src: url(../zhuye/fonts/eb-i.woff2) format("woff2"); }
   .nav-title {
     font: 400 19px/1 "T", "Songti SC", serif;
     color: #6b5b50;
@@ -316,6 +317,21 @@
   }
 
   .modal-mask.open { display: flex; }
+  /* 发动态那张纸 */
+  .note-mask { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-start; justify-content: center; padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 16vh) 26px 0; background: rgba(90, 75, 65, .16); }
+  .note-mask.open { display: flex; }
+  .note-paper { position: relative; width: 100%; max-width: 400px; padding: 20px 20px 12px; }
+  .note-paper .pp { position: absolute; inset: 0; border-radius: 4px; filter: url(#soft); background: radial-gradient(120% 90% at 50% 45%, #efeaf5 0, #e2daec 70%, #d4cae2 100%); box-shadow: 0 8px 28px rgba(110, 90, 75, .16); }
+  .note-paper .in { position: relative; }
+  .note-paper .who { font-size: 12px; color: #8b8098; }
+  .note-paper .who i { margin-right: .6em; font: italic 13px/1 "EB", serif; letter-spacing: .03em; }
+  .note-paper textarea { display: block; width: 100%; min-height: 128px; max-height: 44vh; margin-top: 8px; border: 0; outline: 0; resize: none; background: none; padding: 0; font: 400 16px/1.8 "Noto Serif SC", "Songti SC", serif; letter-spacing: .03em; color: var(--ink-post); }
+  .note-paper textarea::placeholder { color: #a9a0b4; }
+  .note-paper .preview-strip { margin-top: 4px; }
+  .note-paper .act { display: flex; align-items: center; gap: 22px; padding-top: 8px; }
+  .note-paper .act span { flex: 1; }
+  .note-paper .act button, .note-paper .pick { border: 0; background: none; padding: 6px 4px; font: 400 14px/1 "Noto Serif SC", "Songti SC", serif; letter-spacing: .1em; color: var(--ink-author); cursor: pointer; }
+  .note-paper .act button:disabled { opacity: .5; }
 
   .modal-sheet {
     width: 100%;
@@ -489,23 +505,22 @@
   <div onclick="openSettings()" style="text-align:center;padding:14px 0 26px;font-size:12px;letter-spacing:.1em;color:var(--ink-comment);opacity:.55;cursor:pointer">换钥匙</div>
 </div>
 
-<!-- 发动态弹层 -->
-<div class="modal-mask" id="composerModal" onclick="if(event.target===this)closeComposer()">
-  <div class="modal-sheet">
-    <div class="modal-title">
-      <span>留一条新动态</span>
-      <button class="del-btn" onclick="closeComposer()">✕</button>
-    </div>
-    <textarea class="composer-text" id="postInput" placeholder="写点当下的念头、观察或碎碎念……"></textarea>
+<!-- 发动态弹层（12.27 她说旧的丑，换成跟留声机、主页告小状一家的样子：一张撕边的纸，小院子的薰衣草紫；上头一行日子和名字，字直接写在纸上，底下几个字的按钮） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="soft" x="-5%" y="-8%" width="110%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.4"/></filter>
+</defs></svg>
+<div class="note-mask" id="composerModal" onclick="if(event.target===this)closeComposer()">
+  <div class="note-paper"><div class="pp"></div><div class="in">
+    <div class="who"><i id="postDay"></i>汐汐</div>
+    <textarea id="postInput" placeholder="写点当下的念头、观察或碎碎念……"></textarea>
     <div class="preview-strip" id="previewStrip"></div>
-    <div class="composer-tools">
-      <label class="upload-label">
-        📷 配图
-        <input type="file" id="filePicker" accept="image/*" multiple style="display:none" onchange="handleImagePick(event)" />
-      </label>
-      <button class="btn-submit" id="publishBtn" onclick="submitPost()">发布</button>
+    <div class="act">
+      <label class="pick">配图<input type="file" id="filePicker" accept="image/*" multiple style="display:none" onchange="handleImagePick(event)" /></label>
+      <span></span>
+      <button type="button" onclick="closeComposer()">算了</button>
+      <button type="button" id="publishBtn" onclick="submitPost()">贴上去</button>
     </div>
-  </div>
+  </div></div>
 </div>
 
 <!-- 钥匙设置弹层 -->
@@ -910,6 +925,8 @@ function openLightbox(src) {
 
 function openComposer() {
   if (!getToken()) return openSettings();
+  const t = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
+  document.getElementById("postDay").textContent = String(t.getFullYear()).slice(2) + "." + (t.getMonth() + 1) + "." + t.getDate();
   document.getElementById("composerModal").classList.add("open");
   setTimeout(() => document.getElementById("postInput").focus(), 60);
 }
@@ -967,7 +984,7 @@ async function submitPost() {
   if (!text && !stagedImages.length) return;
   const btn = document.getElementById("publishBtn");
   btn.disabled = true;
-  btn.textContent = "发布中…";
+  btn.textContent = "在贴……";
 
   try {
     const uploadedPaths = [];
@@ -1007,7 +1024,7 @@ async function submitPost() {
     showToast("图片上传失败，请检查网络或钥匙");
   } finally {
     btn.disabled = false;
-    btn.textContent = "发布";
+    btn.textContent = "贴上去";
   }
 }
 
