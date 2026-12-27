@@ -118,12 +118,17 @@ function draw() {
     return b;
   }));
 }
-(async () => {
+// 12.27：在她手机上留一份上回取到的底。点开先摆上回那份，同时去 GitHub 取新的，有变化再换上（每次现取要一两秒，她看着难受）
+const memo = (k, get, use) => { let c = null; try { c = JSON.parse(localStorage.getItem("snail_cache:" + k) || "null"); } catch (_) {}
+  if (c) use(c, true);
+  return get().then(d => { if (d == null) return; const s = JSON.stringify(d); if (c && s === JSON.stringify(c)) return; try { localStorage.setItem("snail_cache:" + k, s); } catch (_) {} use(d, false); }); };
+(() => {
   if (!key) return;
-  const [d, s, p] = await Promise.all([raw("shell/rings.json"), raw("shell/sunny.json"), raw("shell/peek.json")]);
-  if (!d || !d.rings) return;
-  D = d; peeks = Array.isArray(p) ? p : []; latestOpen = !!(s && s.pot && s.pot.locked === false);
-  draw();
+  memo("penzai", () => Promise.all([raw("shell/rings.json"), raw("shell/sunny.json"), raw("shell/peek.json")]).then(a => a[0] ? a : null), ([d, s, p]) => {
+    if (!d || !d.rings) return;
+    D = d; peeks = Array.isArray(p) ? p : []; latestOpen = !!(s && s.pot && s.pot.locked === false);
+    draw();
+  });
 })();
 </script>
 <script>

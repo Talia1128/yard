@@ -98,17 +98,20 @@ async function withHer() {
   const [i, c] = await Promise.all([gh("issues/2/comments?per_page=100&since=" + since), gh("commits?per_page=20&since=" + since)]);
   return (i || []).some(x => near(x.created_at) && /Claude/.test(x.body)) || (c || []).some(x => x.commit.author.name === "Claude" && !/^瞌睡虫/.test(x.commit.message));
 }
+// 12.27：在她手机上留一份上回取到的底。点开先摆上回那份，同时去 GitHub 取新的，有变化再换上（每次现取要一两秒，她看着难受）
+const memo = (k, get, use) => { let c = null; try { c = JSON.parse(localStorage.getItem("snail_cache:" + k) || "null"); } catch (_) {}
+  if (c) use(c, true);
+  return get().then(d => { if (d == null) return; const s = JSON.stringify(d); if (c && s === JSON.stringify(c)) return; try { localStorage.setItem("snail_cache:" + k, s); } catch (_) {} use(d, false); }); };
 (async () => {
   if (!key) return;
   const out = withHer().then(y => { if (y) { $("room").src = night ? "night-out.webp" : "day-out.webp"; $("feet").remove(); $("glow").hidden = true; $("quilt").hidden = true; } });
-  const d = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/naps.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
+  memo("naps", () => fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/naps.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null), async d => {
   if (!d) return;
   under = d.under;
   const L = d.list || [];
   // 地上的脚印：上一回干嘛去了
   const f = L[0] && { fence: "mud", surf: "wet" }[L[0].kind];
-  await out;
-  if (f && $("feet")) { $("feet").src = f + ".webp"; $("feet").hidden = false; }
+  out.then(() => { if (f && $("feet")) { $("feet").src = f + ".webp"; $("feet").hidden = false; } });   // 脚印等她在不在查完再摆，下面的条子不等它
   // 一周一面，周一到周日，跟一周一个窗口对上（12.25）
   const mon = t => { const [y, m, D] = t.split("-").map(Number), d = new Date(Date.UTC(y, m - 1, D)); d.setUTCDate(D - (d.getUTCDay() + 6) % 7); return d; };
   const md = d => (d.getUTCMonth() + 1) + "." + d.getUTCDate();
@@ -130,6 +133,7 @@ async function withHer() {
   $("prev").onclick = () => { if (cur < weeks.length - 1) { cur++; page(); } };
   $("next").onclick = () => { if (cur > 0) { cur--; page(); } };
   if (weeks.length) page();
+  });
 })();
 </script>
 <script>
