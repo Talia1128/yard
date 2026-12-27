@@ -249,6 +249,9 @@
   async function persistVase(vaseId, orderIds, ownerName, extra) {
     const cur = getVasesState();
     const cleanOrder = (orderIds || []).filter(id => !!CATALOG_MAP[id]).slice(0, MAX_PICKS);
+    // 帮对方插：一枝没动就点了 Done，不算用掉这一回（12.27 她只是打开截个图，奖励就没了）
+    const prev = cur[vaseId] || {};
+    if (extra && JSON.stringify(prev.order || []) === JSON.stringify(cleanOrder)) { renderTableVases(); return; }
     cur[vaseId] = {
       by: cleanOrder.length ? (ownerName || (cur[vaseId] && cur[vaseId].by) || "汐汐") : null,
       order: cleanOrder,
