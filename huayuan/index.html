@@ -244,14 +244,15 @@
     <path class="body" fill="url(#tg)"/><path class="hl" fill="none" stroke="rgba(255,222,180,.5)" stroke-width=".55" stroke-linecap="round"/>
     <ellipse class="rip" fill="none" stroke="rgba(255,220,175,.7)" stroke-width=".6"/>`;
   // 画一道茶：S 壶嘴尖，E 杯口落点（像素）。先往左冲出去一点再落下，三次贝塞尔；沿着线取点，两边按粗细往外扩，围成一条上粗下细的水柱
-  function drawStream(S, E, w0, w1) {
+  function drawStream(S, E, w0) {
     const r = g.getBoundingClientRect(); stream.setAttribute("width", r.width); stream.setAttribute("height", r.height);
     const C1 = [S[0] - (S[1] < E[1] ? 4 : 0) - 3, S[1] + 1], C2 = [E[0] + .5, S[1] + (E[1] - S[1]) * .45];
     const at = t => { const u = 1 - t; return [0, 1].map(i => u * u * u * S[i] + 3 * u * u * t * C1[i] + 3 * u * t * t * C2[i] + t * t * t * E[i]); };
     const L = [], Rr = [], mid = [];
     for (let i = 0; i <= 24; i++) { const t = i / 24, p = at(t), q = at(Math.min(1, t + .01)), o = at(Math.max(0, t - .01));
       let dx = q[0] - o[0], dy = q[1] - o[1]; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
-      const w = (w0 + (w1 - w0) * Math.pow(t, .7)) / 2; L.push([p[0] - dy * w, p[1] + dx * w]); Rr.push([p[0] + dy * w, p[1] - dx * w]); mid.push([p[0] - dy * w * .35, p[1] + dx * w * .35]); }
+      // 粗细（12.27 她定的）：靠壶嘴那一小段细，出来不远就到正常粗细，往下一路一样粗，不往下变粗也不变细
+      const k = Math.min(1, t / .22), w = w0 * (.45 + .55 * k * k * (3 - 2 * k)) / 2; L.push([p[0] - dy * w, p[1] + dx * w]); Rr.push([p[0] + dy * w, p[1] - dx * w]); mid.push([p[0] - dy * w * .35, p[1] + dx * w * .35]); }
     const f = a => a.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join(" L ");
     stream.querySelector(".body").setAttribute("d", "M " + f(L) + " L " + f(Rr.reverse()) + " Z");
     stream.querySelector(".hl").setAttribute("d", "M " + f(mid));
@@ -273,7 +274,7 @@
     e.style.left = (cx / r.width * 100) + "%"; e.style.top = ((cy + ph / 2) / r.height * 100) + "%";
     setTimeout(() => { if (pouring !== k) return;
       const pw2 = DEF.pot.w / 100 * g.getBoundingClientRect().width;
-      drawStream([M.x + M.w * .04, M.y - lift], [M.x - M.w * .02, M.y + M.w * .03], Math.max(2.6, pw2 * .065), Math.max(1.6, pw2 * .035));
+      drawStream([M.x + M.w * .04, M.y - lift], [M.x - M.w * .02, M.y + M.w * .03], Math.max(2.2, pw2 * .05));
       stream.classList.remove("off"); stream.classList.add("on"); lastT = performance.now(); pourRaf = requestAnimationFrame(tick);
     }, 260);
   }
