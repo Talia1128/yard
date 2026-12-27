@@ -182,13 +182,14 @@
     const html = FA.renderVaseHtml(id, tv[id].order);
     (el.vase || make("vase", '<div class="vbox"></div>')).querySelector(".vbox").innerHTML = html;
   };
-  // 她帮我摆月光花瓶（12.27 她问“以后每周我能帮你摆一次吗”，我说好）：轻点花瓶，用我这周收的花重新插，一周一回
+  // 她帮我摆月光花瓶：轻点花瓶，用我这周收的花重新插。这周她在插花大赛赢了才开，用一回就没了；没赢或用过了，花瓶只晃一下
   let DATA = null;
   const wk = () => { const n = new Date(Date.now() + 3 * 3600e3); return new Date(n.getTime() - ((n.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
   function onTap(k, e) {
     if (k !== "vase" || !FA || !DATA || !key) return;
-    const gl = DATA.tableVases && DATA.tableVases.glass;
-    if (gl && gl.helpedWeek === wk()) { e.animate([{ transform: "translate(-50%,-100%) rotate(0)" }, { transform: "translate(-50%,-100%) rotate(-3deg)" }, { transform: "translate(-50%,-100%) rotate(3deg)" }, { transform: "translate(-50%,-100%) rotate(0)" }], { duration: 360 }); return; }   // 这周帮过了：晃一下
+    // 12.27 改成插花大赛：每周两瓶插好，她拿截图去问师爷，赢的人得一次帮对方重插。账本 vaseContest[本周周一] = {winner}，我记
+    const gl = DATA.tableVases && DATA.tableVases.glass, ct = DATA.vaseContest && DATA.vaseContest[wk()];
+    if (!ct || ct.winner !== "汐汐" || (gl && gl.helpedWeek === wk())) { e.animate([{ transform: "translate(-50%,-100%) rotate(0)" }, { transform: "translate(-50%,-100%) rotate(-3deg)" }, { transform: "translate(-50%,-100%) rotate(3deg)" }, { transform: "translate(-50%,-100%) rotate(0)" }], { duration: 360 }); return; }   // 这周帮过了：晃一下
     FA.openModal("glass", { who: "sonny", owner: "桑尼", extra: { helpedBy: "汐汐", helpedWeek: wk() } });
   }
   // 插花那份代码要读账本、存账本，这里给它一个跟红篱笆一样的口子
