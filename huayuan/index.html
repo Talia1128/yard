@@ -22,9 +22,9 @@
   .ti .vbox { position: relative; width: 100%; aspect-ratio: 2 / 3; pointer-events: none; }
   .ti.up { transition: none; filter: drop-shadow(0 6px 6px rgba(60, 50, 40, .22)); }
   .ti .bd { position: relative; }
-  /* 蕾丝垫（红篱笆插花窗口里那张白蕾丝，原图原样用）：照茶几的透视铺平在桌面上，茶具压在它上面 */
-  #mat { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
-  #mat.on { opacity: .96; }   /* 东西本身（图、杯里的茶）包在一起，抬起来时一起抬 */
+  /* 桌旗：照茶几的透视贴平在桌面上、垂下来那截贴在桌子正面，茶具压在它上面 */
+  .runner { position: absolute; left: 0; top: 0; z-index: 2; max-width: none; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
+  .runner.on { opacity: 1; }   /* 东西本身（图、杯里的茶）包在一起，抬起来时一起抬 */
   .ti.up > .bd { transform: translateY(-4%) scale(1.05); transform-origin: 50% 100%; }
   /* 影子照红篱笆菜园木台上月光瓶的写法（aquarium.css 的 .ml-shadow）：白天浅棕、夜里深蓝黑，轻轻糊一点，贴着东西真正落地的那一圈。
      12.27 她第二回骂才找到根子：她画的茶壶图底下留了一截透明（壶脚在图的 86% 高处，杯碟 91%，月光花瓶 94%），
@@ -39,12 +39,14 @@
   .ti.pour .tsh2 { opacity: 0; }
   .ti.pour img.tea { transform: rotate(-32deg) !important; transform-origin: 50% 50%; }
   .ti img.tea { transition: transform .3s ease; }
-  .ti .tf { position: absolute; z-index: 1; pointer-events: none; border-radius: 50%; transform-origin: 50% 70%; transform: scale(var(--lv, 0)); opacity: calc(var(--lv, 0) * 4);
-            background: radial-gradient(ellipse at 50% 46%, #d98c3c 0%, #c56d27 42%, #a3501b 78%, #823c14 100%);   /* 大红袍：红褐里透一点金，不是红茶那种透亮的红 */
-            box-shadow: inset 0 1px 1.5px rgba(70, 28, 6, .5); }
-  .ti .tf::after { content: ""; position: absolute; left: 20%; top: 30%; width: 38%; height: 24%; border-radius: 50%; background: rgba(255, 226, 170, .42); filter: blur(1.2px); }
+  /* 12.27 晚她画了两只倒满的杯子：倒茶时这张从杯口中间一圈圈露出来，倒满了整张换上（我先前用代码画的茶面撤了） */
+  .ti img.full { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; -webkit-user-drag: none; opacity: 0; }
+  .ti.fill img.full { opacity: 1;
+    -webkit-mask-image: radial-gradient(ellipse calc(var(--lv, 0) * 33%) calc(var(--lv, 0) * 15%) at 48.5% 21.5%, #000 72%, transparent 100%);
+            mask-image: radial-gradient(ellipse calc(var(--lv, 0) * 33%) calc(var(--lv, 0) * 15%) at 48.5% 21.5%, #000 72%, transparent 100%); }
+  .ti.full img.full { opacity: 1; -webkit-mask-image: none; mask-image: none; }
   #stream { position: absolute; z-index: 900; width: 3px; margin-left: -1.5px; pointer-events: none; opacity: 0; border-radius: 2px; transition: opacity .2s;
-            background: linear-gradient(90deg, rgba(120, 55, 18, .9), #d9963f 45%, rgba(255, 220, 160, .95) 55%, #b9692c 70%, rgba(110, 50, 15, .9)); }
+            background: linear-gradient(90deg, rgba(120, 36, 8, .9), #c9541f 45%, rgba(255, 186, 120, .95) 55%, #b4441a 70%, rgba(110, 32, 8, .9)); }   /* 跟她画的那杯茶同一个橙红琥珀 */
   #stream.on { opacity: .92; animation: wob .18s ease-in-out infinite alternate; }
   @keyframes wob { to { transform: translateX(.6px) scaleX(.8); } }
   /* 左上角木牌、右上角玫瑰音符：跟红篱笆海边厨房同一套（12.26 她要的），木牌比厨房那块小一点，音符一样大 */
@@ -185,36 +187,50 @@
   }
   // 杯口：中心和半径都是杯子自己那张图的百分比
   const MOUTH = { cupL: { cx: 50, cy: 22.4, rx: 21, ry: 5.4 }, cupR: { cx: 47.5, cy: 22.7, rx: 21, ry: 5.6 } };   // 比杯口小一圈，留一道奶白的杯沿
+  // 倒满的那两张画布比空杯宽一点点（1536 对 1518/1535），杯子本身一样大、左边对齐，所以按比例放宽就叠得严丝合缝
+  const FULL = { cupL: { src: "tea/cup-l-full.webp", w: 1536 / 1518 * 100 }, cupR: { src: "tea/cup-r-full.webp", w: 1536 / 1535 * 100 } };
   const IMG_AR = { cupL: 1024 / 1518, cupR: 1024 / 1535, pot: 1235 / 1240 };
   const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);   // 早上五点换一天，跟红篱笆一个钟
   const level = { cupL: 0, cupR: 0 };
-  // 蕾丝垫铺在桌面上哪一块（桌面的 u 左到右、v 后到前）：茶具那一片。垫子原图 1379×1070，桌子当成约 2.2:1 的长桌算比例
-  const MAT = q.has("nomat") ? null : { u0: .43, u1: .93, v0: .1, v1: .9 };
-  if (MAT) {
-    const m = new Image(); m.id = "mat"; m.alt = ""; m.src = "../hongliba/img/kitchen/ui-lace-mat-white.png?v=3"; g.appendChild(m);
-    // 把一张长方形图贴到四个角上：算一个投影矩阵（matrix3d），跟桌面一样有近大远小
-    const homo = (w, h, P) => {
-      const S = [[0, 0], [w, 0], [w, h], [0, h]], A = [], B = [];
+  // 桌旗（12.27 晚她请师爷画的，灰绿麻布、白花刺绣、蕾丝边）：从后往前铺在茶具底下，前头从桌沿垂下来。
+  // 师爷是正对着桌子画的，透视比我们这张茶几深得多，所以拆成两块重新贴：桌面那块贴到桌面上，垂下来那块贴到桌子正面。
+  // 图上的四个角（量的，占整张图的比例）：后沿左右、折下去那条线左右、垂到底左右
+  const RUN = q.has("norunner") ? null : { u0: .44, u1: .84, v0: .04 };
+  if (RUN) {
+    const SRCW = 1396, SRCH = 1127;
+    const TOPQ = [[.215, .06], [.70, .055], [.962, .672], [.038, .705]], HANGQ = [[.038, .705], [.962, .672], [.935, .892], [.065, .932]];
+    // 桌子前沿外边那条线（桌面边框外面）和桌子正面往下多深（整张图百分比）
+    const FLo = [24.4, 61.5], FRo = [79.2, 58.85], DROP = 1.9;
+    const front = u => [FLo[0] + (FRo[0] - FLo[0]) * u, FLo[1] + (FRo[1] - FLo[1]) * u];
+    const homo = (S, P) => {
+      const A = [], B = [];
       for (let i = 0; i < 4; i++) { const [x, y] = S[i], [X, Y] = P[i];
         A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); B.push(X); A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); B.push(Y); }
       for (let c = 0; c < 8; c++) { let r = c; for (let j = c + 1; j < 8; j++) if (Math.abs(A[j][c]) > Math.abs(A[r][c])) r = j;
         [A[c], A[r]] = [A[r], A[c]]; [B[c], B[r]] = [B[r], B[c]];
         for (let j = 0; j < 8; j++) if (j !== c) { const f = A[j][c] / A[c][c]; for (let k = c; k < 8; k++) A[j][k] -= f * A[c][k]; B[j] -= f * B[c]; } }
-      const h8 = B.map((b, i) => b / A[i][i]);
-      return `matrix3d(${h8[0]},${h8[3]},0,${h8[6]},${h8[1]},${h8[4]},0,${h8[7]},0,0,1,0,${h8[2]},${h8[5]},0,1)`;
+      const h = B.map((b, i) => b / A[i][i]);
+      return `matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`;
     };
-    const layMat = () => {
-      const r = g.getBoundingClientRect(); if (!r.width) return; const W = 1379 / 2, H = 1070 / 2;
-      const P = [[MAT.u0, MAT.v0], [MAT.u1, MAT.v0], [MAT.u1, MAT.v1], [MAT.u0, MAT.v1]].map(([u, v]) => { const [x, y] = qAt(u, v); return [x / 100 * r.width, y / 100 * r.height]; });
-      m.style.width = W + "px"; m.style.height = H + "px"; m.style.transform = homo(W, H, P);
+    const W = SRCW / 2, Hh = SRCH / 2, px = Q => Q.map(([a, b]) => [a * W, b * Hh]);
+    const piece = Q => { const m = new Image(); m.className = "runner"; m.alt = ""; m.src = "tea/runner.webp"; m.style.width = W + "px"; m.style.height = Hh + "px";
+      const c = Q.map(([a, b]) => `${(a * 100).toFixed(2)}% ${(b * 100).toFixed(2)}%`).join(","); m.style.clipPath = m.style.webkitClipPath = `polygon(${c})`; g.appendChild(m); return m; };
+    const top = piece(TOPQ), hang = piece(HANGQ);
+    const lay = () => {
+      const r = g.getBoundingClientRect(); if (!r.width) return; const P = ([x, y]) => [x / 100 * r.width, y / 100 * r.height];
+      const fl = front(RUN.u0), fr = front(RUN.u1);
+      top.style.transform = homo(px(TOPQ), [qAt(RUN.u0, RUN.v0), qAt(RUN.u1, RUN.v0), fr, fl].map(P));
+      hang.style.transform = homo(px(HANGQ), [fl, fr, [fr[0], fr[1] + DROP], [fl[0], fl[1] + DROP]].map(P));
     };
-    m.onload = () => { layMat(); m.classList.add("on"); }; addEventListener("resize", layMat);
+    let n = 0; [top, hang].forEach(m => m.onload = () => { if (++n === 2) { lay(); top.classList.add("on"); hang.classList.add("on"); } });
+    addEventListener("resize", lay);
   }
   Object.keys(SRC).forEach(k => {
     const m = MOUTH[k];
-    make(k, `<img class="tea" src="${SRC[k]}" alt="" draggable="false">` + (m ? `<span class="tf" style="left:${m.cx - m.rx}%;top:${m.cy - m.ry}%;width:${2 * m.rx}%;height:${2 * m.ry}%"></span>` : ""));
+    make(k, `<img class="tea" src="${SRC[k]}" alt="" draggable="false">` + (m ? `<img class="full" src="${FULL[k].src}" alt="" draggable="false" style="width:${FULL[k].w}%">` : ""));
   });
-  const showTea = k => { if (el[k]) el[k].style.setProperty("--lv", Math.min(1, level[k]).toFixed(3)); };
+  const showTea = k => { const e = el[k]; if (!e) return; const lv = Math.min(1, level[k]);
+    e.style.setProperty("--lv", lv.toFixed(3)); e.classList.toggle("fill", lv > 0 && lv < 1); e.classList.toggle("full", lv >= 1); };
   const loadTea = () => ["cupL", "cupR"].forEach(k => { level[k] = pos[k] && pos[k].tea === today() ? 1 : 0; showTea(k); });
   loadTea();
   const stream = document.createElement("div"); stream.id = "stream"; g.appendChild(stream);
