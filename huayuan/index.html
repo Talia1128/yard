@@ -96,24 +96,26 @@
 // 五个门：12.27 她说特效还是卡，撤了，点了直接进。进门带个时间戳，每次拿最新的页
 // “见机机”木牌：是从主页走进来的，就直接退回去，不再新开一个主页（点多了页面一层层摞起来，手机会卡死）
 (() => {
-  // 12.27 中午她要的：点到的那样东西微微亮一下，四周起一圈光晕（浮起来她看了说不好看，撤了），同时就动身去那一页
-  const g = document.getElementById("g"), pic = document.getElementById("pic");
+  // 12.27 中午她要的：点到的那样东西自己散出微光，跟红篱笆里 Gemini 写的那种一样（贴着东西的轮廓发光，不是一圈光晕）。
+  // 五样东西从花园原图里抠出来放在 shine/（白天、夜里各一套，原图不动），点下去把那一块叠上去亮起来，同时就动身去那一页
+  const g = document.getElementById("g"), night = document.body.classList.contains("night");
+  const BOX = {"day-diary":[31.927,66.016,22.121,8.315],"day-calla":[0,63.672,29.076,18.583],"day-olive":[55.986,26.283,10.832,8.873],"day-door":[76.055,23.382,19.726,11.886],"day-gramo":[79.019,37.333,18.358,12.444],
+               "night-diary":[31.927,66.016,22.121,8.315],"night-calla":[0,63.672,29.076,18.583],"night-olive":[55.986,25.893,10.832,9.263],"night-door":[76.055,23.382,19.726,11.886],"night-gramo":[79.019,37.612,18.586,12.165]};
+  const KEY = { "翻旧账": "diary", "小院子": "calla", "盆栽": "olive", "瞌睡虫": "door", "留声机": "gramo" };
+  const shine = {};
+  Object.entries(KEY).forEach(([label, k]) => { const id = (night ? "night-" : "day-") + k, [l, t, w, h] = BOX[id], im = new Image();
+    im.src = "shine/" + id + ".webp"; im.alt = ""; im.className = "shine";
+    Object.assign(im.style, { position: "absolute", zIndex: 8, left: l + "%", top: t + "%", width: w + "%", height: h + "%", pointerEvents: "none", opacity: 0 });
+    g.appendChild(im); shine[label] = im; });
   document.querySelectorAll(".door").forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
-    const href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36);
-    const W = g.clientWidth, H = g.clientHeight, L = a.offsetLeft, T = a.offsetTop, w = a.offsetWidth, h = a.offsetHeight;
-    const lift = document.createElement("div"), glow = document.createElement("div");
-    Object.assign(lift.style, { position: "absolute", zIndex: 8, left: L + "px", top: T + "px", width: w + "px", height: h + "px", pointerEvents: "none",
-      background: `url("${pic.currentSrc || pic.src}") ${-L}px ${-T}px / ${W}px ${H}px no-repeat`,
-      webkitMaskImage: "radial-gradient(closest-side, #000 62%, transparent 100%)", maskImage: "radial-gradient(closest-side, #000 62%, transparent 100%)" });
-    Object.assign(glow.style, { position: "absolute", zIndex: 7, left: L - w * .35 + "px", top: T - h * .35 + "px", width: w * 1.7 + "px", height: h * 1.7 + "px", pointerEvents: "none",
-      background: "radial-gradient(closest-side, rgba(255,246,222,0) 56%, rgba(255,242,208,.78) 70%, rgba(255,236,196,.3) 85%, transparent 100%)", opacity: 0 });   // 一圈光，中间空着，不盖住那样东西
-    g.append(glow, lift);
-    lift.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.1)" }], { duration: 300, easing: "ease-out", fill: "forwards" });                                    // 那样东西原地亮一点，不动
-    glow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out", fill: "forwards" });
+    const href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36), im = shine[a.getAttribute("aria-label")];
+    if (im) im.animate([{ opacity: 0, filter: "brightness(1) drop-shadow(0 0 0 rgba(255,232,145,0))" },
+                        { opacity: 1, filter: "brightness(1.18) drop-shadow(0 0 6px rgba(255,232,145,.95)) drop-shadow(0 0 14px rgba(255,212,105,.8))" }],
+                       { duration: 280, easing: "ease-out", fill: "forwards" });
     setTimeout(() => { if (!window.__stay) location.href = href; }, 200);   // __stay 只给我截图看效果用
   }));
-  addEventListener("pageshow", () => g.querySelectorAll(":scope > div[style*='z-index: 8'], :scope > div[style*='z-index: 7']").forEach(x => x.remove()));   // 退回来时把光收掉
+  addEventListener("pageshow", () => Object.values(shine).forEach(im => im.getAnimations().forEach(x => x.cancel())));   // 退回来时把光收掉
   const sign = document.querySelector(".sign");
   sign.addEventListener("click", e => { if (/\/yard\/(index\.html)?(\?.*)?$/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); } });
   // 五个门里的页和头图先悄悄拿回来放着，点进去不用现等
