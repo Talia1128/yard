@@ -202,7 +202,7 @@
   const level = { cupL: 0, cupR: 0 };
   // 蕾丝垫（12.27 晚她定的）：菜谱本里那张白蕾丝，染成象牙米白（每个点的 RGB 乘 238/226/206，透明度原样留着，网眼照样透），
   // 原白在夜里太亮，杏色跟茶具撞色，她挑了米白，又说再大一点。铺在她茶具底下（桌面 u 左到右、v 后到前）
-  const MAT = q.has("runner") ? null : { u0: .31, u1: .91, v0: .03, v1: .98 };
+  const MAT = q.has("runner") ? null : { u0: .38, u1: .975, v0: .03, v1: .98 };
   if (MAT) {
     const m = new Image(); m.id = "mat"; m.alt = ""; m.src = "tea/lace-ivory.webp"; g.appendChild(m);
     // 把一张长方形图贴到四个角上：算一个投影矩阵（matrix3d），跟桌面一样有近大远小
