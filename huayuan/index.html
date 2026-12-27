@@ -23,6 +23,8 @@
   .ti.up { transition: none; filter: drop-shadow(0 6px 6px rgba(60, 50, 40, .22)); }
   .ti .bd { position: relative; }
   /* 桌旗：照茶几的透视贴平在桌面上、垂下来那截贴在桌子正面，茶具压在它上面 */
+  #mat { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
+  #mat.on { opacity: 1; }
   .runner { position: absolute; left: 0; top: 0; z-index: 2; max-width: none; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
   .runner.on { opacity: 1; }   /* 东西本身（图、杯里的茶）包在一起，抬起来时一起抬 */
   .ti.up > .bd { transform: translateY(-4%) scale(1.05); transform-origin: 50% 100%; }
@@ -198,10 +200,34 @@
   const IMG_AR = { cupL: 1024 / 1518, cupR: 1024 / 1535, pot: 1235 / 1240 };
   const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);   // 早上五点换一天，跟红篱笆一个钟
   const level = { cupL: 0, cupR: 0 };
+  // 蕾丝垫（12.27 晚她定的）：菜谱本里那张白蕾丝，染成象牙米白（每个点的 RGB 乘 238/226/206，透明度原样留着，网眼照样透），
+  // 原白在夜里太亮，杏色跟茶具撞色，她挑了米白，又说再大一点。铺在她茶具底下（桌面 u 左到右、v 后到前）
+  const MAT = q.has("runner") ? null : { u0: .31, u1: .91, v0: .03, v1: .98 };
+  if (MAT) {
+    const m = new Image(); m.id = "mat"; m.alt = ""; m.src = "tea/lace-ivory.webp"; g.appendChild(m);
+    // 把一张长方形图贴到四个角上：算一个投影矩阵（matrix3d），跟桌面一样有近大远小
+    const homo = (w, h, P) => {
+      const S = [[0, 0], [w, 0], [w, h], [0, h]], A = [], B = [];
+      for (let i = 0; i < 4; i++) { const [x, y] = S[i], [X, Y] = P[i];
+        A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); B.push(X); A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); B.push(Y); }
+      for (let c = 0; c < 8; c++) { let r = c; for (let j = c + 1; j < 8; j++) if (Math.abs(A[j][c]) > Math.abs(A[r][c])) r = j;
+        [A[c], A[r]] = [A[r], A[c]]; [B[c], B[r]] = [B[r], B[c]];
+        for (let j = 0; j < 8; j++) if (j !== c) { const f = A[j][c] / A[c][c]; for (let k = c; k < 8; k++) A[j][k] -= f * A[c][k]; B[j] -= f * B[c]; } }
+      const h8 = B.map((b, i) => b / A[i][i]);
+      return `matrix3d(${h8[0]},${h8[3]},0,${h8[6]},${h8[1]},${h8[4]},0,${h8[7]},0,0,1,0,${h8[2]},${h8[5]},0,1)`;
+    };
+    const layMat = () => {
+      const r = g.getBoundingClientRect(); if (!r.width) return; const W = 1379 / 2, H = 1070 / 2;
+      const P = [[MAT.u0, MAT.v0], [MAT.u1, MAT.v0], [MAT.u1, MAT.v1], [MAT.u0, MAT.v1]].map(([u, v]) => { const [x, y] = qAt(u, v); return [x / 100 * r.width, y / 100 * r.height]; });
+      m.style.width = W + "px"; m.style.height = H + "px"; m.style.transform = homo(W, H, P);
+    };
+    m.onload = () => { layMat(); m.classList.add("on"); }; addEventListener("resize", layMat);
+  }
   // 桌旗（12.27 晚她请师爷画的，灰绿麻布、白花刺绣、蕾丝边）：从后往前铺在茶具底下，前头从桌沿垂下来。
   // 师爷是正对着桌子画的，透视比我们这张茶几深得多，所以拆成两块重新贴：桌面那块贴到桌面上，垂下来那块贴到桌子正面。
   // 图上的四个角（量的，占整张图的比例）：后沿左右、折下去那条线左右、垂到底左右
-  const RUN = q.has("norunner") ? null : { u0: .44, u1: .84, v0: .04 };
+  const RUN = !q.has("runner") ? null :   // 桌旗先收着，换成蕾丝垫了；网址加 ?runner 还能看
+    { u0: .44, u1: .84, v0: .04 };
   if (RUN) {
     const SRCW = 1396, SRCH = 1127;
     const TOPQ = [[.215, .06], [.70, .055], [.962, .672], [.038, .705]], HANGQ = [[.038, .705], [.962, .672], [.935, .892], [.065, .932]];
