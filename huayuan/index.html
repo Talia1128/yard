@@ -45,10 +45,16 @@
     -webkit-mask-image: radial-gradient(ellipse calc(var(--lv, 0) * 33%) calc(var(--lv, 0) * 15%) at 48.5% 21.5%, #000 72%, transparent 100%);
             mask-image: radial-gradient(ellipse calc(var(--lv, 0) * 33%) calc(var(--lv, 0) * 15%) at 48.5% 21.5%, #000 72%, transparent 100%); }
   .ti.full img.full { opacity: 1; -webkit-mask-image: none; mask-image: none; }
-  #stream { position: absolute; z-index: 900; width: 3px; margin-left: -1.5px; pointer-events: none; opacity: 0; border-radius: 2px; transition: opacity .2s;
-            background: linear-gradient(90deg, rgba(120, 36, 8, .9), #c9541f 45%, rgba(255, 186, 120, .95) 55%, #b4441a 70%, rgba(110, 32, 8, .9)); }   /* 跟她画的那杯茶同一个橙红琥珀 */
-  #stream.on { opacity: .92; animation: wob .18s ease-in-out infinite alternate; }
-  @keyframes wob { to { transform: translateX(.6px) scaleX(.8); } }
+  /* 茶水（12.27 晚她嫌原来那根像一根棍子）：从壶嘴出来先往外冲一点、再弯下去落进杯口，上粗下细，半透明的橙红，
+     中间一道亮光顺着往下流，落点有一圈小涟漪。出来时从壶嘴往下长，停的时候从上往下收 */
+  #stream { position: absolute; left: 0; top: 0; z-index: 900; overflow: visible; pointer-events: none; opacity: 0;
+            clip-path: inset(0 0 100% 0); transition: clip-path .22s ease-in, opacity .15s; }
+  #stream.on { opacity: 1; clip-path: inset(0 0 0 0); }
+  #stream.off { opacity: 1; clip-path: inset(100% 0 0 0); transition: clip-path .25s ease-out, opacity .2s .2s; }
+  #stream .hl { stroke-dasharray: 7 9; animation: flow .4s linear infinite; filter: blur(.35px); }
+  @keyframes flow { to { stroke-dashoffset: -16; } }
+  #stream .rip { transform-box: fill-box; transform-origin: center; animation: rip .7s ease-out infinite; }
+  @keyframes rip { from { transform: scale(.4); opacity: .8; } to { transform: scale(1.25); opacity: 0; } }
   /* 左上角木牌、右上角玫瑰音符：跟红篱笆海边厨房同一套（12.26 她要的），木牌比厨房那块小一点，音符一样大 */
   .sign { position: absolute; z-index: 9; left: 2.2%; top: 2.4%; width: 21%; aspect-ratio: 400 / 246; display: flex; align-items: center; justify-content: center;
           padding: 0 0 .4% 2.9%; box-sizing: border-box; background: url(../hongliba/img/kitchen/ui-sign-left.png) center / 100% 100% no-repeat;
@@ -233,7 +239,24 @@
     e.style.setProperty("--lv", lv.toFixed(3)); e.classList.toggle("fill", lv > 0 && lv < 1); e.classList.toggle("full", lv >= 1); };
   const loadTea = () => ["cupL", "cupR"].forEach(k => { level[k] = pos[k] && pos[k].tea === today() ? 1 : 0; showTea(k); });
   loadTea();
-  const stream = document.createElement("div"); stream.id = "stream"; g.appendChild(stream);
+  const NS = "http://www.w3.org/2000/svg", stream = document.createElementNS(NS, "svg"); stream.id = "stream"; g.appendChild(stream);
+  stream.innerHTML = `<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8461a" stop-opacity=".9"/><stop offset=".55" stop-color="#d0622a" stop-opacity=".72"/><stop offset="1" stop-color="#e07a3a" stop-opacity=".6"/></linearGradient></defs>
+    <path class="body" fill="url(#tg)"/><path class="hl" fill="none" stroke="rgba(255,222,180,.5)" stroke-width=".55" stroke-linecap="round"/>
+    <ellipse class="rip" fill="none" stroke="rgba(255,220,175,.7)" stroke-width=".6"/>`;
+  // 画一道茶：S 壶嘴尖，E 杯口落点（像素）。先往左冲出去一点再落下，三次贝塞尔；沿着线取点，两边按粗细往外扩，围成一条上粗下细的水柱
+  function drawStream(S, E, w0, w1) {
+    const r = g.getBoundingClientRect(); stream.setAttribute("width", r.width); stream.setAttribute("height", r.height);
+    const C1 = [S[0] - (S[1] < E[1] ? 4 : 0) - 3, S[1] + 1], C2 = [E[0] + .5, S[1] + (E[1] - S[1]) * .45];
+    const at = t => { const u = 1 - t; return [0, 1].map(i => u * u * u * S[i] + 3 * u * u * t * C1[i] + 3 * u * t * t * C2[i] + t * t * t * E[i]); };
+    const L = [], Rr = [], mid = [];
+    for (let i = 0; i <= 24; i++) { const t = i / 24, p = at(t), q = at(Math.min(1, t + .01)), o = at(Math.max(0, t - .01));
+      let dx = q[0] - o[0], dy = q[1] - o[1]; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+      const w = (w0 + (w1 - w0) * Math.pow(t, .7)) / 2; L.push([p[0] - dy * w, p[1] + dx * w]); Rr.push([p[0] + dy * w, p[1] - dx * w]); mid.push([p[0] - dy * w * .35, p[1] + dx * w * .35]); }
+    const f = a => a.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join(" L ");
+    stream.querySelector(".body").setAttribute("d", "M " + f(L) + " L " + f(Rr.reverse()) + " Z");
+    stream.querySelector(".hl").setAttribute("d", "M " + f(mid));
+    const e = stream.querySelector(".rip"); e.setAttribute("cx", E[0]); e.setAttribute("cy", E[1] + .6); e.setAttribute("rx", w0 * 1.6); e.setAttribute("ry", w0 * .5);
+  }
   // 在整张花园图里的几何（百分比 → 像素都相对 #g）
   function cupMouth(k) {
     const r = g.getBoundingClientRect(), p = { ...DEF[k], ...(pos[k] || {}) }; [p.x, p.y] = clampTop(p.x, p.y, p.w, k);
@@ -249,19 +272,20 @@
     e.classList.add("pour"); e.style.zIndex = 800;
     e.style.left = (cx / r.width * 100) + "%"; e.style.top = ((cy + ph / 2) / r.height * 100) + "%";
     setTimeout(() => { if (pouring !== k) return;
-      stream.style.left = (M.x + M.w * .04) + "px"; stream.style.top = (M.y - lift) + "px"; stream.style.height = (lift + M.w * .02) + "px";
-      stream.classList.add("on"); lastT = performance.now(); pourRaf = requestAnimationFrame(tick);
+      const pw2 = DEF.pot.w / 100 * g.getBoundingClientRect().width;
+      drawStream([M.x + M.w * .04, M.y - lift], [M.x - M.w * .02, M.y + M.w * .03], Math.max(2.6, pw2 * .065), Math.max(1.6, pw2 * .035));
+      stream.classList.remove("off"); stream.classList.add("on"); lastT = performance.now(); pourRaf = requestAnimationFrame(tick);
     }, 260);
   }
   function tick(t) {
     if (!pouring) return; const k = pouring;
     level[k] = Math.min(1, level[k] + (t - lastT) / 1800); lastT = t; showTea(k);   // 一杯倒满一秒八
-    if (level[k] >= 1) { stream.classList.remove("on"); pos[k] = { ...(pos[k] || {}), tea: today() }; saveTea = k; return; }
+    if (level[k] >= 1) { stream.classList.remove("on"); stream.classList.add("off"); pos[k] = { ...(pos[k] || {}), tea: today() }; saveTea = k; return; }
     pourRaf = requestAnimationFrame(tick);
   }
   let saveTea = null;
   function stopPour() {
-    if (!pouring) return; pouring = null; cancelAnimationFrame(pourRaf); stream.classList.remove("on");
+    if (!pouring) return; pouring = null; cancelAnimationFrame(pourRaf); if (stream.classList.contains("on")) { stream.classList.remove("on"); stream.classList.add("off"); }
     el.pot.classList.remove("pour");
   }
   // 拖着的茶壶（手指的位置，没卡桌面之前）碰没碰到哪只杯子：底边挨着杯子、左右叠上
