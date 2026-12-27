@@ -96,7 +96,24 @@
 // 五个门：12.27 她说特效还是卡，撤了，点了直接进。进门带个时间戳，每次拿最新的页
 // “见机机”木牌：是从主页走进来的，就直接退回去，不再新开一个主页（点多了页面一层层摞起来，手机会卡死）
 (() => {
-  document.querySelectorAll(".door").forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36); }));
+  // 12.27 中午她要的：点到的那样东西微微发光、往上浮一点，同时就动身去那一页（不等它浮完，新页在路上的时候它在浮）
+  const g = document.getElementById("g"), pic = document.getElementById("pic");
+  document.querySelectorAll(".door").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    const href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36);
+    const W = g.clientWidth, H = g.clientHeight, L = a.offsetLeft, T = a.offsetTop, w = a.offsetWidth, h = a.offsetHeight;
+    const lift = document.createElement("div"), glow = document.createElement("div");
+    Object.assign(lift.style, { position: "absolute", zIndex: 8, left: L + "px", top: T + "px", width: w + "px", height: h + "px", pointerEvents: "none",
+      background: `url("${pic.currentSrc || pic.src}") ${-L}px ${-T}px / ${W}px ${H}px no-repeat`,
+      webkitMaskImage: "radial-gradient(closest-side, #000 62%, transparent 100%)", maskImage: "radial-gradient(closest-side, #000 62%, transparent 100%)" });
+    Object.assign(glow.style, { position: "absolute", zIndex: 7, left: L - w * .15 + "px", top: T - h * .15 + "px", width: w * 1.3 + "px", height: h * 1.3 + "px", pointerEvents: "none",
+      background: "radial-gradient(closest-side, rgba(255,244,214,.75), rgba(255,236,190,.28) 55%, transparent 100%)", opacity: 0 });
+    g.append(glow, lift);
+    lift.animate([{ transform: "translateY(0) scale(1)", filter: "brightness(1)" }, { transform: `translateY(${-h * .06}px) scale(1.06)`, filter: "brightness(1.12)" }], { duration: 320, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" });
+    glow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out", fill: "forwards" });
+    setTimeout(() => { if (!window.__stay) location.href = href; }, 200);   // __stay 只给我截图看效果用
+  }));
+  addEventListener("pageshow", () => g.querySelectorAll(":scope > div[style*='z-index: 8'], :scope > div[style*='z-index: 7']").forEach(x => x.remove()));   // 退回来时把光收掉
   const sign = document.querySelector(".sign");
   sign.addEventListener("click", e => { if (/\/yard\/(index\.html)?(\?.*)?$/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); } });
   // 五个门里的页和头图先悄悄拿回来放着，点进去不用现等
