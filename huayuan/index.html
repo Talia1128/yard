@@ -129,15 +129,25 @@
   // 影子：top 是这样东西在自己图里真正落地的那一行（量出来的），width 是影子比它宽多少
   const SH = { vase: "top:93.6%;width:50%;", pot: "top:85.8%;width:40%;", cupL: "top:90.8%;width:58%;", cupR: "top:90.4%;width:56%;" };
   const SRC = { cupL: "tea/cup-l.webp", pot: "tea/pot.webp", cupR: "tea/cup-r.webp" };
-  // 茶几桌面（12.27 量的四个角，整张图百分比）：左后 14.6,56.7　右后 65.7,54.3　左前 25.1,60.8。桌面是斜着的平行四边形，
-  // 落点换算成“沿长边走了多少（u）、往前走了多少（v）”，卡在桌面里面一圈，就拖不到草地上去（她 12.27 拖到草地上了）
-  const BL = [14.6, 56.7], A = [65.7 - 14.6, 54.3 - 56.7], B = [25.1 - 14.6, 60.8 - 56.7], DET = A[0] * B[1] - A[1] * B[0];
+  // 茶几桌面：四个角是 12.27 晚重新量的（桌面边框里面那一圈，整张图百分比）。桌子是透视画的，前边比后边长，
+  // 不是平行四边形。第一回我拿平行四边形去套，右前角那一大块、靠前边那一条都被切掉了，她拖不到前面去（12.27 20:49 她截图说的）
+  const QBL = [14.5, 57.0], QBR = [64.5, 54.6], QFL = [24.8, 60.8], QFR = [78.4, 58.2];
+  const qAt = (u, v) => [0, 1].map(i => (1 - v) * ((1 - u) * QBL[i] + u * QBR[i]) + v * ((1 - u) * QFL[i] + u * QFR[i]));
   function clampTop(x, y, w) {
-    const dx = x - BL[0], dy = y - BL[1];
-    let u = (dx * B[1] - dy * B[0]) / DET, v = (A[0] * dy - A[1] * dx) / DET;
-    const mu = Math.min(.3, (w / 2 + 1) / Math.hypot(A[0], A[1]));
-    u = Math.min(1 - mu, Math.max(mu, u)); v = Math.min(.9, Math.max(.26, v));
-    return [BL[0] + u * A[0] + v * B[0], BL[1] + u * A[1] + v * B[1]];
+    let u = .5, v = .5;   // 反算这一点在桌面上的 u（左到右）、v（后到前），牛顿法几步就准
+    for (let i = 0; i < 8; i++) {
+      const [px, py] = qAt(u, v), e = 1e-3, [ux, uy] = qAt(u + e, v), [vx, vy] = qAt(u, v + e);
+      const a = (ux - px) / e, b = (vx - px) / e, c = (uy - py) / e, d = (vy - py) / e, det = a * d - b * c, rx = x - px, ry = y - py;
+      u += (d * rx - b * ry) / det; v += (a * ry - c * rx) / det;
+    }
+    const len = Math.hypot(QBR[0] - QBL[0] + (QFR[0] - QFL[0]), QBR[1] - QBL[1] + (QFR[1] - QFL[1])) / 2;
+    const mu = Math.min(.3, (w / 2 - 1) / len);   // 东西的左右两边别伸出桌沿
+    v = Math.min(.95, Math.max(.1, v));   // 底边落点：前边能到快贴桌沿，后边也到边
+    // 手指拖出桌子外头时，左右照手指的横向位置走（不然往右下拖会被拉回桌子中间）
+    const Lx = (1 - v) * QBL[0] + v * QFL[0], Rx = (1 - v) * QBR[0] + v * QFR[0];
+    if (u < 0 || u > 1 || v <= .1 || v >= .95) u = (x - Lx) / (Rx - Lx);
+    u = Math.min(1 - mu, Math.max(mu, u));
+    return qAt(u, v);
   }
   let pos = {}; try { pos = JSON.parse(localStorage.getItem("snail_cache:table") || "{}") || {}; } catch (_) {}
   const el = {};
