@@ -31,6 +31,12 @@
 .fa-table-slot:active {
   transform: translate(-50%, -100%) scale(0.96);
 }
+/* 12.27 按住抬起来拖：微微放大、离桌一点 */
+.fa-table-slot.fa-lifted {
+  transition: none;
+  transform: translate(-50%, -104%) scale(1.06);
+  filter: drop-shadow(0 6px 6px rgba(40, 30, 20, 0.22));
+}
 
 /* 贴合雾蓝圆桌木纹的底影：白天浅透轻柔，夜晚加深贴地 */
 .fa-table-shadow {

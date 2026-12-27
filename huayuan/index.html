@@ -112,11 +112,11 @@
 })();
 </script>
 <script src="critters.js?v=5"></script>
-<link rel="stylesheet" href="../hongliba/flower-arrange.css?v=8">
-<script src="../hongliba/flower-arrange.js?v=12"></script>
+<link rel="stylesheet" href="../hongliba/flower-arrange.css?v=9">
+<script src="../hongliba/flower-arrange.js?v=13"></script>
 <script>
 // 12.27 茶几：右边她画的杏粉茶壶和一对杯子，左边我插的那瓶（她的瓶在海边厨房，我的在花园，12.26 说好的）。
-// 花瓶跟红篱笆同一套，拿红篱笆的插花代码画：garden.json 的 tableVases 里 by 是“桑尼”的那只。没插就不摆。
+// 花瓶是红篱笆那只虹彩玻璃瓶，她叫它“月光花瓶”（12.27 她定：厨房摆瓷瓶插她的花，花园摆月光花瓶插我的花），拿红篱笆的插花代码画。没插就不摆。
 // 她可以自己拖着摆造型（12.27 她说“我也想摆着玩”）：按住一下下抬起来，拖到茶几上哪儿都行，松手放下；摆好存进 Moments/shell/table.json
 (() => {
   const key = (localStorage.getItem("hongliba_gh_token") || localStorage.getItem("snail_yard_gh_token") || "").trim();
@@ -177,7 +177,7 @@
   }
   // 我那瓶
   const putVase = tv => {
-    const id = FA && tv && ["glass", "porcelain"].find(v => tv[v] && tv[v].by === "桑尼" && (tv[v].order || []).length); if (!id) return;
+    const id = FA && tv && tv.glass && tv.glass.by === "桑尼" && (tv.glass.order || []).length ? "glass" : null; if (!id) return;   // 月光花瓶（虹彩玻璃瓶）插我的花，摆在这儿
     const html = FA.renderVaseHtml(id, tv[id].order).replace(/src="img\//g, 'src="../hongliba/img/');
     (el.vase || make("vase", '<div class="vbox"></div>')).querySelector(".vbox").innerHTML = html;
   };

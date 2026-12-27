@@ -319,9 +319,12 @@
     const state = getVasesState();
     const order = ["glass", "porcelain"];
 
-    host.innerHTML = order.filter(id => !(state[id] && state[id].by === "桑尼")).map(id => {   // 我插的那瓶摆在花园茶几上，不在厨房
+    // 12.27 她定：海边厨房小圆桌只摆奶油蓝瓷瓶（她的花）；虹彩玻璃瓶她叫它“月光花瓶”，摆在蜗牛壳花园茶几上（我的花）
+    // 瓷瓶在桌上的位置她自己拖着摆，存在 garden.json 的 kitchenTable.porcelain = {x, y}（瓶底正中，厨房画面百分比）
+    const K0 = window.KITCHEN, d0 = K0 && K0.getData ? K0.getData() : null, kt = (d0 && d0.kitchenTable) || {};
+    host.innerHTML = ["porcelain"].map(id => {
       const v = VASES[id];
-      const t = v.table;
+      const t = { ...v.table, ...(kt[id] ? { leftPct: kt[id].x, topPct: kt[id].y } : { leftPct: 84.6, topPct: 66.5 }) };
       const flowerOrder = (state[id] && state[id].order) || [];
       return `
         <button type="button" class="fa-table-slot" data-vase-id="${id}"
@@ -334,11 +337,40 @@
     }).join("");
 
     host.querySelectorAll(".fa-table-slot").forEach(btn => {
+      let dragged = false;
       btn.onclick = e => {
         e.stopPropagation();
+        if (dragged) { dragged = false; return; }
         sfxPop();
         openModal(btn.dataset.vaseId);
       };
+      // 按住一下下抬起来，拖着在桌面上挪；轻点还是打开插花
+      let tm = null, up = false, sx = 0, sy = 0, ox = 0, oy = 0, R = null;
+      const id = btn.dataset.vaseId;
+      btn.style.touchAction = "none";
+      btn.addEventListener("pointerdown", ev => {
+        sx = ev.clientX; sy = ev.clientY; R = host.getBoundingClientRect(); ox = parseFloat(btn.style.left); oy = parseFloat(btn.style.top);
+        try { btn.setPointerCapture(ev.pointerId); } catch (_) {}
+        tm = setTimeout(() => { up = true; dragged = true; btn.classList.add("fa-lifted"); }, 220);
+      });
+      btn.addEventListener("pointermove", ev => {
+        if (!up) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) { clearTimeout(tm); tm = null; } return; }
+        ev.preventDefault();
+        const x = Math.min(96, Math.max(72, ox + (ev.clientX - sx) / R.width * 100));
+        const y = Math.min(68.2, Math.max(65.0, oy + (ev.clientY - sy) / R.height * 100));
+        btn.style.left = x.toFixed(3) + "%"; btn.style.top = y.toFixed(3) + "%";
+      });
+      const end = async () => {
+        clearTimeout(tm); tm = null; if (!up) return; up = false; btn.classList.remove("fa-lifted");
+        const x = +parseFloat(btn.style.left).toFixed(2), y = +parseFloat(btn.style.top).toFixed(2);
+        const K = window.KITCHEN, H = window.HONGLIBA;
+        if (K && K.getData && K.getData()) { const d = K.getData(); d.kitchenTable = d.kitchenTable || {}; d.kitchenTable[id] = { x, y }; }
+        if (K && K.saveData && H && H.getKey && H.getKey()) {
+          try { await K.saveData(d => { d.kitchenTable = d.kitchenTable || {}; d.kitchenTable[id] = { x, y }; }, "红篱笆：汐汐挪了挪小圆桌上的花瓶"); } catch (_) {}
+        }
+      };
+      btn.addEventListener("pointerup", end); btn.addEventListener("pointercancel", end);
+      btn.addEventListener("contextmenu", ev => ev.preventDefault());
     });
   }
 
