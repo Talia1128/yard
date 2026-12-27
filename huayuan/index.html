@@ -98,13 +98,14 @@
 // “见机机”木牌：是从主页走进来的，就直接退回去，不再新开一个主页（点多了页面一层层摞起来，手机会卡死）
 (() => {
   // 12.27 中午她要的：点一下有点动静。
-  //   日记本、留声机、马蹄莲：那样东西自己散出微光（跟红篱笆一个做法，从花园原图抠出来叠上去，原图不动）
+  //   马蹄莲：拨弄一下，里面藏着的萤火虫跑出来（12.27 她说的）
+  //   日记本、留声机：那样东西自己散出微光（跟红篱笆一个做法，从花园原图抠出来叠上去，原图不动）
   //   橄榄树、瞌睡虫的屋里：飘起一小撮金色光点（她说抠出来的光不好看，换这个）
   // 光要先亮满再动身：iPhone 上新页一画出来旧页就没了，页面快的时候光还没亮就被换走（她说多点几次就看不到了）
   const g = document.getElementById("g"), night = document.body.classList.contains("night");
   const BOX = {"day-diary":[31.927,66.016,22.121,8.315],"day-calla":[0,63.672,29.076,18.583],"day-gramo":[79.019,37.333,18.358,12.444],
                "night-diary":[31.927,66.016,22.121,8.315],"night-calla":[0,63.672,29.076,18.583],"night-gramo":[79.019,37.612,18.586,12.165]};
-  const SHINE = { "翻旧账": "diary", "小院子": "calla", "留声机": "gramo" };
+  const SHINE = { "翻旧账": "diary", "留声机": "gramo" };
   const DOTS = { "盆栽": [56.5, 25.6, 9.8, 9.2], "瞌睡虫": [79.5, 25.2, 13.5, 9.6] };   // 光点冒出来的那一块（整页百分比）
   const shine = {};
   Object.entries(SHINE).forEach(([label, k]) => { const id = (night ? "night-" : "day-") + k, [l, t, w, h] = BOX[id], im = new Image();
@@ -124,6 +125,24 @@
                  { opacity: 0, transform: `translate(${dx}px,${up}px) scale(.5)` }], { duration: 700 + Math.random() * 300, delay, easing: "ease-out", fill: "forwards" });
     }
   }
+  function flyOut() {                                       // 萤火虫从马蹄莲叶子里钻出来，一明一暗往外飞散，颜色跟夜里那些一样
+    const W = g.clientWidth;
+    for (let i = 0; i < 12; i++) {
+      const d = document.createElement("i"), r = (7 + Math.random() * 4) * W / 390;
+      const x = 3 + Math.random() * 19, y = 68 + Math.random() * 11;
+      Object.assign(d.style, { position: "absolute", zIndex: 8, left: x + "%", top: y + "%", width: r * 2 + "px", height: r * 2 + "px", margin: -r + "px 0 0 " + -r + "px", borderRadius: "50%", pointerEvents: "none",
+        background: "radial-gradient(circle, rgba(255,255,230,1) 0, rgba(255,252,190,1) 16%, rgba(236,248,140,.75) 30%, rgba(210,238,120,.3) 58%, rgba(190,230,100,0) 100%)", opacity: 0 });
+      d.className = "spark"; g.appendChild(d);
+      const ang = -Math.PI * (.08 + Math.random() * .62), dist = (40 + Math.random() * 70) * W / 390;   // 往上、往右上飞，像从花丛里被惊起来
+      const ex = Math.cos(ang) * dist, ey = Math.sin(ang) * dist, wob = (Math.random() - .5) * 26 * W / 390;
+      d.animate([{ opacity: 0, transform: "translate(0,0) scale(.4)" },
+                 { opacity: 1, transform: `translate(${ex * .25 + wob}px,${ey * .25}px) scale(1)`, offset: .2 },
+                 { opacity: .35, transform: `translate(${ex * .5 - wob}px,${ey * .5}px) scale(.85)`, offset: .45 },
+                 { opacity: 1, transform: `translate(${ex * .75 + wob * .6}px,${ey * .75}px) scale(1)`, offset: .7 },
+                 { opacity: 0, transform: `translate(${ex}px,${ey}px) scale(.6)` }],
+                { duration: 1300 + Math.random() * 500, delay: Math.random() * 60, easing: "ease-out", fill: "forwards" });
+    }
+  }
   document.querySelectorAll(".door").forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
     const label = a.getAttribute("aria-label"), href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36);
@@ -133,6 +152,7 @@
                   { opacity: 1, filter: "brightness(1.18) drop-shadow(0 0 6px rgba(255,232,145,.95)) drop-shadow(0 0 14px rgba(255,212,105,.8))" }],
                  { duration: 170, easing: "ease-out", fill: "forwards" }); }
     if (DOTS[label]) sparkle(...DOTS[label]);
+    if (label === "小院子") flyOut();
     setTimeout(() => { if (!window.__stay) location.href = href; }, 260);   // 光先亮满再走；__stay 只给我截图看效果用
   }));
   addEventListener("pageshow", () => { Object.values(shine).forEach(im => im.getAnimations().forEach(x => x.cancel())); g.querySelectorAll(".spark").forEach(x => x.remove()); });   // 退回来时把光收掉
