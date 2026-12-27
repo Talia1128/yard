@@ -21,13 +21,11 @@
   .ti img.tea { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
   .ti .vbox { position: relative; width: 100%; aspect-ratio: 2 / 3; pointer-events: none; }
   .ti.up { transition: none; filter: drop-shadow(0 6px 6px rgba(60, 50, 40, .22)); }
-  .ti.up > :not(.tsh) { transform: translateY(-4%) scale(1.05); transform-origin: 50% 100%; }
-  body.night .ti > :not(.tsh) { filter: brightness(.68) saturate(.8); }
-  /* 影子：白天跟着画里斜过来的太阳，往右后偏一点、暖一点；夜里只有月光，淡而散、正在脚下 */
-  .tsh { position: absolute; z-index: -1; left: 50%; top: 100%; aspect-ratio: 3.2 / 1; border-radius: 50%; pointer-events: none; transform: translate(-42%, -58%);
-         background: radial-gradient(closest-side, rgba(44, 36, 30, .66), rgba(44, 36, 30, .34) 55%, rgba(44, 36, 30, 0)); }
-  body.night .tsh { transform: translate(-50%, -55%) scale(1.12); background: radial-gradient(closest-side, rgba(8, 10, 22, .6), rgba(8, 10, 22, .28) 60%, rgba(8, 10, 22, 0)); }
-  .ti.up .tsh { transform: translate(-42%, -58%) scale(1.15); opacity: .7; }
+  .ti.up > :not(.fa-table-shadow) { transform: translateY(-4%) scale(1.05); transform-origin: 50% 100%; }
+  /* 影子跟红篱笆小圆桌的花瓶同一套（.fa-table-shadow，白天浅透、夜里加深贴地），贴着东西的底，不往外拖。
+     12.27 她骂的：我原来夜里给东西压暗了一档（黑乎乎像加了滤镜），影子又画在底边外头，东西跟桌子之间隔着一道黑，像飘着；红篱笆夜里东西本来就不压暗 */
+  .ti .fa-table-shadow { z-index: -1; }
+  .ti.up .fa-table-shadow { opacity: .55; }
   /* 左上角木牌、右上角玫瑰音符：跟红篱笆海边厨房同一套（12.26 她要的），木牌比厨房那块小一点，音符一样大 */
   .sign { position: absolute; z-index: 9; left: 2.2%; top: 2.4%; width: 21%; aspect-ratio: 400 / 246; display: flex; align-items: center; justify-content: center;
           padding: 0 0 .4% 2.9%; box-sizing: border-box; background: url(../hongliba/img/kitchen/ui-sign-left.png) center / 100% 100% no-repeat;
@@ -124,18 +122,29 @@
   const FA = window.FLOWER_ARRANGE, g = document.getElementById("g"), q = new URLSearchParams(location.search);
   if (!g) return;
   // 默认摆法：x、y 是东西底边正中落在整张图的百分之几；w 是宽；sh 是影子比东西宽多少
-  const DEF = { vase: { x: 30, y: 58.5, w: 12.4, sh: .88 }, cupL: { x: 55, y: 58.5, w: 9.6, sh: 1.08 }, pot: { x: 64.2, y: 57.6, w: 13, sh: .97 }, cupR: { x: 72.6, y: 58.7, w: 9.6, sh: 1.08 } };
+  const DEF = { vase: { x: 31, y: 58.6, w: 12.4 }, cupL: { x: 53, y: 58.8, w: 9.6 }, pot: { x: 62.5, y: 57.8, w: 13 }, cupR: { x: 71, y: 58.4, w: 9.6 } };
+  // 影子：瓶子照红篱笆原样；茶壶、杯子矮胖，影子要扁一点、宽一点（百分比是相对这样东西自己的框）
+  const SH = { vase: "", pot: "width:80%;height:13%;bottom:-3%;", cupL: "width:86%;height:19%;bottom:-5%;", cupR: "width:86%;height:19%;bottom:-5%;" };
   const SRC = { cupL: "tea/cup-l.webp", pot: "tea/pot.webp", cupR: "tea/cup-r.webp" };
-  const TOP = { x0: 16, x1: 79, y0: 55.4, y1: 59.4 };   // 茶几桌面（底边落点能去的范围）
+  // 茶几桌面（12.27 量的四个角，整张图百分比）：左后 14.6,56.7　右后 65.7,54.3　左前 25.1,60.8。桌面是斜着的平行四边形，
+  // 落点换算成“沿长边走了多少（u）、往前走了多少（v）”，卡在桌面里面一圈，就拖不到草地上去（她 12.27 拖到草地上了）
+  const BL = [14.6, 56.7], A = [65.7 - 14.6, 54.3 - 56.7], B = [25.1 - 14.6, 60.8 - 56.7], DET = A[0] * B[1] - A[1] * B[0];
+  function clampTop(x, y, w) {
+    const dx = x - BL[0], dy = y - BL[1];
+    let u = (dx * B[1] - dy * B[0]) / DET, v = (A[0] * dy - A[1] * dx) / DET;
+    const mu = Math.min(.3, (w / 2 + 1) / Math.hypot(A[0], A[1]));
+    u = Math.min(1 - mu, Math.max(mu, u)); v = Math.min(.9, Math.max(.26, v));
+    return [BL[0] + u * A[0] + v * B[0], BL[1] + u * A[1] + v * B[1]];
+  }
   let pos = {}; try { pos = JSON.parse(localStorage.getItem("snail_cache:table") || "{}") || {}; } catch (_) {}
   const el = {};
   function place(k) {
-    const e = el[k]; if (!e) return; const p = { ...DEF[k], ...(pos[k] || {}) };
+    const e = el[k]; if (!e) return; const p = { ...DEF[k], ...(pos[k] || {}) }; [p.x, p.y] = clampTop(p.x, p.y, p.w);
     e.style.left = p.x + "%"; e.style.top = p.y + "%"; e.style.width = p.w + "%"; e.style.zIndex = 3 + Math.round((p.y - 50) * 10);   // 靠前的压着靠后的
   }
   function make(k, inner) {
     const e = document.createElement("div"); e.className = "ti"; e.dataset.k = k;
-    e.innerHTML = `<i class="tsh" style="width:${DEF[k].sh * 100}%"></i>` + inner;
+    e.innerHTML = `<span class="fa-table-shadow" style="${SH[k]}"></span>` + inner;
     g.appendChild(e); el[k] = e; place(k); drag(e, k); return e;
   }
   Object.keys(SRC).forEach(k => make(k, `<img class="tea" src="${SRC[k]}" alt="" draggable="false">`));
@@ -150,8 +159,7 @@
     e.addEventListener("pointermove", ev => {
       if (!up) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) { clearTimeout(t); t = null; } return; }
       ev.preventDefault();
-      const x = Math.min(TOP.x1, Math.max(TOP.x0, ox + (ev.clientX - sx) / R.width * 100));
-      const y = Math.min(TOP.y1, Math.max(TOP.y0, oy + (ev.clientY - sy) / R.height * 100));
+      const [x, y] = clampTop(ox + (ev.clientX - sx) / R.width * 100, oy + (ev.clientY - sy) / R.height * 100, DEF[k].w);
       pos[k] = { ...(pos[k] || {}), x: +x.toFixed(2), y: +y.toFixed(2) }; place(k);
     });
     const end = ev => { const tap = !up && t !== null; clearTimeout(t); t = null; if (tap && ev.type === "pointerup") return onTap(k, e); if (!up) return; up = false; e.classList.remove("up"); save(); };
