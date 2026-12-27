@@ -21,7 +21,8 @@
   .ti img.tea { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
   .ti .vbox { position: relative; width: 100%; aspect-ratio: 2 / 3; pointer-events: none; }
   .ti.up { transition: none; filter: drop-shadow(0 6px 6px rgba(60, 50, 40, .22)); }
-  .ti.up > :not(.tsh2) { transform: translateY(-4%) scale(1.05); transform-origin: 50% 100%; }
+  .ti .bd { position: relative; }   /* 东西本身（图、杯里的茶）包在一起，抬起来时一起抬 */
+  .ti.up > .bd { transform: translateY(-4%) scale(1.05); transform-origin: 50% 100%; }
   /* 影子照红篱笆菜园木台上月光瓶的写法（aquarium.css 的 .ml-shadow）：白天浅棕、夜里深蓝黑，轻轻糊一点，贴着东西真正落地的那一圈。
      12.27 她第二回骂才找到根子：她画的茶壶图底下留了一截透明（壶脚在图的 86% 高处，杯碟 91%，月光花瓶 94%），
      我原来把影子贴在图框的底边上，影子就离壶脚差了一截，像飘着。现在影子放在各自量出来的落脚线上 */
@@ -29,6 +30,20 @@
               background: radial-gradient(ellipse at 48% 50%, rgba(56, 32, 12, .3) 0%, rgba(64, 38, 16, .15) 54%, transparent 88%); filter: blur(1.6px); }
   body.night .ti .tsh2 { background: radial-gradient(ellipse at 48% 50%, rgba(2, 6, 16, .88) 0%, rgba(4, 10, 22, .56) 56%, transparent 90%); filter: blur(1.8px); }
   .ti.up .tsh2 { opacity: .55; }
+  /* 倒茶（12.27 她要的）：拖着茶壶碰到一只杯子，壶就提起来歪向杯口，一道细细的大红袍流下去，杯里琥珀色一点点涨上来。
+     茶面画在杯口那圈椭圆里（量过她画的杯子：左杯口中心 50%/21%，右杯 47.5%/21%） */
+  .ti.pour { transition: left .28s ease, top .28s ease; }
+  .ti.pour .tsh2 { opacity: 0; }
+  .ti.pour img.tea { transform: rotate(-32deg) !important; transform-origin: 50% 50%; }
+  .ti img.tea { transition: transform .3s ease; }
+  .ti .tf { position: absolute; z-index: 1; pointer-events: none; border-radius: 50%; transform-origin: 50% 70%; transform: scale(var(--lv, 0)); opacity: calc(var(--lv, 0) * 4);
+            background: radial-gradient(ellipse at 50% 46%, #d98c3c 0%, #c56d27 42%, #a3501b 78%, #823c14 100%);   /* 大红袍：红褐里透一点金，不是红茶那种透亮的红 */
+            box-shadow: inset 0 1px 1.5px rgba(70, 28, 6, .5); }
+  .ti .tf::after { content: ""; position: absolute; left: 20%; top: 30%; width: 38%; height: 24%; border-radius: 50%; background: rgba(255, 226, 170, .42); filter: blur(1.2px); }
+  #stream { position: absolute; z-index: 900; width: 3px; margin-left: -1.5px; pointer-events: none; opacity: 0; border-radius: 2px; transition: opacity .2s;
+            background: linear-gradient(90deg, rgba(120, 55, 18, .9), #d9963f 45%, rgba(255, 220, 160, .95) 55%, #b9692c 70%, rgba(110, 50, 15, .9)); }
+  #stream.on { opacity: .92; animation: wob .18s ease-in-out infinite alternate; }
+  @keyframes wob { to { transform: translateX(.6px) scaleX(.8); } }
   /* 左上角木牌、右上角玫瑰音符：跟红篱笆海边厨房同一套（12.26 她要的），木牌比厨房那块小一点，音符一样大 */
   .sign { position: absolute; z-index: 9; left: 2.2%; top: 2.4%; width: 21%; aspect-ratio: 400 / 246; display: flex; align-items: center; justify-content: center;
           padding: 0 0 .4% 2.9%; box-sizing: border-box; background: url(../hongliba/img/kitchen/ui-sign-left.png) center / 100% 100% no-repeat;
@@ -157,10 +172,61 @@
   }
   function make(k, inner) {
     const e = document.createElement("div"); e.className = "ti"; e.dataset.k = k;
-    e.innerHTML = `<span class="tsh2" style="${SH[k]}"></span>` + inner;
+    e.innerHTML = `<span class="tsh2" style="${SH[k]}"></span><div class="bd">${inner}</div>`;
     g.appendChild(e); el[k] = e; place(k); drag(e, k); return e;
   }
-  Object.keys(SRC).forEach(k => make(k, `<img class="tea" src="${SRC[k]}" alt="" draggable="false">`));
+  // 杯口：中心和半径都是杯子自己那张图的百分比
+  const MOUTH = { cupL: { cx: 50, cy: 22.4, rx: 21, ry: 5.4 }, cupR: { cx: 47.5, cy: 22.7, rx: 21, ry: 5.6 } };   // 比杯口小一圈，留一道奶白的杯沿
+  const IMG_AR = { cupL: 1024 / 1518, cupR: 1024 / 1535, pot: 1235 / 1240 };
+  const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);   // 早上五点换一天，跟红篱笆一个钟
+  const level = { cupL: 0, cupR: 0 };
+  Object.keys(SRC).forEach(k => {
+    const m = MOUTH[k];
+    make(k, `<img class="tea" src="${SRC[k]}" alt="" draggable="false">` + (m ? `<span class="tf" style="left:${m.cx - m.rx}%;top:${m.cy - m.ry}%;width:${2 * m.rx}%;height:${2 * m.ry}%"></span>` : ""));
+  });
+  const showTea = k => { if (el[k]) el[k].style.setProperty("--lv", Math.min(1, level[k]).toFixed(3)); };
+  const loadTea = () => ["cupL", "cupR"].forEach(k => { level[k] = pos[k] && pos[k].tea === today() ? 1 : 0; showTea(k); });
+  loadTea();
+  const stream = document.createElement("div"); stream.id = "stream"; g.appendChild(stream);
+  // 在整张花园图里的几何（百分比 → 像素都相对 #g）
+  function cupMouth(k) {
+    const r = g.getBoundingClientRect(), p = { ...DEF[k], ...(pos[k] || {}) }; [p.x, p.y] = clampTop(p.x, p.y, p.w);
+    const w = p.w / 100 * r.width, h = w * IMG_AR[k], m = MOUTH[k];
+    return { x: p.x / 100 * r.width - w / 2 + m.cx / 100 * w, y: p.y / 100 * r.height - h + m.cy / 100 * h, w };
+  }
+  let pouring = null, pourRaf = 0, lastT = 0;
+  function startPour(k) {
+    if (pouring === k) return; stopPour(); pouring = k;
+    const r = g.getBoundingClientRect(), e = el.pot, pw = DEF.pot.w / 100 * r.width, ph = pw * IMG_AR.pot, M = cupMouth(k);
+    // 壶歪 32 度以后，壶嘴尖在壶中心左边 0.47 个壶宽、往下 0.04 个壶宽（她画的壶嘴尖在图里 7%/31%）
+    const lift = pw * .42, cx = M.x + pw * .47 + M.w * .04, cy = M.y - lift - pw * .04;
+    e.classList.add("pour"); e.style.zIndex = 800;
+    e.style.left = (cx / r.width * 100) + "%"; e.style.top = ((cy + ph / 2) / r.height * 100) + "%";
+    setTimeout(() => { if (pouring !== k) return;
+      stream.style.left = (M.x + M.w * .04) + "px"; stream.style.top = (M.y - lift) + "px"; stream.style.height = (lift + M.w * .02) + "px";
+      stream.classList.add("on"); lastT = performance.now(); pourRaf = requestAnimationFrame(tick);
+    }, 260);
+  }
+  function tick(t) {
+    if (!pouring) return; const k = pouring;
+    level[k] = Math.min(1, level[k] + (t - lastT) / 1800); lastT = t; showTea(k);   // 一杯倒满一秒八
+    if (level[k] >= 1) { stream.classList.remove("on"); pos[k] = { ...(pos[k] || {}), tea: today() }; saveTea = k; return; }
+    pourRaf = requestAnimationFrame(tick);
+  }
+  let saveTea = null;
+  function stopPour() {
+    if (!pouring) return; pouring = null; cancelAnimationFrame(pourRaf); stream.classList.remove("on");
+    el.pot.classList.remove("pour");
+  }
+  // 拖着的茶壶（手指的位置，没卡桌面之前）碰没碰到哪只杯子：底边挨着杯子、左右叠上
+  function cupUnder(x, y) {
+    for (const k of ["cupL", "cupR"]) {
+      if (!el[k] || level[k] >= 1) continue;   // 倒满了就不再倒
+      const p = { ...DEF[k], ...(pos[k] || {}) };
+      if (Math.abs(x - p.x) < p.w * .5 + DEF.pot.w * .25 && Math.abs(y - p.y) < 3.2) return k;
+    }
+    return null;
+  }
   // 拖：按住 180 毫秒抬起来；没抬起来之前手指一动就当是在滑页面，不拦
   function drag(e, k) {
     let t = null, up = false, sx = 0, sy = 0, ox = 0, oy = 0, R = null;
@@ -172,10 +238,19 @@
     e.addEventListener("pointermove", ev => {
       if (!up) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) { clearTimeout(t); t = null; } return; }
       ev.preventDefault();
-      const [x, y] = clampTop(ox + (ev.clientX - sx) / R.width * 100, oy + (ev.clientY - sy) / R.height * 100, DEF[k].w);
+      const rx = ox + (ev.clientX - sx) / R.width * 100, ry = oy + (ev.clientY - sy) / R.height * 100;
+      if (k === "pot") { const c = cupUnder(rx, ry); if (c) { startPour(c); return; } if (pouring) stopPour(); }
+      const [x, y] = clampTop(rx, ry, DEF[k].w);
       pos[k] = { ...(pos[k] || {}), x: +x.toFixed(2), y: +y.toFixed(2) }; place(k);
     });
-    const end = ev => { const tap = !up && t !== null; clearTimeout(t); t = null; if (tap && ev.type === "pointerup") return onTap(k, e); if (!up) return; up = false; e.classList.remove("up"); save(); };
+    const end = ev => { const tap = !up && t !== null; clearTimeout(t); t = null; if (tap && ev.type === "pointerup") return onTap(k, e); if (!up) return; up = false; e.classList.remove("up");
+      if (k === "pot" && (pouring || saveTea)) {   // 倒过茶：壶回到原来的位置，不算挪了它
+        const was = pouring || saveTea; stopPour(); pos.pot = { ...(pos.pot || {}), x: ox, y: oy }; place("pot");
+        if (saveTea) { const c = saveTea; saveTea = null; save(c === "cupL" ? "花园：汐汐往左边的杯子里倒了一杯茶" : "花园：汐汐往右边的杯子里倒了一杯茶"); }
+        else { level[was] = pos[was] && pos[was].tea === today() ? 1 : 0; showTea(was); }   // 没倒满就松手，茶退回去
+        return;
+      }
+      save(); };
     e.addEventListener("pointerup", end); e.addEventListener("pointercancel", end);
     e.addEventListener("contextmenu", ev => ev.preventDefault());
   }
@@ -184,7 +259,7 @@
   const H = a => ({ Authorization: "Bearer " + key, Accept: a });
   const b64 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); };
   let st = null;
-  function save() {
+  function save(msg) {
     try { localStorage.setItem("snail_cache:table", JSON.stringify(pos)); } catch (_) {}
     if (!key || q.has("vase")) return;
     clearTimeout(st); st = setTimeout(async () => {
@@ -193,7 +268,7 @@
         const f = m.ok ? await m.json() : null;
         const body = { 说明: "花园茶几上的东西摆在哪儿（她在花园里拖着摆的）。x、y 是底边正中落在花园整张图的百分比，花园页读它。", items: pos };
         await fetch(API + "shell/table.json", { method: "PUT", headers: H("application/vnd.github+json"),
-          body: JSON.stringify({ message: "花园：汐汐摆了摆茶几", content: b64(new TextEncoder().encode(JSON.stringify(body, null, 2) + "\n")), ...(f && { sha: f.sha }) }) });
+          body: JSON.stringify({ message: msg || "花园：汐汐摆了摆茶几", content: b64(new TextEncoder().encode(JSON.stringify(body, null, 2) + "\n")), ...(f && { sha: f.sha }) }) });
       } catch (_) {}
     }, 1000);
   }
@@ -229,7 +304,7 @@
   if (!key || q.get("vase")) return;
   const raw = p => fetch(API + p + "?t=" + Date.now(), { headers: H("application/vnd.github.raw+json"), cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
   raw("hongliba/garden.json").then(d => { if (d) { DATA = d; window.HONGLIBA.store.data = d; } if (!d || !d.tableVases) return; try { localStorage.setItem("snail_cache:myvase", JSON.stringify(d.tableVases)); } catch (_) {} putVase(d.tableVases); });
-  raw("shell/table.json").then(d => { if (!d || !d.items) return; pos = d.items; try { localStorage.setItem("snail_cache:table", JSON.stringify(pos)); } catch (_) {} Object.keys(el).forEach(place); });
+  raw("shell/table.json").then(d => { if (!d || !d.items) return; pos = d.items; try { localStorage.setItem("snail_cache:table", JSON.stringify(pos)); } catch (_) {} Object.keys(el).forEach(place); loadTea(); });
 })();
 </script>
 <script src="fireflies.js?v=2"></script>
