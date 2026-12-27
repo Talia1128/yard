@@ -21,11 +21,14 @@
   .ti img.tea { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
   .ti .vbox { position: relative; width: 100%; aspect-ratio: 2 / 3; pointer-events: none; }
   .ti.up { transition: none; filter: drop-shadow(0 6px 6px rgba(60, 50, 40, .22)); }
-  .ti.up > :not(.fa-table-shadow) { transform: translateY(-4%) scale(1.05); transform-origin: 50% 100%; }
-  /* 影子跟红篱笆小圆桌的花瓶同一套（.fa-table-shadow，白天浅透、夜里加深贴地），贴着东西的底，不往外拖。
-     12.27 她骂的：我原来夜里给东西压暗了一档（黑乎乎像加了滤镜），影子又画在底边外头，东西跟桌子之间隔着一道黑，像飘着；红篱笆夜里东西本来就不压暗 */
-  .ti .fa-table-shadow { z-index: -1; }
-  .ti.up .fa-table-shadow { opacity: .55; }
+  .ti.up > :not(.tsh2) { transform: translateY(-4%) scale(1.05); transform-origin: 50% 100%; }
+  /* 影子照红篱笆菜园木台上月光瓶的写法（aquarium.css 的 .ml-shadow）：白天浅棕、夜里深蓝黑，轻轻糊一点，贴着东西真正落地的那一圈。
+     12.27 她第二回骂才找到根子：她画的茶壶图底下留了一截透明（壶脚在图的 86% 高处，杯碟 91%，月光花瓶 94%），
+     我原来把影子贴在图框的底边上，影子就离壶脚差了一截，像飘着。现在影子放在各自量出来的落脚线上 */
+  .ti .tsh2 { position: absolute; z-index: -1; left: 50%; aspect-ratio: 4 / 1; border-radius: 50%; transform: translate(-50%, -55%); pointer-events: none;
+              background: radial-gradient(ellipse at 48% 50%, rgba(56, 32, 12, .3) 0%, rgba(64, 38, 16, .15) 54%, transparent 88%); filter: blur(1.6px); }
+  body.night .ti .tsh2 { background: radial-gradient(ellipse at 48% 50%, rgba(2, 6, 16, .88) 0%, rgba(4, 10, 22, .56) 56%, transparent 90%); filter: blur(1.8px); }
+  .ti.up .tsh2 { opacity: .55; }
   /* 左上角木牌、右上角玫瑰音符：跟红篱笆海边厨房同一套（12.26 她要的），木牌比厨房那块小一点，音符一样大 */
   .sign { position: absolute; z-index: 9; left: 2.2%; top: 2.4%; width: 21%; aspect-ratio: 400 / 246; display: flex; align-items: center; justify-content: center;
           padding: 0 0 .4% 2.9%; box-sizing: border-box; background: url(../hongliba/img/kitchen/ui-sign-left.png) center / 100% 100% no-repeat;
@@ -123,8 +126,8 @@
   if (!g) return;
   // 默认摆法：x、y 是东西底边正中落在整张图的百分之几；w 是宽；sh 是影子比东西宽多少
   const DEF = { vase: { x: 31, y: 58.6, w: 12.4 }, cupL: { x: 53, y: 58.8, w: 9.6 }, pot: { x: 62.5, y: 57.8, w: 13 }, cupR: { x: 71, y: 58.4, w: 9.6 } };
-  // 影子：瓶子照红篱笆原样；茶壶、杯子矮胖，影子要扁一点、宽一点（百分比是相对这样东西自己的框）
-  const SH = { vase: "", pot: "width:80%;height:13%;bottom:-3%;", cupL: "width:86%;height:19%;bottom:-5%;", cupR: "width:86%;height:19%;bottom:-5%;" };
+  // 影子：top 是这样东西在自己图里真正落地的那一行（量出来的），width 是影子比它宽多少
+  const SH = { vase: "top:93.6%;width:50%;", pot: "top:85.8%;width:40%;", cupL: "top:90.8%;width:58%;", cupR: "top:90.4%;width:56%;" };
   const SRC = { cupL: "tea/cup-l.webp", pot: "tea/pot.webp", cupR: "tea/cup-r.webp" };
   // 茶几桌面（12.27 量的四个角，整张图百分比）：左后 14.6,56.7　右后 65.7,54.3　左前 25.1,60.8。桌面是斜着的平行四边形，
   // 落点换算成“沿长边走了多少（u）、往前走了多少（v）”，卡在桌面里面一圈，就拖不到草地上去（她 12.27 拖到草地上了）
@@ -144,7 +147,7 @@
   }
   function make(k, inner) {
     const e = document.createElement("div"); e.className = "ti"; e.dataset.k = k;
-    e.innerHTML = `<span class="fa-table-shadow" style="${SH[k]}"></span>` + inner;
+    e.innerHTML = `<span class="tsh2" style="${SH[k]}"></span>` + inner;
     g.appendChild(e); el[k] = e; place(k); drag(e, k); return e;
   }
   Object.keys(SRC).forEach(k => make(k, `<img class="tea" src="${SRC[k]}" alt="" draggable="false">`));
