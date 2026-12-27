@@ -17,6 +17,8 @@
   /* 12.27 茶几右边摆她画的三件杏粉茶具：茶壶在中间，一对杯子一边一只（一只是我的位置）。左边留给我那瓶花 */
   /* 12.27 茶几上的东西：她画的三件杏粉茶具＋我插的那瓶。每样一个小托（.ti），托的落点是东西的底边正中，影子跟着托走。
      她可以按住拖着摆（按住一下下，东西微微抬起来就能拖），摆好存在 Moments/shell/table.json，我也看得见她怎么摆的 */
+  /* 12.28 她长按想扣海鸥，手机弹出了“保存到照片”的菜单：整张花园里的图都不许长按弹菜单、不许选中，跟红篱笆一样 */
+  .g, .g img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
   .ti { position: absolute; z-index: 3; transform: translate(-50%, -100%); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
   .ti img.tea { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
   .ti .vbox { position: relative; width: 100%; aspect-ratio: 2 / 3; pointer-events: none; }
@@ -89,7 +91,7 @@
 </style>
 </head>
 <body>
-<div class="g" id="g"><img id="pic" alt="花园">
+<div class="g" id="g" oncontextmenu="return false"><img id="pic" alt="花园" draggable="false">
   <!-- 茶几上的东西由下面的脚本摆（她能拖） -->
   <a class="door" href="../fanjiuzhang/" aria-label="翻旧账" style="left:34%;top:66.8%;width:18%;height:6.8%"></a>
   <a class="door" href="../xiaoyuanzi/" aria-label="小院子" style="left:0;top:65.5%;width:26%;height:15%"></a>
