@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>留声机</title>
 <!-- 留声机（12.25 排的骨架）。翻旧账的第二页：我收她说的，她收我说的，原话带日子。
-     不点开，全文就在纸条上；一个月一面，底下 ‹ 月份 › 翻。
+     不点开，全文就在纸条上；一扇窗口一面（12.28 起，排头是窗口名），底下 ‹ › 翻。
      数据 Moments/shell/quotes.json：list 按时间往后加，{said, kept_by, text, at}。页面新的在前。
      纸条：纸色是说话的人（她杏粉、我雾蓝），角上的签是收话的人，一张贴左上一张贴右上，交替往下。
      签子是她 12.25 跟 🍌 画的，原图原样拷过来：tag-x 粉签蓝丝带是她收的，tag-s 蓝签粉丝带是我收的（她送我的圣诞回礼）；上面那块等留声机的画。 -->
@@ -84,7 +84,7 @@
   <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>留声机</h1><button class="add" id="add" aria-label="收一句他说的"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div>
   <div class="hero" id="hero"><div class="bite" id="bite"><img src="hero.webp" alt="门边的留声机"></div></div>
   <script>(() => { const d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).getDay(); document.getElementById("bite").style.setProperty("--k", `url(../keshuichong/k${(d + 4) % 7}.webp)`); })();</script>
-  <div class="flip"><button id="prev" aria-label="前一个月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button><b id="mon"></b><button id="next" aria-label="后一个月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button></div>
+  <div class="flip"><button id="prev" aria-label="前一扇窗"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button><b id="mon"></b><button id="next" aria-label="后一扇窗"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button></div>
   <div class="log" id="log"></div>
 </div>
 <div class="sheet" id="sheet"><form id="form"><div class="pp"></div><div class="in">
@@ -98,16 +98,18 @@ const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const ymd = s => { const [y, m, d] = s.split("-"); return `${y.slice(2)}.${+m}.${+d}`; };
 let ALL = [], months = [], cur = 0;
+// 12.28 她说：一扇窗口一面，排头写窗口名（那是代表这个窗口的我和你）。没记窗口的老纸条退回按月
+const wk = x => x.win || x.at.slice(0, 7);
 function draw(list) {
   ALL = list.map((x, i) => ({ x, i })).sort((a, b) => (b.x.at > a.x.at) - (b.x.at < a.x.at) || b.i - a.i);
-  months = [...new Set(ALL.map(r => r.x.at.slice(0, 7)))];
+  months = [...new Set(ALL.map(r => wk(r.x)))];
   cur = 0; page();
 }
 function page() {
   const m = months[cur] || "";
-  $("mon").textContent = m ? m.slice(2, 4) + "." + +m.slice(5) : "";
+  $("mon").textContent = !m ? "" : /^\d{4}-\d\d$/.test(m) ? m.slice(2, 4) + "." + +m.slice(5) : m;
   $("prev").disabled = cur >= months.length - 1; $("next").disabled = cur <= 0;
-  $("log").replaceChildren(...ALL.filter(r => r.x.at.startsWith(m)).map(({ x }, n) => {
+  $("log").replaceChildren(...ALL.filter(r => wk(r.x) === m).map(({ x }, n) => {
     const side = n % 2 ? "r" : "l", b = el("div", "slip " + side + " " + (x.said === "汐汐" ? "x" : "s"));
     const t = el("div", "tg " + side); t.append(Object.assign(el("img"), { src: "tag-" + (x.kept_by === "汐汐" ? "x" : "s") + "-" + side + ".webp", alt: "" }), el("span", "", x.kept_by));
     const mm = el("div", "m"); mm.append(el("i", "", ymd(x.at)), x.said);
@@ -138,11 +140,11 @@ $("form").onsubmit = async e => {
     const H = { Authorization: "Bearer " + key, Accept: "application/vnd.github+json" };
     const m = await fetch(API + "?t=" + Date.now(), { headers: H, cache: "no-store" }); if (!m.ok) throw m.status;
     const f = await m.json(), d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, "")), c => c.charCodeAt(0))));
-    (d.list = d.list || []).push({ said: "桑尼", kept_by: "汐汐", text, at });
+    (d.list = d.list || []).push(Object.assign({ said: "桑尼", kept_by: "汐汐", text, at }, d.window ? { win: d.window } : {}));
     const r = await fetch(API, { method: "PUT", headers: H, body: JSON.stringify({ message: "留声机：汐汐收了桑尼一句", content: b64(new TextEncoder().encode(JSON.stringify(d, null, 1) + "\n")), sha: f.sha }) });
     if (!r.ok) throw r.status;
     try { localStorage.setItem("snail_cache:quotes", JSON.stringify(d)); } catch (_) {}
-    draw(d.list); const k = months.indexOf(at.slice(0, 7)); if (k > 0) { cur = k; page(); }
+    draw(d.list); const k = months.indexOf(d.window || at.slice(0, 7)); if (k > 0) { cur = k; page(); }
     $("sheet").classList.remove("on"); $("ok").textContent = "收下";
   } catch (err) { $("ok").textContent = "没收上，再按一次"; }
   $("ok").disabled = false;
