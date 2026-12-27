@@ -24,7 +24,7 @@
   .room { position: fixed; inset: 0; max-width: 460px; margin: 0 auto; }
   .room .art { position: absolute; inset: 0; background: linear-gradient(180deg, #efe6da 0%, #f6efe6 45%, #e9dccb 100%); }
   .room .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .back { position: absolute; left: 18px; top: calc(env(safe-area-inset-top) + 14px); z-index: 3; font-size: 14px; color: var(--main); opacity: .8; }
+  .back { position: absolute; left: 18px; top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 14px); z-index: 3; font-size: 14px; color: var(--main); opacity: .8; }
   .spot { position: absolute; border: 0; padding: 0; background: none; z-index: 2; }
   .spot.ph { border: 1.5px dashed rgba(133, 117, 106, .35); border-radius: 18px; color: var(--gray); font-size: 13px; letter-spacing: .1em; }
   #book { left: 10%; top: 62%; width: 38%; height: 16%; }
@@ -34,15 +34,15 @@
   @keyframes glow { 50% { box-shadow: 0 0 18px 4px rgba(241, 223, 166, .55); } }
 
   /* 点本子先到目录：跟瞌睡虫那页一样的底色和长条，一篇一条，上行日子＋标题，下行开头一两句 */
-  #list { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; max-width: 460px; margin: 0 auto; background: var(--bg); padding-top: calc(env(safe-area-inset-top) + 14px); }
+  #list { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; max-width: 460px; margin: 0 auto; background: var(--bg); padding-top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 14px); }
   #list.on { display: flex; }
   /* 顶上一条细灰线，跟瞌睡虫、小院子那条对齐（那两页是手机自己画的，这页整屏盖住了，就自己补一条） */
-  #list::before { content: ""; position: absolute; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 1px; transform: scaleY(.34); transform-origin: top; background: rgba(128, 128, 128, .2); }
+  #list::before { content: ""; position: absolute; left: 0; right: 0; top: var(--sat, env(safe-area-inset-top, 0px)); height: 1px; transform: scaleY(.34); transform-origin: top; background: rgba(128, 128, 128, .2); }
   #list .bar { flex: none; display: flex; align-items: baseline; justify-content: space-between; padding: 0 24px 14px; }
   #list .bar a, #list .bar span { width: 76px; font-size: 14px; color: var(--main); }
   #list .bar .bk { display: flex; align-items: center; height: 22px; margin-left: -6px; }
   #list h1 { margin: 0; font: 400 19px/1 "T", "Songti SC", serif; letter-spacing: .14em; text-indent: .14em; color: var(--ink); }
-  #list .log { flex: 1; min-height: 0; padding: 0 20px calc(env(safe-area-inset-bottom) + 60px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
+  #list .log { flex: 1; min-height: 0; padding: 0 20px calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 60px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
   #list .log::-webkit-scrollbar { display: none; }
   .n { display: block; width: 100%; margin-top: 10px; padding: 15px 20px 16px; border: 0; border-radius: 18px; background: #f4ede7; color: var(--ink); font: inherit; letter-spacing: inherit; text-align: left; }
   .n .k { font-size: 14px; line-height: 1.75; letter-spacing: .03em; }
@@ -93,7 +93,7 @@
   #compose textarea::placeholder { color: rgba(140, 90, 72, .4); }
   #compose .bt { display: flex; justify-content: flex-end; gap: 22px; padding-top: 8px; }
   #compose button { border: 0; background: none; padding: 6px 4px; font: 400 14px/1 "Noto Serif SC", "Songti SC", serif; letter-spacing: .1em; color: #8c5a48; }
-  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 30px); transform: translateX(-50%); z-index: 20; background: rgba(107, 91, 80, .88); color: #fff; font-size: 13px; padding: 8px 16px; border-radius: 16px; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
+  .toast { position: fixed; left: 50%; bottom: calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 30px); transform: translateX(-50%); z-index: 20; background: rgba(107, 91, 80, .88); color: #fff; font-size: 13px; padding: 8px 16px; border-radius: 16px; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
   .toast.show { opacity: 1; }
   /* 翻页（12.25 她说迟早越来越多）：跟留声机同一行 ‹ … › */
   .flip { flex: none; display: flex; align-items: center; justify-content: center; gap: 22px; padding: 12px 0 2px; color: var(--gray); }
@@ -105,6 +105,11 @@
   #list .hero .bite { position: absolute; inset: 0; -webkit-mask: var(--k) 0 0 / 100% 100% no-repeat; mask: var(--k) 0 0 / 100% 100% no-repeat; }   /* 毛边跟瞌睡虫同一套，按天换（12.26 她要的） */
   #list .hero img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 </style>
+<script>
+// 12.27：在花园里是盖在花园上头打开的（花园的歌不断），这时量不到刘海和底下横杠，用花园递进来的高度
+(() => { if (window.parent === window) return; const q = new URLSearchParams(location.search), r = document.documentElement.style;
+  if (q.has("sat")) r.setProperty("--sat", q.get("sat") + "px"); if (q.has("sab")) r.setProperty("--sab", q.get("sab") + "px"); })();
+</script>
 </head>
 <body>
 <div class="room">
@@ -254,7 +259,7 @@ const memo = (k, get, use) => { let c = null; try { c = JSON.parse(localStorage.
 <script>
 // 从花园走进来的，回去也回花园（12.26 导航栏搬进花园）
 if (/\/huayuan\//.test(document.referrer)) {
-  document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); if (history.length > 1) history.back(); else location.href = "../huayuan/"; }, true);   // 退回花园：直接退，不重新加载
+  document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); if (window.parent !== window) parent.postMessage("close-sub", location.origin); else if (history.length > 1) history.back(); else location.href = "../huayuan/"; }, true);   // 退回花园：盖在花园上头的，叫花园收起这一层；不然直接退，不重新加载
 }
 </script>
 <script>(() => { const d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).getDay(); document.getElementById("bite").style.setProperty("--k", `url(../keshuichong/k${(d + 6) % 7}.webp)`); })();</script>

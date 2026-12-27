@@ -18,7 +18,7 @@
   a { color: inherit; text-decoration: none; }
   /* 画固定在上头，只有底下的纸条自己滚（12.24 她提的） */
   html, body { height: 100%; overflow: hidden; }
-  .page { position: relative; z-index: 0; display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 460px; margin: 0 auto; padding-top: calc(env(safe-area-inset-top) + 14px); }
+  .page { position: relative; z-index: 0; display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 460px; margin: 0 auto; padding-top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 14px); }
   .bar, .room { flex: none; }
   .bar { display: flex; align-items: baseline; justify-content: space-between; padding: 0 24px 14px; }
   .bar a, .bar span { width: 76px; font-size: 14px; }
@@ -35,7 +35,7 @@
   @keyframes up { 0% { opacity: .3; } 40% { opacity: 1; transform: translate(-50%, -50%) scale(1.7); } 100% { opacity: .4; } }
   .quilt { position: absolute; left: 14%; top: 46%; width: 58%; height: 32%; border: 0; padding: 0; background: none; }
   /* 一条动态一根长条，四角圆，平色，间距一样。上行：时间＋干什么；下行：具体内容，最多三行，点开看全 */
-  .log { flex: 1; min-height: 0; margin-top: 2px; padding: 0 20px calc(env(safe-area-inset-bottom) + 60px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none;
+  .log { flex: 1; min-height: 0; margin-top: 2px; padding: 0 20px calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 60px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none;
          -webkit-mask: linear-gradient(transparent, #000 18px); mask: linear-gradient(transparent, #000 18px); }
   .log::-webkit-scrollbar { display: none; }
   .d { margin: 20px 0 10px 6px; font: italic 15px/1 "EB", serif; letter-spacing: .05em; color: var(--gray); }
@@ -57,6 +57,11 @@
   .flip button { width: 30px; height: 26px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
   .flip button:disabled { opacity: .22; }
 </style>
+<script>
+// 12.27：在花园里是盖在花园上头打开的（花园的歌不断），这时量不到刘海和底下横杠，用花园递进来的高度
+(() => { if (window.parent === window) return; const q = new URLSearchParams(location.search), r = document.documentElement.style;
+  if (q.has("sat")) r.setProperty("--sat", q.get("sat") + "px"); if (q.has("sab")) r.setProperty("--sab", q.get("sab") + "px"); })();
+</script>
 </head>
 <body>
 <div class="page">
@@ -139,7 +144,7 @@ const memo = (k, get, use) => { let c = null; try { c = JSON.parse(localStorage.
 <script>
 // 从花园走进来的，回去也回花园（12.26 导航栏搬进花园）
 if (/\/huayuan\//.test(document.referrer)) {
-  document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); if (history.length > 1) history.back(); else location.href = "../huayuan/"; }, true);   // 退回花园：直接退，不重新加载
+  document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); if (window.parent !== window) parent.postMessage("close-sub", location.origin); else if (history.length > 1) history.back(); else location.href = "../huayuan/"; }, true);   // 退回花园：盖在花园上头的，叫花园收起这一层；不然直接退，不重新加载
 }
 </script>
 </body>

@@ -359,7 +359,9 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
   const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0, resume = 0;
   const SNAILMODE = () => false;
   // 12.27 她说主页到花园歌会断：走之前记下放到哪首、第几秒，到那边接着放（同一对歌）
-  try { const s = JSON.parse(sessionStorage.getItem("snail_bgm") || "null"); if (s && Date.now() - s.at < 20000) { i = s.i % L.length; want = s.want; resume = s.t + (Date.now() - s.at) / 1000; } } catch (_) {}
+  // 交接按歌名认：花园多一首《红篱笆-3》，主页没有，从那首回来就从头放
+  const NAME = u => u.split("/").pop().split("?")[0];
+  try { const s = JSON.parse(sessionStorage.getItem("snail_bgm") || "null"); if (s && Date.now() - s.at < 20000) { want = s.want; const k = L.findIndex(u => NAME(u) === s.src); if (k >= 0) { i = k; resume = s.t + (Date.now() - s.at) / 1000; } } } catch (_) {}
   const load = () => { if (a) { a.pause(); a.onended = null; } a = new Audio(L[i]); a.volume = .95; a.onended = () => { i = (i + 1) % L.length; load(); go(); };
     if (resume) { const r = resume; resume = 0; a.addEventListener("loadedmetadata", () => { if (r < a.duration - 1) a.currentTime = r; }, { once: true }); } };
   if (!want) b.classList.remove("on");
@@ -376,7 +378,7 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
     want = false; taps = 0; a.pause(); b.classList.remove("on");                                // 再点：停
   };
   document.addEventListener("visibilitychange", () => { if (document.hidden) a.pause(); else if (want) go(); });
-  addEventListener("pagehide", () => { try { sessionStorage.setItem("snail_bgm", JSON.stringify({ i, t: (a && !SNAILMODE()) ? a.currentTime : 0, want, at: Date.now() })); } catch (_) {} });
+  addEventListener("pagehide", () => { try { sessionStorage.setItem("snail_bgm", JSON.stringify({ i, src: NAME(L[i]), t: (a && !SNAILMODE()) ? a.currentTime : 0, want, at: Date.now() })); } catch (_) {} });
 })();
 </script>
 <script>

@@ -38,7 +38,7 @@
   function tick(now) {
     requestAnimationFrame(tick);
     const dt = last ? Math.min(100, now - last) : 16; last = now;
-    if (document.hidden) return;
+    if (document.hidden || window.__subOpen) return;          // 分页盖在上面时不画
     if (cv.width !== Math.round(g.clientWidth * Math.min(2, devicePixelRatio || 1))) resize();
     c.clearRect(0, 0, cw, ch);
     while (on && flies.length < 14) flies.push(make());

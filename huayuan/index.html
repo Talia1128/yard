@@ -65,14 +65,17 @@
   pic.src = night ? "night.jpeg" : "day.png";   // 整页 CG 用她的原图，原样，不转不压（12.26 她说的）
 </script>
 <script>
-// 花园的歌：跟主页一个规矩。红篱笆海边厨房那两首，进门随机挑一首，放完换另一首；放着点一下换歌，再点停，停着点一下又放
+// 花园的歌：12.27 下午她让 Gemini 作了《红篱笆-3》给花园，排第一首，后面接海边厨房那两首，轮着放；放着点一下换歌，再点停，停着点一下又放
+// （母带照红篱笆的规矩压到 -28 LUFS 另存 bgm-garden.mp3，她的原件在 hongliba 仓库根上没动）
 // 蜗牛在花园爬、海鸥落在花园的时候，换成蜗牛那首《Dewdrop Walk》，走了换回来（跟红篱笆一样，critters.js 来叫）
 (() => {
-  const L = ["../hongliba/audio/bgm-seaside.mp3?v=3", "../hongliba/audio/bgm-seaside-2.mp3?v=1"], SNAIL = "../hongliba/audio/bgm-snail.mp3?v=1";
-  const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0, snail = false, resume = 0;
+  const L = ["../hongliba/audio/bgm-garden.mp3?v=1", "../hongliba/audio/bgm-seaside.mp3?v=3", "../hongliba/audio/bgm-seaside-2.mp3?v=1"], SNAIL = "../hongliba/audio/bgm-snail.mp3?v=1";
+  const b = document.getElementById("tune"); let a = null, i = 0, want = true, pend = false, taps = 0, snail = false, snailWant = false, resume = 0;
+  const NAME = u => u.split("/").pop().split("?")[0];
   const SNAILMODE = () => snail;
   // 12.27 她说主页到花园歌会断：走之前记下放到哪首、第几秒，到那边接着放（同一对歌）
-  try { const s = JSON.parse(sessionStorage.getItem("snail_bgm") || "null"); if (s && Date.now() - s.at < 20000) { i = s.i % L.length; want = s.want; resume = s.t + (Date.now() - s.at) / 1000; } } catch (_) {}
+  // 交接按歌名认（花园三首、主页两首，序号对不上）；主页那首花园里也有，就接着放，没有就从头
+  try { const s = JSON.parse(sessionStorage.getItem("snail_bgm") || "null"); if (s && Date.now() - s.at < 20000) { want = s.want; const k = L.findIndex(u => NAME(u) === s.src); if (k >= 0) { i = k; resume = s.t + (Date.now() - s.at) / 1000; } } } catch (_) {}
   const load = () => { if (a) { a.pause(); a.onended = null; } a = new Audio(snail ? SNAIL : L[i]); a.volume = .95; a.loop = snail; a.onended = () => { i = (i + 1) % L.length; load(); go(); };
     if (resume && !snail) { const r = resume; resume = 0; a.addEventListener("loadedmetadata", () => { if (r < a.duration - 1) a.currentTime = r; }, { once: true }); } };
   if (!want) b.classList.remove("on");
@@ -86,13 +89,15 @@
     if (taps === 0 && !snail) { taps = 1; i = (i + 1) % L.length; load(); go(); return; }
     want = false; taps = 0; a.pause(); b.classList.remove("on"); };
   document.addEventListener("visibilitychange", () => { if (document.hidden) a.pause(); else if (want) go(); });
-  addEventListener("pagehide", () => { try { sessionStorage.setItem("snail_bgm", JSON.stringify({ i, t: (a && !SNAILMODE()) ? a.currentTime : 0, want, at: Date.now() })); } catch (_) {} });
+  addEventListener("pagehide", () => { try { sessionStorage.setItem("snail_bgm", JSON.stringify({ i, src: NAME(L[i]), t: (a && !SNAILMODE()) ? a.currentTime : 0, want, at: Date.now() })); } catch (_) {} });
   window.__tune = { on: () => want };
-  window.__gbgm = { snail: on => { if (on === snail) return; snail = on; load(); go(); } };
+  // 分页开着的时候蜗牛、海鸥不换歌（她在别的页里看东西），退回花园再换
+  const apply = () => { const on = snailWant && !window.__subOpen; if (on === snail) return; snail = on; load(); go(); };
+  window.__gbgm = { snail: on => { snailWant = on; apply(); }, sync: apply };
 })();
 </script>
 <script src="critters.js?v=5"></script>
-<script src="fireflies.js?v=1"></script>
+<script src="fireflies.js?v=2"></script>
 <script>
 // 五个门：12.27 她说特效还是卡，撤了，点了直接进。进门带个时间戳，每次拿最新的页
 // “见机机”木牌：是从主页走进来的，就直接退回去，不再新开一个主页（点多了页面一层层摞起来，手机会卡死）
@@ -153,9 +158,39 @@
                  { duration: 170, easing: "ease-out", fill: "forwards" }); }
     if (DOTS[label]) sparkle(...DOTS[label]);
     if (label === "小院子") flyOut();
-    setTimeout(() => { if (!window.__stay) location.href = href; }, 260);   // 光先亮满再走；__stay 只给我截图看效果用
+    setTimeout(() => { if (!window.__stay) openSub(href); }, 260);   // 光先亮满再开；__stay 只给我截图看效果用
   }));
-  addEventListener("pageshow", () => { Object.values(shine).forEach(im => im.getAnimations().forEach(x => x.cancel())); g.querySelectorAll(".spark").forEach(x => x.remove()); });   // 退回来时把光收掉
+  const unglow = () => { Object.values(shine).forEach(im => im.getAnimations().forEach(x => x.cancel())); g.querySelectorAll(".spark").forEach(x => x.remove()); };
+  addEventListener("pageshow", unglow);   // 退回来时把光收掉
+
+  // 12.27 下午她说：分页打开也要有花园的歌。分页不再换页，像红篱笆菜园进厨房那样，整页盖在花园上头，花园的歌一直放着不断；
+  // 退回来就是把那一层收掉，花园原样在底下，不用重新加载。手机左边划回去也是收掉这一层。
+  // 分页在里头量不到刘海和底下那条横杠的高度，花园量好了从网址递进去（sat、sab）
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";
+  document.body.appendChild(probe);
+  // 每回开一个新的、收的时候整个拿掉：同一个框里换页，手机会给“后退”多记一笔，退一下只退了框里，层收不掉
+  let sub = null;
+  function openSub(href) {
+    const cs = getComputedStyle(probe), sat = parseFloat(cs.height) || 0, sab = parseFloat(cs.paddingBottom) || 0;
+    if (sub) sub.remove();
+    sub = document.createElement("iframe");
+    sub.id = "sub"; sub.title = "分页";
+    sub.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:60;opacity:0;background:transparent;transition:opacity .16s ease-out";
+    const me = sub;
+    sub.onload = () => { if (me !== sub) return; sub.style.opacity = 1; setTimeout(unglow, 200); };
+    sub.src = href + "&sat=" + Math.round(sat) + "&sab=" + Math.round(sab);
+    window.__subOpen = true;
+    document.body.appendChild(sub);
+    history.pushState({ sub: 1 }, "");
+  }
+  function closeSub() {
+    if (!window.__subOpen) return;
+    window.__subOpen = false; if (sub) { sub.remove(); sub = null; } unglow();
+    window.__gbgm && window.__gbgm.sync();
+  }
+  addEventListener("popstate", closeSub);
+  addEventListener("message", e => { if (e.origin === location.origin && e.data === "close-sub") { if (history.state && history.state.sub) history.back(); else closeSub(); } });
   const sign = document.querySelector(".sign");
   sign.addEventListener("click", e => { if (/\/yard\/(index\.html)?(\?.*)?$/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); } });
   // 五个门里的页和头图先悄悄拿回来放着，点进去不用现等

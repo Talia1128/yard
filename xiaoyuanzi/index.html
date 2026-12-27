@@ -40,7 +40,7 @@
 
   body {
     margin: 0;
-    padding: max(8px, env(safe-area-inset-top)) 10px max(26px, env(safe-area-inset-bottom));
+    padding: max(8px, var(--sat, env(safe-area-inset-top, 0px))) 10px max(26px, var(--sab, env(safe-area-inset-bottom, 0px)));
     background: var(--bg-oat);
     color: var(--ink-post);
     /* 跟瞌睡虫、翻旧账一样的宋体（12.25 她说三页字体要统一） */
@@ -423,7 +423,7 @@
 
   .toast {
     position: fixed;
-    bottom: max(22px, env(safe-area-inset-bottom));
+    bottom: max(22px, var(--sab, env(safe-area-inset-bottom, 0px)));
     left: 50%;
     transform: translateX(-50%) translateY(10px);
     background: rgba(62, 55, 48, 0.88);
@@ -460,6 +460,11 @@
   .lightbox img { max-width: 100%; max-height: 86vh; border-radius: 14px; box-shadow: 0 8px 28px rgba(110, 90, 75, .18); }
 </style>
 <style id="remoteCustomStyle"></style>
+<script>
+// 12.27：在花园里是盖在花园上头打开的（花园的歌不断），这时量不到刘海和底下横杠，用花园递进来的高度
+(() => { if (window.parent === window) return; const q = new URLSearchParams(location.search), r = document.documentElement.style;
+  if (q.has("sat")) r.setProperty("--sat", q.get("sat") + "px"); if (q.has("sab")) r.setProperty("--sab", q.get("sab") + "px"); })();
+</script>
 </head>
 <body>
 <div class="app-shell">
@@ -1016,7 +1021,7 @@ if (getToken()) refreshFeed(false);
 <script>
 // 从花园走进来的，回去也回花园（12.26 导航栏搬进花园）
 if (/\/huayuan\//.test(document.referrer)) {
-  document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); if (history.length > 1) history.back(); else location.href = "../huayuan/"; }, true);   // 退回花园：直接退，不重新加载
+  document.addEventListener("click", e => { const a = e.target.closest('a[href="../"], [onclick*="location.href=\'../\'"]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); if (window.parent !== window) parent.postMessage("close-sub", location.origin); else if (history.length > 1) history.back(); else location.href = "../huayuan/"; }, true);   // 退回花园：盖在花园上头的，叫花园收起这一层；不然直接退，不重新加载
 }
 </script>
 </body>
