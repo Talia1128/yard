@@ -92,30 +92,50 @@
 })();
 </script>
 <script src="critters.js?v=5"></script>
+<script src="fireflies.js?v=1"></script>
 <script>
 // 五个门：12.27 她说特效还是卡，撤了，点了直接进。进门带个时间戳，每次拿最新的页
 // “见机机”木牌：是从主页走进来的，就直接退回去，不再新开一个主页（点多了页面一层层摞起来，手机会卡死）
 (() => {
-  // 12.27 中午她要的：点到的那样东西自己散出微光，跟红篱笆里 Gemini 写的那种一样（贴着东西的轮廓发光，不是一圈光晕）。
-  // 五样东西从花园原图里抠出来放在 shine/（白天、夜里各一套，原图不动），点下去把那一块叠上去亮起来，同时就动身去那一页
+  // 12.27 中午她要的：点一下有点动静。
+  //   日记本、留声机、马蹄莲：那样东西自己散出微光（跟红篱笆一个做法，从花园原图抠出来叠上去，原图不动）
+  //   橄榄树、瞌睡虫的屋里：飘起一小撮金色光点（她说抠出来的光不好看，换这个）
+  // 光要先亮满再动身：iPhone 上新页一画出来旧页就没了，页面快的时候光还没亮就被换走（她说多点几次就看不到了）
   const g = document.getElementById("g"), night = document.body.classList.contains("night");
-  const BOX = {"day-diary":[31.927,66.016,22.121,8.315],"day-calla":[0,63.672,29.076,18.583],"day-olive":[55.986,26.283,10.832,8.873],"day-door":[76.055,23.382,19.726,11.886],"day-gramo":[79.019,37.333,18.358,12.444],
-               "night-diary":[31.927,66.016,22.121,8.315],"night-calla":[0,63.672,29.076,18.583],"night-olive":[55.986,25.893,10.832,9.263],"night-door":[76.055,23.382,19.726,11.886],"night-gramo":[79.019,37.612,18.586,12.165]};
-  const KEY = { "翻旧账": "diary", "小院子": "calla", "盆栽": "olive", "瞌睡虫": "door", "留声机": "gramo" };
+  const BOX = {"day-diary":[31.927,66.016,22.121,8.315],"day-calla":[0,63.672,29.076,18.583],"day-gramo":[79.019,37.333,18.358,12.444],
+               "night-diary":[31.927,66.016,22.121,8.315],"night-calla":[0,63.672,29.076,18.583],"night-gramo":[79.019,37.612,18.586,12.165]};
+  const SHINE = { "翻旧账": "diary", "小院子": "calla", "留声机": "gramo" };
+  const DOTS = { "盆栽": [56.5, 25.6, 9.8, 9.2], "瞌睡虫": [79.5, 25.2, 13.5, 9.6] };   // 光点冒出来的那一块（整页百分比）
   const shine = {};
-  Object.entries(KEY).forEach(([label, k]) => { const id = (night ? "night-" : "day-") + k, [l, t, w, h] = BOX[id], im = new Image();
-    im.src = "shine/" + id + ".webp"; im.alt = ""; im.className = "shine";
+  Object.entries(SHINE).forEach(([label, k]) => { const id = (night ? "night-" : "day-") + k, [l, t, w, h] = BOX[id], im = new Image();
+    im.src = "shine/" + id + ".webp"; im.alt = ""; im.decoding = "sync";
     Object.assign(im.style, { position: "absolute", zIndex: 8, left: l + "%", top: t + "%", width: w + "%", height: h + "%", pointerEvents: "none", opacity: 0 });
     g.appendChild(im); shine[label] = im; });
+  function sparkle(l, t, w, h) {
+    const W = g.clientWidth;
+    for (let i = 0; i < 14; i++) {
+      const d = document.createElement("i"), r = (2.2 + Math.random() * 2.8) * W / 390;     // 光点半径，按 390 宽的手机算 2~5px
+      const x = l + Math.random() * w, y = t + h * (.25 + Math.random() * .75);
+      Object.assign(d.style, { position: "absolute", zIndex: 8, left: x + "%", top: y + "%", width: r * 2 + "px", height: r * 2 + "px", margin: -r + "px 0 0 " + -r + "px", borderRadius: "50%", pointerEvents: "none",
+        background: "radial-gradient(circle, rgba(255,253,236,1) 0, rgba(255,232,150,.9) 32%, rgba(255,214,110,.35) 62%, rgba(255,214,110,0) 100%)", opacity: 0 });
+      d.className = "spark"; g.appendChild(d);
+      const up = -(12 + Math.random() * 26) * W / 390, dx = (Math.random() - .5) * 14 * W / 390, delay = Math.random() * 120;
+      d.animate([{ opacity: 0, transform: "translate(0,0) scale(.3)" }, { opacity: 1, transform: `translate(${dx * .4}px,${up * .4}px) scale(1.15)`, offset: .35 },
+                 { opacity: 0, transform: `translate(${dx}px,${up}px) scale(.5)` }], { duration: 700 + Math.random() * 300, delay, easing: "ease-out", fill: "forwards" });
+    }
+  }
   document.querySelectorAll(".door").forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
-    const href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36), im = shine[a.getAttribute("aria-label")];
-    if (im) im.animate([{ opacity: 0, filter: "brightness(1) drop-shadow(0 0 0 rgba(255,232,145,0))" },
-                        { opacity: 1, filter: "brightness(1.18) drop-shadow(0 0 6px rgba(255,232,145,.95)) drop-shadow(0 0 14px rgba(255,212,105,.8))" }],
-                       { duration: 280, easing: "ease-out", fill: "forwards" });
-    setTimeout(() => { if (!window.__stay) location.href = href; }, 200);   // __stay 只给我截图看效果用
+    const label = a.getAttribute("aria-label"), href = a.getAttribute("href").split("?")[0] + "?_=" + Date.now().toString(36);
+    const im = shine[label];
+    if (im) { im.getAnimations().forEach(x => x.cancel());
+      im.animate([{ opacity: 0, filter: "brightness(1) drop-shadow(0 0 0 rgba(255,232,145,0))" },
+                  { opacity: 1, filter: "brightness(1.18) drop-shadow(0 0 6px rgba(255,232,145,.95)) drop-shadow(0 0 14px rgba(255,212,105,.8))" }],
+                 { duration: 170, easing: "ease-out", fill: "forwards" }); }
+    if (DOTS[label]) sparkle(...DOTS[label]);
+    setTimeout(() => { if (!window.__stay) location.href = href; }, 260);   // 光先亮满再走；__stay 只给我截图看效果用
   }));
-  addEventListener("pageshow", () => Object.values(shine).forEach(im => im.getAnimations().forEach(x => x.cancel())));   // 退回来时把光收掉
+  addEventListener("pageshow", () => { Object.values(shine).forEach(im => im.getAnimations().forEach(x => x.cancel())); g.querySelectorAll(".spark").forEach(x => x.remove()); });   // 退回来时把光收掉
   const sign = document.querySelector(".sign");
   sign.addEventListener("click", e => { if (/\/yard\/(index\.html)?(\?.*)?$/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); } });
   // 五个门里的页和头图先悄悄拿回来放着，点进去不用现等
