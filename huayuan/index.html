@@ -148,7 +148,12 @@
   // 不是平行四边形。第一回我拿平行四边形去套，右前角那一大块、靠前边那一条都被切掉了，她拖不到前面去（12.27 20:49 她截图说的）
   const QBL = [14.5, 57.0], QBR = [64.5, 54.6], QFL = [24.8, 60.8], QFR = [78.4, 58.2];
   const qAt = (u, v) => [0, 1].map(i => (1 - v) * ((1 - u) * QBL[i] + u * QBR[i]) + v * ((1 - u) * QFL[i] + u * QFR[i]));
-  function clampTop(x, y, w) {
+  // 12.27 晚她第三回指出来的：图片底下各留了一截透明（壶脚在图的 85.8% 高处，杯碟 90.8%/90.4%，花瓶 93.6%），
+  // 我原来拿图片框的底边去卡桌面，壶脚离前沿差一截、又能伸出后沿。现在按真正的脚来卡：先把框底换算成脚，卡完再换回来
+  const FOOT = { vase: .936, pot: .858, cupL: .908, cupR: .904 }, BOXAR = { vase: 1.5, pot: 1235 / 1240, cupL: 1024 / 1518, cupR: 1024 / 1535 }, GAR = 877 / 1792;
+  const footOff = (k, w) => (1 - FOOT[k]) * w * GAR * BOXAR[k];   // 脚比框底高多少（整张图高度的百分比）
+  function clampTop(x, y, w, k) {
+    const off = k ? footOff(k, w) : 0; y -= off;
     let u = .5, v = .5;   // 反算这一点在桌面上的 u（左到右）、v（后到前），牛顿法几步就准
     for (let i = 0; i < 8; i++) {
       const [px, py] = qAt(u, v), e = 1e-3, [ux, uy] = qAt(u + e, v), [vx, vy] = qAt(u, v + e);
@@ -157,17 +162,17 @@
     }
     const len = Math.hypot(QBR[0] - QBL[0] + (QFR[0] - QFL[0]), QBR[1] - QBL[1] + (QFR[1] - QFL[1])) / 2;
     const mu = Math.min(.3, (w / 2 - 1) / len);   // 东西的左右两边别伸出桌沿
-    v = Math.min(.95, Math.max(.1, v));   // 底边落点：前边能到快贴桌沿，后边也到边
+    v = Math.min(.97, Math.max(.16, v));   // 脚：前边能贴着前沿，后边停在后沿里面一点，不像要掉下去
     // 手指拖出桌子外头时，左右照手指的横向位置走（不然往右下拖会被拉回桌子中间）
     const Lx = (1 - v) * QBL[0] + v * QFL[0], Rx = (1 - v) * QBR[0] + v * QFR[0];
-    if (u < 0 || u > 1 || v <= .1 || v >= .95) u = (x - Lx) / (Rx - Lx);
+    if (u < 0 || u > 1 || v <= .16 || v >= .97) u = (x - Lx) / (Rx - Lx);
     u = Math.min(1 - mu, Math.max(mu, u));
-    return qAt(u, v);
+    const [qx, qy] = qAt(u, v); return [qx, qy + off];
   }
   let pos = {}; try { pos = JSON.parse(localStorage.getItem("snail_cache:table") || "{}") || {}; } catch (_) {}
   const el = {};
   function place(k) {
-    const e = el[k]; if (!e) return; const p = { ...DEF[k], ...(pos[k] || {}) }; [p.x, p.y] = clampTop(p.x, p.y, p.w);
+    const e = el[k]; if (!e) return; const p = { ...DEF[k], ...(pos[k] || {}) }; [p.x, p.y] = clampTop(p.x, p.y, p.w, k);
     e.style.left = p.x + "%"; e.style.top = p.y + "%"; e.style.width = p.w + "%"; e.style.zIndex = 3 + Math.round((p.y - 50) * 10);   // 靠前的压着靠后的
   }
   function make(k, inner) {
@@ -190,7 +195,7 @@
   const stream = document.createElement("div"); stream.id = "stream"; g.appendChild(stream);
   // 在整张花园图里的几何（百分比 → 像素都相对 #g）
   function cupMouth(k) {
-    const r = g.getBoundingClientRect(), p = { ...DEF[k], ...(pos[k] || {}) }; [p.x, p.y] = clampTop(p.x, p.y, p.w);
+    const r = g.getBoundingClientRect(), p = { ...DEF[k], ...(pos[k] || {}) }; [p.x, p.y] = clampTop(p.x, p.y, p.w, k);
     const w = p.w / 100 * r.width, h = w * IMG_AR[k], m = MOUTH[k];
     return { x: p.x / 100 * r.width - w / 2 + m.cx / 100 * w, y: p.y / 100 * r.height - h + m.cy / 100 * h, w };
   }
@@ -240,7 +245,7 @@
       ev.preventDefault();
       const rx = ox + (ev.clientX - sx) / R.width * 100, ry = oy + (ev.clientY - sy) / R.height * 100;
       if (k === "pot") { const c = cupUnder(rx, ry); if (c) { startPour(c); return; } if (pouring) stopPour(); }
-      const [x, y] = clampTop(rx, ry, DEF[k].w);
+      const [x, y] = clampTop(rx, ry, DEF[k].w, k);
       pos[k] = { ...(pos[k] || {}), x: +x.toFixed(2), y: +y.toFixed(2) }; place(k);
     });
     const end = ev => { const tap = !up && t !== null; clearTimeout(t); t = null; if (tap && ev.type === "pointerup") return onTap(k, e); if (!up) return; up = false; e.classList.remove("up");
