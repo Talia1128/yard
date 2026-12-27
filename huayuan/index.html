@@ -65,12 +65,12 @@
   pic.src = night ? "night.jpeg" : "day.png";   // 整页 CG 用她的原图，原样，不转不压（12.26 她说的）
 </script>
 <script>
-// 花园的歌：12.27 下午她让 Gemini 作了《红篱笆-3》给花园，排第一首，后面接海边厨房那两首，轮着放；放着点一下换歌，再点停，停着点一下又放
+// 花园的歌：跟主页同一张歌单（12.27 下午她让 Gemini 作的《红篱笆-3》加海边厨房那两首），从主页进来就接着主页那首放，直接进来随机挑一首；放着点一下换歌，再点停，停着点一下又放
 // （母带照红篱笆的规矩压到 -28 LUFS 另存 bgm-garden.mp3，她的原件在 hongliba 仓库根上没动）
 // 蜗牛在花园爬、海鸥落在花园的时候，换成蜗牛那首《Dewdrop Walk》，走了换回来（跟红篱笆一样，critters.js 来叫）
 (() => {
   const L = ["../hongliba/audio/bgm-garden.mp3?v=1", "../hongliba/audio/bgm-seaside.mp3?v=3", "../hongliba/audio/bgm-seaside-2.mp3?v=1"], SNAIL = "../hongliba/audio/bgm-snail.mp3?v=1";
-  const b = document.getElementById("tune"); let a = null, i = 0, want = true, pend = false, taps = 0, snail = false, snailWant = false, resume = 0;
+  const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0, snail = false, snailWant = false, resume = 0;
   const NAME = u => u.split("/").pop().split("?")[0];
   const SNAILMODE = () => snail;
   // 12.27 她说主页到花园歌会断：走之前记下放到哪首、第几秒，到那边接着放（同一对歌）

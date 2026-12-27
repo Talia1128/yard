@@ -355,7 +355,8 @@ if (key) raw("shell/naps.json").then(d => { const n = d && d.list && d.list[0]; 
 // 一进门就放、小蜗牛就晃；手机不让网页没碰过就出声，被拦下时小蜗牛照样晃，手指头第一次碰到页面就响。
 // 点小蜗牛：放着的时候点一下换另一首，再点一下停；停着的时候点一下又放
 (() => {
-  const L = ["hongliba/audio/bgm-seaside.mp3?v=3", "hongliba/audio/bgm-seaside-2.mp3?v=1"];
+  // 12.27 她说：主页也加上《红篱笆-3》，花园跟着主页，同一张歌单，想换自己点
+  const L = ["hongliba/audio/bgm-garden.mp3?v=1", "hongliba/audio/bgm-seaside.mp3?v=3", "hongliba/audio/bgm-seaside-2.mp3?v=1"];
   const b = document.getElementById("tune"); let a = null, i = Math.floor(Math.random() * L.length), want = true, pend = false, taps = 0, resume = 0;
   const SNAILMODE = () => false;
   // 12.27 她说主页到花园歌会断：走之前记下放到哪首、第几秒，到那边接着放（同一对歌）
