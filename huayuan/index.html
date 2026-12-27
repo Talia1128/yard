@@ -32,7 +32,7 @@
      12.27 她第二回骂才找到根子：她画的茶壶图底下留了一截透明（壶脚在图的 86% 高处，杯碟 91%，月光花瓶 94%），
      我原来把影子贴在图框的底边上，影子就离壶脚差了一截，像飘着。现在影子放在各自量出来的落脚线上 */
   .ti .tsh2 { position: absolute; z-index: -1; left: 50%; aspect-ratio: 4 / 1; border-radius: 50%; transform: translate(-50%, -55%); pointer-events: none;
-              background: radial-gradient(ellipse at 48% 50%, rgba(56, 32, 12, .3) 0%, rgba(64, 38, 16, .15) 54%, transparent 88%); filter: blur(1.6px); }
+              background: radial-gradient(ellipse at 48% 50%, rgba(46, 26, 10, .68) 0%, rgba(56, 33, 14, .36) 54%, transparent 88%); filter: blur(1.4px); }   /* 白天：12.27 晚她说淡得像没有，加深一档 */
   body.night .ti .tsh2 { background: radial-gradient(ellipse at 48% 50%, rgba(2, 6, 16, .88) 0%, rgba(4, 10, 22, .56) 56%, transparent 90%); filter: blur(1.8px); }
   .ti.up .tsh2 { opacity: .55; }
   /* 倒茶（12.27 她要的）：拖着茶壶碰到一只杯子，壶就提起来歪向杯口，一道细细的大红袍流下去，杯里琥珀色一点点涨上来。
@@ -155,7 +155,7 @@
   // 默认摆法：x、y 是东西底边正中落在整张图的百分之几；w 是宽；sh 是影子比东西宽多少
   const DEF = { vase: { x: 31, y: 58.6, w: 12.4 }, cupL: { x: 53, y: 58.8, w: 9.6 }, pot: { x: 62.5, y: 57.8, w: 13 }, cupR: { x: 71, y: 58.4, w: 9.6 } };
   // 影子：top 是这样东西在自己图里真正落地的那一行（量出来的），width 是影子比它宽多少
-  const SH = { vase: "top:93.6%;width:50%;", pot: "top:85.8%;width:40%;", cupL: "top:90.8%;width:58%;", cupR: "top:90.4%;width:56%;" };
+  const SH = { vase: "top:93.6%;width:56%;", pot: "top:85.8%;width:50%;", cupL: "top:89.8%;width:92%;", cupR: "top:89.4%;width:90%;" };   // 杯碟有八成宽，影子要比碟子宽才露得出来
   const SRC = { cupL: "tea/cup-l.webp", pot: "tea/pot.webp", cupR: "tea/cup-r.webp" };
   // 茶几桌面：四个角是 12.27 晚重新量的（桌面边框里面那一圈，整张图百分比）。桌子是透视画的，前边比后边长，
   // 不是平行四边形。第一回我拿平行四边形去套，右前角那一大块、靠前边那一条都被切掉了，她拖不到前面去（12.27 20:49 她截图说的）
