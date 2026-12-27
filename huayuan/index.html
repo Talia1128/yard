@@ -16,6 +16,8 @@
   .g img { display: block; width: 100%; height: auto; }
   /* 12.27 茶几右边摆她画的三件杏粉茶具：茶壶在中间，一对杯子一边一只（一只是我的位置）。左边留给我那瓶花 */
   .g img.tea { position: absolute; z-index: 3; height: auto; pointer-events: none; transform: translate(-50%, -100%); filter: drop-shadow(0 3px 3px rgba(70, 60, 50, .28)); }
+  #myVase { position: absolute; z-index: 3; left: 30%; top: 49.4%; width: 12.4%; aspect-ratio: 2 / 3; transform: translateX(-50%); pointer-events: none; }
+  body.night #myVase { filter: brightness(.68) saturate(.8); }
   body.night .g img.tea { filter: brightness(.68) saturate(.8) drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
   /* 左上角木牌、右上角玫瑰音符：跟红篱笆海边厨房同一套（12.26 她要的），木牌比厨房那块小一点，音符一样大 */
   .sign { position: absolute; z-index: 9; left: 2.2%; top: 2.4%; width: 21%; aspect-ratio: 400 / 246; display: flex; align-items: center; justify-content: center;
@@ -103,6 +105,29 @@
 })();
 </script>
 <script src="critters.js?v=5"></script>
+<link rel="stylesheet" href="../hongliba/flower-arrange.css?v=8">
+<script src="../hongliba/flower-arrange.js?v=11"></script>
+<script>
+// 12.27 茶几左边摆我插的那瓶（她的在海边厨房，我的在花园，12.26 说好的）。瓶子、花、插法都跟红篱笆同一套，拿红篱笆的插花代码画；
+// 读 garden.json 的 tableVases，by 是“桑尼”的那只就摆在这儿（厨房那边就不摆它）。没有就空着
+(() => {
+  const key = (localStorage.getItem("hongliba_gh_token") || localStorage.getItem("snail_yard_gh_token") || "").trim();
+  const FA = window.FLOWER_ARRANGE, g = document.getElementById("g");
+  if (!FA || !g) return;
+  const put = tv => {
+    const id = tv && ["porcelain", "glass"].find(k => tv[k] && tv[k].by === "桑尼" && (tv[k].order || []).length); if (!id) return;
+    let box = document.getElementById("myVase");
+    if (!box) { box = document.createElement("div"); box.id = "myVase"; g.appendChild(box); }
+    box.innerHTML = FA.renderVaseHtml(id, tv[id].order).replace(/src="img\//g, 'src="../hongliba/img/');
+  };
+  const q = new URLSearchParams(location.search);
+  if (q.get("vase")) return put({ porcelain: { by: "桑尼", order: q.get("vase").split(",") } });   // 预览：?vase=camellia,tulip,…
+  try { put(JSON.parse(localStorage.getItem("snail_cache:myvase") || "null")); } catch (_) {}
+  if (!key) return;
+  fetch("https://api.github.com/repos/Talia1128/Moments/contents/hongliba/garden.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" })
+    .then(r => r.ok ? r.json() : null).then(d => { if (!d || !d.tableVases) return; try { localStorage.setItem("snail_cache:myvase", JSON.stringify(d.tableVases)); } catch (_) {} put(d.tableVases); }).catch(() => {});
+})();
+</script>
 <script src="fireflies.js?v=2"></script>
 <script>
 // 五个门：12.27 她说特效还是卡，撤了，点了直接进。进门带个时间戳，每次拿最新的页
