@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="kitchen.css?v=86">
 <link rel="stylesheet" href="fonts/Lobster.css">
 <link rel="stylesheet" href="gift.css?v=3">
-<link rel="stylesheet" href="flower-arrange.css?v=7">
+<link rel="stylesheet" href="flower-arrange.css?v=8">
 <link rel="stylesheet" href="flower-wheel.css?v=7">
 <link rel="stylesheet" href="flower-butterfly.css?v=11">
 <link rel="stylesheet" href="special-props.css?v=3">
@@ -759,13 +759,61 @@ function harvestPlant(it, el) {
   }
 }
 
+// 12.27 她说“花花点不动”：周日收花一直没写。一棵花收一朵，归那块田的主人（她的田归她、我的田归我，谁点都一样），
+// 存在 garden.json 的 flowerHarvest[本周周一] = { picked: [收过的 plantId], xixi: [花 id…], sonny: [花 id…] }，插花那页只从这里拿花
+function flowerPickedSet(data, weekId) {
+  const fh = data && data.flowerHarvest && data.flowerHarvest[weekId];
+  return new Set(fh && Array.isArray(fh.picked) ? fh.picked : []);
+}
+const pendingFlowerQueue = new Map();
+let flowerFlushTimer = null;
+function harvestFlower(it, el) {
+  const isDemo = q.get("demo") === "1" || (q.get("test_harvest") === "1" && !getKey());
+  if (!isDemo) { if (!getKey()) return showKeybox(); if (!STORE.data) return; }
+  const d = getActiveData() || (STORE.data = { rows: GARDEN ? GARDEN.rows : [], days: {}, basket: {} });
+  const weekId = getWeekId(), who = it.owner === "sonny" ? "sonny" : "xixi";
+  d.flowerHarvest = d.flowerHarvest || {};
+  const fh = d.flowerHarvest[weekId] = d.flowerHarvest[weekId] || { picked: [], xixi: [], sonny: [] };
+  if (fh.picked.includes(it.plantId)) return;
+  fh.picked.push(it.plantId); (fh[who] = fh[who] || []).push(it.key);
+  el.classList.add("just-harvested");
+  el.style.transition = "opacity .45s ease, transform .45s ease"; el.style.opacity = "0"; el.style.transform = "translateY(-14px) scale(.9)";
+  setTimeout(() => el.remove(), 480);
+  spawnHarvestFx(it.x, it.y - it.w * 0.45, 1);
+  if (window.KITCHEN && window.KITCHEN.sfx) window.KITCHEN.sfx.pop();
+  lastCropSig = null;
+  if (isDemo) return;
+  pendingFlowerQueue.set(it.plantId, { who, fid: it.key, weekId });
+  clearTimeout(flowerFlushTimer);
+  flowerFlushTimer = setTimeout(flushFlowerQueue, 650);
+}
+async function flushFlowerQueue() {
+  if (!pendingFlowerQueue.size) return;
+  const batch = Array.from(pendingFlowerQueue.entries()); pendingFlowerQueue.clear();
+  try {
+    await commit(d => {
+      d.flowerHarvest = d.flowerHarvest || {};
+      batch.forEach(([pid, x]) => {
+        const fh = d.flowerHarvest[x.weekId] = d.flowerHarvest[x.weekId] || { picked: [], xixi: [], sonny: [] };
+        if (fh.picked.includes(pid)) return;
+        fh.picked.push(pid); (fh[x.who] = fh[x.who] || []).push(x.fid);
+      });
+    }, `红篱笆周日收花：${batch.length} 朵`);
+  } catch (e) {
+    batch.forEach(([pid, x]) => { if (!pendingFlowerQueue.has(pid)) pendingFlowerQueue.set(pid, x); });
+    toast("没存上，等一下再试");
+  }
+}
+addEventListener("pagehide", () => { if (pendingFlowerQueue.size) flushFlowerQueue(); });
+
 function renderCrops(data, layout) {
   const stageOverride = Number(q.get("stage")) || 0;     // 预览用：?stage=1..7 看各阶段（7 为花全盛开＋菜熟透）
   const weekId = getWeekId();
   const activeData = getActiveData();
   const harvestedSet = getHarvestedSet(activeData, weekId, layout);
   const canTap = isHarvestableNow();
-  const sig = buildCropSig(data.rows, stageOverride, harvestedSet, canTap);
+  const pickedFl = flowerPickedSet(activeData, weekId);
+  const sig = buildCropSig(data.rows, stageOverride, harvestedSet, canTap) + "|f:" + Array.from(pickedFl).sort().join(",");
   if (sig === lastCropSig) return;
   lastCropSig = sig;
 
@@ -801,20 +849,20 @@ function renderCrops(data, layout) {
         const dx = dxFar + (dxNear - dxFar) * p;
         const leftIdx = k * 2, rightIdx = k * 2 + 1;
         const leftFid = flowers[leftIdx], rightFid = flowers[rightIdx];
-        if (leftFid) {
+        if (leftFid && !pickedFl.has(`${i}-${leftIdx}`)) {
           items.push({
             x: cx - dx, y: cy - 2 * persp, w: baseW * (k % 2 ? 1.03 : .97), flip: k % 2 === 1,
             src: flowerSrc(leftFid), d: (k * 0.41 + i * 0.5) % 2,
             rowIdx: i, plantIdx: leftIdx, totalInBed, plantId: `${i}-${leftIdx}`,
-            crop: rd.crop, key: leftFid, stage: fStage, harvested: false, isFlower: true,
+            crop: rd.crop, key: leftFid, stage: fStage, harvested: false, isFlower: true, owner: rd.owner,
           });
         }
-        if (rightFid) {
+        if (rightFid && !pickedFl.has(`${i}-${rightIdx}`)) {
           items.push({
             x: cx + dx, y: cy + 2 * persp, w: baseW * (k % 2 ? .97 : 1.03), flip: k % 2 === 0,
             src: flowerSrc(rightFid), d: (k * 0.41 + 1.05 + i * 0.5) % 2,
             rowIdx: i, plantIdx: rightIdx, totalInBed, plantId: `${i}-${rightIdx}`,
-            crop: rd.crop, key: rightFid, stage: fStage, harvested: false, isFlower: true,
+            crop: rd.crop, key: rightFid, stage: fStage, harvested: false, isFlower: true, owner: rd.owner,
           });
         }
       }
@@ -859,7 +907,7 @@ function renderCrops(data, layout) {
     let cls = "crop" + (it.flip ? " flip" : "") + (it.isFlower ? " is-flower" : "");
     if (!it.isFlower && it.harvested) {
       cls += " withered" + (WITHERED_KEYS.has(it.key) ? "" : " withered-fallback");
-    } else if (!it.isFlower && canTap) {
+    } else if (canTap) {
       cls += " harvestable";
     }
     el.className = cls;
@@ -872,6 +920,12 @@ function renderCrops(data, layout) {
       el.addEventListener("click", ev => {
         ev.stopPropagation();
         harvestPlant(it, el);
+      });
+    }
+    if (it.isFlower && canTap) {
+      el.addEventListener("click", ev => {
+        ev.stopPropagation();
+        harvestFlower(it, el);
       });
     }
     box.appendChild(el);
@@ -941,7 +995,7 @@ Promise.all([
 });
 </script>
 <script src="kitchen.js?v=104"></script>
-<script src="flower-arrange.js?v=10"></script>
+<script src="flower-arrange.js?v=11"></script>
 <script src="flower-wheel.js?v=10"></script>
 <script src="special-props.js?v=23"></script>
 <script src="gift.js?v=1"></script>

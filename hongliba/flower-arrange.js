@@ -11,7 +11,7 @@
   "use strict";
 
   const LOCAL_KEY = "hongliba_table_vases_v2";
-  const MAX_PICKS = 5;
+  const MAX_PICKS = 6;   // 12.27：一人收 6 朵，一瓶插 6 朵（规则总览七·五）
   const SLOT_LEFT_PCTS = [18.1, 34.1, 50.0, 65.9, 81.8];
 
   // 桌面 852×1846 坐标：左后虹彩玻璃瓶（略高）、右前奶油蓝花瓷瓶（略矮近），无固定归属先插先得
@@ -66,7 +66,34 @@
     },
   ];
 
+  // 12.27：她 12.19 画好的十八枝单花（img/flower/stems，菜单“花圃”里一直摆着）接进来，插花用的就是周日从田里收的这些
+  [
+    ["rose", "玫瑰", "rose"], ["camellia", "山茶花", "camellia"], ["sunflower", "向日葵", "sunflower"], ["lotus", "荷花", "lotus"],
+    ["waterlily", "睡莲", "waterlily"], ["lily", "百合", "lily"], ["tulip", "郁金香", "tulip_open"], ["ranunculus", "洋牡丹", "ranunculus"],
+    ["gardenia", "栀子花", "gardenia"], ["osmanthus", "桂花", "osmanthus"], ["hyacinth", "风信子", "hyacinth"], ["grape_hyacinth", "葡萄风信子", "grape_hyacinth"],
+    ["calla_lily", "马蹄莲", "calla_lily", "?v=2"], ["lily_of_valley", "铃兰", "lily_of_valley"], ["velvet_flower", "天鹅绒", "velvet_flower"],
+    ["forget_me_not", "勿忘我", "forget_me_not"], ["daisy", "小雏菊", "daisy"], ["babys_breath", "满天星", "babys_breath"],
+  ].forEach(([id, name, file, v]) => {
+    const img = `img/flower/stems/${file}.webp${v || ""}`;
+    CATALOG.push({ id, name, role: "garden", stemImg: img, headImg: img, scaleAdjust: 1, stripLeft: 64, stripRight: 64 });
+  });
+
   const CATALOG_MAP = Object.fromEntries(CATALOG.map(f => [f.id, f]));
+
+  // 这周她从田里收的花（周日收花存在 flowerHarvest[本周周一].xixi）。收了花就只给她这些；一朵都没收，就还是那三枝玫瑰
+  function weekId() {
+    const now = new Date(Date.now() + 3 * 3600e3);            // 北京时间减五小时：一天按早上五点分界
+    return new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+  }
+  function harvested(who) {
+    const K = window.KITCHEN, d = K && K.getData ? K.getData() : null;
+    const fh = d && d.flowerHarvest && d.flowerHarvest[weekId()];
+    return (fh && Array.isArray(fh[who]) ? fh[who] : []).filter(id => !!CATALOG_MAP[id]);
+  }
+  function palette() {
+    const mine = harvested("xixi");
+    return mine.length ? mine.map(id => CATALOG_MAP[id]) : CATALOG.filter(f => f.role === "main");
+  }
 
   // 真实插花物理构图模板（1~5 枝）：以「花瓶口颈部 (nx, ny)」为真实支点旋转交叉入水，
   // 彻底废除瓶口水平横切线，花瓣与上层叶片自然垂落在瓶口外侧零裁切，水下花茎呈 X 形自然交错
@@ -95,6 +122,14 @@
       { nx: 50.0, ny: 15.4, at: 0.68, angle: 0,   scale: 1.30, z: 1 },
       { nx: 52.5, ny: 15.8, at: 0.61, angle: 13,  scale: 1.23, z: 3 },
       { nx: 54.8, ny: 16.5, at: 0.55, angle: 25,  scale: 1.16, z: 5 },
+    ],
+    6: [
+      { nx: 45.0, ny: 16.6, at: 0.54, angle: -29, scale: 1.12, z: 5 },
+      { nx: 46.8, ny: 15.9, at: 0.61, angle: -16, scale: 1.20, z: 3 },
+      { nx: 49.0, ny: 15.4, at: 0.67, angle: -5,  scale: 1.28, z: 1 },
+      { nx: 51.0, ny: 15.4, at: 0.66, angle: 6,   scale: 1.27, z: 2 },
+      { nx: 53.2, ny: 15.9, at: 0.60, angle: 17,  scale: 1.20, z: 4 },
+      { nx: 55.0, ny: 16.6, at: 0.54, angle: 29,  scale: 1.12, z: 6 },
     ],
   };
 
@@ -267,7 +302,7 @@
     const state = getVasesState();
     const order = ["glass", "porcelain"];
 
-    host.innerHTML = order.map(id => {
+    host.innerHTML = order.filter(id => !(state[id] && state[id].by === "桑尼")).map(id => {   // 我插的那瓶摆在花园茶几上，不在厨房
       const v = VASES[id];
       const t = v.table;
       const flowerOrder = (state[id] && state[id].order) || [];
@@ -372,7 +407,7 @@
     // 左右翻页箭头
     modal.els.prevBtn.addEventListener("click", e => {
       e.stopPropagation();
-      const totalPages = Math.max(1, Math.ceil(CATALOG.length / 5));
+      const totalPages = Math.max(1, Math.ceil(palette().length / 5));
       if (totalPages <= 1) return;
       sfxPop();
       modal.page = (modal.page - 1 + totalPages) % totalPages;
@@ -380,7 +415,7 @@
     });
     modal.els.nextBtn.addEventListener("click", e => {
       e.stopPropagation();
-      const totalPages = Math.max(1, Math.ceil(CATALOG.length / 5));
+      const totalPages = Math.max(1, Math.ceil(palette().length / 5));
       if (totalPages <= 1) return;
       sfxPop();
       modal.page = (modal.page + 1) % totalPages;
@@ -459,10 +494,10 @@
   function renderPalette() {
     const box = modal.els.slotsBox;
     if (!box) return;
-    const startIdx = modal.page * 5;
+    const startIdx = modal.page * 5, PAL = palette();
     let html = "";
     for (let i = 0; i < 5; i++) {
-      const item = CATALOG[startIdx + i];
+      const item = PAL[startIdx + i];
       const leftPct = SLOT_LEFT_PCTS[i];
       if (item) {
         html += `
@@ -507,6 +542,9 @@
           return;
         }
 
+        // 收来的花一朵只能插一次：同一种收了两朵，最多插两枝
+        const have = palette().filter(f => f.id === fid).length, used = modal.picks.filter(x => x === fid).length;
+        if (used >= have) return;
         modal.picks.push(fid);
         syncModalMode();
       });
@@ -520,7 +558,9 @@
     modal.open = true;
     modal.mode = "pick";
     modal.vaseId = vaseId;
-    modal.picks = clone((state[vaseId] && state[vaseId].order) || []);
+    // 瓶里原来插的花，这周手上没有的就不带进来（上周的玫瑰不能接着插）
+    const left = {}; palette().forEach(f => { left[f.id] = (left[f.id] || 0) + 1; });
+    modal.picks = ((state[vaseId] && state[vaseId].order) || []).filter(id => left[id] > 0 && left[id]--);
     modal.selectedIdx = -1;
     modal.page = 0;
 

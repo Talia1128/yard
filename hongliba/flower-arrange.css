@@ -253,7 +253,7 @@ body.night .fa-table-shadow {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 2.2%;
+  gap: 2%;
   padding-bottom: 3.0%;
   transition: opacity 0.26s ease, transform 0.26s ease;
 }
@@ -266,7 +266,7 @@ body.night .fa-table-shadow {
 
 .fa-lineup-slot {
   position: relative;
-  flex: 0 0 17.6%;
+  flex: 0 0 14.6%;   /* 12.27 一瓶六枝：六格排得下 */
   height: 92%;
   display: flex;
   align-items: flex-end;
