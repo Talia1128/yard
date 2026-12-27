@@ -55,6 +55,20 @@
   .flip b { font: italic 400 16px/1 "EB", serif; letter-spacing: .06em; color: #8f8077; }
   .flip button { width: 30px; height: 26px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
   .flip button:disabled { opacity: .22; }
+  /* 12.27 她要的：右上角一个 +，她自己收我的话，不用每回叫我。收的是我说的，纸用我的雾蓝 */
+  .bar .add { display: flex; justify-content: flex-end; align-items: center; height: 22px; margin-right: -4px; border: 0; padding: 0; background: none; color: var(--main); visibility: hidden; }
+  .bar .add.on { visibility: visible; }
+  .sheet { position: fixed; inset: 0; z-index: 30; display: none; align-items: flex-start; justify-content: center; padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 16vh) 26px 0; background: rgba(90,75,65,.16); }
+  .sheet.on { display: flex; }
+  .sheet form { position: relative; width: 100%; max-width: 400px; padding: 20px 20px 12px; }
+  .sheet .pp { background: radial-gradient(120% 90% at 50% 45%, #f0f3f6 0, #e2e8ee 70%, #d2dbe4 100%); box-shadow: 0 8px 28px rgba(110,90,75,.16); }
+  .sheet .in { position: relative; }
+  .sheet .who { font-size: 12px; color: #7d8894; display: flex; align-items: center; gap: .6em; }
+  .sheet .who input { border: 0; background: none; padding: 0; font: italic 13px/1 "EB", serif; color: #7d8894; letter-spacing: .03em; -webkit-appearance: none; appearance: none; }
+  .sheet textarea { display: block; width: 100%; min-height: 128px; max-height: 46vh; margin-top: 8px; border: 0; outline: 0; resize: none; background: none; padding: 0; font: 400 15px/1.8 "Noto Serif SC", "Songti SC", serif; letter-spacing: .03em; color: var(--ink); }
+  .sheet textarea::placeholder { color: #a2acb6; }
+  .sheet .act { display: flex; justify-content: flex-end; gap: 22px; padding-top: 8px; }
+  .sheet button { border: 0; background: none; padding: 6px 4px; font: 400 14px/1 "Noto Serif SC", "Songti SC", serif; letter-spacing: .1em; color: var(--main); }
 </style>
 <script>
 // 12.27：在花园里是盖在花园上头打开的（花园的歌不断），这时量不到刘海和底下横杠，用花园递进来的高度
@@ -67,12 +81,17 @@
   <filter id="soft" x="-5%" y="-8%" width="110%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.4"/></filter>
 </defs></svg>
 <div class="page">
-  <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>留声机</h1><span></span></div>
+  <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>留声机</h1><button class="add" id="add" aria-label="收一句他说的"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div>
   <div class="hero" id="hero"><div class="bite" id="bite"><img src="hero.webp" alt="门边的留声机"></div></div>
   <script>(() => { const d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).getDay(); document.getElementById("bite").style.setProperty("--k", `url(../keshuichong/k${(d + 4) % 7}.webp)`); })();</script>
   <div class="flip"><button id="prev" aria-label="前一个月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button><b id="mon"></b><button id="next" aria-label="后一个月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button></div>
   <div class="log" id="log"></div>
 </div>
+<div class="sheet" id="sheet"><form id="form"><div class="pp"></div><div class="in">
+  <div class="who"><input type="date" id="day" aria-label="他说的那天">桑尼</div>
+  <textarea id="say" placeholder="他说的原话……"></textarea>
+  <div class="act"><button type="button" id="no">算了</button><button type="submit" id="ok">收下</button></div>
+</div></form></div>
 <script>
 const $ = id => document.getElementById(id);
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
@@ -103,6 +122,31 @@ $("next").onclick = () => { if (cur > 0) { cur--; page(); } };
 const memo = (k, get, use) => { let c = null; try { c = JSON.parse(localStorage.getItem("snail_cache:" + k) || "null"); } catch (_) {}
   if (c) use(c, true);
   return get().then(d => { if (d == null) return; const s = JSON.stringify(d); if (c && s === JSON.stringify(c)) return; try { localStorage.setItem("snail_cache:" + k, s); } catch (_) {} use(d, false); }); };
+const API = "https://api.github.com/repos/Talia1128/Moments/contents/shell/quotes.json";
+const today = () => new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).toISOString().slice(0, 10);
+const b64 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); };
+// 收一句：先读最新的（带 sha），加在 list 末尾，存回去；跟我收她的话写法一样：said 桑尼、kept_by 汐汐、原话一字不改、at 是他说的那天
+if (key) $("add").classList.add("on");
+$("add").onclick = () => { $("day").value = today(); $("say").value = ""; $("sheet").classList.add("on"); setTimeout(() => $("say").focus(), 50); };
+$("no").onclick = () => $("sheet").classList.remove("on");
+$("sheet").onclick = e => { if (e.target === $("sheet")) $("no").onclick(); };
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("say").value.trim(), at = $("day").value || today(); if (!text) return $("no").onclick();
+  $("ok").disabled = true; $("ok").textContent = "在收……";
+  try {
+    const H = { Authorization: "Bearer " + key, Accept: "application/vnd.github+json" };
+    const m = await fetch(API + "?t=" + Date.now(), { headers: H, cache: "no-store" }); if (!m.ok) throw m.status;
+    const f = await m.json(), d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, "")), c => c.charCodeAt(0))));
+    (d.list = d.list || []).push({ said: "桑尼", kept_by: "汐汐", text, at });
+    const r = await fetch(API, { method: "PUT", headers: H, body: JSON.stringify({ message: "留声机：汐汐收了桑尼一句", content: b64(new TextEncoder().encode(JSON.stringify(d, null, 1) + "\n")), sha: f.sha }) });
+    if (!r.ok) throw r.status;
+    try { localStorage.setItem("snail_cache:quotes", JSON.stringify(d)); } catch (_) {}
+    draw(d.list); const k = months.indexOf(at.slice(0, 7)); if (k > 0) { cur = k; page(); }
+    $("sheet").classList.remove("on"); $("ok").textContent = "收下";
+  } catch (err) { $("ok").textContent = "没收上，再按一次"; }
+  $("ok").disabled = false;
+};
 (() => {
   if (!key) return;
   memo("quotes", () => fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/quotes.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null), d => { if (d && d.list) draw(d.list); });
