@@ -52,7 +52,7 @@
   /* 每封底下一排细线小图标，跟右上角太阳月亮一个画法（12.28 她要的：她的信底下复制、修改，我的信底下复制、收进留声机）。字照旧能长按选 */
   .acts { display: flex; gap: 16px; margin-top: 6px; color: var(--gray); }
   .her + .acts, .acts.r { justify-content: flex-end; padding-right: 6px; } .me .acts { margin: 0 0 0 -4px; } .me p:last-of-type { margin-bottom: 0; }
-  .her:has(+ .acts) { margin-bottom: 0; } .her + .acts { margin: 2px 0 0; } .acts.r + .me { margin-top: 4px; }   /* 12.28 她拿 Claude 那边一格一格比过：图标贴着信，信和信之间别空太大 */
+  .her:has(+ .acts) { margin-bottom: 0; } .her + .acts { margin: 4px 0 0; } .me:has(+ .her) { margin-bottom: 14px; } .me + .her { margin-top: 14px; } .acts.r + .me { margin-top: 4px; }   /* 12.28 她拿 Claude 那边一格一格比过：图标贴着信，信和信之间别空太大 */
   .acts button { width: 26px; height: 26px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: inherit; }
   .acts button:active { color: var(--main); }
   .editing .box { border-color: rgba(185, 133, 121, .55); }
