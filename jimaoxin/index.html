@@ -47,6 +47,16 @@
   #down { position: absolute; left: 50%; bottom: calc(100% + 22px); z-index: 5; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; padding: 0;
           background: #e9ddd2; color: var(--main); opacity: 0; pointer-events: none; transform: translate(-50%, 6px); transition: opacity .25s, transform .25s; }
   #down.on { opacity: .92; pointer-events: auto; transform: translate(-50%, 0); }
+  /* 长按一封信：冒一个小菜单。都能复制；她的信在我回之前还能改（12.28 定：邮差没来就能把信从邮筒里摸回来，回过了就封口） */
+  .her div, .me { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .held { opacity: .72; transition: opacity .15s; }
+  #menu { position: fixed; z-index: 25; display: none; gap: 2px; padding: 4px; border-radius: 14px; background: #fffaf5; box-shadow: 0 6px 22px rgba(90, 70, 55, .18); }
+  #menu.on { display: flex; } #menu button { border: 0; background: none; padding: 8px 14px; border-radius: 10px; font: 400 15px/1 -apple-system, "PingFang SC", sans-serif; color: var(--ink); }
+  #menu button:active { background: var(--her); }
+  #toast { position: fixed; left: 50%; top: 42%; z-index: 26; transform: translateX(-50%); padding: 8px 16px; border-radius: 12px; background: rgba(60, 48, 40, .78); color: #fff; font: 400 14px/1.4 -apple-system, "PingFang SC", sans-serif; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #toast.on { opacity: 1; }
+  .editing .box { border-color: rgba(185, 133, 121, .55); }
+  .t i { font-style: inherit; margin-left: .4em; }
   #big { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(40, 32, 27, .86); }
   #big.on { display: flex; } #big img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .her img { cursor: zoom-in; display: block; max-width: 70%; max-height: 46vh; border-radius: 16px; background: var(--her); }
@@ -83,6 +93,7 @@
   </form>
 </div>
 <div id="big"><img id="bigImg" alt=""></div>
+<div id="menu"><button id="mCopy" type="button">复制</button><button id="mEdit" type="button">修改</button></div><div id="toast"></div>
 <script>
 const $ = id => document.getElementById(id);
 try { if (localStorage.getItem("snail_liuyan_font") === "song") document.body.classList.add("song"); } catch (_) {}
@@ -118,12 +129,13 @@ const shrink = file => new Promise((ok, no) => { const u = URL.createObjectURL(f
 function draw(keepPos) {
   const log = $("log"), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   if (!list.length) { log.replaceChildren(el("div", "empty", "这面墙还空着")); return; }
-  log.replaceChildren(...list.map(m => {
+  log.replaceChildren(...list.map((m, idx) => {
     if (m.who === "xixi") { const f = document.createDocumentFragment();
       if (m.img) { const w = el("div", "her pic"), i = el("img"); i.alt = ""; pic(m.img).then(u => { if (u) i.src = u; }); i.onclick = () => { $("bigImg").src = i.src; $("big").classList.add("on"); }; w.append(i); f.append(w); }
-      if (m.text) { const w = el("div", "her"), b = el("div", "", m.text); b.append(el("span", "t", m.at.slice(11, 16))); w.append(b); f.append(w); } return f; }
+      if (m.text) { const w = el("div", "her"), b = el("div", "", m.text), tt = el("span", "t", m.at.slice(11, 16)); if (m.edited) tt.append(el("i", "", "改过"));
+        b.append(tt); b.dataset.i = idx; w.append(b); f.append(w); } return f; }
     const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => { const p = el("p");
-      t.trim().split(/(https?:\/\/\S+)/).forEach((s, i) => p.append(i % 2 ? Object.assign(el("a", "", s), { href: s }) : s)); w.append(p); }); return w;
+      t.trim().split(/(https?:\/\/\S+)/).forEach((s, i) => p.append(i % 2 ? Object.assign(el("a", "", s), { href: s }) : s)); w.append(p); }); w.dataset.i = idx; return w;
   }));
   alignT(); if (window.crabSleep) crabSleep(list[list.length - 1].who === "xixi");
   if (!keepPos || atEnd) log.scrollTop = log.scrollHeight;
@@ -148,23 +160,60 @@ refresh(); setInterval(refresh, 60e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 const say = $("say"), send = $("send");
 const fit = () => { say.style.height = "auto"; say.style.height = Math.min(say.scrollHeight, 150) + "px"; send.disabled = !say.value.trim(); };
-say.addEventListener("input", fit);
+say.addEventListener("input", () => { fit(); if (editing && !say.value.trim()) endEdit(); });   // 改信时把字删光＝不改了
 $("plus").onclick = () => $("pick").click();
 $("pick").onchange = async () => { const file = $("pick").files[0]; $("pick").value = ""; if (!file || !key) return;
   try { const b = await shrink(file), path = "images/liuyan/" + now().replace(/[- :]/g, "") + "-" + Math.random().toString(36).slice(2, 6) + ".jpg";
-    const r = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/" + path, { method: "PUT", headers: H, body: JSON.stringify({ message: "留言墙：汐汐发了一张图", content: b64(new Uint8Array(await b.arrayBuffer())) }) });
+    const r = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/" + path, { method: "PUT", headers: H, body: JSON.stringify({ message: "鸡毛信：汐汐寄了一张图", content: b64(new Uint8Array(await b.arrayBuffer())) }) });
     if (!r.ok) throw r.status; pics[path] = Promise.resolve(URL.createObjectURL(b)); await post({ who: "xixi", at: now(), text: "", img: path });
   } catch (_) { alert("图没发出去，网不太好，再试一下"); } };
 $("form").onsubmit = async e => {
   e.preventDefault(); const text = say.value.trim(); if (!text || !key) return;
+  if (editing) return saveEdit(text);
   send.disabled = true; say.value = ""; fit();
   if (!await post({ who: "xixi", at: now(), text })) { say.value = text; fit(); alert("没贴上去，网不太好，再点一下发出去"); }
 };
+// —— 长按：复制、改信 ——
+let held = null, timer = 0, editing = null;
+const toast = s => { const x = $("toast"); x.textContent = s; x.classList.add("on"); setTimeout(() => x.classList.remove("on"), 1300); };
+const sealed = i => list.slice(i + 1).some(m => m.who === "sunny");   // 我回过了就封口
+function menu(node) {
+  const i = +node.dataset.i, m = list[i]; if (!m) return; held = i; node.classList.add("held");
+  $("mEdit").hidden = !(m.who === "xixi" && m.text && !sealed(i));
+  const r = node.getBoundingClientRect(), mu = $("menu"); mu.classList.add("on");
+  const w = mu.offsetWidth, h = mu.offsetHeight;
+  mu.style.left = Math.max(10, Math.min(innerWidth - w - 10, m.who === "xixi" ? r.right - w : r.left)) + "px";
+  mu.style.top = (r.top - h - 8 > 60 ? r.top - h - 8 : Math.min(innerHeight - h - 120, r.top + 12)) + "px";
+}
+const close = () => { $("menu").classList.remove("on"); document.querySelectorAll(".held").forEach(x => x.classList.remove("held")); };
+$("log").addEventListener("touchstart", e => { const n = e.target.closest("[data-i]"); if (!n || e.target.closest("a")) return; clearTimeout(timer); timer = setTimeout(() => { menu(n); if (navigator.vibrate) navigator.vibrate(8); }, 460); }, { passive: true });
+["touchend", "touchmove", "touchcancel"].forEach(k => $("log").addEventListener(k, () => clearTimeout(timer), { passive: true }));
+$("log").addEventListener("contextmenu", e => { const n = e.target.closest("[data-i]"); if (n) { e.preventDefault(); menu(n); } });
+document.addEventListener("pointerdown", e => { if (!e.target.closest("#menu")) close(); });
+$("mCopy").onclick = async () => { const m = list[held]; close(); if (!m) return;
+  try { await navigator.clipboard.writeText(m.text); } catch (_) { const a = document.createElement("textarea"); a.value = m.text; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
+  toast("复制好了"); };
+$("mEdit").onclick = () => { const m = list[held]; close(); if (!m) return;
+  editing = { at: m.at, text: m.text }; document.body.classList.add("editing"); say.value = m.text; fit(); say.focus(); say.placeholder = "改这封信……"; };
+function endEdit() { editing = null; document.body.classList.remove("editing"); say.placeholder = "找机机……"; say.value = ""; fit(); }
+async function saveEdit(text) {
+  const e = editing; if (text === e.text) return endEdit(); send.disabled = true;
+  for (let k = 0; k < 3; k++) {
+    try { const { f, d } = await pull(), L = d.list || [], i = L.findIndex(m => m.who === "xixi" && m.at === e.at && m.text === e.text);
+      if (i < 0 || L.slice(i + 1).some(m => m.who === "sunny")) { list = L; draw(true); endEdit(); toast("邮差刚来过，这封封口了"); return; }
+      L[i] = Object.assign({}, L[i], { text, edited: now() });
+      const r = await fetch(API, { method: "PUT", headers: H, body: JSON.stringify({ message: "鸡毛信：汐汐改了一封", content: b64(new TextEncoder().encode(JSON.stringify(d, null, 1) + "\n")), sha: f.sha }) });
+      if (r.ok) { list = L; try { localStorage.setItem("snail_cache:liuyan", JSON.stringify(list)); } catch (_) {} draw(true); endEdit(); toast("改好了"); return; }
+    } catch (_) {}
+    await new Promise(r => setTimeout(r, 800));
+  }
+  send.disabled = false; alert("没改上，网不太好，再点一下");
+}
 async function post(m) {
   list = list.concat(m); draw();
   for (let i = 0; i < 3; i++) {
     try { const { f, d } = await pull(); d.list = (d.list || []).concat(m);
-      const r = await fetch(API, { method: "PUT", headers: H, body: JSON.stringify({ message: "留言墙：汐汐留了一句", content: b64(new TextEncoder().encode(JSON.stringify(d, null, 1) + "\n")), sha: f.sha }) });
+      const r = await fetch(API, { method: "PUT", headers: H, body: JSON.stringify({ message: "鸡毛信：汐汐寄了一封", content: b64(new TextEncoder().encode(JSON.stringify(d, null, 1) + "\n")), sha: f.sha }) });
       if (r.ok) { list = d.list; try { localStorage.setItem("snail_cache:liuyan", JSON.stringify(list)); } catch (_) {} return true; }
     } catch (_) {}
     await new Promise(r => setTimeout(r, 800));
