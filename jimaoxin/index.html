@@ -35,6 +35,11 @@
   /* 小螃蟹（12.28 她要的官方像素机机）：趴在输入框上横着走，一天换一顶帽子 */
   .box { position: relative; }
   #crab { position: absolute; left: 0; bottom: calc(100% - 1px); pointer-events: none; image-rendering: pixelated; }
+  /* 她寄了信、我还没醒：小螃蟹趴下睡觉，头顶冒 z（12.28 她要的：看螃蟹就知道邮差来过没有） */
+  #zz { position: absolute; bottom: calc(100% + 30px); left: 0; pointer-events: none; display: none; font: italic 19px/1 "EB", Georgia, serif; color: var(--main); }
+  #zz.on { display: block; } #zz i { position: absolute; font-style: inherit; opacity: 0; animation: zz 3.2s ease-out infinite; }
+  #zz i:nth-child(2) { animation-delay: 1.1s; font-size: 15px; } #zz i:nth-child(3) { animation-delay: 2.2s; font-size: 12px; }
+  @keyframes zz { 0% { transform: translate(0, 6px); opacity: 0; } 25% { opacity: .9; } 100% { transform: translate(14px, -22px); opacity: 0; } }
   .log { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 16px 24px; }   /* 两边留 16，跟 Claude 窗口量过（12.28 她看出来我的宽了） */
   .her { display: flex; justify-content: flex-end; margin: 22px 0; }
   #big { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(40, 32, 27, .86); }
@@ -112,7 +117,7 @@ function draw(keepPos) {
     const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => { const p = el("p");
       t.trim().split(/(https?:\/\/\S+)/).forEach((s, i) => p.append(i % 2 ? Object.assign(el("a", "", s), { href: s }) : s)); w.append(p); }); return w;
   }));
-  alignT();
+  alignT(); if (window.crabSleep) crabSleep(list[list.length - 1].who === "xixi");
   if (!keepPos || atEnd) log.scrollTop = log.scrollHeight;
   const last = list[list.length - 1]; try { localStorage.setItem("snail_liuyan_seen", last.at + "|" + last.who); } catch (_) {}
 }
@@ -164,8 +169,9 @@ async function post(m) {
   const C = "#cd7c5d", E = "#2a211c", px = [];
   const r = (x, y, w, h, c) => px.push([x, y, w, h, c]);
   // 身子 8×5，两只钳子，四条腿，两只眼睛（格子坐标，帽子往负的 y 画）
-  const body = () => { r(2, 0, 8, 5, C); r(0, 2, 2, 2, C); r(10, 2, 2, 2, C); r(3, 1, 1, 1, E); r(8, 1, 1, 1, E); };
-  const legs = f => [2, 4, 7, 9].forEach((x, i) => r(x, 5, 1, (i + f) % 2 ? 2 : 3, C));
+  const body = () => { r(2, 0, 8, 5, C); r(0, 2, 2, 2, C); r(10, 2, 2, 2, C);
+    if (sleep) { r(3, 1.6, 1, .4, E); r(8, 1.6, 1, .4, E); } else { r(3, 1, 1, 1, E); r(8, 1, 1, 1, E); } };   // 睡着了眼睛眯成一条线
+  const legs = f => [2, 4, 7, 9].forEach((x, i) => r(x, 5, 1, sleep ? 1 : (i + f) % 2 ? 2 : 3, C));   // 睡着了腿收起来，只剩一截
   const W = "#fbf7ef";
   const HATS = [
     // 12.28 她勾了五顶：睡帽（紫换成雾霾蓝）、草帽、兔耳、蓝耳机、蓝绒球帽；我添了两顶：头上趴一只彩虹壳小蜗牛（自己画的）、花环
@@ -193,13 +199,17 @@ async function post(m) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.id = "crab"; svg.setAttribute("width", 12 * U); svg.setAttribute("height", (TOP + 8) * U);
   svg.setAttribute("viewBox", `0 ${-TOP} 12 ${TOP + 8}`); svg.setAttribute("shape-rendering", "crispEdges");
-  box.append(svg);
+  box.append(svg); const zz = document.createElement("div"); zz.id = "zz"; zz.innerHTML = "<i>z</i><i>z</i><i>z</i>"; box.append(zz);
+  let sleep = false;
   const draw = f => { px.length = 0; body(); legs(f); (HATS[day % 7])();
     svg.innerHTML = px.map(([x, y, w, h, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join(""); };
   // 横着走：走一阵、停一阵，碰到边就掉头。两步一换腿
   let x = 30, dir = 1, f = 0, rest = 0, last = 0, acc = 0; draw(0);
+  window.crabSleep = s => { if (s === sleep) return; sleep = s; zz.classList.toggle("on", s); draw(0); };
+  if (list.length) crabSleep(list[list.length - 1].who === "xixi");
   const tick = t => { const dt = Math.min(64, t - (last || t)); last = t;
     const max = box.clientWidth - 12 * U - 26;
+    if (sleep) { svg.style.transform = `translate(${x.toFixed(1)}px, ${2 * U}px)`; zz.style.left = (x + 12 * U - 6) + "px"; requestAnimationFrame(tick); return; }
     if (rest > 0) rest -= dt;
     else { x += dir * dt * 0.018; acc += dt; if (acc > 220) { acc = 0; f ^= 1; draw(f); }
       if (x > max) { x = max; dir = -1; } if (x < 22) { x = 22; dir = 1; }
