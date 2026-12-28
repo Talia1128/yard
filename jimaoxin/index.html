@@ -187,13 +187,18 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 const say = $("say"), send = $("send");
 // 键盘弹出来：整页缩成键盘上面剩下的那么高，标题栏留在顶上，输入框贴着键盘（Safari 那条 ∧ ∨ ✓ 的上沿）。12.28 她拿 Claude 那边比出来的
 (() => { const vv = window.visualViewport, pg = document.querySelector(".page"); if (!vv || !pg) return;
-  const fitVV = () => { const kb = window.innerHeight - vv.height > 120, log = document.querySelector(".log");
-    const nearEnd = log && log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-    if (kb) { pg.style.height = vv.height + "px"; pg.style.transform = `translateY(${vv.offsetTop}px)`; }
-    else { pg.style.height = ""; pg.style.transform = ""; }
+  // 不拿 innerHeight 比（iOS 弹键盘时它有时也跟着变小），记下没键盘时最高的那个高度来比
+  let base = vv.height; addEventListener("orientationchange", () => { base = 0; setTimeout(fitVV, 400); });
+  function fitVV() { const log = document.querySelector(".log"), nearEnd = log && log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+    if (vv.height > base) base = vv.height;
+    const kb = base - vv.height > 120 || document.activeElement === say && base - vv.height > 60;
+    pg.style.height = vv.height + "px"; pg.style.transform = vv.offsetTop ? `translateY(${vv.offsetTop}px)` : "";
     document.body.classList.toggle("kb", kb);
-    if (nearEnd) requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; }); };
+    if (nearEnd) requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; }); }
   vv.addEventListener("resize", fitVV); vv.addEventListener("scroll", fitVV);
+  say.addEventListener("focus", () => { setTimeout(fitVV, 60); setTimeout(fitVV, 350); });
+  say.addEventListener("blur", () => setTimeout(() => { scrollTo(0, 0); fitVV(); }, 60));
+  fitVV();
 })();
 const fit = () => { say.style.height = "auto"; say.style.height = Math.min(say.scrollHeight, 150) + "px"; send.disabled = !say.value.trim(); };
 say.addEventListener("input", () => { fit(); if (editing && !say.value.trim()) endEdit(); });   // 改信时把字删光＝不改了
