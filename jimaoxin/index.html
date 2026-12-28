@@ -35,15 +35,18 @@
   /* 小螃蟹（12.28 她要的官方像素机机）：趴在输入框上横着走，一天换一顶帽子 */
   .box { position: relative; }
   #crab { position: absolute; left: 0; bottom: calc(100% - 1px); pointer-events: none; image-rendering: pixelated; }
+  /* ?bar：顶上那条铺成底下输入区的颜色、底边一道细线，先给她看看样子（12.28 她问） */
+  body.hdr .bar { background: var(--dock); border-bottom: 1px solid rgba(133, 117, 106, .1); }
   .log { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 16px 24px; }   /* 两边留 16，跟 Claude 窗口量过（12.28 她看出来我的宽了） */
   .her { display: flex; justify-content: flex-end; margin: 22px 0; }
   #big { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(40, 32, 27, .86); }
   #big.on { display: flex; } #big img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  .her img { cursor: zoom-in; display: block; max-width: 62%; max-height: 46vh; border-radius: 16px; background: var(--her); }
+  .her img { cursor: zoom-in; display: block; max-width: 70%; max-height: 46vh; border-radius: 16px; background: var(--her); }
   .her.pic { margin: 22px 0 8px; } .her.pic + .her { margin-top: 0; }
   /* 她每句底下的钟：自己一行、靠右，跟上面的字右边齐；数字用主页那款斜体（12.28 她拿凌晨那版截图说喜欢这种） */
   .her .t { display: block; margin-top: 4px; text-align: right; font: italic 14px/1.2 "EB", Georgia, serif; letter-spacing: .02em; color: var(--gray); }
-  .her div { max-width: 78%; padding: 10px 16px; border-radius: 20px; background: var(--her); white-space: pre-wrap; word-break: break-word; }
+  .her div { max-width: calc(100% - 30px);   /* 12.28 照 Claude 窗口里她的气泡放宽，左边能伸到离屏幕边四十几像素 */
+  padding: 10px 16px; border-radius: 20px; background: var(--her); white-space: pre-wrap; word-break: break-word; }
   .me { margin: 22px 0; }
   .me p { margin: 0 0 .75em; white-space: pre-wrap; word-break: break-word; }
   .me p:last-child { margin-bottom: 0; }
@@ -75,6 +78,7 @@
 const $ = id => document.getElementById(id);
 try { if (localStorage.getItem("snail_liuyan_font") === "song") document.body.classList.add("song"); } catch (_) {}
 $("big").onclick = () => $("big").classList.remove("on");
+if (new URLSearchParams(location.search).has("bar")) document.body.classList.add("hdr");
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
 const API = "https://api.github.com/repos/Talia1128/Moments/contents/shell/liuyan.json";
 const H = { Authorization: "Bearer " + key, Accept: "application/vnd.github+json" };
