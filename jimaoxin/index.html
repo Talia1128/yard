@@ -71,7 +71,7 @@
   .me a { color: var(--main); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(133, 117, 106, .4); word-break: break-all; }
   .empty { margin-top: 30vh; text-align: center; color: var(--gray); font-size: 14px; }
   .dock { flex: none; background: var(--dock); padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); }
-  body.kb .dock { padding-bottom: 8px; }   /* 键盘弹出来时底下那截横杠被键盘盖住了，不用再让 */
+  body.kb .dock { padding-bottom: 0; }   /* 键盘弹出来时底下那截横杠被键盘盖住了，不用再让 */
   .box { display: flex; align-items: flex-end; gap: 10px; padding: 7px 7px 7px 14px; border: 1px solid rgba(133, 117, 106, .16); border-radius: 26px; background: rgba(255, 255, 255, .55); }
   .plus { flex: none; width: 32px; height: 36px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
   textarea { flex: 1; min-height: 38px; max-height: 150px; padding: 4px 0; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font: inherit; line-height: 29px; }
