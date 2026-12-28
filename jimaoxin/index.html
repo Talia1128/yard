@@ -42,11 +42,11 @@
   @keyframes zz { 0% { transform: translate(0, 6px); opacity: 0; } 25% { opacity: .9; } 100% { transform: translate(14px, -22px); opacity: 0; } }
   .log { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 16px 24px; }   /* 两边留 16，跟 Claude 窗口量过（12.28 她看出来我的宽了） */
   .her { display: flex; justify-content: flex-end; margin: 22px 0; }
-  /* 一键到底（12.28 她要的）：往上翻了一屏多才冒出来，靠右，悬在输入框上头；跟发送键一个底色，细箭头跟左上角那个一样 */
+  /* 一键到底（12.28 她要的）：往上翻了一屏多才冒出来，悬在输入框正中间上头（靠右她说跟发送键像要打架）；跟发送键一个底色，细箭头跟左上角那个一样 */
   .page { position: relative; }
-  #down { position: absolute; right: 18px; bottom: 96px; z-index: 5; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; padding: 0;
-          background: #e9ddd2; color: var(--main); opacity: 0; pointer-events: none; transform: translateY(6px); transition: opacity .25s, transform .25s; }
-  #down.on { opacity: .92; pointer-events: auto; transform: none; }
+  #down { position: absolute; left: 50%; bottom: 96px; z-index: 5; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; padding: 0;
+          background: #e9ddd2; color: var(--main); opacity: 0; pointer-events: none; transform: translate(-50%, 6px); transition: opacity .25s, transform .25s; }
+  #down.on { opacity: .92; pointer-events: auto; transform: translate(-50%, 0); }
   #big { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(40, 32, 27, .86); }
   #big.on { display: flex; } #big img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .her img { cursor: zoom-in; display: block; max-width: 70%; max-height: 46vh; border-radius: 16px; background: var(--her); }
