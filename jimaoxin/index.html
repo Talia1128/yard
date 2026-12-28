@@ -36,7 +36,7 @@
   .box { position: relative; }
   #crab { position: absolute; left: 0; bottom: calc(100% - 1px); pointer-events: none; image-rendering: pixelated; }
   /* ?bar：顶上那条铺成底下输入区的颜色、底边一道细线，先给她看看样子（12.28 她问） */
-  body.hdr .bar { background: var(--dock); border-bottom: 1px solid rgba(133, 117, 106, .1); }
+  body.hdr .bar { background: #f5eee6; }   /* 她说不要线，靠颜色分，比输入区再深一点点 */
   .log { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 16px 24px; }   /* 两边留 16，跟 Claude 窗口量过（12.28 她看出来我的宽了） */
   .her { display: flex; justify-content: flex-end; margin: 22px 0; }
   #big { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(40, 32, 27, .86); }
