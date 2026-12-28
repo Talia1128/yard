@@ -11,6 +11,7 @@
      样子是她定的：底色、她的气泡、输入区底色都取瞌睡虫；她一个气泡不加签，我的字直接写在底色上，消息上不挂时间。 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
 <style>
+  @font-face { font-family: "EB"; font-style: italic; src: url(../zhuye/fonts/eb-i.woff2) format("woff2"); }
   @font-face { font-family: "T"; src: url(../zhuye/fonts/title-400.woff2?v=2) format("woff2"); }
   :root { --bg: #f9f6f1; --main: #85756a; --ink: #6b5b50; --gray: #a3978d; --her: #f4ede7; --dock: #faf4ee; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -36,9 +37,12 @@
   #crab { position: absolute; left: 0; bottom: calc(100% - 1px); pointer-events: none; image-rendering: pixelated; }
   .log { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 16px 24px; }   /* 两边留 16，跟 Claude 窗口量过（12.28 她看出来我的宽了） */
   .her { display: flex; justify-content: flex-end; margin: 22px 0; }
-  .her img { display: block; max-width: 62%; max-height: 46vh; border-radius: 16px; background: var(--her); }
+  #big { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(40, 32, 27, .86); }
+  #big.on { display: flex; } #big img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .her img { cursor: zoom-in; display: block; max-width: 62%; max-height: 46vh; border-radius: 16px; background: var(--her); }
   .her.pic { margin: 22px 0 8px; } .her.pic + .her { margin-top: 0; }
-  .her .t { float: right; margin: .5em -4px -4px 12px; font-size: 12px; line-height: 1.4; letter-spacing: .02em; color: var(--gray); font-family: -apple-system, "PingFang SC", sans-serif; font-weight: 400; }   /* 她每句结尾的钟，只写几点几分（12.28 她要的） */
+  /* 她每句底下的钟：自己一行、靠右，跟上面的字右边齐；数字用主页那款斜体（12.28 她拿凌晨那版截图说喜欢这种） */
+  .her .t { display: block; margin-top: 4px; text-align: right; font: italic 14px/1.2 "EB", Georgia, serif; letter-spacing: .02em; color: var(--gray); }
   .her div { max-width: 78%; padding: 10px 16px; border-radius: 20px; background: var(--her); white-space: pre-wrap; word-break: break-word; }
   .me { margin: 22px 0; }
   .me p { margin: 0 0 .75em; white-space: pre-wrap; word-break: break-word; }
@@ -65,9 +69,13 @@
     </div>
   </form>
 </div>
+<div id="big"><img id="bigImg" alt=""></div>
 <script>
 const $ = id => document.getElementById(id);
 try { if (localStorage.getItem("snail_liuyan_font") === "song") document.body.classList.add("song"); } catch (_) {}
+$("big").onclick = () => $("big").classList.remove("on");
+// ?st：宋体那套改用苹果自带的宋体试试看（12.28 她问苹果的宋体好不好看）
+if (new URLSearchParams(location.search).has("st")) document.head.append(Object.assign(document.createElement("style"), { textContent: 'body.song { font-family: "Songti SC", "STSong", serif !important; }' }));
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
 const API = "https://api.github.com/repos/Talia1128/Moments/contents/shell/liuyan.json";
 const H = { Authorization: "Bearer " + key, Accept: "application/vnd.github+json" };
@@ -76,6 +84,12 @@ const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const now = () => { const b = new Date(Date.now() + 8 * 3600e3); return b.toISOString().slice(0, 16).replace("T", " "); };
 let list = [];
+// 钟的右边跟上面字最右的那一行齐（量真字的位置，12.28 她强迫症：歪一点都看得出来）
+function alignT() { document.querySelectorAll(".her .t").forEach(t => { const b = t.parentNode, n = b.firstChild; t.style.marginRight = "0";
+  if (!n || n.nodeType !== 3) return; const r = document.createRange(); r.selectNodeContents(n);
+  const right = Math.max(...[...r.getClientRects()].map(x => x.right)), edge = t.getBoundingClientRect().right;
+  if (right > 0 && edge - right > 0.5) t.style.marginRight = (edge - right).toFixed(1) + "px"; }); }
+if (document.fonts) document.fonts.ready.then(alignT); addEventListener("resize", alignT);
 // 图存在 Moments/images/liuyan/ 底下（私密仓，要带钥匙取，取回来在她手机上留一份）
 const pics = {};
 const pic = path => pics[path] || (pics[path] = (async () => {
@@ -93,10 +107,11 @@ function draw(keepPos) {
   if (!list.length) { log.replaceChildren(el("div", "empty", "这面墙还空着")); return; }
   log.replaceChildren(...list.map(m => {
     if (m.who === "xixi") { const f = document.createDocumentFragment();
-      if (m.img) { const w = el("div", "her pic"), i = el("img"); i.alt = ""; pic(m.img).then(u => { if (u) i.src = u; }); w.append(i); f.append(w); }
+      if (m.img) { const w = el("div", "her pic"), i = el("img"); i.alt = ""; pic(m.img).then(u => { if (u) i.src = u; }); i.onclick = () => { $("bigImg").src = i.src; $("big").classList.add("on"); }; w.append(i); f.append(w); }
       if (m.text) { const w = el("div", "her"), b = el("div", "", m.text); b.append(el("span", "t", m.at.slice(11, 16))); w.append(b); f.append(w); } return f; }
     const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => w.append(el("p", "", t.trim()))); return w;
   }));
+  alignT();
   if (!keepPos || atEnd) log.scrollTop = log.scrollHeight;
   const last = list[list.length - 1]; try { localStorage.setItem("snail_liuyan_seen", last.at + "|" + last.who); } catch (_) {}
 }
@@ -114,7 +129,7 @@ async function refresh() {
 const win = () => key && fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/quotes.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.window) { $("win").textContent = d.window; try { localStorage.setItem("snail_liuyan_win", d.window); } catch (_) {} } }).catch(() => {});
 try { const w = localStorage.getItem("snail_liuyan_win"); if (w) $("win").textContent = w; } catch (_) {}
 win();
-$("tog").onclick = () => { const s = document.body.classList.toggle("song"); try { localStorage.setItem("snail_liuyan_font", s ? "song" : "sans"); } catch (_) {} fit(); };
+$("tog").onclick = () => { const s = document.body.classList.toggle("song"); try { localStorage.setItem("snail_liuyan_font", s ? "song" : "sans"); } catch (_) {} fit(); alignT(); setTimeout(alignT, 600); };
 refresh(); setInterval(refresh, 60e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 const say = $("say"), send = $("send");
