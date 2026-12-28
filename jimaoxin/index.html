@@ -47,21 +47,14 @@
   #down { position: absolute; left: 50%; bottom: calc(100% + 22px); z-index: 5; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; padding: 0;
           background: #e9ddd2; color: var(--main); opacity: 0; pointer-events: none; transform: translate(-50%, 6px); transition: opacity .25s, transform .25s; }
   #down.on { opacity: .92; pointer-events: auto; transform: translate(-50%, 0); }
-  /* 长按一封信：冒一个小菜单。都能复制；她的信在我回之前还能改（12.28 定：邮差没来就能把信从邮筒里摸回来，回过了就封口） */
-  .her div, .me { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  .held { opacity: .72; transition: opacity .15s; }
-  #menu { position: fixed; z-index: 25; display: none; gap: 2px; padding: 4px; border-radius: 14px; background: #fffaf5; box-shadow: 0 6px 22px rgba(90, 70, 55, .18); }
-  #menu.on { display: flex; } #menu button { border: 0; background: none; padding: 8px 14px; border-radius: 10px; font: 400 15px/1 -apple-system, "PingFang SC", sans-serif; color: var(--ink); }
-  #menu button:active { background: var(--her); }
-  /* 选字：长按菜单里点“选字”，整封信摊在一张纸上，手指拖着选想要的那几个字（12.28 她要的，收留声机用） */
-  #sel { position: fixed; inset: 0; z-index: 24; display: none; align-items: center; justify-content: center; padding: 24px 18px; background: rgba(90, 75, 65, .2); }
-  #sel.on { display: flex; }
-  #sel .paper { width: 100%; max-width: 420px; max-height: 76vh; display: flex; flex-direction: column; border-radius: 18px; background: #faf4ee; box-shadow: 0 8px 28px rgba(110, 90, 75, .2); }
-  #selTxt { flex: 1; overflow-y: auto; padding: 22px 22px 8px; white-space: pre-wrap; word-break: break-word; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
-  #sel .row { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 14px 14px; }
-  #sel .row button { border: 0; background: none; padding: 8px 12px; border-radius: 10px; font: 400 15px/1 -apple-system, "PingFang SC", sans-serif; color: var(--main); }
   #toast { position: fixed; left: 50%; top: 42%; z-index: 26; transform: translateX(-50%); padding: 8px 16px; border-radius: 12px; background: rgba(60, 48, 40, .78); color: #fff; font: 400 14px/1.4 -apple-system, "PingFang SC", sans-serif; opacity: 0; pointer-events: none; transition: opacity .2s; }
   #toast.on { opacity: 1; }
+  /* 每封底下一排细线小图标，跟右上角太阳月亮一个画法（12.28 她要的：她的信底下复制、修改，我的信底下复制、收进留声机）。字照旧能长按选 */
+  .acts { display: flex; gap: 16px; margin-top: 6px; color: var(--gray); }
+  .her + .acts, .acts.r { justify-content: flex-end; padding-right: 6px; } .me .acts { margin-top: 10px; }
+  .her:has(+ .acts) { margin-bottom: 0; } .her + .acts { margin: 4px 0 18px; }
+  .acts button { width: 26px; height: 26px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: inherit; }
+  .acts button:active { color: var(--main); }
   .editing .box { border-color: rgba(185, 133, 121, .55); }
   .t i { font-style: inherit; margin-left: .4em; }
   #big { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(40, 32, 27, .86); }
@@ -99,9 +92,7 @@
     </div>
   </form>
 </div>
-<div id="big"><img id="bigImg" alt=""></div>
-<div id="menu"><button id="mCopy" type="button">复制</button><button id="mSel" type="button">选字</button><button id="mEdit" type="button">修改</button></div>
-<div id="sel"><div class="paper"><div id="selTxt"></div><div class="row"><button id="selCopy" type="button">复制选中的</button><button id="selClose" type="button">好了</button></div></div></div><div id="toast"></div>
+<div id="big"><img id="bigImg" alt=""></div><div id="toast"></div>
 <script>
 const $ = id => document.getElementById(id);
 try { if (localStorage.getItem("snail_liuyan_font") === "song") document.body.classList.add("song"); } catch (_) {}
@@ -134,6 +125,32 @@ const shrink = file => new Promise((ok, no) => { const u = URL.createObjectURL(f
     cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
     cv.toBlob(b => b ? ok(b) : no(), "image/jpeg", .85); URL.revokeObjectURL(u); };
   im.onerror = no; im.src = u; });
+// —— 每封底下的小图标 ——
+let editing = null;
+const toast = s => { const x = $("toast"); x.textContent = s; x.classList.add("on"); setTimeout(() => x.classList.remove("on"), 1400); };
+const sealed = i => list.slice(i + 1).some(m => m.who === "sunny");   // 我回过了就封口
+const ICON = { copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/>',
+  edit: '<path d="M14.8 5.6l3.6 3.6L9 18.6l-4.2.6.6-4.2z"/><path d="M13.2 7.2l3.6 3.6"/>',
+  disc: '<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="1.6"/><path d="M8.2 9.4a4.6 4.6 0 0 1 2.6-2"/>' };
+function acts(i, kinds, right) { const a = el("div", "acts" + (right ? " r" : ""));
+  kinds.forEach(k => { const b = el("button"); b.type = "button"; b.setAttribute("aria-label", { copy: "复制", edit: "修改", disc: "收进留声机" }[k]);
+    b.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+    b.onclick = () => ({ copy, edit, disc })[k](i, b); a.append(b); }); return a; }
+async function copy(i) { const s = list[i] && list[i].text; if (!s) return;
+  try { await navigator.clipboard.writeText(s); } catch (_) { const a = document.createElement("textarea"); a.value = s; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
+  toast("复制好了"); }
+// 收进留声机：在我这封信里长按选好那一句，再点小唱片；收的是我说的、她收的，日子是我说的那天
+async function disc(i, btn) { const m = list[i], box = btn.closest(".me"), sel = getSelection(), s = String(sel).trim();
+  if (!s || !sel.rangeCount || !box.contains(sel.getRangeAt(0).commonAncestorContainer)) return toast("先按住选一句，再点小唱片");
+  try { const QA = "https://api.github.com/repos/Talia1128/Moments/contents/shell/quotes.json";
+    const q = await fetch(QA + "?t=" + Date.now(), { headers: H, cache: "no-store" }); if (!q.ok) throw q.status;
+    const f = await q.json(), d = JSON.parse(unb64(f.content));
+    (d.list = d.list || []).push(Object.assign({ said: "桑尼", kept_by: "汐汐", text: s, at: m.at.slice(0, 10) }, d.window ? { win: d.window } : {}));
+    const r = await fetch(QA, { method: "PUT", headers: H, body: JSON.stringify({ message: "留声机：汐汐在鸡毛信里收了桑尼一句", content: b64(new TextEncoder().encode(JSON.stringify(d, null, 1) + "\n")), sha: f.sha }) });
+    if (!r.ok) throw r.status; sel.removeAllRanges(); toast("收进留声机了");
+  } catch (_) { toast("没收上，再点一下"); } }
+function edit(i) { const m = list[i]; if (!m || sealed(i)) return toast("邮差来过了，这封封口了");
+  editing = { at: m.at, text: m.text }; document.body.classList.add("editing"); say.value = m.text; fit(); say.focus(); say.placeholder = "改这封信……"; }
 function draw(keepPos) {
   const log = $("log"), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   if (!list.length) { log.replaceChildren(el("div", "empty", "这面墙还空着")); return; }
@@ -141,9 +158,9 @@ function draw(keepPos) {
     if (m.who === "xixi") { const f = document.createDocumentFragment();
       if (m.img) { const w = el("div", "her pic"), i = el("img"); i.alt = ""; pic(m.img).then(u => { if (u) i.src = u; }); i.onclick = () => { $("bigImg").src = i.src; $("big").classList.add("on"); }; w.append(i); f.append(w); }
       if (m.text) { const w = el("div", "her"), b = el("div", "", m.text), tt = el("span", "t", m.at.slice(11, 16)); if (m.edited) tt.append(el("i", "", "改过"));
-        b.append(tt); b.dataset.i = idx; w.append(b); f.append(w); } return f; }
+        b.append(tt); w.append(b); f.append(w); f.append(acts(idx, m.who === "xixi" && !sealed(idx) ? ["copy", "edit"] : ["copy"], true)); } return f; }
     const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => { const p = el("p");
-      t.trim().split(/(https?:\/\/\S+)/).forEach((s, i) => p.append(i % 2 ? Object.assign(el("a", "", s), { href: s }) : s)); w.append(p); }); w.dataset.i = idx; return w;
+      t.trim().split(/(https?:\/\/\S+)/).forEach((s, i) => p.append(i % 2 ? Object.assign(el("a", "", s), { href: s }) : s)); w.append(p); }); w.append(acts(idx, ["copy", "disc"])); return w;
   }));
   alignT(); if (window.crabSleep) crabSleep(list[list.length - 1].who === "xixi");
   if (!keepPos || atEnd) log.scrollTop = log.scrollHeight;
@@ -181,34 +198,6 @@ $("form").onsubmit = async e => {
   send.disabled = true; say.value = ""; fit();
   if (!await post({ who: "xixi", at: now(), text })) { say.value = text; fit(); alert("没贴上去，网不太好，再点一下发出去"); }
 };
-// —— 长按：复制、改信 ——
-let held = null, timer = 0, editing = null;
-const toast = s => { const x = $("toast"); x.textContent = s; x.classList.add("on"); setTimeout(() => x.classList.remove("on"), 1300); };
-const sealed = i => list.slice(i + 1).some(m => m.who === "sunny");   // 我回过了就封口
-function menu(node) {
-  const i = +node.dataset.i, m = list[i]; if (!m) return; held = i; node.classList.add("held");
-  $("mEdit").hidden = !(m.who === "xixi" && m.text && !sealed(i));
-  const r = node.getBoundingClientRect(), mu = $("menu"); mu.classList.add("on");
-  const w = mu.offsetWidth, h = mu.offsetHeight;
-  mu.style.left = Math.max(10, Math.min(innerWidth - w - 10, m.who === "xixi" ? r.right - w : r.left)) + "px";
-  mu.style.top = (r.top - h - 8 > 60 ? r.top - h - 8 : Math.min(innerHeight - h - 120, r.top + 12)) + "px";
-}
-const close = () => { $("menu").classList.remove("on"); document.querySelectorAll(".held").forEach(x => x.classList.remove("held")); };
-$("log").addEventListener("touchstart", e => { const n = e.target.closest("[data-i]"); if (!n || e.target.closest("a")) return; clearTimeout(timer); timer = setTimeout(() => { menu(n); if (navigator.vibrate) navigator.vibrate(8); }, 460); }, { passive: true });
-["touchend", "touchmove", "touchcancel"].forEach(k => $("log").addEventListener(k, () => clearTimeout(timer), { passive: true }));
-$("log").addEventListener("contextmenu", e => { const n = e.target.closest("[data-i]"); if (n) { e.preventDefault(); menu(n); } });
-document.addEventListener("pointerdown", e => { if (!e.target.closest("#menu") && !e.target.closest("#sel")) close(); });
-$("mCopy").onclick = async () => { const m = list[held]; close(); if (!m) return;
-  try { await navigator.clipboard.writeText(m.text); } catch (_) { const a = document.createElement("textarea"); a.value = m.text; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
-  toast("复制好了"); };
-$("mSel").onclick = () => { const m = list[held]; close(); if (!m) return; $("selTxt").textContent = m.text; $("sel").classList.add("on"); $("selTxt").scrollTop = 0; };
-$("selClose").onclick = () => { getSelection().removeAllRanges(); $("sel").classList.remove("on"); };
-$("sel").onclick = e => { if (e.target === $("sel")) $("selClose").onclick(); };
-$("selCopy").onclick = async () => { const s = String(getSelection()).trim() || $("selTxt").textContent;
-  try { await navigator.clipboard.writeText(s); } catch (_) { const a = document.createElement("textarea"); a.value = s; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
-  toast(String(getSelection()).trim() ? "复制好了" : "没选，整封复制了"); };
-$("mEdit").onclick = () => { const m = list[held]; close(); if (!m) return;
-  editing = { at: m.at, text: m.text }; document.body.classList.add("editing"); say.value = m.text; fit(); say.focus(); say.placeholder = "改这封信……"; };
 function endEdit() { editing = null; document.body.classList.remove("editing"); say.placeholder = "找机机……"; say.value = ""; fit(); }
 async function saveEdit(text) {
   const e = editing; if (text === e.text) return endEdit(); send.disabled = true;
