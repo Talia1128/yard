@@ -23,6 +23,11 @@
   .bar a, .bar span { flex: none; width: 76px; font-size: 14px; }
   .bar .back { display: flex; align-items: center; height: 22px; margin-left: -6px; color: var(--main); }
   h1 { margin: 0; font: 400 17px/22px "Noto Serif SC", "Songti SC", serif; letter-spacing: .06em; color: var(--ink); white-space: nowrap; }
+  /* 另一套：暖棕宋体（11:25 那版，17.5 号、行距 1.8、字间留空）。点顶上的窗口名就换，记在她手机上（12.28 她要两套都留着） */
+  body.song { color: var(--ink); font: 400 17.5px/1.8 "Noto Serif SC", "Songti SC", serif; letter-spacing: .03em; }
+  body.song .me p { margin-bottom: .9em; } body.song .me p:last-child { margin-bottom: 0; }
+  body.song textarea { line-height: 26px; padding: 5px 0; min-height: 36px; }
+  h1 { cursor: pointer; }
   .log { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 16px 24px; }   /* 两边留 16，跟 Claude 窗口量过（12.28 她看出来我的宽了） */
   .her { display: flex; justify-content: flex-end; margin: 22px 0; }
   .her img { display: block; max-width: 62%; max-height: 46vh; border-radius: 16px; background: var(--her); }
@@ -55,6 +60,7 @@
 </div>
 <script>
 const $ = id => document.getElementById(id);
+try { if (localStorage.getItem("snail_liuyan_font") === "song") document.body.classList.add("song"); } catch (_) {}
 const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
 const API = "https://api.github.com/repos/Talia1128/Moments/contents/shell/liuyan.json";
 const H = { Authorization: "Bearer " + key, Accept: "application/vnd.github+json" };
@@ -101,6 +107,7 @@ async function refresh() {
 const win = () => key && fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/quotes.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.window) { $("win").textContent = d.window; try { localStorage.setItem("snail_liuyan_win", d.window); } catch (_) {} } }).catch(() => {});
 try { const w = localStorage.getItem("snail_liuyan_win"); if (w) $("win").textContent = w; } catch (_) {}
 win();
+$("win").onclick = () => { const s = document.body.classList.toggle("song"); try { localStorage.setItem("snail_liuyan_font", s ? "song" : "sans"); } catch (_) {} fit(); };
 refresh(); setInterval(refresh, 60e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 const say = $("say"), send = $("send");
