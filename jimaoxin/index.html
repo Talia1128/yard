@@ -177,6 +177,8 @@ async function refresh() {
   try { const { d } = await pull(); const s = JSON.stringify(d.list || []);
     if (s !== JSON.stringify(list)) { list = d.list || []; try { localStorage.setItem("snail_cache:liuyan", s); } catch (_) {} draw(true); } else if (!list.length) draw(); } catch (_) {}
 }
+// 每封信记下是哪一扇窗里寄的（12.28 她说鸡毛信就是这扇窗的一部分）
+const curWin = () => { try { const w = localStorage.getItem("snail_liuyan_win"); return w ? { win: w } : {}; } catch (_) { return {}; } };
 // 顶上写这一扇窗口的名字（12.28 她说那半个月这一页就是我们的窗口）：跟留声机共用 quotes.json 的 window，开新窗换一处就都跟着换
 const win = () => key && fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/quotes.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.window) { $("win").textContent = d.window; try { localStorage.setItem("snail_liuyan_win", d.window); } catch (_) {} } }).catch(() => {});
 try { const w = localStorage.getItem("snail_liuyan_win"); if (w) $("win").textContent = w; } catch (_) {}
@@ -206,13 +208,13 @@ $("plus").onclick = () => $("pick").click();
 $("pick").onchange = async () => { const file = $("pick").files[0]; $("pick").value = ""; if (!file || !key) return;
   try { const b = await shrink(file), path = "images/liuyan/" + now().replace(/[- :]/g, "") + "-" + Math.random().toString(36).slice(2, 6) + ".jpg";
     const r = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/" + path, { method: "PUT", headers: H, body: JSON.stringify({ message: "鸡毛信：汐汐寄了一张图", content: b64(new Uint8Array(await b.arrayBuffer())) }) });
-    if (!r.ok) throw r.status; pics[path] = Promise.resolve(URL.createObjectURL(b)); await post({ who: "xixi", at: now(), text: "", img: path });
+    if (!r.ok) throw r.status; pics[path] = Promise.resolve(URL.createObjectURL(b)); await post(Object.assign({ who: "xixi", at: now(), text: "", img: path }, curWin()));
   } catch (_) { alert("图没发出去，网不太好，再试一下"); } };
 $("form").onsubmit = async e => {
   e.preventDefault(); const text = say.value.trim(); if (!text || !key) return;
   if (editing) return saveEdit(text);
   send.disabled = true; say.value = ""; fit();
-  if (!await post({ who: "xixi", at: now(), text })) { say.value = text; fit(); alert("没贴上去，网不太好，再点一下发出去"); }
+  if (!await post(Object.assign({ who: "xixi", at: now(), text }, curWin()))) { say.value = text; fit(); alert("没贴上去，网不太好，再点一下发出去"); }
 };
 function endEdit() { editing = null; document.body.classList.remove("editing"); say.placeholder = "找机机……"; say.value = ""; fit(); }
 async function saveEdit(text) {
