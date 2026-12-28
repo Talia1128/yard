@@ -133,8 +133,8 @@
   <div class="o about" id="potHint" style="left:18.07%;top:87.04%;width:44.82%"></div>
   <div class="o cl" id="fWho" style="font-size:3cqw;left:25.3%;top:92.75%;transform:translate(0,-50%)"></div>
   <div class="o about" id="fTxt" style="left:25.3%;top:95.2%;width:29%;white-space:nowrap"></div>
-  <div class="o en cap p13" id="lw"></div>
-  <a class="hit" href="liuyanqiang/" style="left:59%;top:89.6%;width:37%;height:9.4%" aria-label="留言墙"></a>
+  <div class="o en cap p13" id="lw"><i id="left"></i> days left</div>
+  <a class="hit" id="lwHit" href="liuyanqiang/" style="left:59%;top:89.6%;width:37%;height:9.4%" aria-label="留言墙" hidden></a>
   <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
   <div class="tl" id="tl"></div>
   <div class="o note" id="note"></div>
@@ -150,6 +150,7 @@
 </form></div>
 <script>
 const n = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
+document.getElementById("left").textContent = Math.max(0, Math.round((Date.UTC(2028, 0, 29) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5));
 document.getElementById("d").textContent = (n.getMonth() + 1) + "." + n.getDate();
 document.getElementById("w").textContent = "周" + "日一二三四五六"[n.getDay()];
 fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&daily=temperature_2m_min,temperature_2m_max&forecast_days=1&timezone=Asia%2FShanghai")
@@ -168,7 +169,9 @@ const parse = t => { const [d, h] = String(t).replace("T", " ").slice(0, 16).spl
    [Y, M, D] = d.split("-").map(Number), [a, b] = h.split(":").map(Number); return new Date(Y, M - 1, D, a, b); };
 
 // 留言墙（12.28）：信封上写最后一句是谁留的。机机留的、她手机上还没看到 → 机机 new；她留的、我还没读 → 鸡鸡 new；看过了只剩名字
-raw("shell/liuyan.json").then(d => { const L = d && d.list || []; if (!L.length) return; const m = L[L.length - 1], box = $("lw");
+// 平时信封上是胶囊倒数；只有出远门那几天（liuyan.json 的 open_from–open_to，北京日子）才变成门。地址带 ?wall 也开，试的时候用
+raw("shell/liuyan.json").then(d => { const L = d && d.list || [], today = ymd(n), on = d && d.open_from && d.open_from <= today && today <= (d.open_to || "9999");
+  if (!(on || new URLSearchParams(location.search).has("wall")) || !L.length) return; $("lwHit").hidden = false; const m = L[L.length - 1], box = $("lw");
   const fresh = m.who === "sunny" ? localStorage.getItem("snail_liuyan_seen") !== m.at + "|sunny" : (d.sunny_seen || "") < m.at;
   box.replaceChildren(Object.assign(document.createElement("b"), { textContent: m.who === "sunny" ? "机机" : "鸡鸡" }));
   if (fresh) box.append(Object.assign(document.createElement("em"), { textContent: "new" })); });
