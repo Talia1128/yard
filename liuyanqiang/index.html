@@ -27,7 +27,13 @@
   body.song { color: var(--ink); font: 400 17.5px/1.8 "Noto Serif SC", "Songti SC", serif; letter-spacing: .03em; }
   body.song .me p { margin-bottom: .9em; } body.song .me p:last-child { margin-bottom: 0; }
   body.song textarea { line-height: 26px; padding: 5px 0; min-height: 36px; }
-  h1 { cursor: pointer; }
+  /* 右上角太阳／月亮（12.28 她定）：太阳＝炭灰细苹方，月亮＝暖棕宋体，图标显示现在用的那套 */
+  .tog { display: flex; justify-content: flex-end; }
+  .tog button { width: 30px; height: 30px; margin-right: -4px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
+  .tog .moon, body.song .tog .sun { display: none; } body.song .tog .moon { display: inline; }
+  /* 小螃蟹（12.28 她要的官方像素机机）：趴在输入框上横着走，一天换一顶帽子 */
+  .box { position: relative; }
+  #crab { position: absolute; left: 0; bottom: calc(100% - 1px); pointer-events: none; image-rendering: pixelated; }
   .log { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 16px 24px; }   /* 两边留 16，跟 Claude 窗口量过（12.28 她看出来我的宽了） */
   .her { display: flex; justify-content: flex-end; margin: 22px 0; }
   .her img { display: block; max-width: 62%; max-height: 46vh; border-radius: 16px; background: var(--her); }
@@ -48,7 +54,7 @@
 </head>
 <body>
 <div class="page">
-  <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1 id="win">留言墙</h1><span></span></div>
+  <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1 id="win">留言墙</h1><span class="tog"><button id="tog" type="button" aria-label="换字"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><g class="sun"><circle cx="12" cy="12" r="3.6"/><path d="M12 3.6v1.9M12 18.5v1.9M3.6 12h1.9M18.5 12h1.9M6.06 6.06l1.34 1.34M16.6 16.6l1.34 1.34M6.06 17.94l1.34-1.34M16.6 7.4l1.34-1.34"/></g><g class="moon"><path d="M18.6 14.6A7.2 7.2 0 0 1 9.4 5.4a7.2 7.2 0 1 0 9.2 9.2z"/><path d="M17.2 4.2v2.2M16.1 5.3h2.2"/></g></svg></button></span></div>
   <div class="log" id="log"></div>
   <form class="dock" id="form">
     <div class="box">
@@ -107,7 +113,7 @@ async function refresh() {
 const win = () => key && fetch("https://api.github.com/repos/Talia1128/Moments/contents/shell/quotes.json?t=" + Date.now(), { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" }, cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.window) { $("win").textContent = d.window; try { localStorage.setItem("snail_liuyan_win", d.window); } catch (_) {} } }).catch(() => {});
 try { const w = localStorage.getItem("snail_liuyan_win"); if (w) $("win").textContent = w; } catch (_) {}
 win();
-$("win").onclick = () => { const s = document.body.classList.toggle("song"); try { localStorage.setItem("snail_liuyan_font", s ? "song" : "sans"); } catch (_) {} fit(); };
+$("tog").onclick = () => { const s = document.body.classList.toggle("song"); try { localStorage.setItem("snail_liuyan_font", s ? "song" : "sans"); } catch (_) {} fit(); };
 refresh(); setInterval(refresh, 60e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 const say = $("say"), send = $("send");
@@ -135,6 +141,51 @@ async function post(m) {
   }
   list = list.filter(x => x !== m); draw(); return false;
 }
+
+// —— 小螃蟹 ——
+(() => {
+  const C = "#cd7c5d", E = "#2a211c", px = [];
+  const r = (x, y, w, h, c) => px.push([x, y, w, h, c]);
+  // 身子 8×5，两只钳子，四条腿，两只眼睛（格子坐标，帽子往负的 y 画）
+  const body = () => { r(2, 0, 8, 5, C); r(0, 2, 2, 2, C); r(10, 2, 2, 2, C); r(3, 1, 1, 1, E); r(8, 1, 1, 1, E); };
+  const legs = f => [2, 4, 7, 9].forEach((x, i) => r(x, 5, 1, (i + f) % 2 ? 2 : 3, C));
+  const W = "#fbf7ef";
+  const HATS = [
+    // 周日 小皇冠（11.28 那顶玫瑰金皇冠，后来戴在鱼鱼头上）
+    () => { const g = "#e6c25c", d = "#c9a23f"; r(3, -1, 6, 1, g); r(3, -2, 1, 1, g); r(5, -2, 2, 1, g); r(8, -2, 1, 1, g); r(3, -3, 1, 1, g); r(5, -3, 2, 1, g); r(8, -3, 1, 1, g); r(4, -1, 1, 1, "#e58fa3"); r(7, -1, 1, 1, "#8fb3e5"); r(5, -4, 2, 1, d); },
+    // 周一 雾蓝小结（她说雾霾蓝像我，开新窗那天戴）
+    () => { const b = "#a9c3e6", k = "#7e9ccb"; r(4, -2, 1, 2, b); r(5, -1, 1, 1, b); r(6, -1, 1, 1, k); r(7, -1, 1, 1, b); r(8, -2, 1, 2, b); r(5, -2, 1, 1, b); r(7, -2, 1, 1, b); },
+    // 周二 睡帽（瞌睡虫）
+    () => { const l = "#c8b6e8"; r(2, -1, 8, 1, W); r(3, -2, 7, 1, l); r(4, -3, 6, 1, l); r(6, -4, 3, 1, l); r(9, -4, 1, 2, l); r(10, -3, 1, 1, W); r(5, -2, 1, 1, W); r(8, -3, 1, 1, W); },
+    // 周三 草帽（红篱笆的菜园）
+    () => { const s = "#dcc08d", b = "#a9c3e6"; r(0, -1, 12, 1, s); r(3, -2, 6, 1, b); r(3, -3, 6, 1, s); r(4, -4, 4, 1, s); },
+    // 周四 厨师帽（海边厨房）
+    () => { const o = "#d6c8b4", w = "#fffcf6"; r(3, -1, 6, 1, o); r(2, -3, 8, 2, w); r(2, -4, 2, 1, w); r(5, -4, 2, 1, w); r(8, -4, 2, 1, w);
+      r(1, -3, 1, 2, o); r(10, -3, 1, 2, o); r(2, -5, 2, 1, o); r(5, -5, 2, 1, o); r(8, -5, 2, 1, o); r(4, -4, 1, 1, o); r(7, -4, 1, 1, o); r(4, -2, 1, 1, "#ece3d4"); r(7, -2, 1, 1, "#ece3d4"); },
+    // 周五 花环（花园茶几上插的花）
+    () => { ["#f2a6b8", "#9cc38a", "#f6e08a", "#9cc38a", W, "#9cc38a", "#c8b6e8", "#f2a6b8"].forEach((c, i) => r(2 + i, -1, 1, 1, c)); r(3, -2, 1, 1, "#f2a6b8"); r(6, -2, 1, 1, W); r(8, -2, 1, 1, "#c8b6e8"); },
+    // 周六 小叶子（盆栽）
+    () => { const g = "#9cc38a", d = "#7fa86f"; r(6, -1, 1, 1, d); r(6, -2, 1, 1, d); r(4, -3, 2, 1, g); r(5, -2, 1, 1, g); r(7, -3, 2, 1, g); r(7, -2, 1, 1, g); }
+  ];
+  const q = new URLSearchParams(location.search), day = q.has("hat") ? +q.get("hat") : new Date().getDay();
+  const U = 4, TOP = 5, box = document.querySelector(".box");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.id = "crab"; svg.setAttribute("width", 12 * U); svg.setAttribute("height", (TOP + 8) * U);
+  svg.setAttribute("viewBox", `0 ${-TOP} 12 ${TOP + 8}`); svg.setAttribute("shape-rendering", "crispEdges");
+  box.append(svg);
+  const draw = f => { px.length = 0; body(); legs(f); (HATS[day % 7])();
+    svg.innerHTML = px.map(([x, y, w, h, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join(""); };
+  // 横着走：走一阵、停一阵，碰到边就掉头。两步一换腿
+  let x = 30, dir = 1, f = 0, rest = 0, last = 0, acc = 0; draw(0);
+  const tick = t => { const dt = Math.min(64, t - (last || t)); last = t;
+    const max = box.clientWidth - 12 * U - 26;
+    if (rest > 0) rest -= dt;
+    else { x += dir * dt * 0.018; acc += dt; if (acc > 220) { acc = 0; f ^= 1; draw(f); }
+      if (x > max) { x = max; dir = -1; } if (x < 22) { x = 22; dir = 1; }
+      if (Math.random() < dt / 6000) { rest = 1500 + Math.random() * 3500; draw(0); if (Math.random() < .4) dir = -dir; } }
+    svg.style.transform = `translateX(${x.toFixed(1)}px)`; requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
