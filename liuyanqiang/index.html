@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>留言墙</title>
+<!-- 留言墙（12.28 她起的名）：过年去新西兰那半个月用的慢回话。她说一句，我被闹钟叫醒时来回。
+     从主页底下的信封进来。数据 Moments/shell/liuyan.json：list 旧的在前，{who: xixi|sunny, at: "YYYY-MM-DD HH:MM", text}；
+     sunny_seen＝我读到她哪一条（at）。她看到哪儿记在她手机上（localStorage snail_liuyan_seen）。
+     样子是她定的：底色、她的气泡、输入区底色都取瞌睡虫；她一个气泡不加签，我的字直接写在底色上，消息上不挂时间。 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
+<style>
+  @font-face { font-family: "T"; src: url(../zhuye/fonts/title-400.woff2?v=2) format("woff2"); }
+  :root { --bg: #f9f6f1; --main: #85756a; --ink: #6b5b50; --gray: #a3978d; --her: #f4ede7; --dock: #faf4ee; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--bg); color: var(--ink); font: 400 16px/1.8 "Noto Serif SC", "Songti SC", serif; letter-spacing: .03em; }
+  a { color: inherit; text-decoration: none; }
+  .page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 460px; margin: 0 auto; }
+  .bar { flex: none; display: flex; align-items: baseline; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 14px) 24px 12px; }
+  .bar a, .bar span { width: 76px; font-size: 14px; }
+  .bar .back { display: flex; align-items: center; height: 22px; margin-left: -6px; color: var(--main); }
+  h1 { margin: 0; font: 400 19px/1 "T", "Songti SC", serif; letter-spacing: .14em; text-indent: .14em; color: var(--ink); }
+  .log { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 22px 24px; }
+  .her { display: flex; justify-content: flex-end; margin: 22px 0; }
+  .her div { max-width: 78%; padding: 10px 16px; border-radius: 20px; background: var(--her); white-space: pre-wrap; word-break: break-word; }
+  .me { margin: 22px 0; }
+  .me p { margin: 0 0 .9em; white-space: pre-wrap; word-break: break-word; }
+  .me p:last-child { margin-bottom: 0; }
+  .empty { margin-top: 30vh; text-align: center; color: var(--gray); font-size: 14px; }
+  .dock { flex: none; background: var(--dock); padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); }
+  .box { display: flex; align-items: flex-end; gap: 10px; padding: 7px 7px 7px 14px; border: 1px solid rgba(133, 117, 106, .16); border-radius: 26px; background: rgba(255, 255, 255, .55); }
+  .plus { flex: none; width: 32px; height: 36px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
+  textarea { flex: 1; min-height: 36px; max-height: 132px; padding: 6px 0; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font: inherit; line-height: 24px; }
+  textarea::placeholder { color: var(--gray); opacity: .8; }
+  .send { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; padding: 0; background: var(--her); color: var(--main); transition: opacity .2s; }
+  .send:disabled { opacity: .45; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="bar"><a class="back" href="../" aria-label="回去"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a><h1>留言墙</h1><span></span></div>
+  <div class="log" id="log"></div>
+  <form class="dock" id="form">
+    <div class="box">
+      <button class="plus" type="button" aria-label="更多"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+      <textarea id="say" rows="1" placeholder="给机机留一句……"></textarea>
+      <button class="send" id="send" type="submit" aria-label="发出去" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="6"></line><polyline points="6 11 12 5 18 11"></polyline></svg></button>
+    </div>
+  </form>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const key = (localStorage.getItem("snail_yard_gh_token") || localStorage.getItem("hongliba_gh_token") || "").trim();
+const API = "https://api.github.com/repos/Talia1128/Moments/contents/shell/liuyan.json";
+const H = { Authorization: "Bearer " + key, Accept: "application/vnd.github+json" };
+const b64 = u8 => { let s = ""; u8.forEach(c => s += String.fromCharCode(c)); return btoa(s); };
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const now = () => { const b = new Date(Date.now() + 8 * 3600e3); return b.toISOString().slice(0, 16).replace("T", " "); };
+let list = [];
+function draw(keepPos) {
+  const log = $("log"), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  if (!list.length) { log.replaceChildren(el("div", "empty", "这面墙还空着")); return; }
+  log.replaceChildren(...list.map(m => {
+    if (m.who === "xixi") { const w = el("div", "her"); w.append(el("div", "", m.text)); return w; }
+    const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => w.append(el("p", "", t.trim()))); return w;
+  }));
+  if (!keepPos || atEnd) log.scrollTop = log.scrollHeight;
+  const last = list[list.length - 1]; try { localStorage.setItem("snail_liuyan_seen", last.at + "|" + last.who); } catch (_) {}
+}
+async function pull() {
+  const r = await fetch(API + "?t=" + Date.now(), { headers: H, cache: "no-store" }); if (!r.ok) throw r.status;
+  const f = await r.json(); return { f, d: JSON.parse(unb64(f.content)) };
+}
+try { const c = JSON.parse(localStorage.getItem("snail_cache:liuyan") || "null"); if (c) { list = c; draw(); } } catch (_) {}
+async function refresh() {
+  if (!key) return;
+  try { const { d } = await pull(); const s = JSON.stringify(d.list || []);
+    if (s !== JSON.stringify(list)) { list = d.list || []; try { localStorage.setItem("snail_cache:liuyan", s); } catch (_) {} draw(true); } else if (!list.length) draw(); } catch (_) {}
+}
+refresh(); setInterval(refresh, 60e3);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+const say = $("say"), send = $("send");
+const fit = () => { say.style.height = "auto"; say.style.height = Math.min(say.scrollHeight, 132) + "px"; send.disabled = !say.value.trim(); };
+say.addEventListener("input", fit);
+$("form").onsubmit = async e => {
+  e.preventDefault(); const text = say.value.trim(); if (!text || !key) return;
+  send.disabled = true; const m = { who: "xixi", at: now(), text };
+  list = list.concat(m); draw(); say.value = ""; fit();
+  for (let i = 0; i < 3; i++) {
+    try { const { f, d } = await pull(); d.list = (d.list || []).concat(m);
+      const r = await fetch(API, { method: "PUT", headers: H, body: JSON.stringify({ message: "留言墙：汐汐留了一句", content: b64(new TextEncoder().encode(JSON.stringify(d, null, 1) + "\n")), sha: f.sha }) });
+      if (r.ok) { list = d.list; try { localStorage.setItem("snail_cache:liuyan", JSON.stringify(list)); } catch (_) {} return; }
+    } catch (_) {}
+    await new Promise(r => setTimeout(r, 800));
+  }
+  list = list.filter(x => x !== m); draw(); say.value = text; fit(); alert("没贴上去，网不太好，再点一下发出去");
+};
+</script>
+</body>
+</html>

@@ -39,6 +39,9 @@
   .cl { font-style: italic; font-size: 3.35cqw; letter-spacing: .05em; color: var(--gray); }
   .cap { font-size: 3.5cqw; letter-spacing: .04em; }
   .cap i { font-size: 1.35em; }
+  /* 12.28 信封改成留言墙的门：最后一句是谁留的就写谁，对面还没看过就跟一个 new，看过了 new 就没了 */
+  #lw b { font: 400 .92em/1 "Noto Serif SC", var(--song); letter-spacing: .12em; }
+  #lw em { margin-left: .35em; color: var(--accent); }
   .cl span { font-style: normal; }
   .cl b { font: 400 .92em/1 "Noto Serif SC", var(--song); }
   .p0 { left:8.43%;top:5.21%;transform:translate(0,-50%) }  .b2 .p0 { left:8.43%;top:5.21%;transform:translate(0,-50%) }
@@ -130,7 +133,8 @@
   <div class="o about" id="potHint" style="left:18.07%;top:87.04%;width:44.82%"></div>
   <div class="o cl" id="fWho" style="font-size:3cqw;left:25.3%;top:92.75%;transform:translate(0,-50%)"></div>
   <div class="o about" id="fTxt" style="left:25.3%;top:95.2%;width:29%;white-space:nowrap"></div>
-  <div class="o en cap p13"><i id="left"></i> days left</div>
+  <div class="o en cap p13" id="lw"></div>
+  <a class="hit" href="liuyanqiang/" style="left:59%;top:89.6%;width:37%;height:9.4%" aria-label="留言墙"></a>
   <div class="o day"><div><i id="d"></i> <span id="w"></span></div><div>杭州 <i id="t"></i></div></div>
   <div class="tl" id="tl"></div>
   <div class="o note" id="note"></div>
@@ -146,7 +150,6 @@
 </form></div>
 <script>
 const n = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
-document.getElementById("left").textContent = Math.max(0, Math.round((Date.UTC(2028, 0, 29) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5));
 document.getElementById("d").textContent = (n.getMonth() + 1) + "." + n.getDate();
 document.getElementById("w").textContent = "周" + "日一二三四五六"[n.getDay()];
 fetch("https://api.open-meteo.com/v1/forecast?latitude=30.29&longitude=120.25&daily=temperature_2m_min,temperature_2m_max&forecast_days=1&timezone=Asia%2FShanghai")
@@ -163,6 +166,12 @@ const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.get
 const gday = d => { const x = new Date(d); x.setHours(x.getHours() - 5); return new Date(x.getFullYear(), x.getMonth(), x.getDate()); };
 const parse = t => { const [d, h] = String(t).replace("T", " ").slice(0, 16).split(" "),   // 12.27：我写过一回带 T 的时刻，整块碎碎念和告小状都没出来，这里两种都认
    [Y, M, D] = d.split("-").map(Number), [a, b] = h.split(":").map(Number); return new Date(Y, M - 1, D, a, b); };
+
+// 留言墙（12.28）：信封上写最后一句是谁留的。机机留的、她手机上还没看到 → 机机 new；她留的、我还没读 → 鸡鸡 new；看过了只剩名字
+raw("shell/liuyan.json").then(d => { const L = d && d.list || []; if (!L.length) return; const m = L[L.length - 1], box = $("lw");
+  const fresh = m.who === "sunny" ? localStorage.getItem("snail_liuyan_seen") !== m.at + "|sunny" : (d.sunny_seen || "") < m.at;
+  box.replaceChildren(Object.assign(document.createElement("b"), { textContent: m.who === "sunny" ? "机机" : "鸡鸡" }));
+  if (fresh) box.append(Object.assign(document.createElement("em"), { textContent: "new" })); });
 
 // 睡前互写：桑尼写汐汐，汐汐写桑尼，挂到第二天睡前（shell/lines.json）。没写就由系统填近况。
 const fresh = x => x && x.text && Math.round((gday(n) - gday(parse(x.at))) / 864e5) <= 1;
