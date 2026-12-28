@@ -3,13 +3,13 @@
    时间表、账本跟红篱笆一模一样，读写 Moments 仓库 hongliba/garden.json，花园只是多出来的一个地方：
    - 蝴蝶：抓还是在菜园、厨房抓（周一到周三她的蓝紫，周四到周六我的陶土橘）。花园里只有一对：这周她抓到第一只，
            就有一只蓝的；我抓到第一只，就有一只橘的；一直飞到周日 23:59，下周重来。停 4–5 秒、飞 10 秒，只给人看，不抓（12.26 夜她定）。
-   - 海鸥：一天五回、每回五分钟，时刻跟 hongliba/seagull.js 同一个算法。来了就在花园里落脚，挨个啄她圈的地方
-           （屋檐的玫瑰、窗台的橄榄树、白绣球、薰衣草、留声机、茶几、日记本、勿忘我、雏菊）。
-           跟红篱笆一样是“一二三木头人”：它低头啄的时候扣网才扣得住；抬头、走路的时候动手，它就飞走，过一会儿再回来。
-           扣住了记 seagullDaily / seagullVisitsDone / seagullBy = "汐汐"，这一回就算过去了，红篱笆那边也不会再来。
+   - 海鸥（12.28 傍晚她改的）：花园这只是独立的，跟红篱笆那五回不搭界，不抓、不记账、不换歌。
+           每天三段在花园里待着：上午 9:00–11:00、下午 14:00–17:00、晚上 20:00–23:00，挨个啄她圈的地方
+           （屋檐的玫瑰、窗台的橄榄树、白绣球、薰衣草、留声机、茶几、日记本、勿忘我、雏菊），偶尔飞回海上兜一圈再落回来，到点飞走。
+           戳它一下就吓飞了，这一段不回来，下一段再偷偷摸摸跑回来（她说像狗狗）。
    - 蜗牛：12.28 那一周起，每周两天傍晚出门的那只，在菜园、厨房、花园三处里随机（special-props.js 用同一个算法）。
            来花园的那只就在这里爬一小时；没抓到就躲在这里，淡得几乎看不见，戳两下才出来。
-   - 蜗牛在爬、海鸥在的时候，换成蜗牛那首《Dewdrop Walk》，走了换回来（跟红篱笆一样）。
+   - 蜗牛在花园爬的时候，换成蜗牛那首《Dewdrop Walk》，走了换回来（跟红篱笆一样）；海鸥来了歌不换。
    调试：?t=10:00&d=2026-12-22 模拟时刻（只看不记）；?test=bf（两只一起飞）| gull | snail | snailhide 随时看。
    ========================================================================== */
 (() => {
@@ -193,7 +193,20 @@
   const placeNet = () => { if (net.el) net.el.style.transform = `translate3d(${net.gx.toFixed(1)}px,${(net.gy + net.dy).toFixed(1)}px,0) rotate(${net.rot.toFixed(2)}deg)`; };
   function dropNet(instant) { clearTimeout(net.timer); const el = net.el; net.el = null; net.held = false; net.pid = null; if (!el) return; if (instant) return el.remove(); el.classList.add("lift"); setTimeout(() => el.remove(), 420); }
   // 谁在场、能不能扣：蝴蝶（她的那只）或者海鸥。离它太远的点，照常是点门
-  function target() { return (GULL.here && !GULL.done) ? GULL : null; }      // 花园里只扣海鸥；蝴蝶在菜园、厨房抓
+  function target() { return null; }      // 12.28 起花园里什么都不扣：蝴蝶在菜园、厨房抓，海鸥只看不抓（网的代码留着，不再用）
+  // 戳海鸥：点在它身上，它吓一跳飞走，这一段时间不回来
+  const SPOOK_KEY = "snail_garden_gull_spooked";
+  const spooked = k => { try { return (JSON.parse(localStorage.getItem(SPOOK_KEY) || "{}"))[k]; } catch (_) { return false; } };
+  const spook = k => { try { const o = JSON.parse(localStorage.getItem(SPOOK_KEY) || "{}"); Object.keys(o).forEach(x => { if (x.slice(0, 10) < k.slice(0, 10)) delete o[x]; }); o[k] = 1; localStorage.setItem(SPOOK_KEY, JSON.stringify(o)); } catch (_) {} };
+  G.addEventListener("pointerdown", e => {
+    if (!GULL.here || GULL.done || GULL.leaving) return;
+    if (e.target.closest && e.target.closest(".tune, .sign, .cr-snail")) return;
+    const p = lp(e), c = GULL.center();
+    if (Math.hypot(p.x - c.x, p.y - c.y) > W() * .09) return;
+    e.preventDefault(); e.stopPropagation();
+    const n = bjNow(); if (TEST === "gull") local.gull.test = true; else spook(n.gameDate + "#" + GULL.visit);
+    SFX.pop && SFX.pop(); GULL.leaving = true; gullFly(GULL.cx * W() / 100 > p.x, false);
+  }, true);
   G.addEventListener("pointerdown", e => {
     const t = target(); if (!t || net.busy || net.pid !== null) return;
     if (e.target.closest && e.target.closest(".tune, .sign, .cr-snail")) return;
@@ -339,22 +352,13 @@
   // ======================================================================
   // 海鸥
   // ======================================================================
-  const VISIT_WINDOWS = [[660, 720], [780, 960], [1020, 1200], [1230, 1410]], VISIT_MIN = 5, NIGHT_VISIT = [1484, 1494];
-  const vHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; };
-  const vStart = (gd, i) => { const [a, b] = VISIT_WINDOWS[i]; return Math.round(a + vHash(gd + "#" + i) * (b - a - VISIT_MIN)); };
-  function curVisit(n) {
-    let m = n.hh * 60 + n.mm; if (n.hh < 5) m += 1440;
-    for (let i = 0; i < VISIT_WINDOWS.length; i++) { const a = vStart(n.gameDate, i); if (m >= a && m < a + VISIT_MIN) return i; }
-    return (m >= NIGHT_VISIT[0] && m < NIGHT_VISIT[1]) ? VISIT_WINDOWS.length : -1;
-  }
+  // 12.28 傍晚她定：花园的海鸥自己一套时间，上午 9–11、下午 14–17、晚上 20–23 一直在（红篱笆那五回照旧，不相干）
+  const GARDEN_WINDOWS = [[540, 660], [840, 1020], [1200, 1380]];
+  function curVisit(n) { const m = n.hh * 60 + n.mm; for (let i = 0; i < GARDEN_WINDOWS.length; i++) if (m >= GARDEN_WINDOWS[i][0] && m < GARDEN_WINDOWS[i][1]) return i; return -1; }
   function gullWanted(n) {
     if (TEST === "gull") return local.gull.test ? -1 : 0;
-    if (!DRY && !DATA) return -1;
     const i = curVisit(n); if (i < 0) return -1;
-    const done = DATA && DATA.seagullVisitsDone && DATA.seagullVisitsDone[n.gameDate];
-    if ((Array.isArray(done) && done.indexOf(i) >= 0) || local.gull[n.gameDate + "#" + i]) return -1;
-    if (((DATA && DATA.seagullDaily && Number(DATA.seagullDaily[n.gameDate])) || 0) >= 5) return -1;
-    if (snailCrawlingAnywhere(n)) return -1;                            // 蜗牛在外面爬的时候也不来
+    if (spooked(n.gameDate + "#" + i)) return -1;                       // 被戳跑了，这一段不回来
     return i;
   }
   const SB = HB + "img/seagull/", SF = k => SB + k + ".webp?v=2";
@@ -403,7 +407,7 @@
     later(t + 2800, () => { GULL.mode = "peck"; play(PECK, 170); });
     later(t + 4200, () => { GULL.mode = "watch"; play(["stand"], 0); then(); });
   }
-  function wander() { if (!GULL.here || GULL.done) return; const keys = Object.keys(SPOTS).filter(k => k !== GULL.last), k = keys[Math.floor(Math.random() * keys.length)]; GULL.last = k; visit(SPOTS[k], wander, rnd(5000, 7000)); }
+  function wander() { if (!GULL.here || GULL.done) return; if (Math.random() < .04) { gullFly(undefined, true, rnd(20000, 60000)); return; } const keys = Object.keys(SPOTS).filter(k => k !== GULL.last), k = keys[Math.floor(Math.random() * keys.length)]; GULL.last = k; visit(SPOTS[k], wander, rnd(5000, 7000)); }
   function gullEnter(fromRight) {
     clearT(); GULL.done = false; GULL.here = true;
     const k = Object.keys(SPOTS)[Math.floor(Math.random() * 9)], sp = SPOTS[k]; GULL.last = k;
@@ -420,12 +424,12 @@
     later(6000, wander);
     syncMusic();
   }
-  function gullFly(away, back) {             // 飞出画面；back＝过一会儿还回来
+  function gullFly(away, back, gone) {       // 飞出画面；back＝过一会儿还回来（gone＝在海上兜多久，毫秒）
     clearT(); GULL.mode = "air"; GULL.el.classList.remove("ground"); play(["prep"], 0);
     const right = away === undefined ? GULL.cx > 50 : away;
     setTimeout(() => { play(FLY, 90); move(right ? 110 : -10, Math.max(2, GULL.cy - 22), 1500, right ? 1 : -1, true); }, 160);
-    if (back) GULL.awayUntil = performance.now() + 1700 + rnd(6000, 10000);   // 吓跑了，过六到十秒再回来
-    setTimeout(() => { clearInterval(GULL.tick); if (GULL.el) GULL.el.remove(); GULL.here = false; syncMusic(); }, 1700);
+    if (back) GULL.awayUntil = performance.now() + 1700 + (gone || rnd(6000, 10000));   // 兜一圈再回来
+    setTimeout(() => { clearInterval(GULL.tick); if (GULL.el) GULL.el.remove(); GULL.here = false; GULL.leaving = false; syncMusic(); }, 1700);
   }
   // 一二三木头人：只有低头啄（peck 帧，抬头后 170ms 宽限）的时候扣得住
   GULL.catchable = () => GULL.mode === "peck" && (GULL.pecking || performance.now() - GULL.peckAt < 170);
@@ -524,7 +528,8 @@
 
   // ---------- 歌：蜗牛在花园爬、海鸥在花园的时候换蜗牛那首 ----------
   let snailHere = false;
-  function syncMusic() { const want = (snailHere && !local.snail.test) || (GULL.here && !GULL.done); if (window.__gbgm) window.__gbgm.snail(want); }
+  function syncMusic() { const want = snailHere && !local.snail.test;   // 海鸥来了不换歌（12.28）
+  if (window.__gbgm) window.__gbgm.snail(want); }
 
   // ---------- 每隔几秒看一眼该谁出来 ----------
   function loop() {
