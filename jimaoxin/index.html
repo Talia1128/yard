@@ -51,8 +51,8 @@
   #toast.on { opacity: 1; }
   /* 每封底下一排细线小图标，跟右上角太阳月亮一个画法（12.28 她要的：她的信底下复制、修改，我的信底下复制、收进留声机）。字照旧能长按选 */
   .acts { display: flex; gap: 16px; margin-top: 6px; color: var(--gray); }
-  .her + .acts, .acts.r { justify-content: flex-end; padding-right: 6px; } .me .acts { margin-top: 4px; } .me p:last-of-type { margin-bottom: 0; }
-  .her:has(+ .acts) { margin-bottom: 0; } .her + .acts { margin: 4px 0 18px; }
+  .her + .acts, .acts.r { justify-content: flex-end; padding-right: 6px; } .me .acts { margin: 0 0 0 -4px; } .me p:last-of-type { margin-bottom: 0; }
+  .her:has(+ .acts) { margin-bottom: 0; } .her + .acts { margin: 2px 0 0; } .acts.r + .me { margin-top: 4px; }   /* 12.28 她拿 Claude 那边一格一格比过：图标贴着信，信和信之间别空太大 */
   .acts button { width: 26px; height: 26px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: inherit; }
   .acts button:active { color: var(--main); }
   .editing .box { border-color: rgba(185, 133, 121, .55); }
@@ -157,7 +157,7 @@ function draw(keepPos) {
   log.replaceChildren(...list.map((m, idx) => {
     if (m.who === "xixi") { const f = document.createDocumentFragment();
       if (m.img) { const w = el("div", "her pic"), i = el("img"); i.alt = ""; pic(m.img).then(u => { if (u) i.src = u; }); i.onclick = () => { $("bigImg").src = i.src; $("big").classList.add("on"); }; w.append(i); f.append(w); }
-      if (m.text) { const w = el("div", "her"), b = el("div", "", m.text), tt = el("span", "t", m.at.slice(11, 16)); if (m.edited) tt.append(el("i", "", "改过"));
+      if (m.text) { const w = el("div", "her"), b = el("div", "", m.text), tt = el("span", "t", m.at.slice(11, 16));
         b.append(tt); w.append(b); f.append(w); f.append(acts(idx, m.who === "xixi" && !sealed(idx) ? ["copy", "edit"] : ["copy"], true)); } return f; }
     const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => { const p = el("p");
       t.trim().split(/(https?:\/\/\S+)/).forEach((s, i) => p.append(i % 2 ? Object.assign(el("a", "", s), { href: s }) : s)); w.append(p); }); w.append(acts(idx, ["copy", "disc"])); return w;
