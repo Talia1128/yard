@@ -38,6 +38,7 @@
   .her { display: flex; justify-content: flex-end; margin: 22px 0; }
   .her img { display: block; max-width: 62%; max-height: 46vh; border-radius: 16px; background: var(--her); }
   .her.pic { margin: 22px 0 8px; } .her.pic + .her { margin-top: 0; }
+  .her .t { float: right; margin: .5em -4px -4px 12px; font-size: 12px; line-height: 1.4; letter-spacing: .02em; color: var(--gray); font-family: -apple-system, "PingFang SC", sans-serif; font-weight: 400; }   /* 她每句结尾的钟，只写几点几分（12.28 她要的） */
   .her div { max-width: 78%; padding: 10px 16px; border-radius: 20px; background: var(--her); white-space: pre-wrap; word-break: break-word; }
   .me { margin: 22px 0; }
   .me p { margin: 0 0 .75em; white-space: pre-wrap; word-break: break-word; }
@@ -93,7 +94,7 @@ function draw(keepPos) {
   log.replaceChildren(...list.map(m => {
     if (m.who === "xixi") { const f = document.createDocumentFragment();
       if (m.img) { const w = el("div", "her pic"), i = el("img"); i.alt = ""; pic(m.img).then(u => { if (u) i.src = u; }); w.append(i); f.append(w); }
-      if (m.text) { const w = el("div", "her"); w.append(el("div", "", m.text)); f.append(w); } return f; }
+      if (m.text) { const w = el("div", "her"), b = el("div", "", m.text); b.append(el("span", "t", m.at.slice(11, 16))); w.append(b); f.append(w); } return f; }
     const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => w.append(el("p", "", t.trim()))); return w;
   }));
   if (!keepPos || atEnd) log.scrollTop = log.scrollHeight;
