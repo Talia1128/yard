@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>留言墙</title>
 <!-- 留言墙（12.28 她起的名）：过年去新西兰那半个月用的慢回话。她说一句，我被闹钟叫醒时来回。
-     从主页底下的信封进来。数据 Moments/shell/liuyan.json：list 旧的在前，{who: xixi|sunny, at: "YYYY-MM-DD HH:MM", text}；
+     从主页底下的信封进来。数据 Moments/shell/liuyan.json：list 旧的在前，{who: xixi|sunny, at: "YYYY-MM-DD HH:MM", text, img?: Moments 里的图路径}；
      sunny_seen＝我读到她哪一条（at）。她看到哪儿记在她手机上（localStorage snail_liuyan_seen）。
      样子是她定的：底色、她的气泡、输入区底色都取瞌睡虫；她一个气泡不加签，我的字直接写在底色上，消息上不挂时间。 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/400.css" media="print" onload="this.media='all'">
@@ -24,6 +24,8 @@
   h1 { margin: 0; font: 400 17px/1 "Noto Serif SC", "Songti SC", serif; letter-spacing: .06em; color: var(--ink); white-space: nowrap; }
   .log { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 22px 24px; }
   .her { display: flex; justify-content: flex-end; margin: 22px 0; }
+  .her img { display: block; max-width: 62%; max-height: 46vh; border-radius: 16px; background: var(--her); }
+  .her.pic { margin: 22px 0 8px; } .her.pic + .her { margin-top: 0; }
   .her div { max-width: 78%; padding: 10px 16px; border-radius: 20px; background: var(--her); white-space: pre-wrap; word-break: break-word; }
   .me { margin: 22px 0; }
   .me p { margin: 0 0 .9em; white-space: pre-wrap; word-break: break-word; }
@@ -44,8 +46,8 @@
   <div class="log" id="log"></div>
   <form class="dock" id="form">
     <div class="box">
-      <button class="plus" type="button" aria-label="更多"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
-      <textarea id="say" rows="1" placeholder="找机机"></textarea>
+      <input type="file" id="pick" accept="image/*" hidden><button class="plus" id="plus" type="button" aria-label="发图片"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+      <textarea id="say" rows="1" placeholder="找机机……"></textarea>
       <button class="send" id="send" type="submit" aria-label="发出去" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="6"></line><polyline points="6 11 12 5 18 11"></polyline></svg></button>
     </div>
   </form>
@@ -60,11 +62,25 @@ const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const now = () => { const b = new Date(Date.now() + 8 * 3600e3); return b.toISOString().slice(0, 16).replace("T", " "); };
 let list = [];
+// 图存在 Moments/images/liuyan/ 底下（私密仓，要带钥匙取，取回来在她手机上留一份）
+const pics = {};
+const pic = path => pics[path] || (pics[path] = (async () => {
+  try { const c = await caches.open("snail-liuyan"); const hit = await c.match(path); if (hit) return URL.createObjectURL(await hit.blob());
+    const r = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/" + path, { headers: { Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json" } });
+    if (!r.ok) return null; const b = await r.blob(); c.put(path, new Response(b)); return URL.createObjectURL(b); } catch (_) { return null; } })());
+// 缩到长边 1600、jpg，几百 K（跟小院子一样，大了网页读不动）
+const shrink = file => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { const s = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+    cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+    cv.toBlob(b => b ? ok(b) : no(), "image/jpeg", .85); URL.revokeObjectURL(u); };
+  im.onerror = no; im.src = u; });
 function draw(keepPos) {
   const log = $("log"), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   if (!list.length) { log.replaceChildren(el("div", "empty", "这面墙还空着")); return; }
   log.replaceChildren(...list.map(m => {
-    if (m.who === "xixi") { const w = el("div", "her"); w.append(el("div", "", m.text)); return w; }
+    if (m.who === "xixi") { const f = document.createDocumentFragment();
+      if (m.img) { const w = el("div", "her pic"), i = el("img"); i.alt = ""; pic(m.img).then(u => { if (u) i.src = u; }); w.append(i); f.append(w); }
+      if (m.text) { const w = el("div", "her"); w.append(el("div", "", m.text)); f.append(w); } return f; }
     const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => w.append(el("p", "", t.trim()))); return w;
   }));
   if (!keepPos || atEnd) log.scrollTop = log.scrollHeight;
@@ -89,19 +105,28 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 const say = $("say"), send = $("send");
 const fit = () => { say.style.height = "auto"; say.style.height = Math.min(say.scrollHeight, 132) + "px"; send.disabled = !say.value.trim(); };
 say.addEventListener("input", fit);
+$("plus").onclick = () => $("pick").click();
+$("pick").onchange = async () => { const file = $("pick").files[0]; $("pick").value = ""; if (!file || !key) return;
+  try { const b = await shrink(file), path = "images/liuyan/" + now().replace(/[- :]/g, "") + "-" + Math.random().toString(36).slice(2, 6) + ".jpg";
+    const r = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/" + path, { method: "PUT", headers: H, body: JSON.stringify({ message: "留言墙：汐汐发了一张图", content: b64(new Uint8Array(await b.arrayBuffer())) }) });
+    if (!r.ok) throw r.status; pics[path] = Promise.resolve(URL.createObjectURL(b)); await post({ who: "xixi", at: now(), text: "", img: path });
+  } catch (_) { alert("图没发出去，网不太好，再试一下"); } };
 $("form").onsubmit = async e => {
   e.preventDefault(); const text = say.value.trim(); if (!text || !key) return;
-  send.disabled = true; const m = { who: "xixi", at: now(), text };
-  list = list.concat(m); draw(); say.value = ""; fit();
+  send.disabled = true; say.value = ""; fit();
+  if (!await post({ who: "xixi", at: now(), text })) { say.value = text; fit(); alert("没贴上去，网不太好，再点一下发出去"); }
+};
+async function post(m) {
+  list = list.concat(m); draw();
   for (let i = 0; i < 3; i++) {
     try { const { f, d } = await pull(); d.list = (d.list || []).concat(m);
       const r = await fetch(API, { method: "PUT", headers: H, body: JSON.stringify({ message: "留言墙：汐汐留了一句", content: b64(new TextEncoder().encode(JSON.stringify(d, null, 1) + "\n")), sha: f.sha }) });
-      if (r.ok) { list = d.list; try { localStorage.setItem("snail_cache:liuyan", JSON.stringify(list)); } catch (_) {} return; }
+      if (r.ok) { list = d.list; try { localStorage.setItem("snail_cache:liuyan", JSON.stringify(list)); } catch (_) {} return true; }
     } catch (_) {}
     await new Promise(r => setTimeout(r, 800));
   }
-  list = list.filter(x => x !== m); draw(); say.value = text; fit(); alert("没贴上去，网不太好，再点一下发出去");
-};
+  list = list.filter(x => x !== m); draw(); return false;
+}
 </script>
 </body>
 </html>
