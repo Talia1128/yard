@@ -15,13 +15,13 @@
   :root { --bg: #f9f6f1; --main: #85756a; --ink: #6b5b50; --gray: #a3978d; --her: #f4ede7; --dock: #faf4ee; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; overflow: hidden; }
-  body { background: var(--bg); color: var(--ink); font: 400 16px/1.8 "Noto Serif SC", "Songti SC", serif; letter-spacing: .03em; }
+  body { background: var(--bg); color: var(--ink); font: 400 17.5px/1.8 "Noto Serif SC", "Songti SC", serif; letter-spacing: .03em; }
   a { color: inherit; text-decoration: none; }
   .page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 460px; margin: 0 auto; }
-  .bar { flex: none; display: flex; align-items: baseline; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 14px) 24px 12px; }
-  .bar a, .bar span { width: 76px; font-size: 14px; }
+  .bar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 14px) 24px 12px; }
+  .bar a, .bar span { flex: none; width: 76px; font-size: 14px; }
   .bar .back { display: flex; align-items: center; height: 22px; margin-left: -6px; color: var(--main); }
-  h1 { margin: 0; font: 400 17px/1 "Noto Serif SC", "Songti SC", serif; letter-spacing: .06em; color: var(--ink); white-space: nowrap; }
+  h1 { margin: 0; font: 400 17px/22px "Noto Serif SC", "Songti SC", serif; letter-spacing: .06em; color: var(--ink); white-space: nowrap; }
   .log { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 22px 24px; }
   .her { display: flex; justify-content: flex-end; margin: 22px 0; }
   .her img { display: block; max-width: 62%; max-height: 46vh; border-radius: 16px; background: var(--her); }
@@ -34,10 +34,10 @@
   .dock { flex: none; background: var(--dock); padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); }
   .box { display: flex; align-items: flex-end; gap: 10px; padding: 7px 7px 7px 14px; border: 1px solid rgba(133, 117, 106, .16); border-radius: 26px; background: rgba(255, 255, 255, .55); }
   .plus { flex: none; width: 32px; height: 36px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
-  textarea { flex: 1; min-height: 36px; max-height: 132px; padding: 6px 0; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font: inherit; line-height: 24px; }
+  textarea { flex: 1; min-height: 36px; max-height: 136px; padding: 5px 0; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font: inherit; line-height: 26px; }
   textarea::placeholder { color: var(--gray); opacity: .8; }
-  .send { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; padding: 0; background: var(--her); color: var(--main); transition: opacity .2s; }
-  .send:disabled { opacity: .45; }
+  .send { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; padding: 0; background: #e9ddd2; color: var(--main); transition: opacity .2s; }
+  .send:disabled { opacity: .75; }
 </style>
 </head>
 <body>
