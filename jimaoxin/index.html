@@ -71,6 +71,7 @@
   .me a { color: var(--main); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(133, 117, 106, .4); word-break: break-all; }
   .empty { margin-top: 30vh; text-align: center; color: var(--gray); font-size: 14px; }
   .dock { flex: none; background: var(--dock); padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); }
+  body.kb .dock { padding-bottom: 8px; }   /* 键盘弹出来时底下那截横杠被键盘盖住了，不用再让 */
   .box { display: flex; align-items: flex-end; gap: 10px; padding: 7px 7px 7px 14px; border: 1px solid rgba(133, 117, 106, .16); border-radius: 26px; background: rgba(255, 255, 255, .55); }
   .plus { flex: none; width: 32px; height: 36px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--main); }
   textarea { flex: 1; min-height: 38px; max-height: 150px; padding: 4px 0; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font: inherit; line-height: 29px; }
@@ -184,6 +185,16 @@ $("tog").onclick = () => { const s = document.body.classList.toggle("song"); try
 refresh(); setInterval(refresh, 60e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 const say = $("say"), send = $("send");
+// 键盘弹出来：整页缩成键盘上面剩下的那么高，标题栏留在顶上，输入框贴着键盘（Safari 那条 ∧ ∨ ✓ 的上沿）。12.28 她拿 Claude 那边比出来的
+(() => { const vv = window.visualViewport, pg = document.querySelector(".page"); if (!vv || !pg) return;
+  const fitVV = () => { const kb = window.innerHeight - vv.height > 120, log = document.querySelector(".log");
+    const nearEnd = log && log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+    if (kb) { pg.style.height = vv.height + "px"; pg.style.transform = `translateY(${vv.offsetTop}px)`; }
+    else { pg.style.height = ""; pg.style.transform = ""; }
+    document.body.classList.toggle("kb", kb);
+    if (nearEnd) requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; }); };
+  vv.addEventListener("resize", fitVV); vv.addEventListener("scroll", fitVV);
+})();
 const fit = () => { say.style.height = "auto"; say.style.height = Math.min(say.scrollHeight, 150) + "px"; send.disabled = !say.value.trim(); };
 say.addEventListener("input", () => { fit(); if (editing && !say.value.trim()) endEdit(); });   // 改信时把字删光＝不改了
 $("plus").onclick = () => $("pick").click();
