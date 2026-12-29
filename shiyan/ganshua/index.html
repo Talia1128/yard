@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>彩虹棉花糖 · 干刷试色</title>
+<title>彩虹棉花糖 · 试色</title>
 <style>
   html,body{margin:0;height:100%;background:#f6efe4;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
   canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
@@ -17,95 +17,93 @@
 <canvas id="c"></canvas>
 <div class="pal" id="pal"></div>
 <script>
+// 12.29 夜第二版：她说颗粒太粗、涂起来空间小。改成有点干的水彩：大一点的软笔头，透明，
+// 顺着笔走的方向带一丝丝刷痕，笔边颜色积得略深；两色叠在一起是透出来的混色（正片叠底）。
+// 外形也换成要一笔画的那团：竹签、蝴蝶结、十四个大小不一的泡泡、往里卷三圈的糖丝。
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 const DPR = Math.min(3, window.devicePixelRatio || 1);
-let W, H, paint, pctx, grain, mask, candy;
-const COLORS = ["#f4a7b9", "#f7c38c", "#f6e38e", "#a8dcc2", "#9fc7ec", "#c7b2e6"];
+let W, H, S, CX, CY, paint, pctx, stroke, sctx, mask, outline, region;
+const COLORS = ["#f2a0b6", "#f6bd86", "#f3dc7c", "#9fd6bb", "#94bfe8", "#c2aae3"];
 let cur = COLORS[0];
 
-// 一团棉花糖：大小不一的圆泡并在一起，底下一根竹签
-function makeCandy() {
-  const s = Math.min(W, H * 0.62) / 400, cx = W / 2, cy = H * 0.40;
-  const P = [[0,-70,78],[-78,-30,58],[78,-34,60],[-112,34,46],[112,30,48],[-62,72,56],[62,74,56],[0,92,52],[-30,8,70],[34,10,70]];
-  return { s, cx, cy, puffs: P.map(([x,y,r]) => [cx + x*s, cy + y*s, r*s]), stick: [cx, cy + 140*s, cx + 6*s, cy + 300*s] };
-}
-function candyPath(c, grow = 0) {
-  const p = new Path2D();
-  c.puffs.forEach(([x,y,r]) => { p.moveTo(x + r + grow, y); p.arc(x, y, r + grow, 0, Math.PI*2); });
-  return p;
-}
-// 纸纹：几层大小不同的噪点叠起来，颜料只沾凸起的地方
-function makeGrain() {
-  const g = document.createElement("canvas"); g.width = W; g.height = H;
-  const gx = g.getContext("2d"), img = gx.createImageData(W, H), d = img.data;
-  const layer = (cell) => { const cw = Math.ceil(W/cell)+2, ch = Math.ceil(H/cell)+2, v = new Float32Array(cw*ch);
-    for (let i = 0; i < v.length; i++) v[i] = Math.random();
-    return (x, y) => { const fx = x/cell, fy = y/cell, ix = fx|0, iy = fy|0, tx = fx-ix, ty = fy-iy;
-      const a = v[iy*cw+ix], b = v[iy*cw+ix+1], c2 = v[(iy+1)*cw+ix], e = v[(iy+1)*cw+ix+1];
-      const sx = tx*tx*(3-2*tx), sy = ty*ty*(3-2*ty);
-      return (a*(1-sx)+b*sx)*(1-sy) + (c2*(1-sx)+e*sx)*sy; }; };
-  const L1 = layer(2.2*DPR), L2 = layer(5*DPR), L3 = layer(13*DPR);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const n = L1(x,y)*0.5 + L2(x,y)*0.32 + L3(x,y)*0.18;
-    const a = Math.max(0, Math.min(1, (n - 0.38) * 3.2));
-    const i = (y*W + x) * 4; d[i] = d[i+1] = d[i+2] = 0; d[i+3] = a * 255;
+const rnd = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// 外形：单位坐标，中心 (0,0)，往下 y 为正
+function ring() {   // 外圈：14 个宽窄不一的圆泡，像一团扯蓬的云
+  const N = 14, ws = []; let sum = 0;
+  for (let k = 0; k < N; k++) { const w = 0.7 + rnd(k + 7) * 0.7; ws.push(w); sum += w; }
+  const pts = []; let acc = 0;
+  for (let k = 0; k < N; k++) {
+    const a0 = acc / sum, a1 = (acc + ws[k]) / sum; acc += ws[k];
+    const amp = 9 + rnd(k) * 10 + ws[k] * 6, base = 104 + (rnd(k + 40) - 0.5) * 10;
+    for (let j = 0; j <= 24; j++) { const f = j / 24, u = a0 + (a1 - a0) * f, th = Math.PI / 2 + u * Math.PI * 2;
+      const r = base + amp * Math.pow(Math.sin(f * Math.PI), 0.6);
+      pts.push([Math.cos(th) * r * 1.12, Math.sin(th) * r * 0.96 - 8]); }
   }
-  gx.putImageData(img, 0, 0); return g;
+  return pts;
 }
+function shapePts() {
+  const pts = [], P = (x, y) => pts.push([x, y]);
+  for (let i = 0; i <= 24; i++) P(0, 330 - i * 8.5);            // 竹签：从底往上到 (0,126)
+  const loop = (dir) => { for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2;
+      P(dir * (24 - 24 * Math.cos(t)), 128 - 13 * Math.sin(t) * dir); } };
+  loop(-1); loop(1);                                             // 蝴蝶结两个圈
+  const tail = (dir) => { P(dir * 7, 136); P(dir * 15, 150); P(dir * 22, 164); P(dir * 14, 160); P(dir * 8, 150); P(0, 130); };
+  tail(-1); tail(1);                                             // 两条小飘带
+  P(0, 118); P(0, 110);
+  ring().forEach(p => P(p[0], p[1]));                            // 外圈一周
+  const T = 3, M = 360;                                          // 往里卷三圈的糖丝
+  for (let i = 0; i <= M; i++) { const u = i / M, th = Math.PI / 2 + u * T * Math.PI * 2, r = 86 * (1 - u) + 6;
+    P(Math.cos(th) * r * 1.1, Math.sin(th) * r * 0.94 - 8); }
+  return pts;
+}
+const regionPts = ring;
+const tp = ([x, y]) => [CX + x * S, CY + y * S];
 function resize() {
   W = Math.round(innerWidth * DPR); H = Math.round(innerHeight * DPR); cv.width = W; cv.height = H;
-  candy = makeCandy(); grain = makeGrain();
-  paint = document.createElement("canvas"); paint.width = W; paint.height = H; pctx = paint.getContext("2d");
-  mask = document.createElement("canvas"); mask.width = W; mask.height = H;
-  const mx = mask.getContext("2d"); mx.fillStyle = "#000"; mx.fill(candyPath(candy));
+  S = Math.min(W / 290, H / 620); CX = W / 2; CY = H * 0.36;
+  outline = shapePts().map(tp); region = regionPts().map(tp);
+  const mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c; };
+  paint = mk(); pctx = paint.getContext("2d"); stroke = mk(); sctx = stroke.getContext("2d"); mask = mk();
+  const mx = mask.getContext("2d"); mx.fillStyle = "#000"; mx.beginPath(); region.forEach(([x, y], i) => i ? mx.lineTo(x, y) : mx.moveTo(x, y)); mx.fill();
   draw();
 }
 function draw() {
-  ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "#f6efe4"; ctx.fillRect(0, 0, W, H);
-  ctx.globalAlpha = 0.035; ctx.drawImage(grain, 0, 0); ctx.globalAlpha = 1;   // 纸面本身淡淡的纹
-  const c = candy, lw = 3.2 * DPR;
-  // 竹签
-  ctx.strokeStyle = "#cfae84"; ctx.lineWidth = 7 * DPR; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(c.stick[0], c.stick[1]); ctx.lineTo(c.stick[2], c.stick[3]); ctx.stroke();
-  // 棉花糖里面先铺一层更白的纸
-  ctx.fillStyle = "#fffaf3"; ctx.fill(candyPath(c));
+  ctx.fillStyle = "#fffaf3"; ctx.beginPath(); region.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.fill();
   ctx.drawImage(paint, 0, 0);
-  // 外轮廓：所有圆先描粗边，再用纸色盖掉里面，只剩最外一圈
-  const o = document.createElement("canvas"); o.width = W; o.height = H; const ox = o.getContext("2d");
-  ox.strokeStyle = "#8f7262"; ox.lineWidth = lw * 2; c.puffs.forEach(([x,y,r]) => { ox.beginPath(); ox.arc(x, y, r, 0, Math.PI*2); ox.stroke(); });
-  ox.globalCompositeOperation = "destination-out"; ox.fill(candyPath(c));
-  ctx.drawImage(o, 0, 0);
+  if (sctx._live) { ctx.save(); ctx.globalAlpha = 0.62; ctx.globalCompositeOperation = "multiply"; ctx.drawImage(stroke, 0, 0); ctx.restore(); }
+  ctx.strokeStyle = "#8f7262"; ctx.lineWidth = 3 * DPR; ctx.lineJoin = ctx.lineCap = "round";
+  ctx.beginPath(); outline.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
 }
-// 一下干刷：毛边圆点 × 纸纹 × 棉花糖形状，透明度低，来回涂才变实
-const tmp = document.createElement("canvas"), tx = tmp.getContext("2d");
-function dab(x, y, r) {
-  const R = Math.ceil(r * 1.3), sz = R * 2;
-  if (tmp.width !== sz) { tmp.width = tmp.height = sz; }
-  tx.globalCompositeOperation = "source-over"; tx.clearRect(0, 0, sz, sz);
-  tx.fillStyle = cur;
-  for (let k = 0; k < 7; k++) {   // 几个错开的小圆凑成毛毛的笔头
-    const a = Math.random() * Math.PI * 2, d = Math.random() * r * 0.45, rr = r * (0.55 + Math.random() * 0.4);
-    tx.globalAlpha = 0.5; tx.beginPath(); tx.arc(R + Math.cos(a)*d, R + Math.sin(a)*d, rr, 0, Math.PI*2); tx.fill();
-  }
-  tx.globalAlpha = 1; tx.globalCompositeOperation = "destination-in";
-  tx.drawImage(grain, x - R, y - R, sz, sz, 0, 0, sz, sz);
-  tx.drawImage(mask, x - R, y - R, sz, sz, 0, 0, sz, sz);
-  pctx.globalAlpha = 0.42; pctx.drawImage(tmp, x - R, y - R); pctx.globalAlpha = 1;
+// 笔头：一排软毛，每根毛透明度不一样，顺着方向拖出细刷痕；靠边的毛颜色重一点
+let bristles = [], last = null, raf = 0;
+function newBristles() {
+  const n = 16; bristles = [];
+  for (let i = 0; i < n; i++) { const off = (i / (n - 1) - 0.5) * 2; const edge = Math.abs(off) > 0.78;
+    bristles.push({ off: off + (Math.random() - 0.5) * 0.08, w: (0.18 + Math.random() * 0.16), a: edge ? 0.55 + Math.random() * 0.25 : 0.22 + Math.random() * 0.3 }); }
 }
-let last = null, raf = 0;
-function stroke(x, y) {
-  const r = 15 * DPR;
-  if (!last) { dab(x, y, r); last = [x, y]; return; }
-  const dx = x - last[0], dy = y - last[1], dist = Math.hypot(dx, dy), step = r * 0.35;
-  for (let t = step; t <= dist; t += step) dab(last[0] + dx * t / dist, last[1] + dy * t / dist, r);
-  if (dist >= step) last = [x, y];
+function seg(x0, y0, x1, y1) {
+  const R = 22 * DPR, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  sctx.save(); sctx.beginPath(); region.forEach(([x, y], i) => i ? sctx.lineTo(x, y) : sctx.moveTo(x, y)); sctx.clip();
+  sctx.strokeStyle = cur; sctx.lineCap = "round";
+  for (const b of bristles) { sctx.globalAlpha = b.a * 0.5; sctx.lineWidth = R * b.w * 2.2;
+    sctx.beginPath(); sctx.moveTo(x0 + nx * b.off * R, y0 + ny * b.off * R); sctx.lineTo(x1 + nx * b.off * R, y1 + ny * b.off * R); sctx.stroke(); }
+  sctx.globalAlpha = 0.06; sctx.fillStyle = cur; sctx.beginPath(); sctx.arc(x1, y1, R * 0.9, 0, Math.PI * 2); sctx.fill();   // 底下一层淡淡的水
+  sctx.restore();
+}
+function move(x, y) {
+  if (!last) { last = [x, y]; seg(x, y, x + 0.1, y + 0.1); }
+  else { const d = Math.hypot(x - last[0], y - last[1]); if (d < 3 * DPR) return; seg(last[0], last[1], x, y); last = [x, y]; }
   if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); });
 }
-cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); last = null; stroke(e.clientX * DPR, e.clientY * DPR); });
-cv.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") { if (last) stroke(e.clientX * DPR, e.clientY * DPR); } });
-const up = () => { last = null; };
-cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+function end() {   // 一笔画完，像水彩一样晾在纸上：叠在之前的颜色上透出混色
+  if (!sctx._live) return;
+  pctx.save(); pctx.globalAlpha = 0.62; pctx.globalCompositeOperation = "multiply"; pctx.drawImage(stroke, 0, 0); pctx.restore();
+  sctx.clearRect(0, 0, W, H); sctx._live = false; last = null; draw();
+}
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); newBristles(); sctx._live = true; last = null; move(e.clientX * DPR, e.clientY * DPR); });
+cv.addEventListener("pointermove", e => { if (sctx._live) move(e.clientX * DPR, e.clientY * DPR); });
+cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
 
 const pal = document.getElementById("pal");
 COLORS.forEach((c, i) => { const b = document.createElement("button"); b.style.background = c; if (!i) b.className = "on";
