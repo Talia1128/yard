@@ -29,12 +29,12 @@ let cur = COLORS[0];
 const rnd = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 // 外形：单位坐标，中心 (0,0)，往下 y 为正
 function ring() {   // 外圈：14 个宽窄不一的圆泡，像一团扯蓬的云
-  const N = 14, ws = []; let sum = 0;
-  for (let k = 0; k < N; k++) { const w = 0.7 + rnd(k + 7) * 0.7; ws.push(w); sum += w; }
+  const N = 18, ws = []; let sum = 0;
+  for (let k = 0; k < N; k++) { const w = 0.55 + rnd(k + 7) * 1.0; ws.push(w); sum += w; }
   const pts = []; let acc = 0;
   for (let k = 0; k < N; k++) {
     const a0 = acc / sum, a1 = (acc + ws[k]) / sum; acc += ws[k];
-    const amp = 9 + rnd(k) * 10 + ws[k] * 6, base = 104 + (rnd(k + 40) - 0.5) * 10;
+    const amp = 7 + rnd(k) * 10 + ws[k] * 6, base = 104 + (rnd(k + 40) - 0.5) * 12;
     for (let j = 0; j <= 24; j++) { const f = j / 24, u = a0 + (a1 - a0) * f, th = Math.PI / 2 + u * Math.PI * 2;
       const r = base + amp * Math.pow(Math.sin(f * Math.PI), 0.6);
       pts.push([Math.cos(th) * r * 1.12, Math.sin(th) * r * 0.96 - 8]); }
@@ -47,21 +47,25 @@ function shapePts() {
   const loop = (dir) => { for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2;
       P(dir * (24 - 24 * Math.cos(t)), 128 - 13 * Math.sin(t) * dir); } };
   loop(-1); loop(1);                                             // 蝴蝶结两个圈
-  const tail = (dir) => { P(dir * 7, 136); P(dir * 15, 150); P(dir * 22, 164); P(dir * 14, 160); P(dir * 8, 150); P(0, 130); };
+  const tail = (dir) => { P(dir * 6, 138); P(dir * 13, 152); P(dir * 17, 166); P(dir * 27, 180); P(dir * 19, 178); P(dir * 11, 166); P(dir * 6, 150); P(0, 130); };
   tail(-1); tail(1);                                             // 两条小飘带
   P(0, 118); P(0, 110);
   ring().forEach(p => P(p[0], p[1]));                            // 外圈一周
-  const T = 3, M = 360;                                          // 往里卷三圈的糖丝
-  for (let i = 0; i <= M; i++) { const u = i / M, th = Math.PI / 2 + u * T * Math.PI * 2, r = 86 * (1 - u) + 6;
-    P(Math.cos(th) * r * 1.1, Math.sin(th) * r * 0.94 - 8); }
   return pts;
 }
 const regionPts = ring;
+// 里面五朵棉花云（代码画好的淡轮廓，不用一笔画）
+const CLOUDS = [[-44,-54,1.15],[42,-62,1.0],[-52,22,1.0],[44,18,1.2],[-2,62,0.85]];
+function cloudPath(c) { const p = new Path2D(); const [cx, cy, s0] = c, s = s0 * S;
+  [[-15,5,15],[0,-5,19],[15,5,14],[-6,9,13],[7,10,13]].forEach(([x,y,r]) => { const X = CX + (cx + x * s0) * S, Y = CY + (cy + y * s0) * S;
+    p.moveTo(X + r * s, Y); p.arc(X, Y, r * s, 0, Math.PI * 2); });
+  return p; }
+let cloudPaths = [], zone = -1;
 const tp = ([x, y]) => [CX + x * S, CY + y * S];
 function resize() {
   W = Math.round(innerWidth * DPR); H = Math.round(innerHeight * DPR); cv.width = W; cv.height = H;
   S = Math.min(W / 290, H / 620); CX = W / 2; CY = H * 0.36;
-  outline = shapePts().map(tp); region = regionPts().map(tp);
+  outline = shapePts().map(tp); region = regionPts().map(tp); cloudPaths = CLOUDS.map(cloudPath);
   const mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c; };
   paint = mk(); pctx = paint.getContext("2d"); stroke = mk(); sctx = stroke.getContext("2d"); mask = mk();
   const mx = mask.getContext("2d"); mx.fillStyle = "#000"; mx.beginPath(); region.forEach(([x, y], i) => i ? mx.lineTo(x, y) : mx.moveTo(x, y)); mx.fill();
@@ -72,8 +76,14 @@ function draw() {
   ctx.fillStyle = "#fffaf3"; ctx.beginPath(); region.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.fill();
   ctx.drawImage(paint, 0, 0);
   if (sctx._live) ctx.drawImage(stroke, 0, 0);
-  ctx.strokeStyle = "#8f7262"; ctx.lineWidth = 3 * DPR; ctx.lineJoin = ctx.lineCap = "round";
-  ctx.beginPath(); outline.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+  // 棉花云的淡轮廓：每朵先描粗边再挖掉里面，只留外面一圈
+  const o = document.createElement("canvas"); o.width = W; o.height = H; const ox = o.getContext("2d");
+  cloudPaths.forEach(cp => { ox.strokeStyle = "#c4b0a3"; ox.lineWidth = 3.4 * DPR; ox.stroke(cp); ox.globalCompositeOperation = "destination-out"; ox.fill(cp); ox.globalCompositeOperation = "source-over"; });
+  ctx.drawImage(o, 0, 0);
+  // 外圈：画成了就是通用的金色
+  ctx.strokeStyle = "#d9b45f"; ctx.shadowColor = "rgba(240,200,110,.55)"; ctx.shadowBlur = 6 * DPR;
+  ctx.lineWidth = 3.4 * DPR; ctx.lineJoin = ctx.lineCap = "round";
+  ctx.beginPath(); outline.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.shadowBlur = 0;
 }
 // 第三版（12.30 零点）：她要的是“颜料多涂几层、看起来有点干”——水粉／厚涂那种。
 // 不透明，后涂的盖住先涂的；笔上颜料越拖越少，尾巴会干得飞白；刷痕里一丝亮一丝暗，像颜料堆起来的棱。
@@ -93,7 +103,8 @@ function redrawStroke() {
   const R = 15 * DPR, LOAD = 420 * DPR;   // 12.30 她嫌粗，笔头收细
   sctx.clearRect(0, 0, W, H);
   if (pts.length < 2) return;
-  sctx.save(); sctx.beginPath(); region.forEach(([x, y], i) => i ? sctx.lineTo(x, y) : sctx.moveTo(x, y)); sctx.clip();
+  sctx.save();
+  if (zone >= 0) sctx.clip(cloudPaths[zone]); else { sctx.beginPath(); region.forEach(([x, y], i) => i ? sctx.lineTo(x, y) : sctx.moveTo(x, y)); sctx.clip(); }
   sctx.lineCap = "round"; sctx.lineJoin = "round";
   for (const b of bristles) {
     const cut = Math.max(0, (1 - b.dry / 1.25)) * LOAD + 18 * DPR;   // 这根毛的颜料走到哪儿就干了
@@ -107,6 +118,7 @@ function redrawStroke() {
     }
     sctx.stroke();
   }
+  if (zone < 0) { sctx.globalAlpha = 1; sctx.globalCompositeOperation = "destination-out"; cloudPaths.forEach(cp => sctx.fill(cp)); }
   sctx.restore();
 }
 function move(x, y) {
@@ -123,7 +135,7 @@ function end() {   // 一笔干在纸上，盖住底下的颜色
   pctx.drawImage(stroke, 0, 0);
   sctx.clearRect(0, 0, W, H); sctx._live = false; pts = []; draw();
 }
-cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); newBristles(); pts = []; sctx._live = true; move(e.clientX * DPR, e.clientY * DPR); });
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); newBristles(); pts = []; zone = cloudPaths.findIndex(cp => ctx.isPointInPath(cp, e.clientX * DPR, e.clientY * DPR)); sctx._live = true; move(e.clientX * DPR, e.clientY * DPR); });
 cv.addEventListener("pointermove", e => { if (sctx._live) move(e.clientX * DPR, e.clientY * DPR); });
 cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
 
