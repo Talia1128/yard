@@ -418,7 +418,7 @@
   position: relative;
   width: min(92vw, calc(86dvh * 0.8), 430px);
   aspect-ratio: 1122 / 1402;
-  background: url("img/flower/summary-card.png") center / 100% 100% no-repeat;
+  background: url("img/flower/summary-card.webp") center / 100% 100% no-repeat;
   filter: drop-shadow(0 20px 44px rgba(28, 24, 22, 0.38));
   transform: translateY(14px) scale(0.93);
   transition: transform 0.46s cubic-bezier(0.22, 1.16, 0.36, 1);

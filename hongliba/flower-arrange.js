@@ -413,7 +413,7 @@
         <button type="button" class="fa-page-arrow prev" id="fa-prev-page" aria-label="上一页"></button>
         <button type="button" class="fa-page-arrow next" id="fa-next-page" aria-label="下一页"></button>
         <button type="button" class="fa-done-btn" id="fa-done-btn" aria-label="Done">
-          <img src="${P}img/kitchen/ui-btn-done.png" alt="Done" draggable="false">
+          <img src="${P}img/kitchen/ui-btn-done.webp" alt="Done" draggable="false">
         </button>
       </div>
     `;

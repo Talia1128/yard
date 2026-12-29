@@ -22,7 +22,7 @@
   top: calc(var(--top, 0px) + 16.3vw);
   width: 24vw;
   aspect-ratio: 400 / 250;
-  background-image: url(img/kitchen/ui-sign-right.png);
+  background-image: url(img/kitchen/ui-sign-right.webp);
   font-size: 3.7vw;
   padding-right: 3.2vw;
   padding-bottom: .5vw;
@@ -32,7 +32,7 @@
   top: calc(var(--top, 0px) + 2.6vw);
   width: 23.5vw;
   aspect-ratio: 400 / 246;
-  background-image: url(img/kitchen/ui-sign-left.png);
+  background-image: url(img/kitchen/ui-sign-left.webp);
   font-size: 3.6vw;
   padding-left: 3.2vw;
   padding-bottom: .5vw;
@@ -260,7 +260,7 @@
   50% { transform: translateX(-50%) translateY(-3px); }
 }
 
-/* 底部工具栏（12.15 汐汐定）：跟田里一模一样的木牌（img/ui/panel.png）和大小，三格在木牌里，圆框里一枚蜗牛币填满、不显示数字 */
+/* 底部工具栏（12.15 汐汐定）：跟田里一模一样的木牌（img/ui/panel.webp）和大小，三格在木牌里，圆框里一枚蜗牛币填满、不显示数字 */
 #k-dock {
   position: absolute;
   left: 50%;
@@ -291,7 +291,7 @@
   width: 23.5%;
   aspect-ratio: 1;
   transform: translateX(-50%);
-  background: url(img/ui/slot-off.png) center / 100% 100% no-repeat;
+  background: url(img/ui/slot-off.webp) center / 100% 100% no-repeat;
   cursor: pointer;
   transition: transform .12s ease;
 }
@@ -377,7 +377,7 @@
   width: min(100vw, calc(96vh * 0.75), 480px);
   aspect-ratio: 1086 / 1448;
   container-type: inline-size;
-  background-image: url(img/kitchen/ui-pearl-book-base.png);
+  background-image: url(img/kitchen/ui-pearl-book-base.webp);
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
@@ -710,7 +710,7 @@
   background-position: center;
 }
 .book-pg-btn.active {
-  background-image: url(img/kitchen/ui-pearl-pg-on.png?v=3);
+  background-image: url(img/kitchen/ui-pearl-pg-on.webp?v=3);
   color: #fffbf4;
   text-shadow: 0 1px 2px rgba(60, 82, 108, .48);
 }
@@ -741,7 +741,7 @@
   width: min(100vw, calc(96vh * 0.75), 480px);
   aspect-ratio: 1086 / 1448;
   container-type: inline-size;
-  background: url(img/kitchen/ui-detail-pearl.png) center / 100% 100% no-repeat;
+  background: url(img/kitchen/ui-detail-pearl.webp) center / 100% 100% no-repeat;
   filter: drop-shadow(0 18px 36px rgba(42, 28, 18, .44));
   animation: pearl-pop .26s cubic-bezier(.25, 1.25, .4, 1);
   user-select: none;
@@ -1058,14 +1058,14 @@
   left: 2.2vw;
   width: 19.2vw;
   aspect-ratio: 400 / 246;
-  background-image: url(img/kitchen/ui-sign-left.png);
+  background-image: url(img/kitchen/ui-sign-left.webp);
   padding-left: 2.8vw;
 }
 #cook-to-kitchen {
   right: 2.2vw;
   width: 19.6vw;
   aspect-ratio: 400 / 250;
-  background-image: url(img/kitchen/ui-sign-right.png);
+  background-image: url(img/kitchen/ui-sign-right.webp);
   padding-right: 2.8vw;
 }
 #cook-to-kitchen.pulse-guide {
@@ -1141,7 +1141,7 @@
   width: 90vw;
   max-width: 420px;
   aspect-ratio: 1552 / 245;
-  background: url(img/kitchen/ui-long-platter.png) center / 100% 100% no-repeat;
+  background: url(img/kitchen/ui-long-platter.webp) center / 100% 100% no-repeat;
   border: none;
   border-radius: 0;
   padding: 0 13% 0 11%;
@@ -1386,7 +1386,7 @@
   width: 100%;
   height: var(--strip-h, 52px);
   flex: 0 0 auto;
-  background-image: url(img/kitchen/bg-stove.png);
+  background-image: url(img/kitchen/bg-stove.webp);
   background-size: 100% var(--bg-h, 860px);
   background-position: center bottom;
   background-repeat: no-repeat;

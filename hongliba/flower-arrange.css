@@ -216,7 +216,7 @@ body.night .fa-table-shadow {
   position: relative;
   width: min(94vw, calc(89dvh * 0.75), 460px);
   aspect-ratio: 3 / 4;
-  background: url("img/flower/arrange-card.png?v=2") center / 100% 100% no-repeat;
+  background: url("img/flower/arrange-card.webp?v=2") center / 100% 100% no-repeat;
   filter: drop-shadow(0 18px 38px rgba(24, 28, 32, 0.42));
   animation: fa-card-pop 0.28s cubic-bezier(0.22, 1.18, 0.36, 1);
   touch-action: none;

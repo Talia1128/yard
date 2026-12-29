@@ -4,13 +4,13 @@
 
   const BG_SPECS = {
     overview: { src: "img/kitchen/bg-overview.png?v=1218", nightSrc: (window.HL_XMAS ? "img/kitchen/bg-overview-night-xmas.png" : "img/kitchen/bg-overview-night.png?v=1218"), w: 852, h: 1846, label: "海边厨房总图", tip: "" },
-    board:    { src: "img/kitchen/bg-board.png?v=1217", w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
-    plate:    { src: "img/kitchen/bg-plate.jpeg",       w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
-    sink:     { src: "img/kitchen/bg-sink.png",         w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
-    stove:    { src: "img/kitchen/bg-stove.png",        w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
-    oven:     { src: "img/kitchen/bg-stove.png",        w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
-    brick:    { src: "img/kitchen/bg-brick.jpeg",       w: 852, h: 1846, label: "砖砌烤炉", tip: "海边柴火砖窑：留着以后做窑烤披萨和海边烧烤" },
-    spice:    { src: "img/kitchen/bg-spice.png",        nightSrc: "img/kitchen/bg-spice-night.png?v=1219", w: 852, h: 1720, label: "调料柜", tip: "" },
+    board:    { src: "img/kitchen/bg-board.webp?v=1217", w: 878, h: 1792, label: "案板", tip: "木砧板：洗好的菜放左篮，切完拨进右边小碗" },
+    plate:    { src: "img/kitchen/bg-plate.webp",       w: 878, h: 1792, label: "摆盘", tip: "摆盘空木桌：做花环、装盘、裱花都在这里" },
+    sink:     { src: "img/kitchen/bg-sink.webp",         w: 852, h: 1740, label: "水槽", tip: "不锈钢大水槽：底下两层木架就是碗盘的家" },
+    stove:    { src: "img/kitchen/bg-stove.webp",        w: 852, h: 1720, label: "炉灶与烤箱", tip: "上面双头蓝火煮炒，下面双层黑烤箱烤大餐" },
+    oven:     { src: "img/kitchen/bg-stove.webp",        w: 852, h: 1720, label: "黑烤箱", tip: "双层烤网黑烤箱：烤火鸡、烤蛋糕都在这里盯火候" },
+    brick:    { src: "img/kitchen/bg-brick.webp",       w: 852, h: 1846, label: "砖砌烤炉", tip: "海边柴火砖窑：留着以后做窑烤披萨和海边烧烤" },
+    spice:    { src: "img/kitchen/bg-spice.webp",        nightSrc: "img/kitchen/bg-spice-night.webp?v=1219", w: 852, h: 1720, label: "调料柜", tip: "" },
   };
 
   // 总图热区（按 852×1846 像素量取；spice 置于 menu 前，确保黑板左下小角不冲突）
@@ -28,37 +28,37 @@
 
   // 全部物品图标、展示名与 5/6 倍数价目表（内部键名保持兼容 garden.json）
   const ITEMS = {
-    "土豆":   { display: "土豆",     icon: "img/crops/potato-7.png?v=2",       cat: "veg",  sell: 5,  keepHint: 2 },
-    "胡萝卜": { display: "胡萝卜",   icon: "img/crops/carrot-7.png?v=2",       cat: "veg",  sell: 5,  keepHint: 2, scale: 1.15 },
-    "西兰花": { display: "西兰花",   icon: "img/crops/broccoli-7.png?v=2",     cat: "veg",  sell: 6,  keepHint: 3 },
-    "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.png?v=2",       cat: "veg",  sell: 6,  keepHint: 2 },
-    "草莓":   { display: "奶油草莓", icon: "img/crops/strawberry-6.png",       cat: "veg",  sell: 6,  keepHint: 0 },
-    "南瓜":   { display: "贝贝南瓜", icon: "img/crops/pumpkin-6.png",          cat: "veg",  sell: 6,  keepHint: 0 },
-    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.png?v=1217",  cat: "meat", buy: 12 },
-    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.png?v=1217", cat: "meat", buy: 15, scale: 1.18 },
-    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.png?v=1217",   cat: "meat", buy: 20 },
-    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.png?v=1217",    cat: "meat", buy: 20, scale: 1.24 },
-    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.png?v=1217",  cat: "meat", buy: 24 },
-    "星星":       { display: "小星星",     icon: "img/kitchen/sp-star.png?v=3",      cat: "sp" },
-    "月光":       { display: "一瓶月光",   icon: "img/kitchen/sp-moonlight.png?v=3", cat: "sp" },
+    "土豆":   { display: "土豆",     icon: "img/crops/potato-7.webp?v=2",       cat: "veg",  sell: 5,  keepHint: 2 },
+    "胡萝卜": { display: "胡萝卜",   icon: "img/crops/carrot-7.webp?v=2",       cat: "veg",  sell: 5,  keepHint: 2, scale: 1.15 },
+    "西兰花": { display: "西兰花",   icon: "img/crops/broccoli-7.webp?v=2",     cat: "veg",  sell: 6,  keepHint: 3 },
+    "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.webp?v=2",       cat: "veg",  sell: 6,  keepHint: 2 },
+    "草莓":   { display: "奶油草莓", icon: "img/crops/strawberry-6.webp",       cat: "veg",  sell: 6,  keepHint: 0 },
+    "南瓜":   { display: "贝贝南瓜", icon: "img/crops/pumpkin-6.webp",          cat: "veg",  sell: 6,  keepHint: 0 },
+    "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.webp?v=1217",  cat: "meat", buy: 12 },
+    "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.webp?v=1217", cat: "meat", buy: 15, scale: 1.18 },
+    "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.webp?v=1217",   cat: "meat", buy: 20 },
+    "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.webp?v=1217",    cat: "meat", buy: 20, scale: 1.24 },
+    "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.webp?v=1217",  cat: "meat", buy: 24 },
+    "星星":       { display: "小星星",     icon: "img/kitchen/sp-star.webp?v=3",      cat: "sp" },
+    "月光":       { display: "一瓶月光",   icon: "img/kitchen/sp-moonlight.webp?v=3", cat: "sp" },
     "月光果":     { display: "月光果",     icon: "img/props/moonfruit.webp",         cat: "sp", scale: 1.06 },
     "小贝壳":     { display: "补签小贝壳", icon: "img/props/shell.webp",             cat: "sp", scale: 1.06 },
     "彩虹蜗牛壳": { display: "彩虹蜗牛壳", icon: "img/props/snail.webp",             cat: "sp", scale: 1.06 },
-    "雪花":       { display: "初雪霜",     icon: "img/kitchen/sp-snowflake.png?v=3", cat: "sp" },
-    "蜂蜜":       { display: "槐花蜜",     icon: "img/kitchen/sp-honey.png?v=3",     cat: "sp" },
-    "香草":       { display: "迷迭香",     icon: "img/kitchen/sp-herbs.png?v=3",     cat: "sp" },
-    "橄榄油":       { display: "橄榄油",       icon: "img/kitchen/spice-olive-oil.png",     cat: "spice", noQty: true, scale: 1.12 },
-    "黄油":         { display: "黄油",         icon: "img/kitchen/spice-butter.png",        cat: "spice", noQty: true, scale: 0.88 },
-    "海盐":         { display: "海盐",         icon: "img/kitchen/spice-sea-salt.png",      cat: "spice", noQty: true, scale: 0.96 },
-    "黑胡椒":       { display: "黑胡椒",       icon: "img/kitchen/spice-black-pepper.png",  cat: "spice", noQty: true, scale: 1.12 },
-    "烧烤酱":       { display: "烧烤酱",       icon: "img/kitchen/spice-bbq-sauce.png",     cat: "spice", noQty: true, scale: 1.24 },
-    "帕玛森芝士雪": { display: "帕玛森芝士雪", icon: "img/kitchen/spice-parmesan.png",      cat: "spice", noQty: true, scale: 1.10 },
-    "细糖霜":       { display: "细糖霜",       icon: "img/kitchen/spice-icing-sugar.png",   cat: "spice", noQty: true, scale: 1.12 },
-    "酱油":         { display: "酱油",         icon: "img/kitchen/spice-soy-sauce.png",     cat: "spice", noQty: true, scale: 1.10 },
-    "香醋":         { display: "香醋",         icon: "img/kitchen/spice-vinegar.png",       cat: "spice", noQty: true, scale: 1.08 },
-    "辣椒粉":       { display: "辣椒粉",       icon: "img/kitchen/spice-chili-powder.png",  cat: "spice", noQty: true, scale: 1.10 },
-    "豆瓣酱":       { display: "豆瓣酱",       icon: "img/kitchen/spice-doubanjiang.png",   cat: "spice", noQty: true, scale: 1.20 },
-    "料酒":         { display: "料酒",         icon: "img/kitchen/spice-cooking-wine.png",  cat: "spice", noQty: true, scale: 1.10 },
+    "雪花":       { display: "初雪霜",     icon: "img/kitchen/sp-snowflake.webp?v=3", cat: "sp" },
+    "蜂蜜":       { display: "槐花蜜",     icon: "img/kitchen/sp-honey.webp?v=3",     cat: "sp" },
+    "香草":       { display: "迷迭香",     icon: "img/kitchen/sp-herbs.webp?v=3",     cat: "sp" },
+    "橄榄油":       { display: "橄榄油",       icon: "img/kitchen/spice-olive-oil.webp",     cat: "spice", noQty: true, scale: 1.12 },
+    "黄油":         { display: "黄油",         icon: "img/kitchen/spice-butter.webp",        cat: "spice", noQty: true, scale: 0.88 },
+    "海盐":         { display: "海盐",         icon: "img/kitchen/spice-sea-salt.webp",      cat: "spice", noQty: true, scale: 0.96 },
+    "黑胡椒":       { display: "黑胡椒",       icon: "img/kitchen/spice-black-pepper.webp",  cat: "spice", noQty: true, scale: 1.12 },
+    "烧烤酱":       { display: "烧烤酱",       icon: "img/kitchen/spice-bbq-sauce.webp",     cat: "spice", noQty: true, scale: 1.24 },
+    "帕玛森芝士雪": { display: "帕玛森芝士雪", icon: "img/kitchen/spice-parmesan.webp",      cat: "spice", noQty: true, scale: 1.10 },
+    "细糖霜":       { display: "细糖霜",       icon: "img/kitchen/spice-icing-sugar.webp",   cat: "spice", noQty: true, scale: 1.12 },
+    "酱油":         { display: "酱油",         icon: "img/kitchen/spice-soy-sauce.webp",     cat: "spice", noQty: true, scale: 1.10 },
+    "香醋":         { display: "香醋",         icon: "img/kitchen/spice-vinegar.webp",       cat: "spice", noQty: true, scale: 1.08 },
+    "辣椒粉":       { display: "辣椒粉",       icon: "img/kitchen/spice-chili-powder.webp",  cat: "spice", noQty: true, scale: 1.10 },
+    "豆瓣酱":       { display: "豆瓣酱",       icon: "img/kitchen/spice-doubanjiang.webp",   cat: "spice", noQty: true, scale: 1.20 },
+    "料酒":         { display: "料酒",         icon: "img/kitchen/spice-cooking-wine.webp",  cat: "spice", noQty: true, scale: 1.10 },
   };
   const itemLabel = k => (ITEMS[k] && ITEMS[k].display) || k;
 
@@ -211,8 +211,8 @@
       favorite: "桑尼爱吃",
       story: "圣诞夜刚出炉的金黄火鸡，腹中藏着小土豆、胡萝卜与一颗星星。出炉时星光会飞向小金桂。",
       need: { "火鸡": 1, "土豆": 2, "胡萝卜": 2, "星星": 1 },
-      imgDone: "img/kitchen/dish-turkey-done.png?v=1217",
-      imgCoal: "img/kitchen/dish-turkey-coal.png?v=2",
+      imgDone: "img/kitchen/dish-turkey-done.webp?v=1217",
+      imgCoal: "img/kitchen/dish-turkey-coal.webp?v=2",
       coalName: "火鸡炭",
       steps: [
         {
@@ -297,8 +297,8 @@
       favorite: "汐汐爱吃",
       story: "西兰花围成冬日花环，点缀红彤彤的小番茄与鲜甜虾铃铛。做好挂在红篱笆门上，一直挂到元旦。",
       need: { "西兰花": 3, "小番茄": 2, "虾": 1 },
-      imgDone: "img/kitchen/dish-wreath-done.png?v=1217",
-      imgCoal: "img/kitchen/dish-wreath-coal.png?v=2",
+      imgDone: "img/kitchen/dish-wreath-done.webp?v=1217",
+      imgCoal: "img/kitchen/dish-wreath-coal.webp?v=2",
       coalName: "沙拉炭",
       steps: [
         {
@@ -790,7 +790,7 @@
 
   function spawnKnifeSlash(x, y, angleDeg = -32) {
     const k = document.createElement("img");
-    k.src = "img/kitchen/tool-knife.png";
+    k.src = "img/kitchen/tool-knife.webp";
     k.className = "cut-knife-fx";
     k.style.left = x + "px";
     k.style.top = y + "px";
@@ -919,7 +919,7 @@
           </div>
         `;
       }).join("");
-      layer.innerHTML = `${bottlesHtml}<button type="button" class="spice-done-btn" id="spice-done-btn" aria-label="Done"><img src="img/kitchen/ui-btn-done.png" alt=""></button>`;
+      layer.innerHTML = `${bottlesHtml}<button type="button" class="spice-done-btn" id="spice-done-btn" aria-label="Done"><img src="img/kitchen/ui-btn-done.webp" alt=""></button>`;
       layer.querySelectorAll(".shelf-bottle").forEach(el => {
         el.onclick = () => {
           const name = el.dataset.spice;
@@ -1110,8 +1110,8 @@
     [7.7, 63.1, 40.2, 21.3], [49.8, 63.1, 40.3, 21.3],
   ];
   const PG5_CFG = { top: 88.2, h: 5.4, w: 7.4, prev: 19.3, next: 71.9, pages: [29.1, 37.8, 46.1, 54.3, 62.7] };
-  const LACE_MAT_URL = "img/kitchen/ui-lace-mat-white.png?v=3";
-  const BRASS_SNAIL_URL = "img/kitchen/ui-snail-brass.png?v=3";
+  const LACE_MAT_URL = "img/kitchen/ui-lace-mat-white.webp?v=3";
+  const BRASS_SNAIL_URL = "img/kitchen/ui-snail-brass.webp?v=3";
 
   function openModal(type) {
     if (type === "cookbook" || type === "menu") {
@@ -1157,7 +1157,7 @@
   function starsHtml(n, max = 3) {
     let h = `<span class="stars-row">`;
     for (let i = 0; i < max; i++) {
-      h += `<img src="img/kitchen/${i < n ? "ui-star-on" : "ui-star-off"}.png" alt="">`;
+      h += `<img src="img/kitchen/${i < n ? "ui-star-on" : "ui-star-off"}.webp" alt="">`;
     }
     return h + `</span>`;
   }
@@ -1195,7 +1195,7 @@
       `<div class="book-pg-btn ${page >= totalPages ? "disabled" : ""}" data-pg="next" aria-label="下一页" style="left:${pgCfg.next}%;top:${pgCfg.top}%;width:${pgCfg.w}%;height:${pgCfg.h}%;"></div>`,
     ].join("");
 
-    const plaqueImg = tab => `<img src="img/kitchen/plaque-${tab}-${pageType === tab ? "on" : "off"}.png" alt="">`;
+    const plaqueImg = tab => `<img src="img/kitchen/plaque-${tab}-${pageType === tab ? "on" : "off"}.webp" alt="">`;
 
     return `
       <div class="book-canvas page-${pageType}">
@@ -1320,10 +1320,10 @@
       : `
         <div class="pearl-plate-nav">
           <button type="button" class="pearl-plate-arrow prev ${activePearlPage === 0 ? "disabled" : ""}" id="pearl-plates-prev" aria-label="返回主料">
-            <img src="img/kitchen/ui-pearl-prev.png" alt="">
+            <img src="img/kitchen/ui-pearl-prev.webp" alt="">
           </button>
           <button type="button" class="pearl-plate-arrow next ${activePearlPage === 1 ? "disabled" : ""}" id="pearl-plates-next" aria-label="查看所需调料">
-            <img src="img/kitchen/ui-pearl-next.png" alt="">
+            <img src="img/kitchen/ui-pearl-next.webp" alt="">
           </button>
         </div>
       `;
@@ -1930,8 +1930,8 @@
       "img/kitchen/cook/tool-white-basket.webp",
       "img/kitchen/cook/oven-door.webp",
       "img/kitchen/cook/tool-tray.webp",
-      "img/kitchen/ui-btn-done.png",
-      "img/kitchen/ui-long-platter.png",
+      "img/kitchen/ui-btn-done.webp",
+      "img/kitchen/ui-long-platter.webp",
     ]);
     (recipe.steps || []).forEach(st => {
       if (st.scene && BG_SPECS[st.scene]) urls.add(BG_SPECS[st.scene].src);
@@ -2991,7 +2991,7 @@
       area.innerHTML = `
         <div class="cook-stage-frame" id="cook-stage-frame">
           <div class="board-basket-zone" id="board-basket-zone">
-            <img class="board-basket-bg" src="img/kitchen/wash-basket.png" alt="洗菜篮">
+            <img class="board-basket-bg" src="img/kitchen/wash-basket.webp" alt="洗菜篮">
             ${tasks.map(t => `
               <div class="basket-veg-item ${tasks.length === 1 ? "single" : ""}" data-task-idx="${t.taskIdx}" data-name="${t.name}">
                 <img src="${t.cleanImg}" alt="${t.name}">
@@ -7962,7 +7962,7 @@
             </div>
           `).join("")}
         </div>
-        <button type="button" class="plate-done-btn" id="plate-done-btn" aria-label="摆好了"><img src="img/kitchen/ui-btn-done.png" alt="好了"></button>
+        <button type="button" class="plate-done-btn" id="plate-done-btn" aria-label="摆好了"><img src="img/kitchen/ui-btn-done.webp" alt="好了"></button>
         <div class="brush-ring-timer above-tray" id="plate-ring-timer">
           <svg viewBox="0 0 64 64">
             <circle cx="32" cy="32" r="${RING_R}" fill="none" stroke="rgba(168,128,74,.22)" stroke-width="4.5"/>

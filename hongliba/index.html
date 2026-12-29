@@ -45,20 +45,20 @@
   /* 顶上三块牌子：麻绳严丝合缝连着状态栏下沿垂下来；底下工具栏：贴着屏幕底边。尺寸都按屏幕宽度算 */
   .hud { position:absolute; top:calc(var(--top, 0px) - 2px); clip-path:inset(2px 0 0 0); background:center/100% 100% no-repeat;
     display:flex; align-items:center; justify-content:center; font-family:var(--sign-font),"PingFang SC",sans-serif; color:#4a2a12; font-weight:400; letter-spacing:.05em;  pointer-events:none; }
-  #hud-date { left:3vw; width:27vw; aspect-ratio:518/280; background-image:url(img/ui/plaque-date.png);
+  #hud-date { left:3vw; width:27vw; aspect-ratio:518/280; background-image:url(img/ui/plaque-date.webp);
     font-size:4.3vw; padding-top:6.2vw; }
-  #hud-weather { left:31.5vw; top:calc(var(--top, 0px) + 6.1vw); clip-path:none; width:15vw; aspect-ratio:332/148; background-image:url(img/ui/pill.png);
+  #hud-weather { left:31.5vw; top:calc(var(--top, 0px) + 6.1vw); clip-path:none; width:15vw; aspect-ratio:332/148; background-image:url(img/ui/pill.webp);
     font-size:3.6vw; }
-  #hud-counter { right:3vw; width:27.5vw; aspect-ratio:529/280; background-image:url(img/ui/plaque-counter.png);
+  #hud-counter { right:3vw; width:27.5vw; aspect-ratio:529/280; background-image:url(img/ui/plaque-counter.webp);
     font-size:4vw; padding-top:6.2vw; padding-left:6vw; }
   #toolbar { position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 2vw);
     display:flex; justify-content:center; gap:1.2vw; }
   .panel { position:relative; width:47.6vw; aspect-ratio:1549/912; background:url(img/ui/panel.webp) center/100% 100% no-repeat; }
   .panel .avatar { position:absolute; left:50%; top:20.2%; width:18.6%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; }
-  .slot { position:absolute; top:38%; width:23.5%; aspect-ratio:1; background:url(img/ui/slot-off.png) center/100% 100% no-repeat; cursor:pointer;
+  .slot { position:absolute; top:38%; width:23.5%; aspect-ratio:1; background:url(img/ui/slot-off.webp) center/100% 100% no-repeat; cursor:pointer;
     transition:transform .12s ease; }
   .slot:active { transform:scale(.94); }
-  .slot.on { background-image:url(img/ui/slot-on.png); }
+  .slot.on { background-image:url(img/ui/slot-on.webp); }
   .slot .check { position:absolute; right:-6%; bottom:-6%; width:38%; aspect-ratio:168/170; background:url(img/ui/leaf-check.png) center/100% no-repeat;
     opacity:0; transform:scale(.4); transition:all .25s cubic-bezier(.3,1.6,.5,1); }
   .slot.on .check { opacity:1; transform:scale(1); }
@@ -159,11 +159,11 @@
     <div id="crops"></div>
     <div id="stakes"></div>
     <!-- 机器人站得稍靠后，先画；小鸡在前，后画，机器人的影子落在小鸡身后 -->
-    <div class="char" id="robot"><img class="body" src="img/ui/robot.png" alt=""></div>
-    <div class="char" id="chick"><img class="body" src="img/ui/chick.png" alt=""></div>
+    <div class="char" id="robot"><img class="body" src="img/ui/robot.webp" alt=""></div>
+    <div class="char" id="chick"><img class="body" src="img/ui/chick.webp" alt=""></div>
     <script>
       // 圣诞期间一开始就用新衣服的图，不先加载旧图再换（换图会让 iPhone 拿旧尺寸的画面放大、发糊）
-      if (window.HL_XMAS) { document.querySelector("#chick .body").src = "img/ui/chick-xmas.png"; document.querySelector("#robot .body").src = "img/ui/robot-xmas.png"; }
+      if (window.HL_XMAS) { document.querySelector("#chick .body").src = "img/ui/chick-xmas.webp"; document.querySelector("#robot .body").src = "img/ui/robot-xmas.webp"; }
     </script>
     <div id="garden-aquarium" aria-label="叶羊水族箱"></div>
     <div id="table-dish"><img src="" alt=""><div class="dish-steam"><i></i><i></i><i></i></div></div>
@@ -237,10 +237,10 @@
   </div>
   <div id="k-station-bar"></div>
   <div id="k-dock">
-    <div id="k-coin-pill"><img src="img/kitchen/ui-coin.png" alt=""><span id="k-coin-val">0</span></div>
-    <div class="k-dock-btn" id="k-dock-menu"><img src="img/kitchen/ui-book.png" alt=""><span>菜单</span></div>
-    <div class="k-dock-btn" id="k-dock-basket"><img src="img/kitchen/ui-basket.png" alt=""><span>菜篮</span></div>
-    <div class="k-dock-btn" id="k-dock-market"><img src="img/kitchen/ui-coins.png" alt=""><span>集市</span></div>
+    <div id="k-coin-pill"><img src="img/kitchen/ui-coin.webp" alt=""><span id="k-coin-val">0</span></div>
+    <div class="k-dock-btn" id="k-dock-menu"><img src="img/kitchen/ui-book.webp" alt=""><span>菜单</span></div>
+    <div class="k-dock-btn" id="k-dock-basket"><img src="img/kitchen/ui-basket.webp" alt=""><span>菜篮</span></div>
+    <div class="k-dock-btn" id="k-dock-market"><img src="img/kitchen/ui-coins.webp" alt=""><span>集市</span></div>
   </div>
   <div id="oven-floor-ext">
     <div class="oven-floor-strip flip"></div>
@@ -370,7 +370,7 @@ function buildToolbar() {
       const s = document.createElement("div");
       s.className = "slot"; s.dataset.key = who + "." + key;
       s.style.left = (pos[i] - 11.75) + "%";
-      s.innerHTML = `<img class="icon" src="img/ui/icon-${key}.png" alt=""><div class="check"></div>`;
+      s.innerHTML = `<img class="icon" src="img/ui/icon-${key}.webp" alt=""><div class="check"></div>`;
       s.onclick = () => pressSlot(who, key);
       panel.appendChild(s);
       const l = document.createElement("div");
@@ -454,7 +454,7 @@ function paintChars(d) {
     return on ? POSE[id][on] : [id, 1];
   };
   const set = (id, [name, scale]) => {
-    const el = document.getElementById(id), img = el.querySelector(".body"), src = `img/ui/${name}.png`;
+    const el = document.getElementById(id), img = el.querySelector(".body"), src = `img/ui/${name}.webp`;
     CHAR[id].k = scale;
     if (img.src.endsWith(src)) return;
     img.src = src; img.onload = placeChars;
@@ -876,7 +876,7 @@ function renderCrops(data, layout) {
     const lineInfo = lineCrops.map(name => {
       const kk = CROP_KEY[name];
       if (!kk) return null;
-      const live = `img/crops/${kk}-${stage}.png`;
+      const live = `img/crops/${kk}-${stage}.webp`;
       return { name, key: kk, live, withered: WITHERED_KEYS.has(kk) ? `img/crops/${kk}-withered.webp` : live };
     });
     if (!lineInfo[0] && !lineInfo[1]) return;
