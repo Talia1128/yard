@@ -218,7 +218,7 @@
         {
           type: "wash",
           scene: "sink",
-          cleanThreshold: 0.68,
+          cleanThreshold: 0.8,
           items: [
             { id: "potato", name: "土豆" },
             { id: "carrot", name: "胡萝卜" },
@@ -304,7 +304,7 @@
         {
           type: "wash",
           scene: "sink",
-          cleanThreshold: 0.68,
+          cleanThreshold: 0.8,
           items: [
             { id: "broccoli", name: "西兰花" },
             { id: "tomato", name: "小番茄" },
@@ -2582,7 +2582,8 @@
       clearCookTimers();
       setScene(stepCfg.scene || "sink");
       const items = (stepCfg.items || []).map(resolveVegAsset);
-      const cleanThreshold = stepCfg.cleanThreshold || 0.68;
+      const cleanThreshold = stepCfg.cleanThreshold || 0.8;
+      const WASH_HITS = stepCfg.washHits || 22;
 
       const area = document.getElementById("cook-play-area");
       const layouts = {
@@ -2647,6 +2648,7 @@
           cleaned: false,
           bodyCells: new Set(),
           scrubbedCells: new Set(),
+          hits: new Map(),
         };
 
         const dirtyImgObj = new Image();
@@ -2867,8 +2869,8 @@
         st.cctx.save();
         st.cctx.globalCompositeOperation = "destination-out";
         const g = st.cctx.createRadialGradient(cx, cy, rad * 0.18, cx, cy, rad);
-        g.addColorStop(0, "rgba(0,0,0,0.92)");
-        g.addColorStop(0.62, "rgba(0,0,0,0.52)");
+        g.addColorStop(0, "rgba(0,0,0,0.085)");
+        g.addColorStop(0.62, "rgba(0,0,0,0.045)");
         g.addColorStop(1, "rgba(0,0,0,0)");
         st.cctx.fillStyle = g;
         st.cctx.beginPath();
@@ -2889,7 +2891,10 @@
               const key = gy * GRID + gx;
               if (st.bodyCells.has(key)) {
                 hitBody = true;
-                st.scrubbedCells.add(key);
+                // 12.29 她说洗得太快：一处要来回搓好几下才算干净
+                const h = (st.hits.get(key) || 0) + 1;
+                st.hits.set(key, h);
+                if (h >= WASH_HITS) st.scrubbedCells.add(key);
               }
             }
           }
@@ -3177,7 +3182,8 @@
 
         const bodySpan = Math.max(44, sMax - sMin);
         // 两条淡柠檬黄细线初始间距收得更紧（一出现就贴近切缝，更有反应手感）
-        const maxHalfGap = Math.max(5.5, Math.min(8.2, bodySpan * (isHalf ? 0.078 : 0.058)));
+        // 12.29 她说两条线离中间还是远、走过来太久：起点再收近三成多，走得也快一点
+        const maxHalfGap = Math.max(3.6, Math.min(5.3, bodySpan * (isHalf ? 0.05 : 0.038)));
 
         return { cw, ch, cx, cy, dw, dh, axisRad, ax, ay, px, py, sMin, sMax, pHalf, cutPositions, maxHalfGap };
       }
@@ -3320,7 +3326,7 @@
       function getCursorState(now) {
         if (!vegGeom || !activeTask) return { halfGap: 0, ratio: 0, alpha: 1, merged: true };
         const isHalf = activeTask.mode === "half";
-        const closeMs = isHalf ? 540 : 600;
+        const closeMs = isHalf ? 380 : 420;
         const holdMs = 105;
         const pauseMs = 95;
         const total = closeMs + holdMs + pauseMs;
