@@ -3182,8 +3182,8 @@
 
         const bodySpan = Math.max(44, sMax - sMin);
         // 两条淡柠檬黄细线初始间距收得更紧（一出现就贴近切缝，更有反应手感）
-        // 12.29 她说两条线离中间还是远、走过来太久：起点再收近三成多，走得也快一点
-        const maxHalfGap = Math.max(3.6, Math.min(5.3, bodySpan * (isHalf ? 0.05 : 0.038)));
+        // 12.29 她试了：原来太慢、收近一版太容易，取两版中间
+        const maxHalfGap = Math.max(4.5, Math.min(6.8, bodySpan * (isHalf ? 0.064 : 0.048)));
 
         return { cw, ch, cx, cy, dw, dh, axisRad, ax, ay, px, py, sMin, sMax, pHalf, cutPositions, maxHalfGap };
       }
@@ -3326,7 +3326,7 @@
       function getCursorState(now) {
         if (!vegGeom || !activeTask) return { halfGap: 0, ratio: 0, alpha: 1, merged: true };
         const isHalf = activeTask.mode === "half";
-        const closeMs = isHalf ? 380 : 420;
+        const closeMs = isHalf ? 460 : 510;
         const holdMs = 105;
         const pauseMs = 95;
         const total = closeMs + holdMs + pauseMs;
