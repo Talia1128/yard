@@ -71,37 +71,59 @@ function draw() {
   ctx.fillStyle = "#f6efe4"; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#fffaf3"; ctx.beginPath(); region.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.fill();
   ctx.drawImage(paint, 0, 0);
-  if (sctx._live) { ctx.save(); ctx.globalAlpha = 0.62; ctx.globalCompositeOperation = "multiply"; ctx.drawImage(stroke, 0, 0); ctx.restore(); }
+  if (sctx._live) ctx.drawImage(stroke, 0, 0);
   ctx.strokeStyle = "#8f7262"; ctx.lineWidth = 3 * DPR; ctx.lineJoin = ctx.lineCap = "round";
   ctx.beginPath(); outline.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
 }
-// 笔头：一排软毛，每根毛透明度不一样，顺着方向拖出细刷痕；靠边的毛颜色重一点
-let bristles = [], last = null, raf = 0;
+// 第三版（12.30 零点）：她要的是“颜料多涂几层、看起来有点干”——水粉／厚涂那种。
+// 不透明，后涂的盖住先涂的；笔上颜料越拖越少，尾巴会干得飞白；刷痕里一丝亮一丝暗，像颜料堆起来的棱。
+let bristles = [], last = null, raf = 0, load = 1;
+const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))));
+  return `rgb(${f(r)},${f(g)},${f(b)})`; };
 function newBristles() {
-  const n = 16; bristles = [];
-  for (let i = 0; i < n; i++) { const off = (i / (n - 1) - 0.5) * 2; const edge = Math.abs(off) > 0.78;
-    bristles.push({ off: off + (Math.random() - 0.5) * 0.08, w: (0.18 + Math.random() * 0.16), a: edge ? 0.55 + Math.random() * 0.25 : 0.22 + Math.random() * 0.3 }); }
+  const n = 26; bristles = []; load = 1;
+  for (let i = 0; i < n; i++) { const off = (i / (n - 1) - 0.5) * 2;
+    bristles.push({ off: off + (Math.random() - 0.5) * 0.05, w: 0.13 + Math.random() * 0.12, k: (Math.random() - 0.5) * 0.36,
+      dry: Math.abs(off) * 0.5 + Math.random() * 0.6, wob: Math.random() * 6.28 }); }
 }
-function seg(x0, y0, x1, y1) {
-  const R = 22 * DPR, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+// 一笔里的点都记下来，每次整笔重画：每根毛是一条连着的线，不会一节一节起珠子
+let pts = [];
+function redrawStroke() {
+  const R = 24 * DPR, LOAD = 520 * DPR;
+  sctx.clearRect(0, 0, W, H);
+  if (pts.length < 2) return;
   sctx.save(); sctx.beginPath(); region.forEach(([x, y], i) => i ? sctx.lineTo(x, y) : sctx.moveTo(x, y)); sctx.clip();
-  sctx.strokeStyle = cur; sctx.lineCap = "round";
-  for (const b of bristles) { sctx.globalAlpha = b.a * 0.5; sctx.lineWidth = R * b.w * 2.2;
-    sctx.beginPath(); sctx.moveTo(x0 + nx * b.off * R, y0 + ny * b.off * R); sctx.lineTo(x1 + nx * b.off * R, y1 + ny * b.off * R); sctx.stroke(); }
-  sctx.globalAlpha = 0.06; sctx.fillStyle = cur; sctx.beginPath(); sctx.arc(x1, y1, R * 0.9, 0, Math.PI * 2); sctx.fill();   // 底下一层淡淡的水
+  sctx.lineCap = "round"; sctx.lineJoin = "round";
+  for (const b of bristles) {
+    const cut = Math.max(0, (1 - b.dry / 1.25)) * LOAD + 18 * DPR;   // 这根毛的颜料走到哪儿就干了
+    sctx.globalAlpha = 0.8; sctx.strokeStyle = shade(cur, b.k); sctx.lineWidth = R * b.w;
+    sctx.beginPath(); let started = false;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i]; if (p.d > cut) break;
+      const o = b.off + Math.sin(b.wob + p.d / (40 * DPR)) * 0.03;
+      const x = p.x + p.nx * o * R, y = p.y + p.ny * o * R;
+      if (!started) { sctx.moveTo(x, y); started = true; } else sctx.lineTo(x, y);
+    }
+    sctx.stroke();
+  }
   sctx.restore();
 }
 function move(x, y) {
-  if (!last) { last = [x, y]; seg(x, y, x + 0.1, y + 0.1); }
-  else { const d = Math.hypot(x - last[0], y - last[1]); if (d < 3 * DPR) return; seg(last[0], last[1], x, y); last = [x, y]; }
-  if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); });
+  if (!pts.length) { pts.push({ x, y, d: 0, nx: 0, ny: 1 }); }
+  else { const q = pts[pts.length - 1], d = Math.hypot(x - q.x, y - q.y); if (d < 3 * DPR) return;
+    const nx = -(y - q.y) / d, ny = (x - q.x) / d; if (pts.length === 1) { q.nx = nx; q.ny = ny; }
+    pts.push({ x, y, d: q.d + d, nx, ny }); }
+  if (!raf) raf = requestAnimationFrame(() => { raf = 0; redrawStroke(); draw(); });
 }
-function end() {   // 一笔画完，像水彩一样晾在纸上：叠在之前的颜色上透出混色
+function end() {   // 一笔干在纸上，盖住底下的颜色
   if (!sctx._live) return;
-  pctx.save(); pctx.globalAlpha = 0.62; pctx.globalCompositeOperation = "multiply"; pctx.drawImage(stroke, 0, 0); pctx.restore();
-  sctx.clearRect(0, 0, W, H); sctx._live = false; last = null; draw();
+  if (pts.length === 1) { pts.push({ x: pts[0].x + 1, y: pts[0].y + 1, d: 1, nx: 0, ny: 1 }); }
+  redrawStroke();
+  pctx.drawImage(stroke, 0, 0);
+  sctx.clearRect(0, 0, W, H); sctx._live = false; pts = []; draw();
 }
-cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); newBristles(); sctx._live = true; last = null; move(e.clientX * DPR, e.clientY * DPR); });
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); newBristles(); pts = []; sctx._live = true; move(e.clientX * DPR, e.clientY * DPR); });
 cv.addEventListener("pointermove", e => { if (sctx._live) move(e.clientX * DPR, e.clientY * DPR); });
 cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
 
