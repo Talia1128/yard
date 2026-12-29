@@ -23,7 +23,7 @@
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 const DPR = Math.min(3, window.devicePixelRatio || 1);
 let W, H, S, CX, CY, paint, pctx, stroke, sctx, mask, outline, region;
-const COLORS = ["#f2a0b6", "#f6bd86", "#f3dc7c", "#9fd6bb", "#94bfe8", "#c2aae3"];
+const COLORS = ["#f5bccd", "#f8cfae", "#f4e3a2", "#b6e2cd", "#a9cbec", "#cbb9ea"];   // 12.30 她要马卡龙：都提亮到跟蓝紫一个调子
 let cur = COLORS[0];
 
 const rnd = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -84,13 +84,13 @@ const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); let r = n >> 1
 function newBristles() {
   const n = 26; bristles = []; load = 1;
   for (let i = 0; i < n; i++) { const off = (i / (n - 1) - 0.5) * 2;
-    bristles.push({ off: off + (Math.random() - 0.5) * 0.05, w: 0.13 + Math.random() * 0.12, k: (Math.random() - 0.5) * 0.36,
+    bristles.push({ off: off + (Math.random() - 0.5) * 0.05, w: 0.12 + Math.random() * 0.1, k: (Math.random() - 0.4) * 0.2,
       dry: Math.abs(off) * 0.5 + Math.random() * 0.6, wob: Math.random() * 6.28 }); }
 }
 // 一笔里的点都记下来，每次整笔重画：每根毛是一条连着的线，不会一节一节起珠子
 let pts = [];
 function redrawStroke() {
-  const R = 24 * DPR, LOAD = 520 * DPR;
+  const R = 15 * DPR, LOAD = 420 * DPR;   // 12.30 她嫌粗，笔头收细
   sctx.clearRect(0, 0, W, H);
   if (pts.length < 2) return;
   sctx.save(); sctx.beginPath(); region.forEach(([x, y], i) => i ? sctx.lineTo(x, y) : sctx.moveTo(x, y)); sctx.clip();
