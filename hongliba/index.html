@@ -418,7 +418,7 @@ function placeChars() {
   for (const [id, c] of Object.entries(CHAR)) {
     const el = document.getElementById(id), img = el.querySelector(".body");
     const nat = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : .8;
-    const tr = TRIM[(img.getAttribute("src") || "").split("/").pop().replace(/\.png.*$/, "")];
+    const tr = TRIM[(img.getAttribute("src") || "").split("/").pop().replace(/\.(png|webp).*$/, "")];
     const feet = (tr && XMAS_FEET[id]) || c.feet;
     const h = c.h * (c.k || 1);
     if (!tr) {

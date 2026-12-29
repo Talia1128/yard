@@ -2514,7 +2514,7 @@
 
     // 使用汐汐上传的通用贝母结算卡（练习完成／大餐出炉／变炭统一简约版，无多余文案与底部按钮，右上角×或点背景关闭）
     const resTitle = isCoal ? `变成${recipe.coalName}啦` : (isPractice ? "练习完成" : "大餐出炉");
-    const imgSrc = (isCoal ? recipe.imgCoal : recipe.imgDone).replace(/^img\/kitchen\/(dish-[^?.]+)\.png(?:\?.*)?$/, "img/kitchen/cook/$1.webp?v=1217");
+    const imgSrc = (isCoal ? recipe.imgCoal : recipe.imgDone).replace(/^img\/kitchen\/(dish-[^?.]+)\.(?:png|webp)(?:\?.*)?$/, "img/kitchen/cook/$1.webp?v=1217");
 
     currentModal = "result";
     const shell = document.getElementById("k-modal-shell");
