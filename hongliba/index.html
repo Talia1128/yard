@@ -876,7 +876,9 @@ function renderCrops(data, layout) {
     const lineInfo = lineCrops.map(name => {
       const kk = CROP_KEY[name];
       if (!kk) return null;
-      const live = `img/crops/${kk}-${stage}.webp`;
+      // 12.29 她定：以后的新作物，一、二阶段（种子、小芽）用统一的图 common-1/2，三到七阶段各画各的；老的六样已有自己的就照旧
+      const OWN_EARLY = ["broccoli", "carrot", "potato", "pumpkin", "strawberry", "tomato"];
+      const live = stage <= 2 && !OWN_EARLY.includes(kk) ? `img/crops/common-${stage}.webp` : `img/crops/${kk}-${stage}.webp`;
       return { name, key: kk, live, withered: WITHERED_KEYS.has(kk) ? `img/crops/${kk}-withered.webp` : live };
     });
     if (!lineInfo[0] && !lineInfo[1]) return;
