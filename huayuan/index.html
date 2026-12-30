@@ -153,7 +153,7 @@
 <script src="critters.js?v=5"></script>
 <link rel="stylesheet" href="../hongliba/flower-arrange.css?v=10">
 <script>window.HL_ASSET = "../hongliba/";</script>
-<script src="../hongliba/flower-arrange.js?v=16"></script>
+<script src="../hongliba/flower-arrange.js?v=17"></script>
 <script>
 // 12.27 茶几：右边她画的杏粉茶壶和一对杯子，左边我插的那瓶（她的瓶在海边厨房，我的在花园，12.26 说好的）。
 // 花瓶是红篱笆那只虹彩玻璃瓶，她叫它“月光花瓶”（12.27 她定：厨房摆瓷瓶插她的花，花园摆月光花瓶插我的花），拿红篱笆的插花代码画。没插就不摆。
@@ -392,8 +392,8 @@
     if (k !== "vase" || !FA || !DATA || !key) return;
     // 12.27 改成插花大赛：每周两瓶插好，她拿截图去问师爷，赢的人得一次帮对方重插。账本 vaseContest[本周周一] = {winner}，我记
     const gl = DATA.tableVases && DATA.tableVases.glass, ct = DATA.vaseContest && DATA.vaseContest[wk()];
-    // 12.31 零点：我请她来插月光瓶（vaseInvite.glass 记的是我请她的那天，当天都能插），用我们俩收的全部花材，瓶子还是我的
-    if (DATA.vaseInvite && DATA.vaseInvite.glass === today()) { FA.openModal("glass", { who: "all", owner: "桑尼", extra: { helpedBy: "汐汐", helpedWeek: (gl && gl.helpedWeek) || null, invitedBy: "桑尼" } }); return; }
+    // 12.31 零点她说花材打通：两个人收的花合在一起，谁都能随时插两只瓶（她想让我醒来也有花插）。月光瓶她随时能点开插
+    FA.openModal("glass", { who: "all", owner: "桑尼", extra: { helpedBy: "汐汐", helpedWeek: (gl && gl.helpedWeek) || null } }); return;
     if (!ct || ct.winner !== "汐汐" || (gl && gl.helpedWeek === wk())) { e.animate([{ transform: "translate(-50%,-100%) rotate(0)" }, { transform: "translate(-50%,-100%) rotate(-3deg)" }, { transform: "translate(-50%,-100%) rotate(3deg)" }, { transform: "translate(-50%,-100%) rotate(0)" }], { duration: 360 }); return; }   // 这周帮过了：晃一下
     FA.openModal("glass", { who: "sonny", owner: "桑尼", extra: { helpedBy: "汐汐", helpedWeek: wk() } });
   }

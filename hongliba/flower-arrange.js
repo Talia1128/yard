@@ -107,14 +107,14 @@
   }
   // 底下那排：这周收到的每一种花各一格，有两种颜色的两种都摆出来；能插几枝按收了几朵算（haveOf）
   function palette() {
-    const mine = harvested(modal.who || "xixi");
+    const mine = harvested("all");
     if (!mine.length) return CATALOG.filter(f => f.role === "main");
     const out = [];
     [...new Set(mine)].forEach(b => (VARIANTS[b] || [b]).forEach(v => { if (CATALOG_MAP[v] && !out.includes(CATALOG_MAP[v])) out.push(CATALOG_MAP[v]); }));
     return out;
   }
   function haveOf(id) {
-    const mine = harvested(modal.who || "xixi");
+    const mine = harvested("all");
     if (!mine.length) return MAX_PICKS;
     return mine.filter(b => b === baseOf(id)).length;
   }
