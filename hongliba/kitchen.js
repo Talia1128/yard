@@ -9336,7 +9336,6 @@
         pickedSpices.delete("香醋"); syncSpiceDoneBtn();
         phase = "mix";
         paddle.classList.remove("sr-hide"); fan.classList.remove("sr-hide");
-        cookState.timers.push(setTimeout(() => doneBtn.classList.remove("sr-hide"), 600));
         setActive("paddle");
       };
       vinTool.addEventListener("pointerup", endPour);
@@ -9396,9 +9395,16 @@
           drag.rot += (-12 + tilt - drag.rot) * 0.3;
           holdTool(p, drag.rot);
           if (d < 0.3 || !overTub(p)) { if (!overTub(p)) drag.run = 0; return; }
-          const ang = Math.atan2(dy, dx);
-          if (drag.lastAng !== null) { let da = ang - drag.lastAng; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; drag.turn += da; }
-          drag.lastAng = ang;
+          // 12.30 她来回翻饭也吃了“别转圈搅”的 Oops：往回一翻方向一下转 180°，两下就凑够一圈。
+          // 只把平平顺顺拐过去的弯算进转圈，掉头那一下不算，一掉头就从头数
+          if (d >= 1) {
+            const ang = Math.atan2(dy, dx);
+            if (drag.lastAng !== null) {
+              let da = ang - drag.lastAng; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+              if (Math.abs(da) > 1.2) drag.turn = 0; else drag.turn += da;
+            }
+            drag.lastAng = ang;
+          }
           // 一下 = 在饭里朝一个方向划过一段，再往回翻
           const dir = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : (Math.sign(dy) * 2);
           if (drag.runDir !== null && dir !== drag.runDir && drag.run > 7) { flipOnce(p, Math.sign(drag.runDir) || 1); if (!drag) return; drag.run = 0; }
@@ -9462,7 +9468,8 @@
       });
       function checkDone() {
         if (phase !== "mix") return;
-        if (stirs >= STIR_EACH * ROUNDS && fans >= STIR_EACH * ROUNDS) finish(false);
+        // 12.30 她把 Done 当成“拌完了”去按，按早了吃 Oops：现在 Done 拌够了才出来，按了就成
+        if (stirs >= STIR_EACH * ROUNDS && fans >= STIR_EACH * ROUNDS) { phase = "ready"; paddle.classList.remove("glow"); fan.classList.remove("glow"); setSteam(0); doneBtn.classList.remove("sr-hide"); SFX.ding(); }
       }
       function finish(early) {
         if (phase === "done") return;
@@ -9474,15 +9481,14 @@
       }
       doneBtn.addEventListener("pointerdown", e => {
         e.preventDefault();
-        if (phase !== "mix") return;
-        finish(fans < STIR_EACH * ROUNDS || stirs < STIR_EACH * ROUNDS);
+        if (phase !== "ready") return;
+        finish(false);
       });
       if (part === "mix") {
         phase = "mix";
         hot.classList.remove("sr-hide"); empty.style.opacity = "0"; setSteam(1);
         vinTool.classList.add("sr-hide");
         paddle.classList.remove("sr-hide"); fan.classList.remove("sr-hide");
-        cookState.timers.push(setTimeout(() => doneBtn.classList.remove("sr-hide"), 600));
         setActive("paddle");
       }
     },
@@ -9623,7 +9629,7 @@
         const seg = (a, b, col, w, blur, glow) => { gctx.save(); gctx.strokeStyle = col; gctx.lineWidth = w; gctx.lineCap = "round"; gctx.shadowColor = glow; gctx.shadowBlur = blur; gctx.beginPath(); gctx.moveTo(a, y); gctx.lineTo(b, y); gctx.stroke(); gctx.restore(); };
         const inFast = fillFrom === undefined && T > zone, inLoose = fillFrom === undefined && T < -zone;
         // 左段（松）、中段（刚好）、右段（太快）
-        seg(x0, mid - zw, inLoose ? "rgba(170,160,150,.85)" : "rgba(238,196,92,.55)", H * 0.16, inLoose ? 2 : 6, "rgba(255,212,74,.6)");
+        seg(x0, mid - zw, inLoose ? "rgba(62,208,160,.95)" : "rgba(238,196,92,.55)", H * 0.16, inLoose ? 10 : 6, inLoose ? "rgba(104,232,188,.9)" : "rgba(255,212,74,.6)");   // 12.30 她说灰看不出，改成 Good 那个绿
         seg(mid + zw, x1, inFast ? "rgba(240,150,176,.95)" : "rgba(238,196,92,.55)", H * 0.16, inFast ? 10 : 6, inFast ? "rgba(244,152,188,.9)" : "rgba(255,212,74,.6)");
         seg(mid - zw, mid + zw, "rgba(250,206,78,.98)", H * 0.22, 14, "rgba(255,212,74,.95)");
         seg(mid - zw, mid + zw, "rgba(255,240,170,.95)", H * 0.07, 0, "transparent");
@@ -9639,7 +9645,7 @@
         // 珠子
         const bx = mid + Math.max(-1, Math.min(1, T)) * L / 2;
         const g = gctx.createRadialGradient(bx, y, 0, bx, y, H * 0.42);
-        g.addColorStop(0, "rgba(255,255,245,1)"); g.addColorStop(0.45, inFast ? "rgba(246,170,196,1)" : (inLoose ? "rgba(200,192,182,1)" : "rgba(255,222,120,1)")); g.addColorStop(1, "rgba(255,210,90,0)");
+        g.addColorStop(0, "rgba(255,255,245,1)"); g.addColorStop(0.45, inFast ? "rgba(246,170,196,1)" : (inLoose ? "rgba(110,229,190,1)" : "rgba(255,222,120,1)")); g.addColorStop(1, "rgba(255,210,90,0)");
         gctx.fillStyle = g; gctx.beginPath(); gctx.arc(bx, y, H * 0.42, 0, Math.PI * 2); gctx.fill();
       }
       function setProg(p) {
@@ -9788,12 +9794,12 @@
       // 尺寸都按盒子宽度的比例（照师爷那张成品图量的）
       const KINDS = {
         // 12.30 她说盘里要自然堆着，不是只摆一个：pile 是盘里每一个的位置（按这一堆的框算 x%、y%、转角），拿走一个少一个
-        sushi:    { imgs: [1, 2, 3, 4, 5, 6].map(i => `${C}sushi-sushi-piece-${i}.webp`), w: 0.215, r: 0.096, count: 6, src: { x: 27, y: 63.5, w: 34, ar: 1.7, pw: 31 },
+        sushi:    { imgs: [1, 2, 3, 4, 5, 6].map(i => `${C}sushi-sushi-piece-${i}.webp`), w: 0.235, r: 0.105, count: 6, src: { x: 27, y: 63.5, w: 34, ar: 1.7, pw: 31 },
                     pile: [[19, 36, -4], [50, 33, 3], [81, 37, -2], [24, 68, 2], [54, 66, -3], [84, 69, 4]] },
-        cucumber: { imgs: [`${C}cut-cucumber-slice.webp`], w: 0.17, r: 0.072, count: 3, src: { x: 61.5, y: 63, w: 14, ar: 1.1, pw: 66 },
+        cucumber: { imgs: [`${C}cut-cucumber-slice.webp`], w: 0.195, r: 0.083, count: 3, src: { x: 61.5, y: 63, w: 14, ar: 1.1, pw: 66 },
                     pile: [[36, 38, -10], [62, 46, 14], [44, 64, 2]] },
-        carrot:   { imgs: [`${C}cut-carrot-flower.webp`], w: 0.18, r: 0.078, count: 1, src: { x: 73, y: 64.5, w: 10.5, ar: 1, pw: 100 }, pile: [[50, 50, 0]] },
-        tomato:   { imgs: [`${C}sushi-tomato-front.webp`, `${C}sushi-tomato-side.webp`], w: 0.115, r: 0.05, count: 2, src: { x: 84.5, y: 63, w: 11, ar: 1.15, pw: 64 },
+        carrot:   { imgs: [`${C}cut-carrot-flower.webp`], w: 0.205, r: 0.088, count: 1, src: { x: 73, y: 64.5, w: 10.5, ar: 1, pw: 100 }, pile: [[50, 50, 0]] },
+        tomato:   { imgs: [`${C}sushi-tomato-front.webp`, `${C}sushi-tomato-side.webp`], w: 0.135, r: 0.058, count: 2, src: { x: 84.5, y: 63, w: 11, ar: 1.15, pw: 64 },
                     pile: [[38, 42, -6], [64, 60, 8]] },
       };
       const area = document.getElementById("cook-play-area");
