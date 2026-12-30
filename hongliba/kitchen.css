@@ -3163,3 +3163,8 @@
 /* 12.30 她说长按每张图都会冒“存储/拷贝”菜单，没法玩：做菜层里的图一律不弹 */
 #cook-layer img, #cook-play-area img, .rl-ghost, .bp-item { -webkit-touch-callout: none !important; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 #cook-layer, #cook-play-area { -webkit-user-select: none; user-select: none; }
+.sr-paddle img, .sr-fan img { display: block; width: 100%; pointer-events: none; }
+.sr-paddle-in { position: relative; transform-origin: 26% 24%; }
+.sr-paddle-rice { position: absolute !important; left: 4%; top: 3%; width: 46% !important; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 1px 1px rgba(120,90,50,.25)); }
+.sr-tool.held { filter: drop-shadow(0 12px 10px rgba(70,40,10,.3)); z-index: 30; }
+.sr-grain { position: absolute; width: 1.1%; height: 0.55%; border-radius: 50%; background: #fffaf0; box-shadow: 0 0 1px rgba(140,110,70,.6); pointer-events: none; z-index: 40; }

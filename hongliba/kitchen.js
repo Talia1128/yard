@@ -9231,8 +9231,8 @@
           </div>
           <img class="sr-tool sr-vin sr-hide" id="sr-vin" src="${C}spice-vinegar.webp" alt="香醋">
           <div class="sr-stream" id="sr-stream"></div>
-          <img class="sr-tool sr-paddle sr-hide" id="sr-paddle" src="${C}sushi-tool-paddle.webp" alt="饭勺">
-          <img class="sr-tool sr-fan sr-hide" id="sr-fan" src="${C}sushi-tool-fan.webp" alt="团扇">
+          <div class="sr-tool sr-paddle sr-hide" id="sr-paddle"><div class="sr-paddle-in" id="sr-paddle-in"><img src="${C}sushi-tool-paddle.webp" alt="饭勺"><img class="sr-paddle-rice" id="sr-paddle-rice" src="${C}sushi-rice-grains.webp" alt=""></div></div>
+          <div class="sr-tool sr-fan sr-hide" id="sr-fan"><img id="sr-fan-img" src="${C}sushi-tool-fan.webp" alt="团扇"></div>
           <img class="sr-done sr-hide" id="sr-done" src="img/kitchen/ui-btn-done.webp" alt="好了">
         </div>`;
       syncCookStageFrame();
@@ -9326,9 +9326,12 @@
       vinTool.addEventListener("pointerup", endPour);
       vinTool.addEventListener("pointercancel", endPour);
 
-      // ③ 拌四下、扇四下轮着来
-      const PADDLE_REST = { x: 22, y: 62 }, FAN_REST = { x: 79, y: 60 };
-      placeTool(paddle, PADDLE_REST, -18); placeTool(fan, FAN_REST, 14);
+      // ③ 拌四下、扇四下轮着来（12.30 她说要有真动作：饭勺插进饭里来回翻，勺上沾饭粒、饭粒翻起来；团扇拿着左右摇，摇一下热气被扇走一点）
+      const PADDLE_REST = { x: 22, y: 62 }, FAN_REST = { x: 80, y: 63 };
+      const paddleIn = document.getElementById("sr-paddle-in"), paddleRice = document.getElementById("sr-paddle-rice");
+      const fanImg = document.getElementById("sr-fan-img");
+      const rest = (el, p, rot) => { el.style.transition = "left .25s, top .25s, transform .25s"; placeTool(el, p, rot); setTimeout(() => { el.style.transition = ""; }, 260); };
+      rest(paddle, PADDLE_REST, -18); rest(fan, FAN_REST, 10);
       function setActive(t) { active = t; paddle.classList.toggle("glow", t === "paddle"); fan.classList.toggle("glow", t === "fan"); }
       let drag = null;
       function startTool(el, kind, e) {
@@ -9337,38 +9340,89 @@
         if (active !== kind) { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); return; }
         el.setPointerCapture(e.pointerId);
         const p = fpt(e);
-        drag = { el, kind, pts: [p], len: 0, lastDir: 0, swingX: p.x, turn: 0, lastAng: null };
+        drag = { el, kind, last: p, lt: performance.now(), run: 0, runDir: null, inTub: 0, turn: 0, lastAng: null, rot: kind === "fan" ? 0 : -12, peak: 0, lastSign: 0 };
+        el.classList.add("held");
+        holdTool(p, 0);
+      }
+      // 饭勺：手指按在勺头上，勺头跟着手指走，勺柄往右下伸出去
+      // 团扇：手指捏着扇柄，扇面在上面跟着手左右摆
+      function holdTool(p, rot) {
+        const el = drag.el;
+        el.style.left = p.x + "%"; el.style.top = p.y + "%";
+        if (drag.kind === "paddle") el.style.transform = `translate(-26%, -24%) rotate(${rot.toFixed(1)}deg)`;
+        else el.style.transform = `translate(-50%, -94%) rotate(${rot.toFixed(1)}deg)`;
+      }
+      function tossRice(p, dir) {
+        const fr = frame;
+        for (let k = 0; k < 7; k++) {
+          const g = document.createElement("i"); g.className = "sr-grain";
+          g.style.left = (p.x + (Math.random() - 0.5) * 3) + "%"; g.style.top = (p.y + (Math.random() - 0.5) * 1.5) + "%";
+          fr.appendChild(g);
+          const dx = (dir * (8 + Math.random() * 22)) + (Math.random() - 0.5) * 10, up = 18 + Math.random() * 26;
+          g.animate([
+            { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+            { transform: `translate(${dx * 0.55}px, ${-up}px) rotate(${dx * 4}deg)`, opacity: 1, offset: 0.45 },
+            { transform: `translate(${dx}px, ${4 + Math.random() * 6}px) rotate(${dx * 8}deg)`, opacity: 0 },
+          ], { duration: 520 + Math.random() * 200, easing: "ease-out" }).onfinish = () => g.remove();
+        }
+        // 饭面翻一下
+        [hot, vin].forEach(im => im.animate([{ transform: "scale(1)" }, { transform: "scale(1.015, 0.985)" }, { transform: "scale(1)" }], { duration: 260 }));
+        paddleIn.animate([{ transform: "rotate(0deg)" }, { transform: `rotate(${dir * 38}deg)` }, { transform: "rotate(0deg)" }], { duration: 300, easing: "ease-in-out" });
       }
       function moveTool(e) {
         if (!drag) return;
-        const p = fpt(e), pts = drag.pts, q = pts[pts.length - 1];
+        const now = performance.now(), dt = Math.max(1, now - drag.lt);
+        const p = fpt(e), q = drag.last;
         const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy);
-        placeTool(drag.el, p, drag.kind === "fan" ? (dx * 4) : -30);
-        if (d < 0.6) return;
-        pts.push(p); drag.len += d;
+        drag.last = p; drag.lt = now;
         if (drag.kind === "paddle") {
-          if (overTub(p)) {
-            const ang = Math.atan2(dy, dx);
-            if (drag.lastAng !== null) { let da = ang - drag.lastAng; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; drag.turn += da; }
-            drag.lastAng = ang;
-            // 一下 = 在桶里划过一段（像切着翻饭）
-            if (drag.len > 12) { drag.len = 0; countStir(); }
-          }
+          const tilt = Math.max(-26, Math.min(26, dx / dt * 1000 * 0.35));
+          drag.rot += (-12 + tilt - drag.rot) * 0.3;
+          holdTool(p, drag.rot);
+          if (d < 0.3 || !overTub(p)) { if (!overTub(p)) drag.run = 0; return; }
+          const ang = Math.atan2(dy, dx);
+          if (drag.lastAng !== null) { let da = ang - drag.lastAng; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; drag.turn += da; }
+          drag.lastAng = ang;
+          // 一下 = 在饭里朝一个方向划过一段，再往回翻
+          const dir = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : (Math.sign(dy) * 2);
+          if (drag.runDir !== null && dir !== drag.runDir && drag.run > 7) { flipOnce(p, Math.sign(drag.runDir) || 1); if (!drag) return; drag.run = 0; }
+          if (dir !== drag.runDir) { drag.runDir = dir; if (drag.run <= 7) drag.run = 0; }
+          drag.run += d;
         } else {
+          const vx = dx / dt * 1000;
+          const target = Math.max(-34, Math.min(34, vx * 0.22));
+          drag.rot += (target - drag.rot) * 0.35;
+          holdTool(p, drag.rot);
+          // 摇一下 = 手朝一边摆出去一段再往回摆
           const dir = Math.sign(dx);
-          if (dir && Math.abs(p.x - drag.swingX) > 7 && dir !== drag.lastDir) {
-            const first = drag.lastDir === 0;
-            drag.lastDir = dir; drag.swingX = p.x;
-            if (!first) countFan();
+          if (dir && Math.abs(dx) > 0.15) {
+            if (drag.swingX === undefined) { drag.swingX = p.x; drag.lastSign = dir; }
+            else if (dir !== drag.lastSign) {
+              if (Math.abs(p.x - drag.swingX) > 3) { fanOnce(drag.lastSign); if (!drag) return; }
+              drag.lastSign = dir; drag.swingX = p.x;
+            }
           }
         }
       }
+      function flipOnce(p, dir) {
+        tossRice(p, dir);
+        paddleRice.style.opacity = Math.min(0.95, 0.35 + stirs * 0.12).toFixed(2);
+        countStir();
+      }
+      function fanOnce(dir) {
+        // 热气往扇子摆过去的那边飘走一点
+        steamEl.animate([{ transform: "translateX(0)" }, { transform: `translateX(${dir * 14}%) skewX(${-dir * 12}deg)` }, { transform: "translateX(0)" }], { duration: 420, easing: "ease-out" });
+        countFan();
+      }
       function endTool() {
         if (!drag) return;
-        if (drag.kind === "paddle" && Math.abs(drag.turn) > Math.PI * 1.7 && !circled) {
+        if (drag.kind === "paddle" && drag.run > 7 && drag.last && overTub(drag.last)) flipOnce(drag.last, Math.sign(drag.runDir) || 1);
+        if (drag && drag.kind === "paddle" && Math.abs(drag.turn) > Math.PI * 1.7 && !circled) {
           circled = true; showCookFeedback("oops", { targetEl: tub }); lose("醋饭要切着拌，别转圈搅");
         }
-        placeTool(drag.el, drag.kind === "fan" ? FAN_REST : PADDLE_REST, drag.kind === "fan" ? 14 : -18);
+        if (!drag) return;
+        drag.el.classList.remove("held");
+        rest(drag.el, drag.kind === "fan" ? FAN_REST : PADDLE_REST, drag.kind === "fan" ? 10 : -18);
         drag = null;
       }
       function countStir() {
@@ -9383,7 +9437,7 @@
         if (fans % STIR_EACH === 0) { setActive("paddle"); endToolSoon(); }
         checkDone();
       }
-      function endToolSoon() { const d = drag; if (!d) return; drag = null; placeTool(d.el, d.kind === "fan" ? FAN_REST : PADDLE_REST, d.kind === "fan" ? 14 : -18); }
+      function endToolSoon() { const d = drag; if (!d) return; drag = null; d.el.classList.remove("held"); rest(d.el, d.kind === "fan" ? FAN_REST : PADDLE_REST, d.kind === "fan" ? 10 : -18); }
       [[paddle, "paddle"], [fan, "fan"]].forEach(([el, k]) => {
         el.addEventListener("pointerdown", e => startTool(el, k, e));
         el.addEventListener("pointermove", moveTool);
