@@ -199,8 +199,8 @@
     "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp?v=1217",     clean: "img/kitchen/cook/wash-tomato-clean.webp?v=1217",     whole: "img/kitchen/cook/veg-tomato.webp?v=1217",   cut: "img/kitchen/cook/cut-tomato.webp?v=1217",   bit: "img/kitchen/cook/bit-tomato.webp?v=1217" },
     "草莓":   { dirty: "img/kitchen/cook/wash-strawberry-dirty.webp", clean: "img/kitchen/cook/wash-strawberry-clean.webp", whole: "img/kitchen/cook/veg-strawberry.webp?v=2" },
     "南瓜":   { dirty: "img/kitchen/cook/wash-pumpkin-dirty.webp",    clean: "img/kitchen/cook/wash-pumpkin-clean.webp",    whole: "img/kitchen/cook/wash-pumpkin-clean.webp" },
-    "黄瓜":   { dirty: "img/kitchen/cook/wash-cucumber-dirty.webp", clean: "img/kitchen/cook/wash-cucumber-clean.webp", whole: "img/kitchen/cook/wash-cucumber-clean.webp", cut: "img/kitchen/cook/strip-cucumber.webp", bit: "img/kitchen/cook/strip-cucumber.webp" },
-    "牛油果": { dirty: "img/kitchen/cook/wash-avocado-dirty.webp",  clean: "img/kitchen/cook/wash-avocado-clean.webp",  whole: "img/kitchen/cook/wash-avocado-clean.webp",  cut: "img/kitchen/cook/cut-avocado-half.webp",  bit: "img/kitchen/cook/cut-avocado-half-pit.webp" },
+    "黄瓜":   { dirty: "img/kitchen/cook/wash-cucumber-dirty.webp", clean: "img/kitchen/cook/wash-cucumber-clean.webp", whole: "img/kitchen/cook/veg-cucumber.webp", cut: "img/kitchen/cook/strip-cucumber.webp", bit: "img/kitchen/cook/strip-cucumber.webp" },
+    "牛油果": { dirty: "img/kitchen/cook/wash-avocado-dirty.webp",  clean: "img/kitchen/cook/wash-avocado-clean.webp",  whole: "img/kitchen/cook/veg-avocado.webp",  cut: "img/kitchen/cook/cut-avocado-half.webp",  bit: "img/kitchen/cook/cut-avocado-half-pit.webp" },
     "三文鱼": { clean: "img/kitchen/meat-salmon.webp", whole: "img/kitchen/meat-salmon.webp", cut: "img/kitchen/cook/strip-salmon.webp", bit: "img/kitchen/cook/strip-salmon.webp" },
   };
 
@@ -428,7 +428,7 @@
         { type: "sushiRice", scene: "board" },
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
-            { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: -80, bowlIndex: 1,
+            { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: 62, bowlIndex: 1,
               cutImg: "img/kitchen/cook/cut-avocado-half.webp", bitImg: "img/kitchen/cook/cut-avocado-half-pit.webp" },
             { id: "cucumber", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.7, bowlIndex: 2 },
           ] },
