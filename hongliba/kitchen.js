@@ -1537,11 +1537,11 @@
       const isCoalTab = menuFilter === "coal";
       const isSpecialTab = menuFilter === "sp";
       const isFlowerTab = menuFilter === "flower";
-      // 12.31 她定：花圃只摆共用花材里剩下的花（插剩的、还能拿来插的），田里种着的不显示；一眼看出还能不能插花
+      // 12.31 她定：花圃每种花都摆着，数字只数共用花材里剩的（插剩的、还能拿来插的），没剩就是 0；田里种着的不算
       const poolCnt = {};
       (Array.isArray(d.flowerPool) ? d.flowerPool : []).forEach(id => { const b = id === "calla_lily_white" ? "calla_lily" : id === "tulip_bud" ? "tulip" : id; poolCnt[b] = (poolCnt[b] || 0) + 1; });
       const list = isFlowerTab
-        ? FLOWER_GALLERY_ORDER.filter(f => poolCnt[f.id] > 0)
+        ? FLOWER_GALLERY_ORDER
         : isSpecialTab
           ? SP_ORDER
           : isCoalTab
