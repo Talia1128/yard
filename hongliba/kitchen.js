@@ -1537,8 +1537,11 @@
       const isCoalTab = menuFilter === "coal";
       const isSpecialTab = menuFilter === "sp";
       const isFlowerTab = menuFilter === "flower";
+      // 12.31 她定：花圃只摆共用花材里剩下的花（插剩的、还能拿来插的），田里种着的不显示；一眼看出还能不能插花
+      const poolCnt = {};
+      (Array.isArray(d.flowerPool) ? d.flowerPool : []).forEach(id => { const b = id === "calla_lily_white" ? "calla_lily" : id === "tulip_bud" ? "tulip" : id; poolCnt[b] = (poolCnt[b] || 0) + 1; });
       const list = isFlowerTab
-        ? FLOWER_GALLERY_ORDER
+        ? FLOWER_GALLERY_ORDER.filter(f => poolCnt[f.id] > 0)
         : isSpecialTab
           ? SP_ORDER
           : isCoalTab
@@ -1556,7 +1559,7 @@
         if (isFlowerTab) {
           const fl = pageItems[idx];
           if (!fl) return "";
-          const qty = flowerSeeds[fl.id] || flowerSeeds[fl.name] || 0;
+          const qty = poolCnt[fl.id] || 0;
           const scStyle = fl.scale ? ` style="transform:scale(${fl.scale});"` : "";
           return `
             <div class="grid6-slot is-flower" data-flitem="${fl.id}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;">
