@@ -444,7 +444,7 @@
         { type: "sushiRoll", scene: "board" },
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
-            { id: "roll", name: "寿司卷", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 14, axisDeg: -24, bowlIndex: 1, dip: true,
+            { id: "roll", name: "寿司卷", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 14, axisDeg: -24, bowlIndex: 1,   /* 12.31 她说蘸水那步省掉：时间太短、刀飞过去怪 */
               cleanImg: "img/kitchen/cook/sushi-sushi-roll.webp", wholeImg: "img/kitchen/cook/sushi-sushi-roll.webp",
               cutImg: "img/kitchen/cook/sushi-sushi-cut.webp", bitImg: "img/kitchen/cook/sushi-sushi-cut.webp",
               slicePile: true, pileBox: 76, pileW: 36, pile: [[22, 34, -4], [50, 30, 3], [78, 34, -3], [25, 64, 2], [53, 62, -2], [80, 66, 4]] },
@@ -456,7 +456,7 @@
             { id: "cucumber2", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.7, bowlIndex: 2, slicePile: true,
               cutImg: "img/kitchen/cook/cut-cucumber-slice.webp", bitImg: "img/kitchen/cook/cut-cucumber-slice.webp" },
           ] },
-        { type: "bentoPack", scene: "plate" },
+        { type: "bentoPack", scene: "plate", durationSec: 40 },   // 12.31 她想摆好看忘了时间，30 秒只剩 1 秒，放到 40
         { type: "drawCottonCandy", scene: "plate", keepStage: true, orbId: "star-orb", orbImg: "img/kitchen/cook/sp-star.webp", orbAlt: "星星", targetId: "bp-box", dropPerTap: 6, finishDelayMs: 700 },
         { type: "rainbowDrop", scene: "plate" },
       ],
