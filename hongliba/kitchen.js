@@ -9246,7 +9246,7 @@
       const fpt = e => { const r = frame.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }; };
       const tubRect = () => { const fr = frame.getBoundingClientRect(), r = tub.getBoundingClientRect();
         return { l: (r.left - fr.left) / fr.width * 100, t: (r.top - fr.top) / fr.height * 100, r: (r.right - fr.left) / fr.width * 100, b: (r.bottom - fr.top) / fr.height * 100 }; };
-      const overTub = p => { const t = tubRect(); return p.x > t.l + 4 && p.x < t.r - 4 && p.y > t.t && p.y < t.b - 6; };
+      const overTub = p => { const t = tubRect(), w = t.r - t.l, h = t.b - t.t; return p.x > t.l + w * 0.08 && p.x < t.r - w * 0.08 && p.y > t.t - h * 0.15 && p.y < t.t + h * 0.8; };
 
       let phase = "scoop";
       const STIR_EACH = 4, ROUNDS = 3;
@@ -9300,11 +9300,11 @@
       vinTool.addEventListener("pointermove", e => {
         if (!vinDrag) return;
         const p = fpt(e);
-        const ot = overTub({ x: p.x - 6, y: p.y + 8 });
+        const ot = overTub({ x: p.x - 4, y: p.y + 5 });
         placeTool(vinTool, p, ot ? -118 : -20);
         pouring = ot;
         stream.classList.toggle("on", ot);
-        if (ot) { stream.style.left = (p.x - 9) + "%"; stream.style.top = (p.y + 3) + "%"; }
+        if (ot) { stream.style.left = (p.x - 5) + "%"; stream.style.top = (p.y + 2) + "%"; }
       });
       const endPour = () => {
         if (!vinDrag) return;
@@ -9327,7 +9327,7 @@
       vinTool.addEventListener("pointercancel", endPour);
 
       // ③ 拌四下、扇四下轮着来
-      const PADDLE_REST = { x: 13, y: 61 }, FAN_REST = { x: 87, y: 58 };
+      const PADDLE_REST = { x: 22, y: 62 }, FAN_REST = { x: 79, y: 60 };
       placeTool(paddle, PADDLE_REST, -18); placeTool(fan, FAN_REST, 14);
       function setActive(t) { active = t; paddle.classList.toggle("glow", t === "paddle"); fan.classList.toggle("glow", t === "fan"); }
       let drag = null;
@@ -9352,7 +9352,7 @@
             if (drag.lastAng !== null) { let da = ang - drag.lastAng; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; drag.turn += da; }
             drag.lastAng = ang;
             // 一下 = 在桶里划过一段（像切着翻饭）
-            if (drag.len > 16) { drag.len = 0; countStir(); }
+            if (drag.len > 12) { drag.len = 0; countStir(); }
           }
         } else {
           const dir = Math.sign(dx);

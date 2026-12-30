@@ -3087,7 +3087,7 @@
 /* ===== 彩虹寿司便当（12.30 桑尼写）===== */
 .sr-hide { display: none !important; }
 .sr-gone { opacity: 0 !important; pointer-events: none !important; transition: opacity .35s; }
-.sr-tub { position: absolute; left: 50%; top: 56%; width: 46%; transform: translate(-50%, -50%); touch-action: none; }
+.sr-tub { position: absolute; left: 50%; top: 59%; width: 31%; transform: translate(-50%, -50%); touch-action: none; }
 .sr-tub-img { display: block; width: 100%; }
 .sr-tub-img + .sr-tub-img { position: absolute; left: 0; bottom: 0; }
 #cook-play-area img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
@@ -3102,8 +3102,8 @@
 .sr-tool { position: absolute; transform: translate(-50%, -50%); touch-action: none; transition: filter .3s; filter: drop-shadow(0 6px 8px rgba(70,40,10,.25)); }
 .sr-vin { width: auto; height: min(18.4vw, 82px); }
 .sr-vin.dragging { height: 90px; }
-.sr-paddle { width: 26%; }
-.sr-fan { width: 20%; }
+.sr-paddle { width: 15%; }
+.sr-fan { width: 12.5%; }
 .sr-tool.glow, .rl-nori-src.glow { filter: drop-shadow(0 0 10px rgba(255,226,140,.95)) drop-shadow(0 6px 8px rgba(70,40,10,.25)); animation: srGlow 1.4s ease-in-out infinite; }
 @keyframes srGlow { 50% { filter: drop-shadow(0 0 3px rgba(255,226,140,.5)) drop-shadow(0 6px 8px rgba(70,40,10,.25)); } }
 .sr-tool.nudge { animation: srNudge .35s; }
