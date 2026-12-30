@@ -428,19 +428,18 @@
         { type: "sushiRice", scene: "board", part: "scoop" },
         { type: "season", scene: "board", keepStage: true, targetType: "tub", durationSec: 6, requiredSpices: ["香醋"] },
         { type: "sushiRice", scene: "board", part: "mix", mixSec: 12 },   // 12.30 她试下来 20 秒剩 13 秒，定 12 秒
-        // 12.31 她说切法不合逻辑：刀是竖着的，牛油果要顺着刀对半，黄瓜、三文鱼、牛油果条要顺着长边切成条。整颗竖着放上砧板（-up 那几张是转正的图），刀线跟刀一个方向
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
-            { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: -8, bowlIndex: 1, wholeImg: "img/kitchen/cook/veg-avocado-up.webp",
+            { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: 62, bowlIndex: 1,
               cutImg: "img/kitchen/cook/cut-avocado-half.webp", bitImg: "img/kitchen/cook/cut-avocado-half-pit.webp" },
-            { id: "cucumber", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -8, bowlIndex: 2, pieceScale: 2.3, bowlPile: true, wholeImg: "img/kitchen/cook/veg-cucumber-up.webp", bitRot: 80 },
+            { id: "cucumber", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.7, bowlIndex: 2, pieceScale: 2.3, bowlPile: true },
           ] },
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
-            { id: "avocado2", name: "牛油果", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -8, bitRot: 80, bowlIndex: 1, pieceScale: 2.0, bowlPile: true,
+            { id: "avocado2", name: "牛油果", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -60, bowlIndex: 1, pieceScale: 2.0, bowlPile: true,
               cleanImg: "img/kitchen/cook/cut-avocado-half.webp", wholeImg: "img/kitchen/cook/cut-avocado-half.webp",
               cutImg: "img/kitchen/cook/strip-avocado.webp", bitImg: "img/kitchen/cook/strip-avocado.webp" },
-            { id: "salmon", name: "三文鱼", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -8, bowlIndex: 2, pieceScale: 2.3, bowlPile: true, wholeImg: "img/kitchen/cook/meat-salmon-up.webp", bitRot: 80 },
+            { id: "salmon", name: "三文鱼", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -20, bowlIndex: 2, pieceScale: 2.3, bowlPile: true },
           ] },
         { type: "sushiRoll", scene: "board" },
         { type: "cut", scene: "board", dragFromBasket: true,
@@ -3488,9 +3487,8 @@
           tx,
           ty,
           size: sizePx,
-          // 12.31 顺着长边切下来的条是竖着掉下来的（bitRot 补一个转角），不是横躺着
-          rotStart: (Math.random() - 0.5) * 18 + ((activeTask && activeTask.bitRot) || 0),
-          rotEnd: slot.rot + (Math.random() - 0.5) * 10 + ((activeTask && activeTask.bitRot) || 0),
+          rotStart: (Math.random() - 0.5) * 18,
+          rotEnd: slot.rot + (Math.random() - 0.5) * 10,
           t0: performance.now() + startDelay,
           dur: 215,
           sweeping: false,
