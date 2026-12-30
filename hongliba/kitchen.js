@@ -430,14 +430,14 @@
           tasks: [
             { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: 62, bowlIndex: 1,
               cutImg: "img/kitchen/cook/cut-avocado-half.webp", bitImg: "img/kitchen/cook/cut-avocado-half-pit.webp" },
-            { id: "cucumber", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.7, bowlIndex: 2 },
+            { id: "cucumber", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.7, bowlIndex: 2, pieceScale: 2.3, bowlPile: true },
           ] },
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
-            { id: "avocado2", name: "牛油果", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -60, bowlIndex: 1,
+            { id: "avocado2", name: "牛油果", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -60, bowlIndex: 1, pieceScale: 2.0, bowlPile: true,
               cleanImg: "img/kitchen/cook/cut-avocado-half.webp", wholeImg: "img/kitchen/cook/cut-avocado-half.webp",
               cutImg: "img/kitchen/cook/strip-avocado.webp", bitImg: "img/kitchen/cook/strip-avocado.webp" },
-            { id: "salmon", name: "三文鱼", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -20, bowlIndex: 2 },
+            { id: "salmon", name: "三文鱼", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -20, bowlIndex: 2, pieceScale: 2.3, bowlPile: true },
           ] },
         { type: "sushiRoll", scene: "board" },
         { type: "cut", scene: "board", dragFromBasket: true,
@@ -3370,6 +3370,14 @@
         const key = "bowl-" + task.bowlIndex;
         const bowlCls = tasks.length === 1 ? "board-bowl-center" : (task.bowlIndex <= 1 ? "board-bowl-1" : "board-bowl-2");
         let el = bowlEls[key];
+        if (!el && task.bowlPile) {
+          // 12.30 长条一根根摞在盘里，一根太细看不见
+          el = document.createElement("div");
+          el.className = `board-bowl-peek board-bowl-pile ${bowlCls}`;
+          el.innerHTML = [-7, 3, -2, 6, -4].map((r, i) => `<img src="${task.cutImg}" alt="" style="top:${22 + i * 13}%;transform:rotate(${r}deg)">`).join("");
+          (prepTrayEl || frame).appendChild(el);
+          bowlEls[key] = el;
+        }
         if (!el) {
           el = document.createElement("img");
           el.src = task.cutImg;
@@ -3665,9 +3673,9 @@
           perfect: kind === "perfect",
         });
 
-        const pieceSize = activeTask.mode === "half"
+        const pieceSize = (activeTask.mode === "half"
           ? Math.max(54, Math.min(76, vegGeom.cw * 0.23))
-          : Math.max(40, Math.min(58, vegGeom.cw * 0.148));
+          : Math.max(40, Math.min(58, vegGeom.cw * 0.148))) * (activeTask.pieceScale || 1);   // 12.30 寿司长条放大，不然切下来像牙签
         const thisCut = cutIdx;
         cutIdx++;
         totalDoneUnits++;
