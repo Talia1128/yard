@@ -9276,7 +9276,7 @@
       vinTool.addEventListener("pointermove", e => {
         if (!vinDrag) return;
         const p = fpt(e);
-        const ot = overTub({ x: p.x - 6, y: p.y + 16 });
+        const ot = overTub({ x: p.x - 6, y: p.y + 8 });
         placeTool(vinTool, p, ot ? -118 : -20);
         pouring = ot;
         stream.classList.toggle("on", ot);
@@ -9589,10 +9589,10 @@
       const C = "img/kitchen/cook/";
       // 尺寸都按盒子宽度的比例（照师爷那张成品图量的）
       const KINDS = {
-        sushi:    { imgs: [1, 2, 3, 4, 5, 6].map(i => `${C}sushi-sushi-piece-${i}.webp`), w: 0.215, r: 0.096, count: 6, src: { x: 17, y: 62 } },
-        cucumber: { imgs: [`${C}cut-cucumber-slice.webp`], w: 0.17, r: 0.072, count: 3, src: { x: 40, y: 63 } },
-        carrot:   { imgs: [`${C}cut-carrot-flower.webp`], w: 0.18, r: 0.078, count: 1, src: { x: 61, y: 63 } },
-        tomato:   { imgs: [`${C}sushi-tomato-front.webp`, `${C}sushi-tomato-side.webp`], w: 0.115, r: 0.05, count: 2, src: { x: 82, y: 63 } },
+        sushi:    { imgs: [1, 2, 3, 4, 5, 6].map(i => `${C}sushi-sushi-piece-${i}.webp`), w: 0.215, r: 0.096, count: 6, src: { x: 27, y: 63.5, w: 14 } },
+        cucumber: { imgs: [`${C}cut-cucumber-slice.webp`], w: 0.17, r: 0.072, count: 3, src: { x: 61, y: 63, w: 10.5 } },
+        carrot:   { imgs: [`${C}cut-carrot-flower.webp`], w: 0.18, r: 0.078, count: 1, src: { x: 72.5, y: 64, w: 10.5 } },
+        tomato:   { imgs: [`${C}sushi-tomato-front.webp`, `${C}sushi-tomato-side.webp`], w: 0.115, r: 0.05, count: 2, src: { x: 84, y: 63, w: 8.5 } },
       };
       const area = document.getElementById("cook-play-area");
       const keep = stepCfg.keepStage && document.getElementById("cook-stage-frame");
@@ -9601,7 +9601,8 @@
       frame.insertAdjacentHTML("beforeend", `
         <div class="bp-box" id="bp-box"><img src="${C}sushi-bento-empty.webp" alt="便当盒"><div class="bp-items" id="bp-items"></div></div>
         <img class="bp-soy sr-hide" id="bp-soy" src="${C}sushi-soy-set.webp" alt="酱油芥末姜片">
-        <div class="bp-srcs" id="bp-srcs">${Object.entries(KINDS).map(([k, v]) => `<div class="bp-src" data-k="${k}" style="left:${v.src.x}%;top:${v.src.y}%"><img src="${v.imgs[0]}" alt=""><b></b></div>`).join("")}</div>
+        <img class="bp-plate" src="${C}tool-tray.webp" alt="" style="left:27%"><img class="bp-plate" src="${C}tool-tray.webp" alt="" style="left:72.5%">
+        <div class="bp-srcs" id="bp-srcs">${Object.entries(KINDS).map(([k, v]) => `<div class="bp-src" data-k="${k}" style="left:${v.src.x}%;top:${v.src.y}%;width:${v.src.w}%"><img src="${v.imgs[0]}" alt=""><b></b></div>`).join("")}</div>
         <img class="bp-tongs" id="bp-tongs" src="${C}sushi-tool-tongs.webp" alt="夹子">`);
       syncCookStageFrame();
       const $ = id => document.getElementById(id);
@@ -9641,12 +9642,12 @@
       }
       // 放下时判：出边、压着、留缝（寿司要挨着盒壁或别的寿司，不然会倒）
       function judge(it) {
-        const r = KINDS[it.k].r, tol = 0.022;
-        if (it.x - r < IN.l - 0.02 || it.x + r > IN.r + 0.02 || it.y - r * 0.6 < IN.t - 0.03 || it.y + r * 0.6 > IN.b + 0.03) return "out";
+        const r = KINDS[it.k].r, tol = 0.05;
+        if (it.x - r * 0.7 < IN.l - 0.02 || it.x + r * 0.7 > IN.r + 0.02 || it.y < IN.t - 0.03 || it.y > IN.b + 0.03) return "out";
         for (const o of placed) {
           if (o === it || o.tipped) continue;
           const d = Math.hypot(o.x - it.x, (o.y - it.y) * 1.25);
-          if (d < (r + KINDS[o.k].r) * 0.78) return "overlap";
+          if (d < (r + KINDS[o.k].r) * 0.6) return "overlap";
         }
         if (it.k === "sushi") {
           const wall = (it.x - r < IN.l + tol) || (it.x + r > IN.r - tol) || (it.y - r * 0.6 < IN.t + tol) || (it.y + r * 0.6 > IN.b - tol);
@@ -9685,10 +9686,10 @@
         const now = performance.now(), dt = Math.max(1, now - hold.lt);
         const bw = box.getBoundingClientRect().width;
         const v = Math.hypot(e.clientX - hold.lx, e.clientY - hold.ly) / bw / dt * 1000;   // 每秒几个盒宽
-        hold.fast = v > 2.3 ? hold.fast + dt : Math.max(0, hold.fast - dt);
+        hold.fast = v > 3.6 ? hold.fast + dt : Math.max(0, hold.fast - dt);
         hold.lx = e.clientX; hold.ly = e.clientY; hold.lt = now;
         const p = boxPt(e); hold.it.x = p.x; hold.it.y = p.y; putEl(hold.it); moveTongs(e);
-        if (hold.fast > 90) slip();
+        if (hold.fast > 140) slip();
       }
       function slip() {
         const it = hold.it; hold = null; tongs.classList.remove("on"); it.el.classList.remove("held");
@@ -9733,7 +9734,7 @@
         if (phase === "done") return;
         phase = "done";
         layer.removeEventListener("pointermove", mv); layer.removeEventListener("pointerup", up); layer.removeEventListener("pointercancel", up);
-        $("bp-srcs").classList.add("sr-gone"); tongs.classList.remove("on");
+        $("bp-srcs").classList.add("sr-gone"); tongs.classList.remove("on"); document.querySelectorAll(".bp-plate").forEach(el => el.classList.add("sr-gone"));
         if (!rescued) {
           // 装满没有：盒底分四乘二格，哪格空着就扣一星
           let empty = 0;

@@ -3087,7 +3087,7 @@
 /* ===== 彩虹寿司便当（12.30 桑尼写）===== */
 .sr-hide { display: none !important; }
 .sr-gone { opacity: 0 !important; pointer-events: none !important; transition: opacity .35s; }
-.sr-tub { position: absolute; left: 50%; top: 50%; width: 66%; transform: translate(-50%, -50%); touch-action: none; }
+.sr-tub { position: absolute; left: 50%; top: 56%; width: 46%; transform: translate(-50%, -50%); touch-action: none; }
 .sr-tub-img { display: block; width: 100%; }
 .sr-tub-img + .sr-tub-img { position: absolute; left: 0; bottom: 0; }
 #cook-play-area img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
@@ -3111,7 +3111,7 @@
 .sr-stream.on { opacity: 1; }
 .sr-done { position: absolute; right: 6%; top: 13%; width: 15%; touch-action: none; filter: drop-shadow(0 4px 6px rgba(70,40,10,.22)); }
 
-.rl-mat { position: absolute; left: 50%; top: 55%; width: 86%; transform: translate(-50%, -50%); touch-action: none; }
+.rl-mat { position: absolute; left: 50%; top: 61%; width: 62%; transform: translate(-50%, -50%); touch-action: none; }
 .rl-mat-flat { display: block; width: 100%; transform-origin: 50% 0; transition: opacity .3s; }
 .rl-roll { position: absolute; left: 11%; top: 10%; width: 78%; transform-origin: 50% 0; opacity: 0; transition: opacity .3s; }
 .rl-roll.on { opacity: 1; }
@@ -3129,7 +3129,7 @@
 .rl-src.used { opacity: 0; pointer-events: none; }
 .rl-ghost { position: fixed; width: 54vw; transform: translate(-50%, -50%); pointer-events: none; z-index: 99; opacity: .92; }
 
-.bp-box { position: absolute; left: 50%; top: 44%; width: 88%; transform: translate(-50%, -50%); }
+.bp-box { position: absolute; left: 50%; top: 45%; width: 70%; transform: translate(-50%, -50%); }
 .bp-box > img { display: block; width: 100%; transition: opacity .3s; }
 .bp-items { position: absolute; inset: 0; }
 .bp-item { position: absolute; transform: translate(-50%, -62%); touch-action: none; filter: drop-shadow(0 3px 3px rgba(60,30,5,.25)); transition: transform .18s; }
@@ -3138,16 +3138,17 @@
 .bp-item.bounce { transform: translate(-50%, -62%) scale(.4); opacity: 0; transition: all .25s; }
 .bp-full { position: absolute; left: 0; top: 0; width: 100%; }
 .bp-srcs { position: absolute; inset: 0; pointer-events: none; transition: opacity .35s; }
-.bp-src { position: absolute; width: 17%; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; }
+.bp-src { position: absolute; width: 12%; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; }
 .bp-src img { display: block; width: 100%; filter: drop-shadow(0 4px 5px rgba(60,30,5,.25)); }
 .bp-src b { display: none; position: absolute; right: -4%; top: -6%; min-width: 1.6em; height: 1.6em; line-height: 1.6em; border-radius: 1em; background: rgba(255,250,240,.92); color: #8a6a44; font: 600 12px/1.6em system-ui; text-align: center; }
 .bp-src.empty { opacity: .25; pointer-events: none; }
 .bp-tongs { position: absolute; width: 22%; transform: translate(-30%, -100%) rotate(-28deg); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
 .bp-tongs.on { opacity: 1; }
-.bp-soy { position: absolute; left: 50%; top: 59%; width: 44%; transform: translate(-50%, 0); animation: bpIn .5s ease-out; }
+.bp-soy { position: absolute; left: 50%; top: 59%; width: 40%; transform: translate(-50%, 0); animation: bpIn .5s ease-out; }
 @keyframes bpIn { from { opacity: 0; transform: translate(-50%, 20px); } }
-.bp-rainbow { position: absolute; left: 50%; width: 74%; bottom: 84%; transform: translate(-50%, -160%); opacity: 0; transition: transform 1s cubic-bezier(.3,1.35,.5,1), opacity .5s; pointer-events: none; z-index: 400; }
+.bp-rainbow { position: absolute; left: 50%; width: 72%; bottom: 99%; transform: translate(-50%, -160%); opacity: 0; transition: transform 1s cubic-bezier(.3,1.35,.5,1), opacity .5s; pointer-events: none; z-index: 400; }
 .bp-rainbow.down { transform: translate(-50%, 0); opacity: 1; }
 .cut-dip-bowl { position: absolute; right: 3%; top: 26.5%; width: 19%; z-index: 30; touch-action: none; filter: drop-shadow(0 4px 6px rgba(60,40,20,.22)); transition: transform .15s; }
 .cut-dip-bowl.glow { filter: drop-shadow(0 0 10px rgba(150,210,255,.95)) drop-shadow(0 4px 6px rgba(60,40,20,.22)); }
 .cut-dip-bowl.dipped { transform: scale(.92); }
+.bp-plate { position: absolute; top: 63.5%; width: 42%; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 4px 6px rgba(60,30,5,.22)); transition: opacity .35s; }
