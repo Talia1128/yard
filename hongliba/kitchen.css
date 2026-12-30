@@ -3149,9 +3149,10 @@
 @keyframes bpIn { from { opacity: 0; transform: translate(-50%, 20px); } }
 .bp-rainbow { position: absolute; left: 50%; width: 72%; bottom: 99%; transform: translate(-50%, -160%); opacity: 0; transition: transform 1s cubic-bezier(.3,1.35,.5,1), opacity .5s; pointer-events: none; z-index: 400; }
 .bp-rainbow.down { transform: translate(-50%, 0); opacity: 1; }
-.cut-dip-bowl { position: absolute; right: 3%; top: 26.5%; width: 19%; z-index: 30; touch-action: none; filter: drop-shadow(0 4px 6px rgba(60,40,20,.22)); transition: transform .15s; }
+/* 12.30 她说水碗别悬在毛巾上：落在篮子和盘子中间往里一点的桌面上 */
+.cut-dip-bowl { position: absolute; left: 50%; top: 37.6%; width: 16%; transform: translate(-50%, -50%); z-index: 3; touch-action: none; filter: drop-shadow(0 4px 6px rgba(60,40,20,.22)); transition: transform .15s; }
 .cut-dip-bowl.glow { filter: drop-shadow(0 0 10px rgba(150,210,255,.95)) drop-shadow(0 4px 6px rgba(60,40,20,.22)); }
-.cut-dip-bowl.dipped { transform: scale(.92); }
+.cut-dip-bowl.dipped { transform: translate(-50%, -50%) scale(.92); }
 .bp-plate { position: absolute; top: 63.5%; width: 42%; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 4px 6px rgba(60,30,5,.22)); transition: opacity .35s; }
 .bp-box > img.bp-final { position: absolute; left: 6.5%; bottom: 3%; width: 87%; opacity: 0; transform: scale(.96); transform-origin: 50% 100%; transition: opacity .8s ease, transform .8s cubic-bezier(.3,1.3,.5,1); pointer-events: none; z-index: 500; }
 .bp-box > img.bp-final.on { opacity: 1; transform: scale(1); }
@@ -3161,6 +3162,8 @@
 .board-slice-pile img { position: absolute; width: 52%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
 .board-bowl-pile img { position: absolute; width: 92%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
 .rl-ghost-v { width: 30vw; transform: translate(-50%, -50%) rotate(90deg); }
+/* 12.30 她说铺饭时盘子左边该放着那桶拌好的醋饭 */
+.rl-tub { position: absolute; left: 28.5%; top: 43.5%; width: 34%; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; filter: drop-shadow(0 5px 7px rgba(60,30,5,.25)); transition: opacity .4s; }
 .rl-plate { position: absolute; left: 72.8%; top: 43.2%; width: 36.8%; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 4px 6px rgba(60,30,5,.22)); }
 /* 12.30 她说长按每张图都会冒“存储/拷贝”菜单，没法玩：做菜层里的图一律不弹 */
 #cook-layer img, #cook-play-area img, .rl-ghost, .bp-item { -webkit-touch-callout: none !important; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }

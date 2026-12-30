@@ -427,7 +427,7 @@
           items: [ { id: "cucumber", name: "黄瓜" }, { id: "avocado", name: "牛油果" }, { id: "carrot", name: "胡萝卜" }, { id: "tomato", name: "小番茄" } ] },
         { type: "sushiRice", scene: "board", part: "scoop" },
         { type: "season", scene: "board", keepStage: true, targetType: "tub", durationSec: 6, requiredSpices: ["香醋"] },
-        { type: "sushiRice", scene: "board", part: "mix" },
+        { type: "sushiRice", scene: "board", part: "mix", mixSec: 12 },   // 12.30 她试下来 20 秒剩 13 秒，定 12 秒
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
             { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: 62, bowlIndex: 1,
@@ -446,7 +446,8 @@
           tasks: [
             { id: "roll", name: "寿司卷", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 14, axisDeg: -24, bowlIndex: 1, dip: true,
               cleanImg: "img/kitchen/cook/sushi-sushi-roll.webp", wholeImg: "img/kitchen/cook/sushi-sushi-roll.webp",
-              cutImg: "img/kitchen/cook/sushi-sushi-cut.webp", bitImg: "img/kitchen/cook/sushi-sushi-cut.webp" },
+              cutImg: "img/kitchen/cook/sushi-sushi-cut.webp", bitImg: "img/kitchen/cook/sushi-sushi-cut.webp",
+              slicePile: true, pileBox: 76, pileW: 36, pile: [[22, 34, -4], [50, 30, 3], [78, 34, -3], [25, 64, 2], [53, 62, -2], [80, 66, 4]] },
           ] },
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
@@ -3378,7 +3379,8 @@
           // 12.30 她说切好的黄瓜片在盘里要自然堆起来，不是孤零零一片
           el = document.createElement("div");
           el.className = `board-bowl-peek board-slice-pile ${bowlCls}`;
-          el.innerHTML = [[24, 30, -8], [50, 26, 14], [36, 46, 32], [62, 48, -20], [46, 62, 6]].map(([x, y, r]) => `<img src="${task.cutImg}" alt="" style="left:${x}%;top:${y}%;transform:translate(-50%,-50%) rotate(${r}deg)">`).join("");
+          if (task.pileBox) el.style.setProperty("width", task.pileBox + "%", "important");
+          el.innerHTML = (task.pile || [[24, 30, -8], [50, 26, 14], [36, 46, 32], [62, 48, -20], [46, 62, 6]]).map(([x, y, r]) => `<img src="${task.cutImg}" alt="" style="left:${x}%;top:${y}%;z-index:${y};${task.pileW ? `width:${task.pileW}%;` : ""}transform:translate(-50%,-50%) rotate(${r}deg)">`).join("");
           (prepTrayEl || frame).appendChild(el);
           bowlEls[key] = el;
         }
@@ -9541,6 +9543,7 @@
             <svg class="rl-ring sr-hide" id="rl-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(168,122,66,.22)" stroke-width="5"/><circle id="rl-ring-arc" cx="32" cy="32" r="26" fill="none" stroke="#b67438" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/></svg>
           </div>
           <img class="rl-plate" src="${C}tool-tray.webp" alt="备菜盘">
+          <img class="rl-tub" id="rl-tub" src="${C}sushi-tub-vinegar.webp" alt="醋饭桶">
           <img class="rl-nori-src glow" id="rl-nori-src" src="${C}sushi-nori.webp" alt="海苔">
           <div class="rl-src-row sr-hide" id="rl-src-row">
             <img class="rl-src" data-k="salmon" src="${C}strip-salmon.webp" alt="三文鱼条" style="left:47%;top:32%;transform:translate(-50%,-50%) rotate(-12deg)">
