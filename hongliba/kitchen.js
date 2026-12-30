@@ -9411,6 +9411,7 @@
             <img class="rl-broken sr-hide" id="rl-broken" src="${C}sushi-sushi-broken.webp" alt="散了">
             <svg class="rl-ring sr-hide" id="rl-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(168,122,66,.22)" stroke-width="5"/><circle id="rl-ring-arc" cx="32" cy="32" r="26" fill="none" stroke="#b67438" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/></svg>
           </div>
+          <img class="rl-plate" src="${C}tool-tray.webp" alt="备菜盘">
           <img class="rl-nori-src glow" id="rl-nori-src" src="${C}sushi-nori.webp" alt="海苔">
           <div class="rl-src-row sr-hide" id="rl-src-row">
             <img class="rl-src" data-k="salmon" src="${C}strip-salmon.webp" alt="三文鱼条">
@@ -9437,8 +9438,8 @@
         cookState.timers.push(setTimeout(sizeRice, 60));
       });
 
-      // ② 手指抹饭：铺满左边五分之四，右边留一条边（12.30 她纠正：竹条是竖的，从左往右卷）
-      const GX = 15, GY = 8, MARGINCOLS = 3;   // 右边三列（五分之一）是留边
+      // ② 手指抹饭：铺满右边五分之四，左边留一条边（12.30 她定：竹条是竖的，她用右手，从右往左卷）
+      const GX = 15, GY = 8, MARGINCOLS = 3;   // 左边三列（五分之一）是留边
       const cells = new Uint8Array(GX * GY);
       let topDirty = false;
       const riceImg = new Image(); riceImg.src = C + "sushi-rice-grains.webp";
@@ -9460,8 +9461,8 @@
           cells[yy * GX + xx] = 1;
         }
         let low = 0, top = 0;
-        for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) if (cells[y * GX + x]) { if (x >= GX - MARGINCOLS) top++; else low++; }
-        if (!topDirty && top > GY * MARGINCOLS * 0.35) { topDirty = true; showCookFeedback("oops", { targetEl: nori }); lose("右边要留一条边，不然卷不上"); }
+        for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) if (cells[y * GX + x]) { if (x < MARGINCOLS) top++; else low++; }
+        if (!topDirty && top > GY * MARGINCOLS * 0.35) { topDirty = true; showCookFeedback("oops", { targetEl: nori }); lose("左边要留一条边，不然卷不上"); }
         if (low >= GY * (GX - MARGINCOLS) * 0.86) riceDone();
       }
       let riceDrag = false;
@@ -9476,7 +9477,7 @@
         srcRow.classList.remove("sr-hide");
       }
 
-      // ③ 三根长条竖着放，靠左边那一侧
+      // ③ 三根长条竖着放，靠右边自己这一侧
       let placed = 0;
       srcRow.querySelectorAll(".rl-src").forEach(src => {
         let g = null;
@@ -9492,20 +9493,20 @@
           g.remove(); g = null;
           const r = nori.getBoundingClientRect();
           const ny = (e.clientY - r.top) / r.height, nx = (e.clientX - r.left) / r.width;
-          if (nx > -0.02 && nx < 0.55 && ny > 0.02 && ny < 0.98) {
+          if (nx > 0.45 && nx < 1.02 && ny > 0.02 && ny < 0.98) {
             src.classList.add("used"); SFX.pop();
             const s = document.createElement("img"); s.src = src.src; s.className = "rl-strip";
-            s.style.left = (16 + placed * 9) + "%";
+            s.style.left = (84 - placed * 9) + "%";
             stripsEl.appendChild(s); placed++;
             if (placed >= 3) { phase = "roll"; srcRow.classList.add("sr-hide"); mat.classList.add("glow-roll"); }
-          } else if (nx >= 0.55 && nx < 1 && ny > 0 && ny < 1) {
-            toast("放在左边靠近自己这一边");
+          } else if (nx <= 0.45 && nx > 0 && ny > 0 && ny < 1) {
+            toast("放在右边靠近自己这一边");
           }
         };
         src.addEventListener("pointerup", end); src.addEventListener("pointercancel", end);
       });
 
-      // ④ 从左往右推着竹帘卷：推太快会散；散三回就成了散掉的寿司
+      // ④ 从右往左推着竹帘卷：推太快会散；散三回就成了散掉的寿司
       let fails = 0, rollStart = null, prog = 0, lastY = 0, lastT = 0, fastMs = 0, rollT0 = 0;
       const setProg = p => {
         prog = Math.max(0, Math.min(1, p));
@@ -9518,7 +9519,7 @@
       mat.addEventListener("pointerdown", e => {
         if (phase === "roll") {
           e.preventDefault(); mat.setPointerCapture(e.pointerId);
-          rollStart = e.clientX - prog * mat.getBoundingClientRect().width * 0.55; lastY = e.clientX; lastT = performance.now(); fastMs = 0; rollT0 = lastT - prog * 900;
+          rollStart = e.clientX + prog * mat.getBoundingClientRect().width * 0.55; lastY = e.clientX; lastT = performance.now(); fastMs = 0; rollT0 = lastT - prog * 900;
           mat.classList.remove("glow-roll");
         } else if (phase === "press") {
           e.preventDefault(); startPress();
@@ -9528,10 +9529,10 @@
         if (phase !== "roll" || rollStart === null) return;
         const now = performance.now(), dt = Math.max(1, now - lastT);
         const h = mat.getBoundingClientRect().width;
-        const v = (e.clientX - lastY) / h / dt * 1000;   // 每秒推了几个竹帘宽
+        const v = (lastY - e.clientX) / h / dt * 1000;   // 每秒推了几个竹帘宽
         fastMs = v > 1.25 ? fastMs + dt : Math.max(0, fastMs - dt * 0.5);
         lastY = e.clientX; lastT = now;
-        setProg((e.clientX - rollStart) / (h * 0.55));
+        setProg((rollStart - e.clientX) / (h * 0.55));
         if (fastMs > 70) return fall();
         // 一口气推到头也算太快：整卷至少要推八百毫秒
         if (prog >= 1) { if (now - rollT0 < 800) return fall(); rolled(); }
