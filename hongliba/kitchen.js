@@ -9905,6 +9905,8 @@
       function grab(k, e, existing) {
         if (phase !== "pack") return;
         e.preventDefault();
+        // 12.30 手机上手指滑出屏幕边，松手那下可能收不到，手里那块就一直悬着、凑不满十二块、等到时间到 Oops：再拿新的之前先把手里那块放下
+        if (hold) onUp({ pointerId: hold.id });
         let it = existing;
         if (!it) {
           if (left[k] <= 0) return;
@@ -9946,12 +9948,12 @@
       $("bp-srcs").querySelectorAll(".bp-src").forEach(s => s.addEventListener("pointerdown", e => grab(s.dataset.k, e)));
       const layer = document.getElementById("cook-play-area");
       const mv = e => onMove(e), up = e => onUp(e);
-      layer.addEventListener("pointermove", mv); layer.addEventListener("pointerup", up); layer.addEventListener("pointercancel", up);
+      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
 
       function finishPack(rescued) {
         if (phase === "done") return;
         phase = "done";
-        layer.removeEventListener("pointermove", mv); layer.removeEventListener("pointerup", up); layer.removeEventListener("pointercancel", up);
+        window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
         if (tickIv) clearInterval(tickIv);
         timerWrap.remove();
         $("bp-srcs").classList.add("sr-gone"); document.querySelectorAll(".bp-plate").forEach(el => el.classList.add("sr-gone"));
