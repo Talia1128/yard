@@ -430,7 +430,7 @@
         { type: "sushiRice", scene: "board", part: "mix", mixSec: 12 },   // 12.30 她试下来 20 秒剩 13 秒，定 12 秒
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
-            { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: -8, bowlIndex: 1,   /* 12.31 师爷重画成竖着的，刀从中间竖着下去 */
+            { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: -8, bowlIndex: 1, halfPair: true,   /* 12.31 师爷重画成竖着的，刀从中间竖着下去；切开一半带核一半没核 */
               cutImg: "img/kitchen/cook/cut-avocado-half.webp", bitImg: "img/kitchen/cook/cut-avocado-half-pit.webp" },
             { id: "cucumber", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -8, bowlIndex: 2, pieceScale: 2.3, bowlPile: true, bitRot: 80,
               wholeImg: "img/kitchen/cook/veg-cucumber-spear.webp" },   // 12.31 砧板上是师爷画的粗黄瓜条，竖着切成细条；切片那步还用整根黄瓜
@@ -3145,6 +3145,7 @@
       // 当前这颗食材的贴图与几何信息
       let wholeImgObj = null;
       let bitImgObj = null;
+      let halfOtherImgObj = null;   // 12.31 对半切：一半带核（bitImg）、一半没核（cutImg）
       let vegGeom = null;     // { cw, ch, cx, cy, dw, dh, axisRad, ax, ay, px, py, sMin, sMax, pHalf, cutPositions, maxHalfGap }
       let vegVisible = false;
       let vegPopStart = 0;
@@ -3477,12 +3478,12 @@
         return { halfGap: 0, ratio: 0, alpha: fadeOut, merged: true };
       }
 
-      function spawnFallenPiece(fromX, fromY, slot, sizePx, startDelay = 0) {
+      function spawnFallenPiece(fromX, fromY, slot, sizePx, startDelay = 0, imgOverride = null) {
         if (!bitImgObj || !vegGeom) return;
         const tx = vegGeom.cw * slot.nx;
         const ty = vegGeom.ch * slot.ny;
         fallenPieces.push({
-          img: bitImgObj,
+          img: imgOverride || bitImgObj,
           sx: fromX,
           sy: fromY,
           tx,
@@ -3587,10 +3588,11 @@
         itemTimerRunning = false;
         updateCounterText();
 
-        Promise.all([loadImageObj(task.wholeImg), loadImageObj(task.bitImg)]).then(([wIm, bIm]) => {
+        Promise.all([loadImageObj(task.wholeImg), loadImageObj(task.bitImg), task.mode === "half" && task.halfPair ? loadImageObj(task.cutImg) : null]).then(([wIm, bIm, cIm]) => {
           if (!cookState || activeTask !== task || phase === "done") return;
           wholeImgObj = wIm;
           bitImgObj = bIm || wIm;
+          halfOtherImgObj = cIm || null;
           const { cw, ch } = syncCutCanvas();
           if (wholeImgObj) {
             vegGeom = computeVegGeometry(task, wholeImgObj, cw, ch);
@@ -3722,7 +3724,7 @@
           // 对半切：一整颗瞬间分成两半倒在案板一旁
           vegVisible = false;
           itemTimerRunning = false;
-          spawnFallenPiece(curPt.x - 10, curPt.y, HALF_SLOTS[0], pieceSize, 0);
+          spawnFallenPiece(curPt.x - 10, curPt.y, HALF_SLOTS[0], pieceSize, 0, halfOtherImgObj);
           spawnFallenPiece(curPt.x + 12, curPt.y, HALF_SLOTS[1], pieceSize, 25);
         } else {
           // 长条逐刀切短：切下的一块弹落倒在一旁
