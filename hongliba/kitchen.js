@@ -9986,15 +9986,15 @@
     },
 
     rainbowDrop(stepCfg, ctx, onDone) {
-      // 12.30 她定：许完愿直接换成那张便当连着彩虹的成品图，不拿单独的彩虹往上摆
+      // 12.31 零点她改：每回摆的都不一样，许完愿彩虹就落在她自己摆的这盒上，不换成师爷那张成品图（那张只给菜单卡片用）
       clearCookTimers();
       const box = document.getElementById("bp-box");
       if (!box) { onDone(); return; }
-      const fin = document.createElement("img");
-      fin.src = stepCfg.img || "img/kitchen/cook/dish-sushi-done.webp";
-      fin.className = "bp-final"; fin.alt = "彩虹寿司便当";
-      box.appendChild(fin);
-      requestAnimationFrame(() => requestAnimationFrame(() => { fin.classList.add("on"); box.classList.add("bp-done"); }));
+      const rb = document.createElement("img");
+      rb.src = stepCfg.img || "img/kitchen/cook/sushi-rainbow.webp";
+      rb.className = "bp-rb"; rb.alt = "彩虹";
+      box.insertBefore(rb, box.querySelector(".bp-items"));
+      requestAnimationFrame(() => requestAnimationFrame(() => rb.classList.add("on")));
       cookState.timers.push(setTimeout(() => { SFX.win(); spawnShineGlints(box); }, 700));
       cookState.timers.push(setTimeout(() => onDone(), stepCfg.holdMs || 2200));
     },
