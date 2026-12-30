@@ -94,10 +94,16 @@
     const now = new Date(Date.now() + 3 * 3600e3);            // 北京时间减五小时：一天按早上五点分界
     return new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
   }
+  // 12.31 零点她问：平时有花材不能插吗？改成：最近一次周日收的花一直能用，到下个周日收新花为止（剪下来的花插在水里也能放一礼拜）。
+  //   who 为 "all" 时是她跟我两个人收的花合在一起（我请她来插月光瓶时，她说“我就要用全部的花材”）
   function harvested(who) {
-    const K = window.KITCHEN, d = K && K.getData ? K.getData() : null;
-    const fh = d && d.flowerHarvest && d.flowerHarvest[weekId()];
-    return (fh && Array.isArray(fh[who]) ? fh[who] : []).filter(id => !!CATALOG_MAP[id]);
+    const K = window.KITCHEN, d = K && K.getData ? K.getData() : (window.HL_GARDEN_DATA || null);
+    const all = (d && d.flowerHarvest) || {}, cur = weekId();
+    const wkKey = Object.keys(all).filter(k => k <= cur && all[k] && (Array.isArray(all[k].xixi) || Array.isArray(all[k].sonny))).sort().pop();
+    const fh = wkKey ? all[wkKey] : null;
+    if (!fh) return [];
+    const pick = w => (Array.isArray(fh[w]) ? fh[w] : []);
+    return (who === "all" ? [...pick("xixi"), ...pick("sonny")] : pick(who)).filter(id => !!CATALOG_MAP[id]);
   }
   // 底下那排：这周收到的每一种花各一格，有两种颜色的两种都摆出来；能插几枝按收了几朵算（haveOf）
   function palette() {
