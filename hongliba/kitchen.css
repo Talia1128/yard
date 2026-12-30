@@ -3112,13 +3112,13 @@
 .sr-done { position: absolute; right: 6%; top: 13%; width: 15%; touch-action: none; filter: drop-shadow(0 4px 6px rgba(70,40,10,.22)); }
 
 .rl-mat { position: absolute; left: 50%; top: 61%; width: 62%; transform: translate(-50%, -50%); touch-action: none; }
-.rl-mat-flat { display: block; width: 100%; transform-origin: 50% 0; transition: opacity .3s; }
-.rl-roll { position: absolute; left: 11%; top: 10%; width: 78%; transform-origin: 50% 0; opacity: 0; transition: opacity .3s; }
+.rl-mat-flat { display: block; width: 100%; transform-origin: 100% 50%; transition: opacity .3s; }
+.rl-roll { position: absolute; left: 11%; top: 10%; width: 78%; transform-origin: 100% 50%; opacity: 0; transition: opacity .3s; }
 .rl-roll.on { opacity: 1; }
 .rl-nori { display: block; width: 100%; touch-action: none; }
 .rl-rice { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .rl-strips { position: absolute; inset: 0; pointer-events: none; }
-.rl-strip { position: absolute; left: 6%; width: 88%; transform: translateY(-50%); filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
+.rl-strip { position: absolute; top: 50%; width: 40%; transform: translate(-50%, -50%) rotate(90deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
 .rl-mat-rolled, .rl-out, .rl-broken { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: 92%; transition: opacity .35s; }
 .rl-broken { width: 62%; }
 .rl-mat.glow-roll .rl-mat-flat, .rl-mat.glow-press .rl-mat-rolled { filter: drop-shadow(0 0 12px rgba(255,226,140,.9)); }
@@ -3157,3 +3157,4 @@
 .bp-box.bp-done > img:first-child, .bp-box.bp-done .bp-items { opacity: 0; transition: opacity .6s; }
 .board-bowl-pile { aspect-ratio: 1.6; }
 .board-bowl-pile img { position: absolute; left: 8%; width: 84%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
+.rl-ghost-v { width: 30vw; transform: translate(-50%, -50%) rotate(90deg); }
