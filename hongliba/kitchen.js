@@ -430,13 +430,13 @@
         { type: "sushiRice", scene: "board", part: "mix", mixSec: 12 },   // 12.30 她试下来 20 秒剩 13 秒，定 12 秒
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
-            { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: 62, bowlIndex: 1,
+            { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: -8, bowlIndex: 1,   /* 12.31 师爷重画成竖着的，刀从中间竖着下去 */
               cutImg: "img/kitchen/cook/cut-avocado-half.webp", bitImg: "img/kitchen/cook/cut-avocado-half-pit.webp" },
             { id: "cucumber", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.7, bowlIndex: 2, pieceScale: 2.3, bowlPile: true },
           ] },
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
-            { id: "avocado2", name: "牛油果", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -60, bowlIndex: 1, pieceScale: 2.0, bowlPile: true,
+            { id: "avocado2", name: "牛油果", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -8, bitRot: 80, bowlIndex: 1, pieceScale: 2.0, bowlPile: true,
               cleanImg: "img/kitchen/cook/cut-avocado-half.webp", wholeImg: "img/kitchen/cook/cut-avocado-half.webp",
               cutImg: "img/kitchen/cook/strip-avocado.webp", bitImg: "img/kitchen/cook/strip-avocado.webp" },
             { id: "salmon", name: "三文鱼", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -20, bowlIndex: 2, pieceScale: 2.3, bowlPile: true },
@@ -3487,8 +3487,9 @@
           tx,
           ty,
           size: sizePx,
-          rotStart: (Math.random() - 0.5) * 18,
-          rotEnd: slot.rot + (Math.random() - 0.5) * 10,
+          // 12.31 顺着长边切下来的条竖着掉（bitRot 补转角）
+          rotStart: (Math.random() - 0.5) * 18 + ((activeTask && activeTask.bitRot) || 0),
+          rotEnd: slot.rot + (Math.random() - 0.5) * 10 + ((activeTask && activeTask.bitRot) || 0),
           t0: performance.now() + startDelay,
           dur: 215,
           sweeping: false,
