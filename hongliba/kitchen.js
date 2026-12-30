@@ -9752,17 +9752,19 @@
     },
 
     rainbowDrop(stepCfg, ctx, onDone) {
+      // 12.30 她定：许完愿直接换成那张便当连着彩虹的成品图，不拿单独的彩虹往上摆
       clearCookTimers();
       const box = document.getElementById("bp-box");
       if (!box) { onDone(); return; }
-      const rb = document.createElement("img");
-      rb.src = stepCfg.img || "img/kitchen/cook/sushi-rainbow.webp";
-      rb.className = "bp-rainbow"; rb.alt = "彩虹";
-      box.appendChild(rb);
-      requestAnimationFrame(() => requestAnimationFrame(() => rb.classList.add("down")));
-      cookState.timers.push(setTimeout(() => { SFX.win(); spawnShineGlints(box); }, 900));
+      const fin = document.createElement("img");
+      fin.src = stepCfg.img || "img/kitchen/cook/dish-sushi-done.webp";
+      fin.className = "bp-final"; fin.alt = "彩虹寿司便当";
+      box.appendChild(fin);
+      requestAnimationFrame(() => requestAnimationFrame(() => { fin.classList.add("on"); box.classList.add("bp-done"); }));
+      cookState.timers.push(setTimeout(() => { SFX.win(); spawnShineGlints(box); }, 700));
       cookState.timers.push(setTimeout(() => onDone(), stepCfg.holdMs || 2200));
     },
+
 
     plateArrange(stepCfg, ctx, onDone) {
       clearCookTimers();
