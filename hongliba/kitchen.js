@@ -3331,16 +3331,34 @@
       }
 
       // 12.30 寿司切段：每刀前在小水碗里蘸一下刀，忘了切口会毛，整步最多扣一星
-      let knifeWet = false, dryHit = false;
+      let knifeWet = false, dryHit = false, dipping = false;
       const dipBowl = document.getElementById("cut-dip-bowl");
       if (dipBowl) {
         dipBowl.classList.add("glow");
+        // 12.30 夜她说点了水碗刀不动，假：点水碗，刀自己飞过去，刀刃往碗里一浸、抖一下，再回到原处
         dipBowl.addEventListener("pointerdown", e => {
           e.preventDefault(); e.stopPropagation();
-          if (knifeWet) return;
-          knifeWet = true; dipBowl.classList.remove("glow"); dipBowl.classList.add("dipped");
-          tone(1320, 0.08, "sine", 0.05); tone(1760, 0.1, "sine", 0.04, 0.05);
-          setTimeout(() => dipBowl.classList.remove("dipped"), 300);
+          if (knifeWet || dipping) return;
+          dipping = true; dipBowl.classList.remove("glow");
+          const kr = knifeEl ? knifeEl.getBoundingClientRect() : null, br = dipBowl.getBoundingClientRect();
+          const wet = () => {
+            knifeWet = true; dipBowl.classList.add("dipped");
+            tone(1320, 0.08, "sine", 0.05); tone(1760, 0.1, "sine", 0.04, 0.05);
+            setTimeout(() => dipBowl.classList.remove("dipped"), 300);
+          };
+          if (!kr || !kr.width || !knifeEl.animate) { wet(); dipping = false; return; }
+          const dx = (br.left + br.width * 0.5) - (kr.left + kr.width * 0.5);
+          const dy = (br.top + br.height * 0.42) - (kr.top + kr.height * 0.3);
+          const an = knifeEl.animate([
+            { translate: "0 0", rotate: "0deg" },
+            { translate: `${dx}px ${dy - 18}px`, rotate: "-8deg", offset: 0.38 },
+            { translate: `${dx}px ${dy}px`, rotate: "-4deg", offset: 0.5 },
+            { translate: `${dx + 4}px ${dy - 2}px`, rotate: "4deg", offset: 0.6 },
+            { translate: `${dx}px ${dy - 16}px`, rotate: "0deg", offset: 0.7 },
+            { translate: "0 0", rotate: "0deg" },
+          ], { duration: 820, easing: "ease-in-out" });
+          setTimeout(wet, 410);
+          an.onfinish = () => { dipping = false; };
         });
       }
       function checkDip() {
@@ -3653,6 +3671,7 @@
 
       function performTapChop() {
         if (!cookState || cookState.suspended || phase !== "active" || !activeTask || !vegGeom) return;
+        if (dipping) return;   // 刀还在水碗那边
         checkDip();
         const now = performance.now();
         const cs = getCursorState(now);

@@ -3150,7 +3150,7 @@
 .bp-rainbow { position: absolute; left: 50%; width: 72%; bottom: 99%; transform: translate(-50%, -160%); opacity: 0; transition: transform 1s cubic-bezier(.3,1.35,.5,1), opacity .5s; pointer-events: none; z-index: 400; }
 .bp-rainbow.down { transform: translate(-50%, 0); opacity: 1; }
 /* 12.30 她说水碗别悬在毛巾上：落在篮子和盘子中间往里一点的桌面上 */
-.cut-dip-bowl { position: absolute; left: 50%; top: 37.6%; width: 16%; transform: translate(-50%, -50%); z-index: 3; touch-action: none; filter: drop-shadow(0 4px 6px rgba(60,40,20,.22)); transition: transform .15s; }
+.cut-dip-bowl { position: absolute; left: 50%; top: 37%; width: 15%; transform: translate(-50%, -50%); z-index: 30; touch-action: none; filter: drop-shadow(0 4px 6px rgba(60,40,20,.22)); transition: transform .15s; }
 .cut-dip-bowl.glow { filter: drop-shadow(0 0 10px rgba(150,210,255,.95)) drop-shadow(0 4px 6px rgba(60,40,20,.22)); }
 .cut-dip-bowl.dipped { transform: translate(-50%, -50%) scale(.92); }
 .bp-plate { position: absolute; top: 63.5%; width: 42%; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 4px 6px rgba(60,30,5,.22)); transition: opacity .35s; }
