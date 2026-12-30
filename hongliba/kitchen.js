@@ -432,7 +432,8 @@
           tasks: [
             { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: -8, bowlIndex: 1,   /* 12.31 师爷重画成竖着的，刀从中间竖着下去 */
               cutImg: "img/kitchen/cook/cut-avocado-half.webp", bitImg: "img/kitchen/cook/cut-avocado-half-pit.webp" },
-            { id: "cucumber", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.7, bowlIndex: 2, pieceScale: 2.3, bowlPile: true },
+            { id: "cucumber", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -8, bowlIndex: 2, pieceScale: 2.3, bowlPile: true, bitRot: 80,
+              wholeImg: "img/kitchen/cook/veg-cucumber-spear.webp" },   // 12.31 砧板上是师爷画的粗黄瓜条，竖着切成细条；切片那步还用整根黄瓜
           ] },
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
