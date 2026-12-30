@@ -94,29 +94,49 @@
     const now = new Date(Date.now() + 3 * 3600e3);            // 北京时间减五小时：一天按早上五点分界
     return new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
   }
-  // 12.31 零点她问：平时有花材不能插吗？改成：最近一次周日收的花一直能用，到下个周日收新花为止（剪下来的花插在水里也能放一礼拜）。
-  //   who 为 "all" 时是她跟我两个人收的花合在一起（我请她来插月光瓶时，她说“我就要用全部的花材”）
-  function harvested(who) {
-    const K = window.KITCHEN, d = K && K.getData ? K.getData() : (window.HL_GARDEN_DATA || null);
-    const all = (d && d.flowerHarvest) || {}, cur = weekId();
-    const wkKey = Object.keys(all).filter(k => k <= cur && all[k] && (Array.isArray(all[k].xixi) || Array.isArray(all[k].sonny))).sort().pop();
-    const fh = wkKey ? all[wkKey] : null;
-    if (!fh) return [];
-    const pick = w => (Array.isArray(fh[w]) ? fh[w] : []);
-    return (who === "all" ? [...pick("xixi"), ...pick("sonny")] : pick(who)).filter(id => !!CATALOG_MAP[id]);
+  // 花材（12.31 零点她定）：
+  //   周日：瓷瓶用她这周收的花、月光瓶用我这周收的花插比赛那瓶，插剩下的进共用花材 flowerPool
+  //   平时：手上能用的 = 这只瓶里现在插着的 + 共用花材；换下来的花就谢了，不回花材；从花材拿的就从花材划掉
+  const gdata = () => { const K = window.KITCHEN; return K && K.getData ? K.getData() : null; };
+  const OWNER = { porcelain: "xixi", glass: "sonny" };
+  function weekHarvest(vaseId) {
+    const d = gdata(), fh = d && d.flowerHarvest && d.flowerHarvest[weekId()], w = OWNER[vaseId];
+    return (fh && Array.isArray(fh[w]) ? fh[w] : []).filter(id => !!CATALOG_MAP[id]);
   }
-  // 底下那排：这周收到的每一种花各一格，有两种颜色的两种都摆出来；能插几枝按收了几朵算（haveOf）
+  // 这周已经收了花、这只瓶还没插过这周的比赛瓶 → 比赛模式
+  function contestMode(vaseId) {
+    const d = gdata(), v = d && d.tableVases && d.tableVases[vaseId];
+    return weekHarvest(vaseId).length > 0 && !(v && v.contestWeek === weekId());
+  }
+  function poolItems() { const d = gdata(); return ((d && d.flowerPool) || []).filter(id => !!CATALOG_MAP[id]); }
+  // 手上能用的花（按基种算）
+  function stock() {
+    const v = modal.vaseId;
+    if (contestMode(v)) return weekHarvest(v);
+    const cur = (getVasesState()[v] || {}).order || [];
+    return [...cur.map(baseOf), ...poolItems().map(baseOf)];
+  }
   function palette() {
-    const mine = harvested("all");
-    if (!mine.length) return CATALOG.filter(f => f.role === "main");
+    const mine = stock();
+    if (!mine.length) return [];
     const out = [];
     [...new Set(mine)].forEach(b => (VARIANTS[b] || [b]).forEach(v => { if (CATALOG_MAP[v] && !out.includes(CATALOG_MAP[v])) out.push(CATALOG_MAP[v]); }));
     return out;
   }
-  function haveOf(id) {
-    const mine = harvested("all");
-    if (!mine.length) return MAX_PICKS;
-    return mine.filter(b => b === baseOf(id)).length;
+  function haveOf(id) { return stock().filter(b => b === baseOf(id)).length; }
+  // 存的时候算新的花材：比赛模式＝这周收的减去插上去的，全进花材；平时＝从花材拿走新插上去的那部分
+  function nextPool(vaseId, newOrder, oldOrder) {
+    const cnt = a => a.reduce((m, x) => (m[baseOf(x)] = (m[baseOf(x)] || 0) + 1, m), {});
+    const pool = poolItems().map(baseOf);
+    if (contestMode(vaseId)) {
+      const left = cnt(weekHarvest(vaseId)), used = cnt(newOrder);
+      Object.keys(used).forEach(b => { left[b] = (left[b] || 0) - used[b]; });
+      Object.entries(left).forEach(([b, n]) => { for (let k = 0; k < n; k++) pool.push(b); });
+      return pool;
+    }
+    const nw = cnt(newOrder), od = cnt(oldOrder);
+    Object.keys(nw).forEach(b => { let take = nw[b] - (od[b] || 0); while (take-- > 0) { const i = pool.indexOf(b); if (i >= 0) pool.splice(i, 1); } });
+    return pool;
   }
 
   // 真实插花物理构图模板（1~5 枝）：以「花瓶口颈部 (nx, ny)」为真实支点旋转交叉入水，
@@ -258,12 +278,16 @@
     // 帮对方插：一枝没动就点了 Done，不算用掉这一回（12.27 她只是打开截个图，奖励就没了）
     const prev = cur[vaseId] || {};
     if (extra && JSON.stringify(prev.order || []) === JSON.stringify(cleanOrder)) { renderTableVases(); return; }
+    const pool2 = nextPool(vaseId, cleanOrder, prev.order || []), isContest = contestMode(vaseId);
     cur[vaseId] = {
+      ...prev,
       by: cleanOrder.length ? (ownerName || (cur[vaseId] && cur[vaseId].by) || "汐汐") : null,
       order: cleanOrder,
       updatedAt: new Date().toISOString().slice(0, 16),
       ...(extra || {}),
+      ...(isContest ? { contestWeek: weekId() } : {}),
     };
+    { const d0 = gdata(); if (d0) { d0.flowerPool = pool2; d0.tableVases = { ...(d0.tableVases || {}), [vaseId]: clone(cur[vaseId]) }; } }
     saveLocalVases(cur);
 
     const K = window.KITCHEN;
@@ -276,6 +300,7 @@
             d.tableVases = clone(DEFAULT_VASES);
           }
           d.tableVases[vaseId] = clone(cur[vaseId]);
+          d.flowerPool = pool2.slice();
         }, extra && extra.helpedBy ? `花园：${extra.helpedBy}帮机机重新插了月光花瓶` : `红篱笆：在${VASES[vaseId].name}插了 ${cleanOrder.length} 枝花`);
       }
     }
@@ -626,6 +651,7 @@
     modal.mode = "pick";
     modal.vaseId = vaseId;
     // 瓶里原来插的花，这周手上没有的就不带进来（上周的玫瑰不能接着插）
+    modal.vaseId = vaseId;
     const left = {}, ok = new Set(palette().map(f => f.id));
     modal.picks = ((state[vaseId] && state[vaseId].order) || []).filter(id => { if (!ok.has(id)) return false; const b = baseOf(id); left[b] = left[b] ?? haveOf(id); return left[b]-- > 0; });
     modal.selectedIdx = -1;
@@ -666,6 +692,7 @@
     renderTableVases,
     setOverviewVisible,
     openModal,
+    contestMode,
     closeModal,
   };
 
