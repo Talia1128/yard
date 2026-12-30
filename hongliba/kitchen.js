@@ -9264,7 +9264,31 @@
       const overTub = p => { const t = tubRect(), w = t.r - t.l, h = t.b - t.t; return p.x > t.l + w * 0.08 && p.x < t.r - w * 0.08 && p.y > t.t - h * 0.15 && p.y < t.t + h * 0.8; };
 
       let phase = "scoop";
-      const STIR_EACH = 4, ROUNDS = 3;
+      // 12.30 她定：两轮（拌四下、扇四下，来回两遍），不要 Done，跟别的步骤一样计时
+      const STIR_EACH = 4, ROUNDS = 2, MIX_SEC = stepCfg.mixSec || 20;
+      const RING_R = 26, RING_C = +(2 * Math.PI * RING_R).toFixed(2);
+      let mixTimer = null, mixLeft = MIX_SEC, ringWrap = null;
+      function showMixRing() {
+        if (ringWrap) return;
+        area.insertAdjacentHTML("beforeend", `<div class="brush-ring-timer" id="mix-ring-timer"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${RING_R}" fill="none" stroke="rgba(168,128,74,.22)" stroke-width="4.5"/><circle id="mix-ring-arc" cx="32" cy="32" r="${RING_R}" fill="none" stroke="#b67438" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/></svg><span class="brush-ring-sec" id="mix-ring-sec">${MIX_SEC}s</span></div>`);
+        ringWrap = document.getElementById("mix-ring-timer");
+      }
+      function startMixTimer() {
+        if (mixTimer) return;
+        let last = performance.now();
+        const arc = document.getElementById("mix-ring-arc"), sec = document.getElementById("mix-ring-sec");
+        mixTimer = setInterval(() => {
+          if (!cookState || phase !== "mix") { clearInterval(mixTimer); return; }
+          const now = performance.now();
+          if (cookState.suspended) { last = now; return; }
+          mixLeft = Math.max(0, mixLeft - (now - last) / 1000); last = now;
+          arc.style.strokeDashoffset = (RING_C * (1 - mixLeft / MIX_SEC)).toFixed(2);
+          sec.textContent = Math.ceil(mixLeft) + "s";
+          ringWrap.classList.toggle("urgent", mixLeft <= 5);
+          if (mixLeft <= 0) { clearInterval(mixTimer); finish(true); }
+        }, 100);
+        cookState.timers.push(mixTimer);
+      }
       let stirs = 0, fans = 0, active = "paddle", circled = false;
       const setSteam = v => { steamEl.style.opacity = Math.max(0, v).toFixed(2); };
       const setMix = () => { const m = Math.min(1, stirs / (STIR_EACH * ROUNDS)); vin.style.opacity = m.toFixed(2); };
@@ -9337,6 +9361,7 @@
         phase = "mix";
         paddle.classList.remove("sr-hide"); fan.classList.remove("sr-hide");
         setActive("paddle");
+        showMixRing();
       };
       vinTool.addEventListener("pointerup", endPour);
       vinTool.addEventListener("pointercancel", endPour);
@@ -9354,6 +9379,7 @@
         e.preventDefault();
         if (active !== kind) { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); return; }
         el.setPointerCapture(e.pointerId);
+        startMixTimer();
         const p = fpt(e);
         drag = { el, kind, last: p, lt: performance.now(), run: 0, runDir: null, inTub: 0, turn: 0, lastAng: null, rot: kind === "fan" ? 0 : -12, peak: 0, lastSign: 0 };
         el.classList.add("held");
@@ -9468,21 +9494,22 @@
       });
       function checkDone() {
         if (phase !== "mix") return;
-        // 12.30 她把 Done 当成“拌完了”去按，按早了吃 Oops：现在 Done 拌够了才出来，按了就成
-        if (stirs >= STIR_EACH * ROUNDS && fans >= STIR_EACH * ROUNDS) { phase = "ready"; paddle.classList.remove("glow"); fan.classList.remove("glow"); setSteam(0); doneBtn.classList.remove("sr-hide"); SFX.ding(); }
+        if (stirs >= STIR_EACH * ROUNDS && fans >= STIR_EACH * ROUNDS) finish(false);
       }
       function finish(early) {
         if (phase === "done") return;
         phase = "done";
         paddle.classList.remove("glow"); fan.classList.remove("glow"); doneBtn.classList.add("sr-hide");
-        if (early) { showCookFeedback("oops", { targetEl: tub }); lose("饭还冒着热气呢"); }
+        if (mixTimer) clearInterval(mixTimer);
+        if (ringWrap) ringWrap.remove();
+        if (drag) { drag.el.classList.remove("held"); drag = null; }
+        if (early) { setSteam(0); vin.style.opacity = "1"; showCookFeedback("oops", { targetEl: tub }); lose("时间到啦，饭拌得慢了，扣 1 颗星"); }
         else { setSteam(0); vin.style.opacity = "1"; showCookFeedback(circled ? "good" : "perfect", { targetEl: tub }); SFX.ding(); spawnShineGlints(tub); }
         cookState.timers.push(setTimeout(() => onDone(), 1100));
       }
       doneBtn.addEventListener("pointerdown", e => {
         e.preventDefault();
-        if (phase !== "ready") return;
-        finish(false);
+        return;   // 12.30 她说不要 Done，拌够两轮自己就好
       });
       if (part === "mix") {
         phase = "mix";
@@ -9490,6 +9517,7 @@
         vinTool.classList.add("sr-hide");
         paddle.classList.remove("sr-hide"); fan.classList.remove("sr-hide");
         setActive("paddle");
+        showMixRing();
       }
     },
 
