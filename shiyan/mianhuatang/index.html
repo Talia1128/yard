@@ -354,20 +354,20 @@
     [[-19, 6, 13], [-7, -2, 16], [7, -6, 17], [19, 5, 13], [-5, 10, 13], [9, 10, 12]],
   ];
 
-  // 五朵云（自然错落五云，全在 18 泡泡内）与 四朵云（更舒展的错落四云，方便对比）
+  // 五朵云（大朵紧挨、错落叠层的五彩云团，占满棉花糖主体；按从后到前叠放）
   const CLOUD_PRESETS = {
     5: [
-      { cx: -46, cy: -52, s: 1.12, flip:  1, shape: 0 },
-      { cx:  45, cy: -56, s: 1.04, flip: -1, shape: 2 },
-      { cx: -56, cy:  20, s: 1.04, flip: -1, shape: 1 },
-      { cx:  50, cy:  14, s: 1.14, flip:  1, shape: 0 },
-      { cx:  -4, cy:  60, s: 0.94, flip:  1, shape: 2 },
+      { cx: -46, cy: -52, s: 1.62, flip:  1, shape: 0 },
+      { cx:  46, cy: -50, s: 1.56, flip: -1, shape: 2 },
+      { cx: -54, cy:  14, s: 1.58, flip: -1, shape: 1 },
+      { cx:  54, cy:  14, s: 1.60, flip:  1, shape: 0 },
+      { cx:   0, cy:  42, s: 1.54, flip:  1, shape: 2 },
     ],
     4: [
-      { cx: -48, cy: -48, s: 1.24, flip:  1, shape: 0 },
-      { cx:  48, cy: -34, s: 1.12, flip: -1, shape: 2 },
-      { cx: -38, cy:  36, s: 1.10, flip: -1, shape: 1 },
-      { cx:  44, cy:  32, s: 1.20, flip:  1, shape: 0 },
+      { cx: -46, cy: -44, s: 1.74, flip:  1, shape: 0 },
+      { cx:  48, cy: -36, s: 1.66, flip: -1, shape: 2 },
+      { cx: -42, cy:  32, s: 1.66, flip: -1, shape: 1 },
+      { cx:  44, cy:  28, s: 1.72, flip:  1, shape: 0 },
     ],
   };
 
@@ -617,8 +617,17 @@
     off.height = Math.round(ch * dpr);
     const ox = off.getContext("2d");
     ox.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // 每朵先描粗边再挖空内部，只留外面一圈柔软棉花云轮廓
+    // 严格裁切在 18 泡泡主体内，按从后到前叠放：前云自然遮住后云的重叠线，不乱穿插
+    ox.save();
+    ox.clip(geom.regionPath);
     for (const cp of geom.cloudPaths) {
+      // 先抹掉被当前云盖住的后云轮廓线
+      ox.save();
+      ox.globalCompositeOperation = "destination-out";
+      ox.fillStyle = "#000";
+      ox.fill(cp);
+      ox.restore();
+
       const single = document.createElement("canvas");
       single.width = off.width;
       single.height = off.height;
@@ -633,6 +642,7 @@
       sx.fill(cp);
       ox.drawImage(single, 0, 0, cw, ch);
     }
+    ox.restore();
     cloudOutlineCv = off;
   }
 
@@ -910,32 +920,43 @@
   }
 
   // ---------------------------------------------------------------
-  // 7. 区域判定与分区裁切（规则④：哪朵云起笔只涂哪朵云，空地起笔绝不盖住云）
+  // 7. 区域判定与分区裁切（规则④：哪朵云起笔只涂哪朵云，叠放的前云绝不被后云或空地盖住）
   // ---------------------------------------------------------------
   function detectZone(x, y) {
     // 须在逻辑坐标系下判定（重置 transform 为单位阵再测 isPointInPath）
     ctx2d.save();
     ctx2d.setTransform(1, 0, 0, 1, 0, 0);
-    for (let i = 0; i < geom.cloudPaths.length; i++) {
+    const inCandy = ctx2d.isPointInPath(geom.regionPath, x, y);
+    if (!inCandy) {
+      ctx2d.restore();
+      return -2;
+    }
+    // 从前到后判定，重叠处优先命中前面那朵云
+    for (let i = geom.cloudPaths.length - 1; i >= 0; i--) {
       if (ctx2d.isPointInPath(geom.cloudPaths[i], x, y)) {
         ctx2d.restore();
         return i;
       }
     }
-    const inCandy = ctx2d.isPointInPath(geom.regionPath, x, y);
     ctx2d.restore();
-    return inCandy ? -1 : -2;
+    return -1;
   }
 
   function isPointInZone(x, y, zone) {
     ctx2d.save();
     ctx2d.setTransform(1, 0, 0, 1, 0, 0);
     let ok = false;
-    if (zone >= 0) {
-      ok = ctx2d.isPointInPath(geom.cloudPaths[zone], x, y);
-    } else if (zone === -1) {
-      ok = ctx2d.isPointInPath(geom.regionPath, x, y) &&
-        !geom.cloudPaths.some(cp => ctx2d.isPointInPath(cp, x, y));
+    if (ctx2d.isPointInPath(geom.regionPath, x, y)) {
+      if (zone >= 0) {
+        ok = ctx2d.isPointInPath(geom.cloudPaths[zone], x, y);
+        if (ok) {
+          for (let j = zone + 1; j < geom.cloudPaths.length; j++) {
+            if (ctx2d.isPointInPath(geom.cloudPaths[j], x, y)) { ok = false; break; }
+          }
+        }
+      } else if (zone === -1) {
+        ok = !geom.cloudPaths.some(cp => ctx2d.isPointInPath(cp, x, y));
+      }
     }
     ctx2d.restore();
     return ok;
@@ -951,19 +972,20 @@
     const prof = MACARON_COLORS[activeColorIdx];
     lctx.save();
     lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 先裁切到 18 泡泡外圈，云朵紧贴外圈也绝不跑出金边
+    lctx.clip(geom.regionPath);
     if (colorZone >= 0) {
       lctx.clip(geom.cloudPaths[colorZone]);
-    } else {
-      lctx.clip(geom.regionPath);
     }
-    drawSparkleRibbon(lctx, livePts, prof, 0.94, 0, 1.55, true);
+    drawSparkleRibbon(lctx, livePts, prof, 0.94, 0, 1.82, true);
 
-    // 若从空地起笔：严格挖掉所有云朵区域，连外光晕也不会侵染任何一朵云
-    if (colorZone === -1) {
-      lctx.shadowBlur = 0;
-      lctx.globalCompositeOperation = "destination-out";
-      lctx.fillStyle = "#000";
-      for (const cp of geom.cloudPaths) lctx.fill(cp);
+    // 挖掉遮挡在当前区域前面的所有云朵（空地挖全云，后云挖前云），连光晕都不串色
+    lctx.shadowBlur = 0;
+    lctx.globalCompositeOperation = "destination-out";
+    lctx.fillStyle = "#000";
+    const startIdx = colorZone === -1 ? 0 : colorZone + 1;
+    for (let j = startIdx; j < geom.cloudPaths.length; j++) {
+      lctx.fill(geom.cloudPaths[j]);
     }
     lctx.restore();
   }
