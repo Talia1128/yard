@@ -3103,7 +3103,7 @@
 .sr-vin { width: auto; height: min(18.4vw, 82px); }
 .sr-vin.dragging { height: 90px; }
 .sr-paddle { width: 15%; }
-.sr-fan { width: 12.5%; }
+.sr-fan { width: 17%; }
 .sr-tool.glow, .rl-nori-src.glow { filter: drop-shadow(0 0 10px rgba(255,226,140,.95)) drop-shadow(0 6px 8px rgba(70,40,10,.25)); animation: srGlow 1.4s ease-in-out infinite; }
 @keyframes srGlow { 50% { filter: drop-shadow(0 0 3px rgba(255,226,140,.5)) drop-shadow(0 6px 8px rgba(70,40,10,.25)); } }
 .sr-tool.nudge { animation: srNudge .35s; }
@@ -3168,7 +3168,7 @@
 .sr-paddle-rice { position: absolute !important; left: 4%; top: 3%; width: 46% !important; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 1px 1px rgba(120,90,50,.25)); }
 .sr-tool.held { filter: drop-shadow(0 12px 10px rgba(70,40,10,.3)); z-index: 30; }
 .sr-grain { position: absolute; width: 1.1%; height: 0.55%; border-radius: 50%; background: #fffaf0; box-shadow: 0 0 1px rgba(140,110,70,.6); pointer-events: none; z-index: 40; }
-.rl-gauge { position: absolute; left: 50%; top: 48.6%; width: 70%; height: 2.2%; transform: translate(-50%, -50%); pointer-events: none; z-index: 20; transition: opacity .4s; }
+.rl-gauge { position: absolute; left: 50%; top: 46%; width: 70%; height: 2.2%; transform: translate(-50%, -50%); pointer-events: none; z-index: 20; transition: opacity .4s; }
 .rl-gauge canvas { width: 100%; height: 100%; display: block; }
 .rl-gauge.ripe { filter: drop-shadow(0 0 8px rgba(255,220,110,.95)); }
 .rl-cyl { position: absolute; top: -3%; height: 106%; border-radius: 40% / 6%; background-repeat: no-repeat; pointer-events: none; box-shadow: inset 6px 0 8px rgba(80,45,10,.45), inset -6px 0 8px rgba(80,45,10,.45), 2px 3px 6px rgba(60,30,5,.3); }

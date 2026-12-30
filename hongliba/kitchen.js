@@ -425,7 +425,9 @@
       steps: [
         { type: "wash", scene: "sink", cleanThreshold: 0.8,
           items: [ { id: "cucumber", name: "黄瓜" }, { id: "avocado", name: "牛油果" }, { id: "carrot", name: "胡萝卜" }, { id: "tomato", name: "小番茄" } ] },
-        { type: "sushiRice", scene: "board" },
+        { type: "sushiRice", scene: "board", part: "scoop" },
+        { type: "season", scene: "board", keepStage: true, targetType: "tub", durationSec: 6, requiredSpices: ["香醋"] },
+        { type: "sushiRice", scene: "board", part: "mix" },
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
             { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: 62, bowlIndex: 1,
@@ -9222,11 +9224,14 @@
       setScene(stepCfg.scene || "board");
       const C = "img/kitchen/cook/";
       const area = document.getElementById("cook-play-area");
-      area.innerHTML = `
+      // 12.30 她说醋照圣诞花环那样倒：拆成三步——盛饭（scoop）→ 通用调味 season 倒柜子里的香醋 → 拌扇（mix）
+      const part = stepCfg.part || "all";
+      const keep = part === "mix" && document.getElementById("turkey-wrap") && document.getElementById("sr-paddle");
+      if (!keep) area.innerHTML = `
         <div class="cook-stage-frame" id="cook-stage-frame">
-          <div class="sr-tub" id="sr-tub">
+          <div class="sr-tub" id="turkey-wrap">
             <img class="sr-tub-img" id="sr-tub-empty" src="${C}sushi-tub-empty.webp" alt="木桶">
-            <img class="sr-tub-img sr-hide" id="sr-tub-hot" src="${C}sushi-tub-hot.webp" alt="热饭">
+            <img class="sr-tub-img turkey-img sr-hide" id="sr-tub-hot" src="${C}sushi-tub-hot.webp" alt="热饭">
             <img class="sr-tub-img sr-hide" id="sr-tub-vin" src="${C}sushi-tub-vinegar.webp" alt="醋饭">
             <div class="sr-steam" id="sr-steam"><i></i><i></i><i></i><i></i></div>
             <div class="sr-vin-pool" id="sr-vin-pool"></div>
@@ -9240,7 +9245,7 @@
       syncCookStageFrame();
       const frame = document.getElementById("cook-stage-frame");
       const $ = id => document.getElementById(id);
-      const tub = $("sr-tub"), hot = $("sr-tub-hot"), vin = $("sr-tub-vin"), empty = $("sr-tub-empty");
+      const tub = $("turkey-wrap"), hot = $("sr-tub-hot"), vin = $("sr-tub-vin"), empty = $("sr-tub-empty");
       const steamEl = $("sr-steam"), vinTool = $("sr-vin"), stream = $("sr-stream"), pool = $("sr-vin-pool");
       const paddle = $("sr-paddle"), fan = $("sr-fan"), doneBtn = $("sr-done");
       const toast = m => window.HONGLIBA && window.HONGLIBA.toast(m);
@@ -9264,6 +9269,7 @@
         SFX.pop();
         hot.classList.remove("sr-hide"); empty.style.opacity = "0";
         setSteam(1);
+        if (part === "scoop") { cookState.timers.push(setTimeout(() => onDone(), 600)); return; }
         // 12.30 她说：调料要先去厨房、从调料柜拿（跟前两道菜一样），桌上不直接摆
         askVinegar();
       });
@@ -9463,6 +9469,14 @@
         if (phase !== "mix") return;
         finish(fans < STIR_EACH * ROUNDS || stirs < STIR_EACH * ROUNDS);
       });
+      if (part === "mix") {
+        phase = "mix";
+        hot.classList.remove("sr-hide"); empty.style.opacity = "0"; setSteam(1);
+        vinTool.classList.add("sr-hide");
+        paddle.classList.remove("sr-hide"); fan.classList.remove("sr-hide");
+        cookState.timers.push(setTimeout(() => doneBtn.classList.remove("sr-hide"), 600));
+        setActive("paddle");
+      }
     },
 
     sushiRoll(stepCfg, ctx, onDone) {
