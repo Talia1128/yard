@@ -3374,7 +3374,7 @@
           // 12.30 长条一根根摞在盘里，一根太细看不见
           el = document.createElement("div");
           el.className = `board-bowl-peek board-bowl-pile ${bowlCls}`;
-          el.innerHTML = [-7, 3, -2, 6, -4].map((r, i) => `<img src="${task.cutImg}" alt="" style="top:${22 + i * 13}%;transform:rotate(${r}deg)">`).join("");
+          el.innerHTML = [[-22, 4, 20], [14, 18, 34], [-6, -2, 50], [27, 12, 62], [-15, 10, 74]].map(([r, dx, y]) => `<img src="${task.cutImg}" alt="" style="left:${4 + dx}%;top:${y}%;transform:translateY(-50%) rotate(${r}deg)">`).join("");
           (prepTrayEl || frame).appendChild(el);
           bowlEls[key] = el;
         }
@@ -9229,7 +9229,7 @@
             <div class="sr-steam" id="sr-steam"><i></i><i></i><i></i><i></i></div>
             <div class="sr-vin-pool" id="sr-vin-pool"></div>
           </div>
-          <img class="sr-tool sr-vin" id="sr-vin" src="${C}spice-vinegar.webp" alt="香醋">
+          <img class="sr-tool sr-vin sr-hide" id="sr-vin" src="${C}spice-vinegar.webp" alt="香醋">
           <div class="sr-stream" id="sr-stream"></div>
           <img class="sr-tool sr-paddle sr-hide" id="sr-paddle" src="${C}sushi-tool-paddle.webp" alt="饭勺">
           <img class="sr-tool sr-fan sr-hide" id="sr-fan" src="${C}sushi-tool-fan.webp" alt="团扇">
@@ -9262,8 +9262,24 @@
         SFX.pop();
         hot.classList.remove("sr-hide"); empty.style.opacity = "0";
         setSteam(1);
-        vinTool.classList.add("glow");
+        // 12.30 她说：调料要先去厨房、从调料柜拿（跟前两道菜一样），桌上不直接摆
+        askVinegar();
       });
+      function askVinegar() {
+        if (pickedSpices.has("香醋")) return showVinegar();
+        const tk = document.getElementById("cook-to-kitchen");
+        if (tk) tk.classList.add("pulse-guide");
+        cookState.onResume = () => {
+          if (phase !== "vinegar") return;
+          if (pickedSpices.has("香醋")) showVinegar();
+          else { toast("要柜子里那瓶香醋"); const t2 = document.getElementById("cook-to-kitchen"); if (t2) t2.classList.add("pulse-guide"); }
+        };
+      }
+      function showVinegar() {
+        const tk = document.getElementById("cook-to-kitchen");
+        if (tk) tk.classList.remove("pulse-guide");
+        vinTool.classList.remove("sr-hide"); vinTool.classList.add("glow");
+      }
 
       // ② 拿起醋瓶斜着倒：瓶口在桶上方才出醋，倒少倒多扣一星
       let pourMs = 0, pourT = 0, pouring = false, vinDrag = false, pourRaf = null;
@@ -9279,7 +9295,7 @@
       vinTool.addEventListener("pointerdown", e => {
         if (phase !== "vinegar") return;
         e.preventDefault(); vinTool.setPointerCapture(e.pointerId);
-        vinDrag = true; vinTool.classList.remove("glow"); pourT = performance.now(); pourRaf = requestAnimationFrame(pourTick);
+        vinDrag = true; vinTool.classList.remove("glow"); vinTool.classList.add("dragging"); pourT = performance.now(); pourRaf = requestAnimationFrame(pourTick);
       });
       vinTool.addEventListener("pointermove", e => {
         if (!vinDrag) return;
@@ -9292,7 +9308,7 @@
       });
       const endPour = () => {
         if (!vinDrag) return;
-        vinDrag = false; pouring = false; stream.classList.remove("on");
+        vinDrag = false; pouring = false; stream.classList.remove("on"); vinTool.classList.remove("dragging");
         if (pourRaf) cancelAnimationFrame(pourRaf);
         placeTool(vinTool, VIN_REST, 0);
         if (pourMs < 250) { vinTool.classList.add("glow"); return; }   // 还没倒，接着拿
@@ -9301,6 +9317,7 @@
         else if (s >= 0.8 && s <= 2.3) showCookFeedback("good", { targetEl: tub });
         else { showCookFeedback("oops", { targetEl: tub }); lose(s < 0.8 ? "醋倒少了" : "醋倒多了"); }
         vinTool.classList.add("sr-gone");
+        pickedSpices.delete("香醋"); syncSpiceDoneBtn();
         phase = "mix";
         paddle.classList.remove("sr-hide"); fan.classList.remove("sr-hide");
         cookState.timers.push(setTimeout(() => doneBtn.classList.remove("sr-hide"), 600));
@@ -9414,9 +9431,9 @@
           <img class="rl-plate" src="${C}tool-tray.webp" alt="备菜盘">
           <img class="rl-nori-src glow" id="rl-nori-src" src="${C}sushi-nori.webp" alt="海苔">
           <div class="rl-src-row sr-hide" id="rl-src-row">
-            <img class="rl-src" data-k="salmon" src="${C}strip-salmon.webp" alt="三文鱼条">
-            <img class="rl-src" data-k="cucumber" src="${C}strip-cucumber.webp" alt="黄瓜条">
-            <img class="rl-src" data-k="avocado" src="${C}strip-avocado.webp" alt="牛油果条">
+            <img class="rl-src" data-k="salmon" src="${C}strip-salmon.webp" alt="三文鱼条" style="left:47%;top:32%;transform:translate(-50%,-50%) rotate(-12deg)">
+            <img class="rl-src" data-k="cucumber" src="${C}strip-cucumber.webp" alt="黄瓜条" style="left:54%;top:50%;transform:translate(-50%,-50%) rotate(9deg)">
+            <img class="rl-src" data-k="avocado" src="${C}strip-avocado.webp" alt="牛油果条" style="left:48%;top:67%;transform:translate(-50%,-50%) rotate(-4deg)">
           </div>
         </div>`;
       syncCookStageFrame();
