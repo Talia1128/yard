@@ -2557,6 +2557,84 @@
   z-index: 2;
 }
 
+/* 彩虹棉花糖阶段二底部马卡龙涂色栏（无文案，嵌在 .trace-veil-overlay 内） */
+.cc-palette-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(9px, 2.8vw, 14px);
+  z-index: 6;
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+  transition: opacity .36s ease, transform .40s cubic-bezier(.22, 1.18, .36, 1);
+}
+.cc-palette-bar.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.cc-swatch {
+  position: relative;
+  width: clamp(32px, 9.4vw, 40px);
+  height: clamp(32px, 9.4vw, 40px);
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  box-shadow:
+    0 2px 7px rgba(96, 68, 46, .20),
+    inset 0 2px 4px rgba(255, 255, 255, .65);
+  transition: transform .18s cubic-bezier(.22, 1.25, .36, 1), box-shadow .18s ease;
+}
+.cc-swatch::after {
+  content: "";
+  position: absolute;
+  top: 16%;
+  left: 20%;
+  width: 26%;
+  height: 16%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .62);
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+.cc-swatch.on {
+  transform: scale(1.22);
+  box-shadow:
+    0 0 0 3px #fffaf2,
+    0 0 0 5px rgba(217, 174, 84, .74),
+    0 4px 12px rgba(96, 68, 46, .22);
+}
+.cc-tool-btn {
+  width: clamp(32px, 9.4vw, 40px);
+  height: clamp(32px, 9.4vw, 40px);
+  border-radius: 50%;
+  border: 1.5px solid rgba(176, 150, 124, .26);
+  background: rgba(255, 250, 242, .94);
+  color: #8a715d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 7px rgba(96, 68, 46, .14);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.cc-tool-btn:active {
+  transform: scale(.90);
+}
+.cc-tool-btn.done {
+  background: linear-gradient(145deg, #ffe999, #ecc04c);
+  border-color: rgba(255, 246, 206, .9);
+  color: #7c520d;
+  box-shadow: 0 3px 12px rgba(232, 184, 58, .42);
+}
+
 .sparkle-drop {
   position: fixed;
   width: 30px;

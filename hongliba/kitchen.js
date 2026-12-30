@@ -6664,6 +6664,9 @@
     //    ＋不中途打断、松手整体核验 → 过关召唤晶莹雪花浮在菜篮上方 → 点落变身）
     // ------------------------------------------------------------------
     drawShape(stepCfg, ctx, onDone) {
+      if (stepCfg && stepCfg.shape === "cottonCandy") {
+        return COOK_COMPONENTS.drawCottonCandy(stepCfg, ctx, onDone);
+      }
       clearCookTimers();
       setScene(stepCfg.scene || "plate");
       const area = document.getElementById("cook-play-area");
@@ -7879,6 +7882,1233 @@
 
       syncCanvas();
       traceRaf = requestAnimationFrame(renderTraceFrame);
+      cookState.raf = traceRaf;
+    },
+
+    // ------------------------------------------------------------------
+    // 9b. 彩虹棉花糖许愿画画组件（彩虹寿司便当专用，也可复用于后续许愿菜）
+    //     阶段一：平水痕底图＋全金闪粉笔一笔画外圈（竹签→蝴蝶结→18个大小不一泡泡），
+    //             松手统一判 Perfect! / Good! / Oops!，唯一会扣星/影响彩虹的一笔；
+    //             结果写入 ctx.cottonCandyGrade 与 ctx.wishRainbow（不 Oops 即为 true）。
+    //     阶段二：外圈凝结为通用闪金色，滑出底部五色马卡龙闪粉笔（粉红、橙杏、薄荷绿、
+    //             天空蓝、薰衣草紫），内部五朵无缝叠层棉花云严格分区填色、空地不盖云，
+    //             涂鸦不打分；点右下角金勾沿 18 个泡泡亮起彩虹星尘并进入下一步
+    //             （若配置 stepCfg.orbImg 则与雪花/羽翼星一样召唤漂浮星星点落）。
+    // ------------------------------------------------------------------
+    drawCottonCandy(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "plate");
+      const area = document.getElementById("cook-play-area");
+      if (!stepCfg.keepStage) area.innerHTML = "";
+
+      const overlay = document.createElement("div");
+      overlay.className = "trace-veil-overlay";
+      overlay.id = "trace-veil-overlay";
+      overlay.innerHTML = `
+        <canvas class="trace-veil-canvas" id="trace-veil-cv"></canvas>
+        <div class="cc-palette-bar" id="cc-palette-bar"></div>
+      `;
+      area.appendChild(overlay);
+
+      const cv = overlay.querySelector("#trace-veil-cv");
+      const palEl = overlay.querySelector("#cc-palette-bar");
+      const ctx2d = cv.getContext("2d");
+
+      function sRand(seed) {
+        const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
+
+      const GOLD_PROFILE = {
+        outerGlow: [252, 206, 72],
+        outerShadow: "rgba(255, 212, 74, 0.78)",
+        mainBand: [246, 194, 58],
+        mainShadow: "rgba(255, 212, 78, 0.82)",
+        brightCore: [255, 226, 114],
+        filament: "rgba(255, 240, 162, 0.72)",
+        glitters: ["#e6a622", "#f5bd34", "#ffd352", "#ffe17a", "#fff0aa"],
+        tipOuter: "#ffdf6e",
+        tipInner: "#fff2b2",
+      };
+
+      // 定稿五色马卡龙闪粉笔：粉红、橙杏、薄荷绿、天空蓝、薰衣草紫
+      const MACARON_COLORS = [
+        {
+          id: "pink",
+          swatch: "#f5b6cb",
+          outerGlow: [247, 174, 201],
+          outerShadow: "rgba(244, 152, 188, 0.74)",
+          mainBand: [239, 148, 182],
+          mainShadow: "rgba(244, 164, 196, 0.78)",
+          brightCore: [255, 206, 225],
+          filament: "rgba(255, 234, 243, 0.78)",
+          glitters: ["#df7ea3", "#ee97b8", "#f6b4cd", "#ffd2e4", "#ffebf3"],
+          tipOuter: "#f8b4cd",
+          tipInner: "#ffe7f0",
+        },
+        {
+          id: "apricot",
+          swatch: "#fabf9b",
+          outerGlow: [252, 184, 142],
+          outerShadow: "rgba(246, 158, 108, 0.74)",
+          mainBand: [244, 160, 114],
+          mainShadow: "rgba(248, 174, 128, 0.78)",
+          brightCore: [255, 218, 192],
+          filament: "rgba(255, 238, 224, 0.78)",
+          glitters: ["#e58752", "#f29f6e", "#fabb94", "#ffd5ba", "#ffebe0"],
+          tipOuter: "#fabb92",
+          tipInner: "#ffeae0",
+        },
+        {
+          id: "mint",
+          swatch: "#ade0cb",
+          outerGlow: [162, 222, 198],
+          outerShadow: "rgba(132, 208, 180, 0.72)",
+          mainBand: [128, 204, 175],
+          mainShadow: "rgba(150, 216, 190, 0.76)",
+          brightCore: [194, 242, 224],
+          filament: "rgba(228, 251, 242, 0.78)",
+          glitters: ["#66ba9b", "#82ccb0", "#a4dfc8", "#c8f0e0", "#e6faf2"],
+          tipOuter: "#a6e0ca",
+          tipInner: "#e2faf1",
+        },
+        {
+          id: "blue",
+          swatch: "#a4c9ee",
+          outerGlow: [158, 199, 240],
+          outerShadow: "rgba(130, 182, 234, 0.74)",
+          mainBand: [126, 179, 232],
+          mainShadow: "rgba(148, 194, 240, 0.78)",
+          brightCore: [192, 223, 252],
+          filament: "rgba(225, 241, 255, 0.78)",
+          glitters: ["#689fd8", "#82b4e6", "#a2caf0", "#c8e2fa", "#e6f3ff"],
+          tipOuter: "#a2caf2",
+          tipInner: "#e3f2ff",
+        },
+        {
+          id: "lavender",
+          swatch: "#c9b5ec",
+          outerGlow: [198, 178, 238],
+          outerShadow: "rgba(176, 150, 228, 0.74)",
+          mainBand: [174, 148, 226],
+          mainShadow: "rgba(190, 168, 236, 0.78)",
+          brightCore: [220, 205, 252],
+          filament: "rgba(240, 233, 255, 0.78)",
+          glitters: ["#9679cb", "#ad92de", "#c5afed", "#ddd0f8", "#efeaff"],
+          tipOuter: "#c8b3f0",
+          tipInner: "#eee8ff",
+        },
+      ];
+
+      // 定稿五朵无缝叠层棉花云（宽蓬云、圆团云、双峰云，从后到前叠放）
+      const CLOUD_SHAPES = [
+        [[-18, 6, 14], [-6, -5, 17], [9, -2, 15], [20, 7, 12], [-7, 10, 13], [8, 10, 13]],
+        [[-16, 5, 15], [0, -6, 19], [16, 4, 14], [-6, 10, 13], [8, 10, 13]],
+        [[-19, 6, 13], [-7, -2, 16], [7, -6, 17], [19, 5, 13], [-5, 10, 13], [9, 10, 12]],
+      ];
+      const FIVE_CLOUDS = [
+        { cx: -38, cy: -40, s: 1.76, flip:  1, shape: 0 },
+        { cx:  38, cy: -38, s: 1.74, flip: -1, shape: 2 },
+        { cx: -40, cy:   8, s: 1.90, flip:  1, shape: 2 },
+        { cx:  44, cy:  10, s: 1.76, flip:  1, shape: 0 },
+        { cx:   0, cy:  26, s: 1.72, flip:  1, shape: 2 },
+      ];
+
+      function buildRingUnitPts() {
+        const N = 18;
+        const ws = [];
+        let sum = 0;
+        for (let k = 0; k < N; k++) {
+          const w = 0.55 + sRand(k + 7) * 1.0;
+          ws.push(w);
+          sum += w;
+        }
+        const pts = [];
+        let acc = 0;
+        for (let k = 0; k < N; k++) {
+          const a0 = acc / sum;
+          const a1 = (acc + ws[k]) / sum;
+          acc += ws[k];
+          const amp = 7 + sRand(k) * 10 + ws[k] * 6;
+          const base = 104 + (sRand(k + 40) - 0.5) * 12;
+          for (let j = 0; j <= 20; j++) {
+            const f = j / 20;
+            const u = a0 + (a1 - a0) * f;
+            const th = Math.PI / 2 + u * Math.PI * 2;
+            const r = base + amp * Math.pow(Math.sin(f * Math.PI), 0.6);
+            pts.push([Math.cos(th) * r * 1.12, Math.sin(th) * r * 0.96 - 8]);
+          }
+        }
+        return pts;
+      }
+
+      function buildOutlineUnitPts(ringPts) {
+        const pts = [];
+        const P = (x, y) => pts.push([x, y]);
+        // 竹签：从底往上到蝴蝶结中心 (0, 126)
+        for (let i = 0; i <= 24; i++) P(0, 315 - i * 7.875);
+        // 蝴蝶结左右两圈
+        const loop = dir => {
+          for (let i = 0; i <= 28; i++) {
+            const t = (i / 28) * Math.PI * 2;
+            P(dir * (24 - 24 * Math.cos(t)), 128 - 13 * Math.sin(t) * dir);
+          }
+        };
+        loop(-1);
+        loop(1);
+        // 两条带弯小飘带
+        const tail = dir => {
+          P(dir * 6, 138);
+          P(dir * 13, 152);
+          P(dir * 17, 166);
+          P(dir * 27, 180);
+          P(dir * 19, 178);
+          P(dir * 11, 166);
+          P(dir * 6, 150);
+          P(0, 130);
+        };
+        tail(-1);
+        tail(1);
+        // 接上外圈底口并绕 18 个泡泡一周
+        P(0, 118);
+        P(0, 108);
+        for (let i = 0; i < ringPts.length; i++) P(ringPts[i][0], ringPts[i][1]);
+        return pts;
+      }
+
+      function buildCottonCandyGeom(cw, ch) {
+        const S = Math.min(cw / 292, ch / 605);
+        const CX = cw * 0.5;
+        const CY = ch * 0.375;
+        const toPt = ([x, y]) => ({ x: CX + x * S, y: CY + y * S });
+
+        const ringUnit = buildRingUnitPts();
+        const outlineUnit = buildOutlineUnitPts(ringUnit);
+        const rawOutline = outlineUnit.map(toPt);
+        const ringScreen = ringUnit.map(toPt);
+
+        const cum = [0];
+        for (let i = 1; i < rawOutline.length; i++) {
+          const a = rawOutline[i - 1], b = rawOutline[i];
+          cum.push(cum[i - 1] + Math.hypot(b.x - a.x, b.y - a.y));
+        }
+        const totalLen = cum[cum.length - 1];
+        const N = 560;
+        const pts = [];
+        let j = 0;
+        for (let k = 0; k < N; k++) {
+          const target = (k / (N - 1)) * totalLen;
+          while (j < rawOutline.length - 2 && cum[j + 1] < target) j++;
+          const seg = Math.max(0.0001, cum[j + 1] - cum[j]);
+          const f = (target - cum[j]) / seg;
+          const a = rawOutline[j], b = rawOutline[j + 1];
+          pts.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+        }
+
+        const regionPath = new Path2D();
+        ringScreen.forEach((p, i) => (i ? regionPath.lineTo(p.x, p.y) : regionPath.moveTo(p.x, p.y)));
+        regionPath.closePath();
+
+        const cloudPaths = FIVE_CLOUDS.map(c => {
+          const p = new Path2D();
+          const s = c.s * S;
+          const puffs = CLOUD_SHAPES[c.shape || 0];
+          for (const [px, py, r] of puffs) {
+            const X = CX + (c.cx + px * c.flip * c.s) * S;
+            const Y = CY + (c.cy + py * c.s) * S;
+            p.moveTo(X + r * s, Y);
+            p.arc(X, Y, r * s, 0, Math.PI * 2);
+          }
+          return p;
+        });
+
+        const anchorUnit = [
+          [0, 305], [0, 220],
+          [-44, 128], [44, 128],
+          [-23, 174], [23, 174],
+          [-118, -8], [118, -8],
+          [0, -112],
+          [-86, -82], [86, -82],
+          [-88, 68], [88, 68],
+        ];
+        const anchors = anchorUnit.map(([ux, uy]) => {
+          const tp = toPt([ux, uy]);
+          let best = tp, bestD = Infinity;
+          for (let i = 0; i < pts.length; i++) {
+            const d = Math.hypot(tp.x - pts[i].x, tp.y - pts[i].y);
+            if (d < bestD) { bestD = d; best = pts[i]; }
+          }
+          return { x: best.x, y: best.y };
+        });
+
+        const outlineGlitters = [];
+        for (let i = 0; i < pts.length; i += 4) {
+          const p = pts[i];
+          for (let k = 0; k < 2; k++) {
+            const sd = i * 7 + k * 31 + 5;
+            const ang = sRand(sd * 3.17) * Math.PI * 2;
+            const u = (sRand(sd * 7.31) + sRand(sd * 11.13)) * 0.5;
+            const spread = u * u * 7.5;
+            const isStar = sRand(sd * 17.9) > 0.84;
+            const cIdx = Math.floor(sRand(sd * 23.7) * GOLD_PROFILE.glitters.length);
+            outlineGlitters.push({
+              x: p.x + Math.cos(ang) * spread,
+              y: p.y + Math.sin(ang) * spread,
+              r: isStar ? (2.0 + sRand(sd * 29.3) * 2.1) : (0.55 + sRand(sd * 31.1) * 1.0),
+              isStar,
+              color: GOLD_PROFILE.glitters[cIdx],
+              baseA: isStar ? (0.62 + sRand(sd * 37.9) * 0.32) : (0.45 + (1 - spread / 8) * 0.42),
+              phase: sRand(sd * 41.3) * Math.PI * 2,
+              speed: 0.004 + sRand(sd * 47.7) * 0.0055,
+            });
+          }
+        }
+
+        return {
+          S, CX, CY,
+          R: 112 * S,
+          pts, N, totalLen,
+          ringScreen, regionPath, cloudPaths, anchors, outlineGlitters,
+        };
+      }
+
+      let cw = 0, ch = 0, dpr = 1;
+      let geom = null;
+      let waterBaseCv = null;
+      let cloudOutlineCv = null;
+      let paintCv = null, pctx = null;
+      let liveCv = null, lctx = null;
+
+      let state = "traceReady"; // traceReady | tracing | failFade | blooming | coloring | celebrating | summoned | done
+      let activeColorIdx = 0;
+      let activePointerId = null;
+      let rawPts = [];
+      let traceGlitters = [];
+      let glitterSeed = 1;
+      let traceTotalLen = 0;
+      let failFadeT = 0;
+      let bloomStartT = 0;
+      let celebrateStartT = 0;
+      let colorZone = -2;
+      let livePts = [];
+      let liveTotalLen = 0;
+      let zoneGlitters = {};
+      let sparkles = [];
+      let traceRaf = null;
+      let finished = false;
+
+      function getZoneGlitters(z) {
+        const k = String(z);
+        if (!zoneGlitters[k]) zoneGlitters[k] = [];
+        return zoneGlitters[k];
+      }
+      function getZoneCap(z) {
+        return z === -1 ? 480 : 240;
+      }
+
+      function clearTraceStroke() {
+        rawPts = [];
+        traceGlitters = [];
+        traceTotalLen = 0;
+        glitterSeed = 1;
+      }
+
+      function clearColorPaint() {
+        if (pctx) {
+          pctx.save();
+          pctx.setTransform(1, 0, 0, 1, 0, 0);
+          pctx.clearRect(0, 0, paintCv.width, paintCv.height);
+          pctx.restore();
+        }
+        if (lctx) {
+          lctx.save();
+          lctx.setTransform(1, 0, 0, 1, 0, 0);
+          lctx.clearRect(0, 0, liveCv.width, liveCv.height);
+          lctx.restore();
+        }
+        livePts = [];
+        liveTotalLen = 0;
+        zoneGlitters = {};
+        colorZone = -2;
+      }
+
+      function buildWaterBaseCanvas() {
+        const off = document.createElement("canvas");
+        off.width = Math.round(cw * dpr);
+        off.height = Math.round(ch * dpr);
+        const g = off.getContext("2d");
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const ringOff = document.createElement("canvas");
+        ringOff.width = off.width;
+        ringOff.height = off.height;
+        const rg = ringOff.getContext("2d");
+        rg.setTransform(dpr, 0, 0, dpr, 0, 0);
+        rg.lineJoin = "round";
+        rg.lineCap = "round";
+
+        const tracePath = () => {
+          rg.beginPath();
+          for (let i = 0; i < geom.pts.length; i++) {
+            const p = geom.pts[i];
+            if (i === 0) rg.moveTo(p.x, p.y);
+            else rg.lineTo(p.x, p.y);
+          }
+        };
+
+        tracePath();
+        rg.strokeStyle = "rgba(150, 144, 134, 0.14)";
+        rg.lineWidth = 14.5;
+        rg.stroke();
+
+        tracePath();
+        rg.strokeStyle = "rgba(132, 148, 160, 0.34)";
+        rg.lineWidth = 10.6;
+        rg.stroke();
+
+        rg.save();
+        rg.globalCompositeOperation = "destination-out";
+        tracePath();
+        rg.strokeStyle = "rgba(0, 0, 0, 0.48)";
+        rg.lineWidth = 7.6;
+        rg.stroke();
+        rg.restore();
+
+        tracePath();
+        rg.strokeStyle = "rgba(216, 232, 242, 0.30)";
+        rg.lineWidth = 7.6;
+        rg.stroke();
+
+        g.drawImage(ringOff, 0, 0, cw, ch);
+        waterBaseCv = off;
+      }
+
+      function buildCloudOutlineCanvas() {
+        const off = document.createElement("canvas");
+        off.width = Math.round(cw * dpr);
+        off.height = Math.round(ch * dpr);
+        const ox = off.getContext("2d");
+        ox.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ox.save();
+        ox.clip(geom.regionPath);
+        for (const cp of geom.cloudPaths) {
+          ox.save();
+          ox.globalCompositeOperation = "destination-out";
+          ox.fillStyle = "#000";
+          ox.fill(cp);
+          ox.restore();
+
+          const single = document.createElement("canvas");
+          single.width = off.width;
+          single.height = off.height;
+          const sx = single.getContext("2d");
+          sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          sx.strokeStyle = "rgba(192, 170, 152, 0.85)";
+          sx.lineWidth = 3.2;
+          sx.lineJoin = "round";
+          sx.lineCap = "round";
+          sx.stroke(cp);
+          sx.globalCompositeOperation = "destination-out";
+          sx.fill(cp);
+          ox.drawImage(single, 0, 0, cw, ch);
+        }
+        ox.restore();
+        cloudOutlineCv = off;
+      }
+
+      function initPaintBuffers() {
+        const mk = () => {
+          const c = document.createElement("canvas");
+          c.width = Math.round(cw * dpr);
+          c.height = Math.round(ch * dpr);
+          return c;
+        };
+        paintCv = mk();
+        pctx = paintCv.getContext("2d");
+        pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        liveCv = mk();
+        lctx = liveCv.getContext("2d");
+        lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function syncCanvas(forceRebuild = false) {
+        const r = overlay.getBoundingClientRect();
+        const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+        const nextW = Math.max(280, Math.round(r.width));
+        const nextH = Math.max(400, Math.round(r.height));
+        const pw = Math.round(nextW * nextDpr);
+        const ph = Math.round(nextH * nextDpr);
+        if (forceRebuild || cv.width !== pw || cv.height !== ph || !geom) {
+          cw = nextW;
+          ch = nextH;
+          dpr = nextDpr;
+          cv.width = pw;
+          cv.height = ph;
+          geom = buildCottonCandyGeom(cw, ch);
+          buildWaterBaseCanvas();
+          buildCloudOutlineCanvas();
+          initPaintBuffers();
+          zoneGlitters = {};
+          clearTraceStroke();
+        }
+      }
+
+      function drawStarShape(g, x, y, r, fill, alpha) {
+        if (alpha <= 0.02 || r <= 0.4) return;
+        g.save();
+        g.globalAlpha = alpha;
+        g.translate(x, y);
+        g.fillStyle = fill;
+        g.beginPath();
+        g.moveTo(0, -r);
+        g.quadraticCurveTo(0, 0, r * 0.48, 0);
+        g.quadraticCurveTo(0, 0, 0, r);
+        g.quadraticCurveTo(0, 0, -r * 0.48, 0);
+        g.quadraticCurveTo(0, 0, 0, -r);
+        g.fill();
+        g.restore();
+      }
+
+      function spawnMotes(x, y, palette, count = 2, burst = false) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = burst ? (22 + Math.random() * 54) : (6 + Math.random() * 15);
+          sparkles.push({
+            x: x + (Math.random() - 0.5) * 9,
+            y: y + (Math.random() - 0.5) * 9,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - (burst ? 6 : 2),
+            r: burst ? (3.0 + Math.random() * 4.2) : (1.8 + Math.random() * 2.8),
+            t0: performance.now(),
+            dur: burst ? (520 + Math.random() * 280) : (360 + Math.random() * 220),
+            color: palette[Math.floor(Math.random() * palette.length)],
+          });
+        }
+      }
+
+      function traceSmoothPolyline(g, pts) {
+        g.beginPath();
+        g.moveTo(pts[0].x, pts[0].y);
+        if (pts.length === 1) {
+          g.lineTo(pts[0].x + 0.5, pts[0].y + 0.5);
+        } else if (pts.length === 2) {
+          g.lineTo(pts[1].x, pts[1].y);
+        } else {
+          for (let i = 1; i < pts.length - 1; i++) {
+            const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+            const my = (pts[i].y + pts[i + 1].y) * 0.5;
+            g.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+          }
+          const last = pts[pts.length - 1];
+          g.lineTo(last.x, last.y);
+        }
+      }
+
+      function drawSparkleRibbon(g, pts, profile, alpha = 1, bloomP = 0, scale = 1, softFill = false) {
+        if (!pts.length || alpha <= 0.02) return;
+        const [or, og, ob] = profile.outerGlow;
+        const [mr, mg, mb] = profile.mainBand;
+        const [cr, cg, cb] = profile.brightCore;
+
+        g.save();
+        g.lineJoin = "round";
+        g.lineCap = "round";
+        g.globalAlpha = alpha;
+
+        traceSmoothPolyline(g, pts);
+        g.strokeStyle = `rgba(${or}, ${og}, ${ob}, ${(softFill ? 0.44 : 0.34 + bloomP * 0.22).toFixed(3)})`;
+        g.lineWidth = (softFill ? 14.5 : (12.4 + bloomP * 3.8)) * scale;
+        g.shadowColor = profile.outerShadow;
+        g.shadowBlur = (12 + bloomP * 7) * Math.min(1.25, scale);
+        g.stroke();
+
+        traceSmoothPolyline(g, pts);
+        g.strokeStyle = `rgba(${mr}, ${mg}, ${mb}, ${(softFill ? 0.72 : 0.78 + bloomP * 0.14).toFixed(3)})`;
+        g.lineWidth = (softFill ? 8.8 : (6.0 + bloomP * 1.2)) * scale;
+        g.shadowColor = profile.mainShadow;
+        g.shadowBlur = (5.5 + bloomP * 3.5) * Math.min(1.25, scale);
+        g.stroke();
+
+        traceSmoothPolyline(g, pts);
+        g.shadowBlur = softFill ? 4 : 3;
+        g.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${(softFill ? 0.56 : 0.92 + bloomP * 0.08).toFixed(3)})`;
+        g.lineWidth = (softFill ? 4.2 : (2.9 + bloomP * 0.6)) * scale;
+        g.stroke();
+
+        traceSmoothPolyline(g, pts);
+        g.shadowBlur = 0;
+        g.strokeStyle = softFill ? `rgba(${cr}, ${cg}, ${cb}, 0.42)` : profile.filament;
+        g.lineWidth = (softFill ? 1.6 : 1.25) * scale;
+        g.stroke();
+
+        g.restore();
+      }
+
+      function renderGlitterList(g, list, now, alpha = 1, bloomP = 0) {
+        if (!list.length || alpha <= 0.02) return;
+        g.save();
+        for (let i = 0; i < list.length; i++) {
+          const gl = list[i];
+          const tw = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(now * gl.speed + gl.phase));
+          const a = Math.min(1, alpha * gl.baseA * (tw + bloomP * 0.35));
+          if (a <= 0.04) continue;
+          if (gl.isStar) {
+            drawStarShape(g, gl.x, gl.y, gl.r * (0.78 + tw * 0.34 + bloomP * 0.25), gl.color, a);
+          } else {
+            g.globalAlpha = a;
+            g.fillStyle = gl.color;
+            g.beginPath();
+            g.arc(gl.x, gl.y, gl.r, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+        g.restore();
+      }
+
+      function appendGlittersAlongSeg(targetArr, p0, p1, palette, spreadMax, filterFn, maxCap) {
+        const dx = p1.x - p0.x;
+        const dy = p1.y - p0.y;
+        const segLen = Math.hypot(dx, dy);
+        if (segLen < 1.2) return;
+        const stepEvery = spreadMax > 10 ? 5.2 : 3.2;
+        const prevBucket = Math.floor(p0.dist / stepEvery);
+        const currBucket = Math.floor(p1.dist / stepEvery);
+        const count = spreadMax > 10 ? 4 : 5;
+        for (let b = prevBucket + 1; b <= currBucket; b++) {
+          const targetD = b * stepEvery;
+          const f = Math.min(1, Math.max(0, (targetD - p0.dist) / segLen));
+          const cx = p0.x + dx * f;
+          const cy = p0.y + dy * f;
+          for (let k = 0; k < count; k++) {
+            const sd = glitterSeed++;
+            const ang = sRand(sd * 3.17) * Math.PI * 2;
+            const u = (sRand(sd * 7.31) + sRand(sd * 11.13)) * 0.5;
+            const spread = u * u * spreadMax;
+            const gx = cx + Math.cos(ang) * spread;
+            const gy = cy + Math.sin(ang) * spread;
+            if (filterFn && !filterFn(gx, gy)) continue;
+            const isStar = sRand(sd * 17.9) > 0.85;
+            const cIdx = Math.floor(sRand(sd * 23.7) * palette.length);
+            targetArr.push({
+              x: gx,
+              y: gy,
+              r: isStar ? (2.2 + sRand(sd * 29.3) * 2.4) : (0.6 + sRand(sd * 31.1) * 1.15),
+              isStar,
+              color: palette[cIdx],
+              baseA: isStar ? (0.66 + sRand(sd * 37.9) * 0.30) : (0.48 + (1 - spread / (spreadMax + 1)) * 0.42),
+              phase: sRand(sd * 41.3) * Math.PI * 2,
+              speed: 0.0045 + sRand(sd * 47.7) * 0.0065,
+            });
+          }
+        }
+        if (maxCap && targetArr.length > maxCap) {
+          targetArr.splice(0, targetArr.length - maxCap);
+        }
+      }
+
+      function detectZone(x, y) {
+        ctx2d.save();
+        ctx2d.setTransform(1, 0, 0, 1, 0, 0);
+        if (!ctx2d.isPointInPath(geom.regionPath, x, y)) {
+          ctx2d.restore();
+          return -2;
+        }
+        for (let i = geom.cloudPaths.length - 1; i >= 0; i--) {
+          if (ctx2d.isPointInPath(geom.cloudPaths[i], x, y)) {
+            ctx2d.restore();
+            return i;
+          }
+        }
+        ctx2d.restore();
+        return -1;
+      }
+
+      function isPointInZone(x, y, zone) {
+        ctx2d.save();
+        ctx2d.setTransform(1, 0, 0, 1, 0, 0);
+        let ok = false;
+        if (ctx2d.isPointInPath(geom.regionPath, x, y)) {
+          if (zone >= 0) {
+            ok = ctx2d.isPointInPath(geom.cloudPaths[zone], x, y);
+            if (ok) {
+              for (let j = zone + 1; j < geom.cloudPaths.length; j++) {
+                if (ctx2d.isPointInPath(geom.cloudPaths[j], x, y)) { ok = false; break; }
+              }
+            }
+          } else if (zone === -1) {
+            ok = !geom.cloudPaths.some(cp => ctx2d.isPointInPath(cp, x, y));
+          }
+        }
+        ctx2d.restore();
+        return ok;
+      }
+
+      function renderLiveColorStroke() {
+        lctx.save();
+        lctx.setTransform(1, 0, 0, 1, 0, 0);
+        lctx.clearRect(0, 0, liveCv.width, liveCv.height);
+        lctx.restore();
+        if (!livePts.length || colorZone < -1) return;
+
+        const prof = MACARON_COLORS[activeColorIdx];
+        lctx.save();
+        lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        lctx.clip(geom.regionPath);
+        if (colorZone >= 0) lctx.clip(geom.cloudPaths[colorZone]);
+        drawSparkleRibbon(lctx, livePts, prof, 0.94, 0, 1.82, true);
+
+        lctx.shadowBlur = 0;
+        lctx.globalCompositeOperation = "destination-out";
+        lctx.fillStyle = "#000";
+        const startIdx = colorZone === -1 ? 0 : colorZone + 1;
+        for (let j = startIdx; j < geom.cloudPaths.length; j++) {
+          lctx.fill(geom.cloudPaths[j]);
+        }
+        lctx.restore();
+      }
+
+      function commitLiveColorStroke() {
+        if (!livePts.length || colorZone < -1) return;
+        renderLiveColorStroke();
+        pctx.save();
+        pctx.setTransform(1, 0, 0, 1, 0, 0);
+        pctx.drawImage(liveCv, 0, 0);
+        pctx.restore();
+
+        lctx.save();
+        lctx.setTransform(1, 0, 0, 1, 0, 0);
+        lctx.clearRect(0, 0, liveCv.width, liveCv.height);
+        lctx.restore();
+        livePts = [];
+        liveTotalLen = 0;
+        colorZone = -2;
+      }
+
+      function evaluateOuterStroke() {
+        if (!geom || rawPts.length < 10 || traceTotalLen < 40) {
+          return { status: "trivial" };
+        }
+        if (traceTotalLen < geom.totalLen * 0.42) {
+          return { status: "incomplete" };
+        }
+
+        const uPts = [rawPts[0]];
+        let acc = 0;
+        for (let i = 1; i < rawPts.length; i++) {
+          const a = rawPts[i - 1], b = rawPts[i];
+          const d = Math.hypot(b.x - a.x, b.y - a.y);
+          acc += d;
+          if (acc >= 5) {
+            uPts.push(b);
+            acc = 0;
+          }
+        }
+        const lastRaw = rawPts[rawPts.length - 1];
+        if (uPts[uPts.length - 1] !== lastRaw) uPts.push(lastRaw);
+
+        const precTol = Math.max(10.5, geom.R * 0.088);
+        const goodPrecTol = Math.max(16.0, geom.R * 0.135);
+        let onTrack = 0, goodOnTrack = 0, errSum = 0;
+        for (let i = 0; i < uPts.length; i++) {
+          const u = uPts[i];
+          let minD = Infinity;
+          for (let j = 0; j < geom.N; j += 2) {
+            const g = geom.pts[j];
+            const d = Math.hypot(u.x - g.x, u.y - g.y);
+            if (d < minD) minD = d;
+          }
+          errSum += minD;
+          if (minD <= precTol) onTrack++;
+          if (minD <= goodPrecTol) goodOnTrack++;
+        }
+        const precision = onTrack / uPts.length;
+        const goodPrecision = goodOnTrack / uPts.length;
+        const meanErr = errSum / uPts.length;
+
+        const covTol = Math.max(11.5, geom.R * 0.095);
+        const goodCovTol = Math.max(17.5, geom.R * 0.145);
+        let cov = 0, goodCov = 0;
+        const step = 3;
+        const checked = Math.ceil(geom.N / step);
+        for (let j = 0; j < geom.N; j += step) {
+          const g = geom.pts[j];
+          let minD = Infinity;
+          for (let i = 0; i < uPts.length; i++) {
+            const u = uPts[i];
+            const d = Math.hypot(u.x - g.x, u.y - g.y);
+            if (d < minD) minD = d;
+          }
+          if (minD <= covTol) cov++;
+          if (minD <= goodCovTol) goodCov++;
+        }
+        const coverage = cov / checked;
+        const goodCoverage = goodCov / checked;
+
+        if (goodCoverage < 0.48) {
+          return { status: "incomplete" };
+        }
+
+        const anchorTol = Math.max(16, geom.R * 0.13);
+        let hits = 0;
+        for (const a of geom.anchors) {
+          let minD = Infinity;
+          for (let i = 0; i < uPts.length; i++) {
+            const d = Math.hypot(uPts[i].x - a.x, uPts[i].y - a.y);
+            if (d < minD) minD = d;
+          }
+          if (minD <= anchorTol) hits++;
+        }
+
+        let grade = "oops";
+        if (
+          precision >= 0.88 &&
+          coverage >= 0.86 &&
+          meanErr <= Math.max(6.2, geom.R * 0.052) &&
+          hits >= geom.anchors.length - 1
+        ) {
+          grade = "perfect";
+        } else if (
+          goodPrecision >= 0.74 &&
+          goodCoverage >= 0.72 &&
+          meanErr <= Math.max(10.8, geom.R * 0.092) &&
+          hits >= geom.anchors.length - 3
+        ) {
+          grade = "good";
+        }
+        return { status: "graded", grade };
+      }
+
+      const onResize = () => {
+        if (!cv.isConnected || state === "done") {
+          window.removeEventListener("resize", onResize);
+          return;
+        }
+        syncCanvas(true);
+      };
+      window.addEventListener("resize", onResize);
+
+      function cleanupAndFinish() {
+        window.removeEventListener("resize", onResize);
+        if (traceRaf) { cancelAnimationFrame(traceRaf); traceRaf = null; }
+        overlay.classList.add("fade-out");
+        cookState.timers.push(setTimeout(() => {
+          if (overlay.isConnected) overlay.remove();
+        }, 420));
+
+        // 若配置了 orbImg，则与雪花/羽翼星一致召唤漂浮星星点落；否则直接收尾进下一步
+        if (stepCfg.orbImg) {
+          state = "summoned";
+          const orb = document.createElement("div");
+          orb.className = "special-tap-orb crystal-summoned";
+          orb.id = stepCfg.orbId || "cotton-star-orb";
+          orb.innerHTML = `
+            <div class="crystal-aura"></div>
+            <img src="${stepCfg.orbImg}" alt="${stepCfg.orbAlt || "星星"}">
+            <span class="crystal-twinkle t1"></span>
+            <span class="crystal-twinkle t2"></span>
+            <span class="crystal-twinkle t3"></span>
+            <span class="crystal-twinkle t4"></span>
+            <span class="crystal-twinkle t5"></span>
+          `;
+          area.appendChild(orb);
+
+          let clicked = false;
+          orb.addEventListener("pointerdown", e => {
+            if (e) e.preventDefault();
+            if (!cookState || clicked) return;
+            clicked = true;
+            state = "done";
+            const or = orb.getBoundingClientRect();
+            const fx = or.left + or.width * 0.5;
+            const fy = or.top + or.height * 0.5;
+            const targetEl = (stepCfg.targetId && document.getElementById(stepCfg.targetId)) || area;
+            const tr = targetEl.getBoundingClientRect();
+            const tx = tr.left + tr.width * 0.5;
+            const ty = tr.top + tr.height * 0.5;
+            SFX.win();
+            const dropCount = stepCfg.dropPerTap || 6;
+            for (let k = 0; k < dropCount; k++) {
+              setTimeout(() => {
+                spawnSparkleDrop(
+                  stepCfg.orbImg,
+                  fx + (Math.random() - 0.5) * 48,
+                  fy + (Math.random() - 0.5) * 18,
+                  tx,
+                  ty
+                );
+              }, k * 60);
+            }
+            orb.style.pointerEvents = "none";
+            orb.classList.add("falling-out");
+            setTimeout(() => orb.remove(), 280);
+            spawnSteamBurst(tx, ty, 6);
+            cookState.timers.push(setTimeout(() => onDone(), stepCfg.finishDelayMs || 920));
+          });
+          return;
+        }
+
+        state = "done";
+        cookState.timers.push(setTimeout(() => onDone(), stepCfg.finishDelayMs || 460));
+      }
+
+      function buildPalette() {
+        palEl.innerHTML = "";
+        MACARON_COLORS.forEach((c, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cc-swatch" + (idx === activeColorIdx ? " on" : "");
+          btn.style.background = c.swatch;
+          btn.setAttribute("aria-label", c.id);
+          btn.onclick = () => {
+            if (!cookState || cookState.suspended || finished) return;
+            SFX.pop();
+            activeColorIdx = idx;
+            palEl.querySelectorAll(".cc-swatch").forEach((el, i) => el.classList.toggle("on", i === idx));
+          };
+          palEl.appendChild(btn);
+        });
+
+        const clr = document.createElement("button");
+        clr.type = "button";
+        clr.className = "cc-tool-btn";
+        clr.setAttribute("aria-label", "清空重涂");
+        clr.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/></svg>';
+        clr.onclick = () => {
+          if (!cookState || cookState.suspended || finished) return;
+          SFX.pop();
+          clearColorPaint();
+          state = "coloring";
+        };
+        palEl.appendChild(clr);
+
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "cc-tool-btn done";
+        doneBtn.setAttribute("aria-label", "完成");
+        doneBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        doneBtn.onclick = () => {
+          if (!cookState || cookState.suspended || finished) return;
+          finished = true;
+          palEl.classList.remove("show");
+          SFX.win();
+          state = "celebrating";
+          celebrateStartT = performance.now();
+          try { ctx.cottonCandyDataUrl = cv.toDataURL("image/png"); } catch (_) {}
+
+          // 沿 18 个泡泡绕一圈亮起马卡龙彩虹星尘
+          const ring = geom.ringScreen;
+          const step = Math.max(1, Math.floor(ring.length / 18));
+          for (let k = 0; k < 18; k++) {
+            const pt = ring[(k * step) % ring.length];
+            const prof = MACARON_COLORS[k % MACARON_COLORS.length];
+            cookState.timers.push(setTimeout(() => {
+              spawnMotes(pt.x, pt.y, prof.glitters, 3, true);
+            }, k * 38));
+          }
+          cookState.timers.push(setTimeout(() => {
+            if (cookState) cleanupAndFinish();
+          }, 980));
+        };
+        palEl.appendChild(doneBtn);
+      }
+
+      function getCanvasPt(e) {
+        const r = cv.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+
+      cv.addEventListener("pointerdown", e => {
+        if (!cookState || cookState.suspended || finished) return;
+        e.preventDefault();
+        syncCanvas();
+        const p = getCanvasPt(e);
+
+        if (state === "traceReady" || state === "failFade") {
+          cv.setPointerCapture(e.pointerId);
+          activePointerId = e.pointerId;
+          clearTraceStroke();
+          rawPts.push({ x: p.x, y: p.y, dist: 0 });
+          state = "tracing";
+          SFX.pop();
+          spawnMotes(p.x, p.y, GOLD_PROFILE.glitters, 3, false);
+          return;
+        }
+
+        if (state === "coloring") {
+          const z = detectZone(p.x, p.y);
+          if (z < -1) return;
+          cv.setPointerCapture(e.pointerId);
+          activePointerId = e.pointerId;
+          colorZone = z;
+          livePts = [{ x: p.x, y: p.y, dist: 0 }];
+          liveTotalLen = 0;
+          renderLiveColorStroke();
+          const prof = MACARON_COLORS[activeColorIdx];
+          if (isPointInZone(p.x, p.y, colorZone)) {
+            getZoneGlitters(colorZone).push({
+              x: p.x,
+              y: p.y,
+              r: 2.6,
+              isStar: true,
+              color: prof.glitters[3],
+              baseA: 0.85,
+              phase: Math.random() * Math.PI * 2,
+              speed: 0.006,
+            });
+          }
+          spawnMotes(p.x, p.y, prof.glitters, 2, false);
+        }
+      });
+
+      cv.addEventListener("pointermove", e => {
+        if (!cookState || cookState.suspended || e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        const p = getCanvasPt(e);
+
+        if (state === "tracing") {
+          const prev = rawPts[rawPts.length - 1];
+          const stepDist = Math.hypot(p.x - prev.x, p.y - prev.y);
+          if (stepDist < 2.2) return;
+          traceTotalLen += stepDist;
+          const curr = { x: p.x, y: p.y, dist: traceTotalLen };
+          rawPts.push(curr);
+          appendGlittersAlongSeg(traceGlitters, prev, curr, GOLD_PROFILE.glitters, 9.5, null, 0);
+          if (Math.random() < 0.40) spawnMotes(p.x, p.y, GOLD_PROFILE.glitters, 1, false);
+          return;
+        }
+
+        if (state === "coloring" && colorZone >= -1) {
+          const prev = livePts[livePts.length - 1];
+          const stepDist = Math.hypot(p.x - prev.x, p.y - prev.y);
+          if (stepDist < 2.6) return;
+          liveTotalLen += stepDist;
+          const curr = { x: p.x, y: p.y, dist: liveTotalLen };
+          livePts.push(curr);
+          renderLiveColorStroke();
+          const prof = MACARON_COLORS[activeColorIdx];
+          appendGlittersAlongSeg(
+            getZoneGlitters(colorZone),
+            prev,
+            curr,
+            prof.glitters,
+            13.5,
+            (gx, gy) => isPointInZone(gx, gy, colorZone),
+            getZoneCap(colorZone)
+          );
+          if (Math.random() < 0.34 && isPointInZone(p.x, p.y, colorZone)) {
+            spawnMotes(p.x, p.y, prof.glitters, 1, false);
+          }
+        }
+      });
+
+      const onPointerFinish = e => {
+        if (e.pointerId !== activePointerId) return;
+        activePointerId = null;
+
+        if (state === "tracing") {
+          const res = evaluateOuterStroke();
+          if (res.status === "trivial") {
+            state = "traceReady";
+            clearTraceStroke();
+          } else if (res.status === "incomplete") {
+            state = "failFade";
+            failFadeT = performance.now();
+            cookState.timers.push(setTimeout(() => {
+              if (state === "failFade") {
+                state = "traceReady";
+                clearTraceStroke();
+              }
+            }, 500));
+          } else {
+            const grade = res.grade;
+            const drawLeft = Math.random() < 0.5;
+            showCookFeedback(grade, {
+              targetEl: overlay,
+              xRatio: drawLeft ? 0.31 : 0.69,
+              yRatio: 0.24,
+              tiltDeg: drawLeft ? -9 : 9,
+              tiltJitter: 2.5,
+              jitterX: 10,
+              jitterY: 6,
+              slotKey: "draw",
+              durationMs: 960,
+            });
+
+            ctx.cottonCandyGrade = grade;
+            ctx.wishRainbow = grade !== "oops";
+
+            if (grade === "perfect") {
+              SFX.ding();
+              tone(1046, 0.14, "sine", 0.055, 0.02);
+              tone(1318, 0.16, "sine", 0.055, 0.09);
+              tone(1568, 0.22, "sine", 0.06, 0.16);
+            } else if (grade === "good") {
+              SFX.ding();
+              tone(1046, 0.12, "sine", 0.048, 0.02);
+              tone(1318, 0.14, "sine", 0.048, 0.09);
+            } else {
+              SFX.bad();
+              cookState.stars = Math.max(1, cookState.stars - 1);
+              updateCookHud();
+              if (stepCfg.retryOnOops) {
+                state = "failFade";
+                failFadeT = performance.now();
+                cookState.timers.push(setTimeout(() => {
+                  if (state === "failFade") {
+                    state = "traceReady";
+                    clearTraceStroke();
+                  }
+                }, 680));
+                return;
+              }
+            }
+
+            state = "blooming";
+            bloomStartT = performance.now();
+            for (const a of geom.anchors) {
+              spawnMotes(a.x, a.y, GOLD_PROFILE.glitters, grade === "oops" ? 2 : 3, true);
+            }
+            cookState.timers.push(setTimeout(() => {
+              if (state === "blooming") {
+                state = "coloring";
+                palEl.classList.add("show");
+              }
+            }, 760));
+          }
+          return;
+        }
+
+        if (state === "coloring" && colorZone >= -1) {
+          commitLiveColorStroke();
+        }
+      };
+      cv.addEventListener("pointerup", onPointerFinish);
+      cv.addEventListener("pointercancel", onPointerFinish);
+
+      function renderFrame(now) {
+        if (!cookState || state === "summoned" || state === "done" || !cv.isConnected) {
+          window.removeEventListener("resize", onResize);
+          return;
+        }
+        syncCanvas();
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx2d.clearRect(0, 0, cw, ch);
+
+        const isColorPhase = state === "coloring" || state === "celebrating";
+        const bloomP = state === "blooming" ? Math.min(1, (now - bloomStartT) / 760) : 0;
+
+        // 1) 棉花糖柔奶油底色
+        const baseFillAlpha = isColorPhase ? 0.96 : (state === "blooming" ? 0.28 + bloomP * 0.68 : 0.28);
+        ctx2d.save();
+        ctx2d.globalAlpha = baseFillAlpha;
+        ctx2d.fillStyle = "#fffaf3";
+        ctx2d.fill(geom.regionPath);
+        ctx2d.restore();
+
+        // 2) 阶段一：水痕底图 + 淡云影子 + 全金闪粉一笔画
+        if (!isColorPhase) {
+          if (cloudOutlineCv) {
+            ctx2d.save();
+            ctx2d.globalAlpha = state === "blooming" ? (0.28 + bloomP * 0.62) : 0.26;
+            ctx2d.drawImage(cloudOutlineCv, 0, 0, cw, ch);
+            ctx2d.restore();
+          }
+          if (waterBaseCv) {
+            ctx2d.save();
+            ctx2d.globalAlpha = state === "blooming" ? Math.max(0, 1 - bloomP * 1.1) : 1;
+            ctx2d.drawImage(waterBaseCv, 0, 0, cw, ch);
+            ctx2d.restore();
+          }
+          if (state === "tracing") {
+            drawSparkleRibbon(ctx2d, rawPts, GOLD_PROFILE, 1, 0, 1);
+            renderGlitterList(ctx2d, traceGlitters, now, 1, 0);
+            const head = rawPts[rawPts.length - 1];
+            if (head) {
+              drawStarShape(ctx2d, head.x, head.y, 7.2, GOLD_PROFILE.tipOuter, 0.96);
+              drawStarShape(ctx2d, head.x, head.y, 3.8, GOLD_PROFILE.tipInner, 0.98);
+            }
+          } else if (state === "failFade") {
+            const fa = Math.max(0, 1 - (now - failFadeT) / 500);
+            drawSparkleRibbon(ctx2d, rawPts, GOLD_PROFILE, fa * 0.92, 0, 1);
+            renderGlitterList(ctx2d, traceGlitters, now, fa * 0.92, 0);
+          } else if (state === "blooming") {
+            const pulse = Math.sin(bloomP * Math.PI);
+            drawSparkleRibbon(ctx2d, rawPts, GOLD_PROFILE, Math.max(0, 1 - bloomP * 0.85), pulse, 1);
+            renderGlitterList(ctx2d, traceGlitters, now, Math.max(0, 1 - bloomP * 0.85), pulse);
+            drawSparkleRibbon(ctx2d, geom.pts, GOLD_PROFILE, bloomP, pulse * 0.7, 0.86);
+            renderGlitterList(ctx2d, geom.outlineGlitters, now, bloomP, pulse * 0.7);
+            ctx2d.save();
+            ctx2d.strokeStyle = `rgba(255, 224, 108, ${((1 - bloomP) * 0.65).toFixed(3)})`;
+            ctx2d.lineWidth = 2.4 * (1 - bloomP * 0.4);
+            ctx2d.shadowColor = "rgba(255, 212, 74, 0.8)";
+            ctx2d.shadowBlur = 8;
+            ctx2d.beginPath();
+            ctx2d.arc(geom.CX, geom.CY, geom.R * (0.35 + bloomP * 0.9), 0, Math.PI * 2);
+            ctx2d.stroke();
+            ctx2d.restore();
+          }
+        }
+
+        // 3) 阶段二：五朵云马卡龙闪粉填色 + 淡轮廓云边 + 通用闪金外圈
+        if (isColorPhase) {
+          let bobY = 0;
+          let celebGlow = 0;
+          if (state === "celebrating") {
+            const dt = (now - celebrateStartT) / 1000;
+            bobY = Math.sin(dt * 3.2) * 4.5;
+            celebGlow = Math.max(0, 1 - dt / 1.4);
+          }
+
+          ctx2d.save();
+          if (bobY) ctx2d.translate(0, bobY);
+
+          if (paintCv) ctx2d.drawImage(paintCv, 0, 0, cw, ch);
+          if (liveCv && livePts.length) ctx2d.drawImage(liveCv, 0, 0, cw, ch);
+
+          for (const k in zoneGlitters) {
+            renderGlitterList(ctx2d, zoneGlitters[k], now, 1, celebGlow * 0.6);
+          }
+
+          if (cloudOutlineCv) {
+            ctx2d.save();
+            ctx2d.globalAlpha = 0.86;
+            ctx2d.drawImage(cloudOutlineCv, 0, 0, cw, ch);
+            ctx2d.restore();
+          }
+
+          drawSparkleRibbon(ctx2d, geom.pts, GOLD_PROFILE, 1, celebGlow * 0.65, 0.82);
+          renderGlitterList(ctx2d, geom.outlineGlitters, now, 0.95, celebGlow * 0.7);
+
+          if (livePts.length && activePointerId !== null) {
+            const head = livePts[livePts.length - 1];
+            const prof = MACARON_COLORS[activeColorIdx];
+            if (isPointInZone(head.x, head.y, colorZone)) {
+              drawStarShape(ctx2d, head.x, head.y, 7.6, prof.tipOuter, 0.95);
+              drawStarShape(ctx2d, head.x, head.y, 4.0, prof.tipInner, 0.98);
+            }
+          }
+
+          ctx2d.restore();
+        }
+
+        // 4) 飘散星尘粒子
+        sparkles = sparkles.filter(s => now - s.t0 < s.dur);
+        for (const s of sparkles) {
+          const t = (now - s.t0) / s.dur;
+          const x = s.x + s.vx * t;
+          const y = s.y + s.vy * t;
+          const a = Math.sin(t * Math.PI);
+          drawStarShape(ctx2d, x, y, s.r * (0.68 + a * 0.45), s.color, a * 0.94);
+        }
+
+        traceRaf = requestAnimationFrame(renderFrame);
+        cookState.raf = traceRaf;
+      }
+
+      buildPalette();
+      syncCanvas(true);
+      traceRaf = requestAnimationFrame(renderFrame);
       cookState.raf = traceRaf;
     },
 
