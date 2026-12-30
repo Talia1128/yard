@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>彩虹棉花糖</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    background: radial-gradient(circle at 50% 48%,
+      #f8f0e0 0%,
+      #f2e8d4 64%,
+      #e8dcc5 100%);
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  canvas#cv {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* 顶部极简试玩切换图标（仅试玩页对比 5 云 / 4 云 与阶段切换，无文案） */
+  .top-tools {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top));
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 12;
+  }
+
+  .pill-btn {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(168, 144, 120, 0.28);
+    background: rgba(255, 250, 242, 0.86);
+    color: #846a55;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(102, 74, 48, 0.10);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    cursor: pointer;
+    transition: transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .pill-btn:active { transform: scale(0.93); }
+  .pill-btn.active {
+    background: #fffdf8;
+    border-color: rgba(224, 178, 72, 0.72);
+    color: #b07d22;
+    box-shadow: 0 2px 10px rgba(224, 178, 72, 0.22);
+  }
+  .pill-btn.icon-only {
+    width: 34px;
+    padding: 0;
+  }
+
+  /* 底部马卡龙闪粉调色盘（阶段二滑出） */
+  .palette-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 13px;
+    z-index: 12;
+    opacity: 0;
+    transform: translateY(26px);
+    pointer-events: none;
+    transition: opacity .38s ease, transform .42s cubic-bezier(.22, 1.18, .36, 1);
+  }
+  .palette-bar.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .swatch {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    box-shadow:
+      0 2px 7px rgba(96, 68, 46, 0.20),
+      inset 0 2px 4px rgba(255, 255, 255, 0.65);
+    transition: transform .18s cubic-bezier(.22, 1.25, .36, 1), box-shadow .18s ease;
+  }
+  .swatch::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    width: 10px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.62);
+    transform: rotate(-28deg);
+    pointer-events: none;
+  }
+  .swatch.on {
+    transform: scale(1.22);
+    box-shadow:
+      0 0 0 3px #fffaf2,
+      0 0 0 5px rgba(217, 174, 84, 0.72),
+      0 4px 12px rgba(96, 68, 46, 0.22);
+  }
+
+  .tool-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(176, 150, 124, 0.26);
+    background: rgba(255, 250, 242, 0.94);
+    color: #8a715d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 7px rgba(96, 68, 46, 0.14);
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .tool-circle:active { transform: scale(0.90); }
+  .tool-circle.done-btn {
+    background: linear-gradient(145deg, #ffe999, #ecc04c);
+    border-color: rgba(255, 246, 206, 0.9);
+    color: #7c520d;
+    box-shadow: 0 3px 12px rgba(232, 184, 58, 0.42);
+  }
+
+  /* 评分漂浮章（复刻厨房 showCookFeedback 风格） */
+  .grade-stamp {
+    position: fixed;
+    left: 50%;
+    top: 18%;
+    transform: translate(-50%, -50%) scale(0.6) rotate(-8deg);
+    font-family: "Georgia", "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 36px;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0;
+    text-shadow: 0 2px 12px rgba(255, 250, 238, 0.95), 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: opacity .22s ease, transform .36s cubic-bezier(.2, 1.35, .36, 1);
+  }
+  .grade-stamp.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-7deg);
+  }
+  .grade-stamp.fade {
+    opacity: 0;
+    transform: translate(-50%, -68%) scale(1.06) rotate(-7deg);
+  }
+  .grade-stamp.perfect { color: #d6961a; }
+  .grade-stamp.good { color: #4f9e76; }
+  .grade-stamp.oops { color: #c75a4a; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+</div>
+
+<div class="top-tools">
+  <button class="pill-btn active" id="btn-c5" aria-label="五朵云">5☁</button>
+  <button class="pill-btn" id="btn-c4" aria-label="四朵云">4☁</button>
+  <button class="pill-btn icon-only" id="btn-phase" aria-label="切换阶段" title="外圈 / 涂色">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l1.9 5.8L20 10.5l-5 3.6 1.9 5.9L12 16.4 7.1 20 9 14.1 4 10.5l6.1-1.7z"/>
+    </svg>
+  </button>
+</div>
+
+<div class="palette-bar" id="palette"></div>
+<div class="grade-stamp" id="grade-stamp"></div>
+
+<script>
+(() => {
+  const cv = document.getElementById("cv");
+  const ctx2d = cv.getContext("2d");
+  const palEl = document.getElementById("palette");
+  const stampEl = document.getElementById("grade-stamp");
+  const btnC5 = document.getElementById("btn-c5");
+  const btnC4 = document.getElementById("btn-c4");
+  const btnPhase = document.getElementById("btn-phase");
+
+  // ---------------------------------------------------------------
+  // 1. 轻柔音效（复刻厨房 WebAudio 风格）
+  // ---------------------------------------------------------------
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  }
+  function tone(freq, dur, type = "sine", vol = 0.045, delay = 0) {
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (_) {}
+  }
+  const SFX = {
+    pop: () => tone(660, 0.07, "sine", 0.032),
+    ding: () => {
+      tone(880, 0.14, "sine", 0.048, 0);
+      tone(1175, 0.18, "sine", 0.048, 0.07);
+    },
+    win: () => {
+      [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.22, "sine", 0.052, i * 0.08));
+    },
+    bad: () => {
+      tone(310, 0.14, "triangle", 0.05, 0);
+      tone(245, 0.18, "triangle", 0.05, 0.09);
+    },
+  };
+
+  function sRand(seed) {
+    const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+
+  // ---------------------------------------------------------------
+  // 2. 五色马卡龙彩虹闪粉笔配置（蓝紫照试验页马卡龙调子，笔刷结构与厨房全金笔完全同源）
+  // ---------------------------------------------------------------
+  const GOLD_PROFILE = {
+    outerGlow: [252, 206, 72],
+    outerShadow: "rgba(255, 212, 74, 0.78)",
+    mainBand: [246, 194, 58],
+    mainShadow: "rgba(255, 212, 78, 0.82)",
+    brightCore: [255, 226, 114],
+    filament: "rgba(255, 240, 162, 0.72)",
+    glitters: ["#e6a622", "#f5bd34", "#ffd352", "#ffe17a", "#fff0aa"],
+    tipOuter: "#ffdf6e",
+    tipInner: "#fff2b2",
+  };
+
+  const MACARON_COLORS = [
+    {
+      id: "pink",
+      swatch: "#f5b6cb",
+      outerGlow: [247, 174, 201],
+      outerShadow: "rgba(244, 152, 188, 0.74)",
+      mainBand: [239, 148, 182],
+      mainShadow: "rgba(244, 164, 196, 0.78)",
+      brightCore: [255, 206, 225],
+      filament: "rgba(255, 234, 243, 0.78)",
+      glitters: ["#df7ea3", "#ee97b8", "#f6b4cd", "#ffd2e4", "#ffebf3"],
+      tipOuter: "#f8b4cd",
+      tipInner: "#ffe7f0",
+    },
+    {
+      id: "yellow",
+      swatch: "#f4e198",
+      outerGlow: [246, 222, 136],
+      outerShadow: "rgba(240, 206, 104, 0.72)",
+      mainBand: [238, 205, 104],
+      mainShadow: "rgba(244, 216, 126, 0.76)",
+      brightCore: [255, 236, 162],
+      filament: "rgba(255, 247, 212, 0.78)",
+      glitters: ["#dab342", "#e9c560", "#f4d884", "#ffeaa8", "#fff6d4"],
+      tipOuter: "#f7de84",
+      tipInner: "#fff6cf",
+    },
+    {
+      id: "mint",
+      swatch: "#ade0cb",
+      outerGlow: [162, 222, 198],
+      outerShadow: "rgba(132, 208, 180, 0.72)",
+      mainBand: [128, 204, 175],
+      mainShadow: "rgba(150, 216, 190, 0.76)",
+      brightCore: [194, 242, 224],
+      filament: "rgba(228, 251, 242, 0.78)",
+      glitters: ["#66ba9b", "#82ccb0", "#a4dfc8", "#c8f0e0", "#e6faf2"],
+      tipOuter: "#a6e0ca",
+      tipInner: "#e2faf1",
+    },
+    {
+      id: "blue",
+      swatch: "#a4c9ee",
+      outerGlow: [158, 199, 240],
+      outerShadow: "rgba(130, 182, 234, 0.74)",
+      mainBand: [126, 179, 232],
+      mainShadow: "rgba(148, 194, 240, 0.78)",
+      brightCore: [192, 223, 252],
+      filament: "rgba(225, 241, 255, 0.78)",
+      glitters: ["#689fd8", "#82b4e6", "#a2caf0", "#c8e2fa", "#e6f3ff"],
+      tipOuter: "#a2caf2",
+      tipInner: "#e3f2ff",
+    },
+    {
+      id: "lavender",
+      swatch: "#c9b5ec",
+      outerGlow: [198, 178, 238],
+      outerShadow: "rgba(176, 150, 228, 0.74)",
+      mainBand: [174, 148, 226],
+      mainShadow: "rgba(190, 168, 236, 0.78)",
+      brightCore: [220, 205, 252],
+      filament: "rgba(240, 233, 255, 0.78)",
+      glitters: ["#9679cb", "#ad92de", "#c5afed", "#ddd0f8", "#efeaff"],
+      tipOuter: "#c8b3f0",
+      tipInner: "#eee8ff",
+    },
+  ];
+
+  // 多套手绘感棉花云泡泡模板（宽蓬云、双峰云、圆团云），每朵形态各异不显复制粘贴
+  const CLOUD_SHAPES = [
+    [[-18, 6, 14], [-6, -5, 17], [9, -2, 15], [20, 7, 12], [-7, 10, 13], [8, 10, 13]],
+    [[-16, 5, 15], [0, -6, 19], [16, 4, 14], [-6, 10, 13], [8, 10, 13]],
+    [[-19, 6, 13], [-7, -2, 16], [7, -6, 17], [19, 5, 13], [-5, 10, 13], [9, 10, 12]],
+  ];
+
+  // 五朵云（自然错落五云，全在 18 泡泡内）与 四朵云（更舒展的错落四云，方便对比）
+  const CLOUD_PRESETS = {
+    5: [
+      { cx: -46, cy: -52, s: 1.12, flip:  1, shape: 0 },
+      { cx:  45, cy: -56, s: 1.04, flip: -1, shape: 2 },
+      { cx: -56, cy:  20, s: 1.04, flip: -1, shape: 1 },
+      { cx:  50, cy:  14, s: 1.14, flip:  1, shape: 0 },
+      { cx:  -4, cy:  60, s: 0.94, flip:  1, shape: 2 },
+    ],
+    4: [
+      { cx: -48, cy: -48, s: 1.24, flip:  1, shape: 0 },
+      { cx:  48, cy: -34, s: 1.12, flip: -1, shape: 2 },
+      { cx: -38, cy:  36, s: 1.10, flip: -1, shape: 1 },
+      { cx:  44, cy:  32, s: 1.20, flip:  1, shape: 0 },
+    ],
+  };
+
+  let cloudCount = 5;
+  let activeColorIdx = 0;
+
+  // ---------------------------------------------------------------
+  // 3. 棉花糖几何构建：竹签 → 蝴蝶结(两圈+两弯飘带) → 18 个大小不一的泡泡
+  // ---------------------------------------------------------------
+  function buildRingUnitPts() {
+    const N = 18;
+    const ws = [];
+    let sum = 0;
+    for (let k = 0; k < N; k++) {
+      const w = 0.55 + sRand(k + 7) * 1.0;
+      ws.push(w);
+      sum += w;
+    }
+    const pts = [];
+    let acc = 0;
+    for (let k = 0; k < N; k++) {
+      const a0 = acc / sum;
+      const a1 = (acc + ws[k]) / sum;
+      acc += ws[k];
+      const amp = 7 + sRand(k) * 10 + ws[k] * 6;
+      const base = 104 + (sRand(k + 40) - 0.5) * 12;
+      for (let j = 0; j <= 20; j++) {
+        const f = j / 20;
+        const u = a0 + (a1 - a0) * f;
+        const th = Math.PI / 2 + u * Math.PI * 2;
+        const r = base + amp * Math.pow(Math.sin(f * Math.PI), 0.6);
+        pts.push([Math.cos(th) * r * 1.12, Math.sin(th) * r * 0.96 - 8]);
+      }
+    }
+    return pts;
+  }
+
+  function buildOutlineUnitPts(ringPts) {
+    const pts = [];
+    const P = (x, y) => pts.push([x, y]);
+    // 竹签：从底往上到蝴蝶结中心 (0, 126)
+    for (let i = 0; i <= 24; i++) P(0, 315 - i * 7.875);
+    // 蝴蝶结左右两圈
+    const loop = dir => {
+      for (let i = 0; i <= 28; i++) {
+        const t = (i / 28) * Math.PI * 2;
+        P(dir * (24 - 24 * Math.cos(t)), 128 - 13 * Math.sin(t) * dir);
+      }
+    };
+    loop(-1);
+    loop(1);
+    // 两条带弯小飘带
+    const tail = dir => {
+      P(dir * 6, 138);
+      P(dir * 13, 152);
+      P(dir * 17, 166);
+      P(dir * 27, 180);
+      P(dir * 19, 178);
+      P(dir * 11, 166);
+      P(dir * 6, 150);
+      P(0, 130);
+    };
+    tail(-1);
+    tail(1);
+    // 接上外圈底口
+    P(0, 118);
+    P(0, 108);
+    for (let i = 0; i < ringPts.length; i++) P(ringPts[i][0], ringPts[i][1]);
+    return pts;
+  }
+
+  function buildCottonCandyGeom(cw, ch) {
+    const S = Math.min(cw / 292, ch / 605);
+    const CX = cw * 0.5;
+    const CY = ch * 0.375;
+    const toPt = ([x, y]) => ({ x: CX + x * S, y: CY + y * S });
+
+    const ringUnit = buildRingUnitPts();
+    const outlineUnit = buildOutlineUnitPts(ringUnit);
+    const rawOutline = outlineUnit.map(toPt);
+    const ringScreen = ringUnit.map(toPt);
+
+    // 等弧长重采样为 560 点（用于精准贴合度评分与统一金色外圈绘制）
+    const cum = [0];
+    for (let i = 1; i < rawOutline.length; i++) {
+      const a = rawOutline[i - 1], b = rawOutline[i];
+      cum.push(cum[i - 1] + Math.hypot(b.x - a.x, b.y - a.y));
+    }
+    const totalLen = cum[cum.length - 1];
+    const N = 560;
+    const pts = [];
+    let j = 0;
+    for (let k = 0; k < N; k++) {
+      const target = (k / (N - 1)) * totalLen;
+      while (j < rawOutline.length - 2 && cum[j + 1] < target) j++;
+      const seg = Math.max(0.0001, cum[j + 1] - cum[j]);
+      const f = (target - cum[j]) / seg;
+      const a = rawOutline[j], b = rawOutline[j + 1];
+      pts.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+    }
+
+    // 棉花糖主体闭合区域 Path2D
+    const regionPath = new Path2D();
+    ringScreen.forEach((p, i) => (i ? regionPath.lineTo(p.x, p.y) : regionPath.moveTo(p.x, p.y)));
+    regionPath.closePath();
+
+    // 内部棉花云 Path2D（多套柔圆泡泡形态，不显复制）
+    const specs = CLOUD_PRESETS[cloudCount];
+    const cloudPaths = specs.map(c => {
+      const p = new Path2D();
+      const s = c.s * S;
+      const puffs = CLOUD_SHAPES[c.shape || 0];
+      for (const [px, py, r] of puffs) {
+        const X = CX + (c.cx + px * c.flip * c.s) * S;
+        const Y = CY + (c.cy + py * c.s) * S;
+        p.moveTo(X + r * s, Y);
+        p.arc(X, Y, r * s, 0, Math.PI * 2);
+      }
+      return p;
+    });
+
+    // 关键结构核验锚点（竹签底、蝴蝶结左右、飘带、泡泡四周 8 方位）
+    const anchorUnit = [
+      [0, 305], [0, 220],
+      [-44, 128], [44, 128],
+      [-23, 174], [23, 174],
+      [-118, -8], [118, -8],
+      [0, -112],
+      [-86, -82], [86, -82],
+      [-88, 68], [88, 68],
+    ];
+    const anchors = anchorUnit.map(([ux, uy]) => {
+      const tp = toPt([ux, uy]);
+      let best = tp, bestD = Infinity;
+      for (let i = 0; i < pts.length; i++) {
+        const d = Math.hypot(tp.x - pts[i].x, tp.y - pts[i].y);
+        if (d < bestD) { bestD = d; best = pts[i]; }
+      }
+      return { x: best.x, y: best.y };
+    });
+
+    // 外圈金色常驻细闪粒子（用于阶段二外圈呼吸发光）
+    const outlineGlitters = [];
+    for (let i = 0; i < pts.length; i += 4) {
+      const p = pts[i];
+      for (let k = 0; k < 2; k++) {
+        const sd = i * 7 + k * 31 + 5;
+        const ang = sRand(sd * 3.17) * Math.PI * 2;
+        const u = (sRand(sd * 7.31) + sRand(sd * 11.13)) * 0.5;
+        const spread = u * u * 7.5;
+        const isStar = sRand(sd * 17.9) > 0.84;
+        const cIdx = Math.floor(sRand(sd * 23.7) * GOLD_PROFILE.glitters.length);
+        outlineGlitters.push({
+          x: p.x + Math.cos(ang) * spread,
+          y: p.y + Math.sin(ang) * spread,
+          r: isStar ? (2.0 + sRand(sd * 29.3) * 2.1) : (0.55 + sRand(sd * 31.1) * 1.0),
+          isStar,
+          color: GOLD_PROFILE.glitters[cIdx],
+          baseA: isStar ? (0.62 + sRand(sd * 37.9) * 0.32) : (0.45 + (1 - spread / 8) * 0.42),
+          phase: sRand(sd * 41.3) * Math.PI * 2,
+          speed: 0.004 + sRand(sd * 47.7) * 0.0055,
+        });
+      }
+    }
+
+    return {
+      S,
+      CX,
+      CY,
+      R: 112 * S,
+      pts,
+      N,
+      totalLen,
+      ringScreen,
+      regionPath,
+      cloudPaths,
+      anchors,
+      outlineGlitters,
+    };
+  }
+
+  // ---------------------------------------------------------------
+  // 4. 离屏画布：清水水痕底图、云朵轮廓图、涂色持久层、实时涂色层
+  // ---------------------------------------------------------------
+  let cw = 0, ch = 0, dpr = 1;
+  let geom = null;
+  let waterBaseCv = null;
+  let cloudOutlineCv = null;
+  let paintCv = null, pctx = null;
+  let liveCv = null, lctx = null;
+
+  function buildWaterBaseCanvas() {
+    const off = document.createElement("canvas");
+    off.width = Math.round(cw * dpr);
+    off.height = Math.round(ch * dpr);
+    const g = off.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 复刻 kitchen.js 的完全扁平零立体感清水水痕（外圈非闭合，不连死竹签底到泡泡）
+    const ringOff = document.createElement("canvas");
+    ringOff.width = off.width;
+    ringOff.height = off.height;
+    const rg = ringOff.getContext("2d");
+    rg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rg.lineJoin = "round";
+    rg.lineCap = "round";
+
+    const tracePath = () => {
+      rg.beginPath();
+      for (let i = 0; i < geom.pts.length; i++) {
+        const p = geom.pts[i];
+        if (i === 0) rg.moveTo(p.x, p.y);
+        else rg.lineTo(p.x, p.y);
+      }
+    };
+
+    tracePath();
+    rg.strokeStyle = "rgba(150, 144, 134, 0.14)";
+    rg.lineWidth = 14.5;
+    rg.stroke();
+
+    tracePath();
+    rg.strokeStyle = "rgba(132, 148, 160, 0.34)";
+    rg.lineWidth = 10.6;
+    rg.stroke();
+
+    rg.save();
+    rg.globalCompositeOperation = "destination-out";
+    tracePath();
+    rg.strokeStyle = "rgba(0, 0, 0, 0.48)";
+    rg.lineWidth = 7.6;
+    rg.stroke();
+    rg.restore();
+
+    tracePath();
+    rg.strokeStyle = "rgba(216, 232, 242, 0.30)";
+    rg.lineWidth = 7.6;
+    rg.stroke();
+
+    g.drawImage(ringOff, 0, 0, cw, ch);
+    waterBaseCv = off;
+  }
+
+  function buildCloudOutlineCanvas() {
+    const off = document.createElement("canvas");
+    off.width = Math.round(cw * dpr);
+    off.height = Math.round(ch * dpr);
+    const ox = off.getContext("2d");
+    ox.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 每朵先描粗边再挖空内部，只留外面一圈柔软棉花云轮廓
+    for (const cp of geom.cloudPaths) {
+      const single = document.createElement("canvas");
+      single.width = off.width;
+      single.height = off.height;
+      const sx = single.getContext("2d");
+      sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sx.strokeStyle = "rgba(192, 170, 152, 0.85)";
+      sx.lineWidth = 3.2;
+      sx.lineJoin = "round";
+      sx.lineCap = "round";
+      sx.stroke(cp);
+      sx.globalCompositeOperation = "destination-out";
+      sx.fill(cp);
+      ox.drawImage(single, 0, 0, cw, ch);
+    }
+    cloudOutlineCv = off;
+  }
+
+  function initPaintBuffers() {
+    const mk = () => {
+      const c = document.createElement("canvas");
+      c.width = Math.round(cw * dpr);
+      c.height = Math.round(ch * dpr);
+      return c;
+    };
+    paintCv = mk();
+    pctx = paintCv.getContext("2d");
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    liveCv = mk();
+    lctx = liveCv.getContext("2d");
+    lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function syncCanvas(forceRebuild = false) {
+    const r = cv.getBoundingClientRect();
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const nextW = Math.max(280, Math.round(r.width));
+    const nextH = Math.max(400, Math.round(r.height));
+    const pw = Math.round(nextW * nextDpr);
+    const ph = Math.round(nextH * nextDpr);
+    if (forceRebuild || cv.width !== pw || cv.height !== ph || !geom) {
+      cw = nextW;
+      ch = nextH;
+      dpr = nextDpr;
+      cv.width = pw;
+      cv.height = ph;
+      geom = buildCottonCandyGeom(cw, ch);
+      buildWaterBaseCanvas();
+      buildCloudOutlineCanvas();
+      initPaintBuffers();
+      zoneGlitters = {};
+      clearTraceStroke();
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // 5. 状态机：traceReady | tracing | failFade | blooming | coloring | celebrating
+  // ---------------------------------------------------------------
+  let state = "traceReady";
+  let activePointerId = null;
+
+  // 阶段一：外圈一笔画数据
+  let rawPts = [];
+  let traceGlitters = [];
+  let glitterSeed = 1;
+  let traceTotalLen = 0;
+  let failFadeT = 0;
+  let bloomStartT = 0;
+  let celebrateStartT = 0;
+
+  // 阶段二：云朵填色数据（每个区域独立存闪粉，涂后面的云绝不会顶掉前面云的闪闪）
+  let colorZone = -2; // -2: 外面无效区 | -1: 棉花糖空地 | 0..N-1: 第 zone 朵云
+  let livePts = [];
+  let liveTotalLen = 0;
+  let zoneGlitters = {};
+  function getZoneGlitters(z) {
+    const k = String(z);
+    if (!zoneGlitters[k]) zoneGlitters[k] = [];
+    return zoneGlitters[k];
+  }
+  function getZoneCap(z) {
+    return z === -1 ? 480 : 240;
+  }
+
+  // 飘散星尘粒子
+  let sparkles = [];
+
+  function clearTraceStroke() {
+    rawPts = [];
+    traceGlitters = [];
+    traceTotalLen = 0;
+    glitterSeed = 1;
+  }
+
+  function clearColorPaint() {
+    if (pctx) {
+      pctx.save();
+      pctx.setTransform(1, 0, 0, 1, 0, 0);
+      pctx.clearRect(0, 0, paintCv.width, paintCv.height);
+      pctx.restore();
+    }
+    if (lctx) {
+      lctx.save();
+      lctx.setTransform(1, 0, 0, 1, 0, 0);
+      lctx.clearRect(0, 0, liveCv.width, liveCv.height);
+      lctx.restore();
+    }
+    livePts = [];
+    liveTotalLen = 0;
+    zoneGlitters = {};
+    colorZone = -2;
+  }
+
+  function showGradeStamp(grade) {
+    const label = grade === "perfect" ? "Perfect!" : grade === "good" ? "Good!" : "Oops!";
+    stampEl.textContent = label;
+    stampEl.className = `grade-stamp ${grade}`;
+    void stampEl.offsetWidth;
+    stampEl.classList.add("show");
+    clearTimeout(showGradeStamp._t1);
+    clearTimeout(showGradeStamp._t2);
+    showGradeStamp._t1 = setTimeout(() => {
+      stampEl.classList.add("fade");
+    }, 680);
+    showGradeStamp._t2 = setTimeout(() => {
+      stampEl.className = "grade-stamp";
+    }, 1050);
+  }
+
+  // ---------------------------------------------------------------
+  // 6. 通用厨房 4 层闪闪发光笔刷（金笔 / 五色马卡龙彩虹笔同一内核）
+  // ---------------------------------------------------------------
+  function drawStarShape(g, x, y, r, fill, alpha) {
+    if (alpha <= 0.02 || r <= 0.4) return;
+    g.save();
+    g.globalAlpha = alpha;
+    g.translate(x, y);
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(0, -r);
+    g.quadraticCurveTo(0, 0, r * 0.48, 0);
+    g.quadraticCurveTo(0, 0, 0, r);
+    g.quadraticCurveTo(0, 0, -r * 0.48, 0);
+    g.quadraticCurveTo(0, 0, 0, -r);
+    g.fill();
+    g.restore();
+  }
+
+  function spawnMotes(x, y, palette, count = 2, burst = false) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = burst ? (22 + Math.random() * 54) : (6 + Math.random() * 15);
+      sparkles.push({
+        x: x + (Math.random() - 0.5) * 9,
+        y: y + (Math.random() - 0.5) * 9,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - (burst ? 6 : 2),
+        r: burst ? (3.0 + Math.random() * 4.2) : (1.8 + Math.random() * 2.8),
+        t0: performance.now(),
+        dur: burst ? (520 + Math.random() * 280) : (360 + Math.random() * 220),
+        color: palette[Math.floor(Math.random() * palette.length)],
+      });
+    }
+  }
+
+  function traceSmoothPolyline(g, pts) {
+    g.beginPath();
+    g.moveTo(pts[0].x, pts[0].y);
+    if (pts.length === 1) {
+      g.lineTo(pts[0].x + 0.5, pts[0].y + 0.5);
+    } else if (pts.length === 2) {
+      g.lineTo(pts[1].x, pts[1].y);
+    } else {
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+        const my = (pts[i].y + pts[i + 1].y) * 0.5;
+        g.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      }
+      const last = pts[pts.length - 1];
+      g.lineTo(last.x, last.y);
+    }
+  }
+
+  // 画 3 层发光光带（softFill=false 为外圈描边清脆仙女棒金线，softFill=true 为云朵填色柔蓬闪粉笔）
+  function drawSparkleRibbon(g, pts, profile, alpha = 1, bloomP = 0, scale = 1, softFill = false) {
+    if (!pts.length || alpha <= 0.02) return;
+    const [or, og, ob] = profile.outerGlow;
+    const [mr, mg, mb] = profile.mainBand;
+    const [cr, cg, cb] = profile.brightCore;
+
+    g.save();
+    g.lineJoin = "round";
+    g.lineCap = "round";
+    g.globalAlpha = alpha;
+
+    // 1) 柔和外光晕
+    traceSmoothPolyline(g, pts);
+    g.strokeStyle = `rgba(${or}, ${og}, ${ob}, ${(softFill ? 0.44 : 0.34 + bloomP * 0.22).toFixed(3)})`;
+    g.lineWidth = (softFill ? 14.5 : (12.4 + bloomP * 3.8)) * scale;
+    g.shadowColor = profile.outerShadow;
+    g.shadowBlur = (12 + bloomP * 7) * Math.min(1.25, scale);
+    g.stroke();
+
+    // 2) 饱和主光带
+    traceSmoothPolyline(g, pts);
+    g.strokeStyle = `rgba(${mr}, ${mg}, ${mb}, ${(softFill ? 0.72 : 0.78 + bloomP * 0.14).toFixed(3)})`;
+    g.lineWidth = (softFill ? 8.8 : (6.0 + bloomP * 1.2)) * scale;
+    g.shadowColor = profile.mainShadow;
+    g.shadowBlur = (5.5 + bloomP * 3.5) * Math.min(1.25, scale);
+    g.stroke();
+
+    // 3) 亮灿线芯＋高光细丝（填色模式柔化线芯，反复涂抹融合为蓬松星光云而非硬白折线）
+    traceSmoothPolyline(g, pts);
+    g.shadowBlur = softFill ? 4 : 3;
+    g.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${(softFill ? 0.56 : 0.92 + bloomP * 0.08).toFixed(3)})`;
+    g.lineWidth = (softFill ? 4.2 : (2.9 + bloomP * 0.6)) * scale;
+    g.stroke();
+
+    traceSmoothPolyline(g, pts);
+    g.shadowBlur = 0;
+    g.strokeStyle = softFill ? `rgba(${cr}, ${cg}, ${cb}, 0.42)` : profile.filament;
+    g.lineWidth = (softFill ? 1.6 : 1.25) * scale;
+    g.stroke();
+
+    g.restore();
+  }
+
+  function renderGlitterList(g, list, now, alpha = 1, bloomP = 0) {
+    if (!list.length || alpha <= 0.02) return;
+    g.save();
+    for (let i = 0; i < list.length; i++) {
+      const gl = list[i];
+      const tw = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(now * gl.speed + gl.phase));
+      const a = Math.min(1, alpha * gl.baseA * (tw + bloomP * 0.35));
+      if (a <= 0.04) continue;
+      if (gl.isStar) {
+        drawStarShape(g, gl.x, gl.y, gl.r * (0.78 + tw * 0.34 + bloomP * 0.25), gl.color, a);
+      } else {
+        g.globalAlpha = a;
+        g.fillStyle = gl.color;
+        g.beginPath();
+        g.arc(gl.x, gl.y, gl.r, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+
+  // 沿线段撒出细闪粉与微星芒（可附带区域过滤函数）
+  function appendGlittersAlongSeg(targetArr, p0, p1, palette, spreadMax, filterFn, maxCap) {
+    const dx = p1.x - p0.x;
+    const dy = p1.y - p0.y;
+    const segLen = Math.hypot(dx, dy);
+    if (segLen < 1.2) return;
+    const stepEvery = spreadMax > 10 ? 5.2 : 3.2;
+    const prevBucket = Math.floor(p0.dist / stepEvery);
+    const currBucket = Math.floor(p1.dist / stepEvery);
+    const count = spreadMax > 10 ? 4 : 5;
+    for (let b = prevBucket + 1; b <= currBucket; b++) {
+      const targetD = b * stepEvery;
+      const f = Math.min(1, Math.max(0, (targetD - p0.dist) / segLen));
+      const cx = p0.x + dx * f;
+      const cy = p0.y + dy * f;
+      for (let k = 0; k < count; k++) {
+        const sd = glitterSeed++;
+        const ang = sRand(sd * 3.17) * Math.PI * 2;
+        const u = (sRand(sd * 7.31) + sRand(sd * 11.13)) * 0.5;
+        const spread = u * u * spreadMax;
+        const gx = cx + Math.cos(ang) * spread;
+        const gy = cy + Math.sin(ang) * spread;
+        if (filterFn && !filterFn(gx, gy)) continue;
+        const isStar = sRand(sd * 17.9) > 0.85;
+        const cIdx = Math.floor(sRand(sd * 23.7) * palette.length);
+        targetArr.push({
+          x: gx,
+          y: gy,
+          r: isStar ? (2.2 + sRand(sd * 29.3) * 2.4) : (0.6 + sRand(sd * 31.1) * 1.15),
+          isStar,
+          color: palette[cIdx],
+          baseA: isStar ? (0.66 + sRand(sd * 37.9) * 0.30) : (0.48 + (1 - spread / (spreadMax + 1)) * 0.42),
+          phase: sRand(sd * 41.3) * Math.PI * 2,
+          speed: 0.0045 + sRand(sd * 47.7) * 0.0065,
+        });
+      }
+    }
+    if (maxCap && targetArr.length > maxCap) {
+      targetArr.splice(0, targetArr.length - maxCap);
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // 7. 区域判定与分区裁切（规则④：哪朵云起笔只涂哪朵云，空地起笔绝不盖住云）
+  // ---------------------------------------------------------------
+  function detectZone(x, y) {
+    // 须在逻辑坐标系下判定（重置 transform 为单位阵再测 isPointInPath）
+    ctx2d.save();
+    ctx2d.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < geom.cloudPaths.length; i++) {
+      if (ctx2d.isPointInPath(geom.cloudPaths[i], x, y)) {
+        ctx2d.restore();
+        return i;
+      }
+    }
+    const inCandy = ctx2d.isPointInPath(geom.regionPath, x, y);
+    ctx2d.restore();
+    return inCandy ? -1 : -2;
+  }
+
+  function isPointInZone(x, y, zone) {
+    ctx2d.save();
+    ctx2d.setTransform(1, 0, 0, 1, 0, 0);
+    let ok = false;
+    if (zone >= 0) {
+      ok = ctx2d.isPointInPath(geom.cloudPaths[zone], x, y);
+    } else if (zone === -1) {
+      ok = ctx2d.isPointInPath(geom.regionPath, x, y) &&
+        !geom.cloudPaths.some(cp => ctx2d.isPointInPath(cp, x, y));
+    }
+    ctx2d.restore();
+    return ok;
+  }
+
+  function renderLiveColorStroke() {
+    lctx.save();
+    lctx.setTransform(1, 0, 0, 1, 0, 0);
+    lctx.clearRect(0, 0, liveCv.width, liveCv.height);
+    lctx.restore();
+    if (!livePts.length || colorZone < -1) return;
+
+    const prof = MACARON_COLORS[activeColorIdx];
+    lctx.save();
+    lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (colorZone >= 0) {
+      lctx.clip(geom.cloudPaths[colorZone]);
+    } else {
+      lctx.clip(geom.regionPath);
+    }
+    drawSparkleRibbon(lctx, livePts, prof, 0.94, 0, 1.55, true);
+
+    // 若从空地起笔：严格挖掉所有云朵区域，连外光晕也不会侵染任何一朵云
+    if (colorZone === -1) {
+      lctx.shadowBlur = 0;
+      lctx.globalCompositeOperation = "destination-out";
+      lctx.fillStyle = "#000";
+      for (const cp of geom.cloudPaths) lctx.fill(cp);
+    }
+    lctx.restore();
+  }
+
+  function commitLiveColorStroke() {
+    if (!livePts.length || colorZone < -1) return;
+    renderLiveColorStroke();
+    pctx.save();
+    pctx.setTransform(1, 0, 0, 1, 0, 0);
+    pctx.drawImage(liveCv, 0, 0);
+    pctx.restore();
+
+    lctx.save();
+    lctx.setTransform(1, 0, 0, 1, 0, 0);
+    lctx.clearRect(0, 0, liveCv.width, liveCv.height);
+    lctx.restore();
+    livePts = [];
+    liveTotalLen = 0;
+    colorZone = -2;
+  }
+
+  // ---------------------------------------------------------------
+  // 8. 阶段一外圈一笔画评分（支持竹签起笔或外圈起笔，开放端点不强制首尾相碰）
+  // ---------------------------------------------------------------
+  function evaluateOuterStroke() {
+    if (!geom || rawPts.length < 10 || traceTotalLen < 40) {
+      return { status: "trivial" };
+    }
+    if (traceTotalLen < geom.totalLen * 0.42) {
+      return { status: "incomplete" };
+    }
+
+    // 5px 等步长重采样
+    const uPts = [rawPts[0]];
+    let acc = 0;
+    for (let i = 1; i < rawPts.length; i++) {
+      const a = rawPts[i - 1], b = rawPts[i];
+      const d = Math.hypot(b.x - a.x, b.y - a.y);
+      acc += d;
+      if (acc >= 5) {
+        uPts.push(b);
+        acc = 0;
+      }
+    }
+    const lastRaw = rawPts[rawPts.length - 1];
+    if (uPts[uPts.length - 1] !== lastRaw) uPts.push(lastRaw);
+
+    // 1) 准确率（贴近水痕程度）
+    const precTol = Math.max(10.5, geom.R * 0.088);
+    const goodPrecTol = Math.max(16.0, geom.R * 0.135);
+    let onTrack = 0, goodOnTrack = 0, errSum = 0;
+    for (let i = 0; i < uPts.length; i++) {
+      const u = uPts[i];
+      let minD = Infinity;
+      for (let j = 0; j < geom.N; j += 2) {
+        const g = geom.pts[j];
+        const d = Math.hypot(u.x - g.x, u.y - g.y);
+        if (d < minD) minD = d;
+      }
+      errSum += minD;
+      if (minD <= precTol) onTrack++;
+      if (minD <= goodPrecTol) goodOnTrack++;
+    }
+    const precision = onTrack / uPts.length;
+    const goodPrecision = goodOnTrack / uPts.length;
+    const meanErr = errSum / uPts.length;
+
+    // 2) 覆盖率（竹签 + 蝴蝶结 + 18 泡泡是否完整画到）
+    const covTol = Math.max(11.5, geom.R * 0.095);
+    const goodCovTol = Math.max(17.5, geom.R * 0.145);
+    let cov = 0, goodCov = 0;
+    const step = 3;
+    const checked = Math.ceil(geom.N / step);
+    for (let j = 0; j < geom.N; j += step) {
+      const g = geom.pts[j];
+      let minD = Infinity;
+      for (let i = 0; i < uPts.length; i++) {
+        const u = uPts[i];
+        const d = Math.hypot(u.x - g.x, u.y - g.y);
+        if (d < minD) minD = d;
+      }
+      if (minD <= covTol) cov++;
+      if (minD <= goodCovTol) goodCov++;
+    }
+    const coverage = cov / checked;
+    const goodCoverage = goodCov / checked;
+
+    if (goodCoverage < 0.48) {
+      return { status: "incomplete" };
+    }
+
+    // 3) 关键部位锚点命中（防止漏画竹签或蝴蝶结）
+    const anchorTol = Math.max(16, geom.R * 0.13);
+    let hits = 0;
+    for (const a of geom.anchors) {
+      let minD = Infinity;
+      for (let i = 0; i < uPts.length; i++) {
+        const d = Math.hypot(uPts[i].x - a.x, uPts[i].y - a.y);
+        if (d < minD) minD = d;
+      }
+      if (minD <= anchorTol) hits++;
+    }
+
+    let grade = "oops";
+    if (
+      precision >= 0.88 &&
+      coverage >= 0.86 &&
+      meanErr <= Math.max(6.2, geom.R * 0.052) &&
+      hits >= geom.anchors.length - 1
+    ) {
+      grade = "perfect";
+    } else if (
+      goodPrecision >= 0.74 &&
+      goodCoverage >= 0.72 &&
+      meanErr <= Math.max(10.8, geom.R * 0.092) &&
+      hits >= geom.anchors.length - 3
+    ) {
+      grade = "good";
+    }
+    return { status: "graded", grade };
+  }
+
+  function enterColoringPhase() {
+    state = "coloring";
+    palEl.classList.add("show");
+    btnPhase.classList.add("active");
+  }
+
+  function enterTracePhase() {
+    state = "traceReady";
+    clearTraceStroke();
+    clearColorPaint();
+    palEl.classList.remove("show");
+    btnPhase.classList.remove("active");
+  }
+
+  // ---------------------------------------------------------------
+  // 9. 指针事件
+  // ---------------------------------------------------------------
+  function getCanvasPt(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  cv.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    ensureAudio();
+    syncCanvas();
+    const p = getCanvasPt(e);
+
+    if (state === "traceReady" || state === "failFade") {
+      cv.setPointerCapture(e.pointerId);
+      activePointerId = e.pointerId;
+      clearTraceStroke();
+      rawPts.push({ x: p.x, y: p.y, dist: 0 });
+      state = "tracing";
+      SFX.pop();
+      spawnMotes(p.x, p.y, GOLD_PROFILE.glitters, 3, false);
+      return;
+    }
+
+    if (state === "coloring" || state === "celebrating") {
+      const z = detectZone(p.x, p.y);
+      if (z < -1) return; // 棉花糖外面不画
+      state = "coloring";
+      cv.setPointerCapture(e.pointerId);
+      activePointerId = e.pointerId;
+      colorZone = z;
+      livePts = [{ x: p.x, y: p.y, dist: 0 }];
+      liveTotalLen = 0;
+      renderLiveColorStroke();
+      const prof = MACARON_COLORS[activeColorIdx];
+      // 落笔轻轻点一颗闪星（严格在当前区内）
+      if (isPointInZone(p.x, p.y, colorZone)) {
+        const zg = getZoneGlitters(colorZone);
+        zg.push({
+          x: p.x,
+          y: p.y,
+          r: 2.6,
+          isStar: true,
+          color: prof.glitters[3],
+          baseA: 0.85,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.006,
+        });
+      }
+      spawnMotes(p.x, p.y, prof.glitters, 2, false);
+    }
+  });
+
+  cv.addEventListener("pointermove", e => {
+    if (e.pointerId !== activePointerId) return;
+    e.preventDefault();
+    const p = getCanvasPt(e);
+
+    if (state === "tracing") {
+      const prev = rawPts[rawPts.length - 1];
+      const stepDist = Math.hypot(p.x - prev.x, p.y - prev.y);
+      if (stepDist < 2.2) return;
+      traceTotalLen += stepDist;
+      const curr = { x: p.x, y: p.y, dist: traceTotalLen };
+      rawPts.push(curr);
+      appendGlittersAlongSeg(traceGlitters, prev, curr, GOLD_PROFILE.glitters, 9.5, null, 0);
+      if (Math.random() < 0.40) spawnMotes(p.x, p.y, GOLD_PROFILE.glitters, 1, false);
+      return;
+    }
+
+    if (state === "coloring" && colorZone >= -1) {
+      const prev = livePts[livePts.length - 1];
+      const stepDist = Math.hypot(p.x - prev.x, p.y - prev.y);
+      if (stepDist < 2.6) return;
+      liveTotalLen += stepDist;
+      const curr = { x: p.x, y: p.y, dist: liveTotalLen };
+      livePts.push(curr);
+      renderLiveColorStroke();
+      const prof = MACARON_COLORS[activeColorIdx];
+      appendGlittersAlongSeg(
+        getZoneGlitters(colorZone),
+        prev,
+        curr,
+        prof.glitters,
+        13.5,
+        (gx, gy) => isPointInZone(gx, gy, colorZone),
+        getZoneCap(colorZone)
+      );
+      if (Math.random() < 0.34 && isPointInZone(p.x, p.y, colorZone)) {
+        spawnMotes(p.x, p.y, prof.glitters, 1, false);
+      }
+    }
+  });
+
+  function onPointerFinish(e) {
+    if (e.pointerId !== activePointerId) return;
+    activePointerId = null;
+
+    if (state === "tracing") {
+      const res = evaluateOuterStroke();
+      if (res.status === "trivial") {
+        state = "traceReady";
+        clearTraceStroke();
+      } else if (res.status === "incomplete") {
+        state = "failFade";
+        failFadeT = performance.now();
+        setTimeout(() => {
+          if (state === "failFade") {
+            state = "traceReady";
+            clearTraceStroke();
+          }
+        }, 500);
+      } else {
+        showGradeStamp(res.grade);
+        if (res.grade === "oops") {
+          SFX.bad();
+          state = "failFade";
+          failFadeT = performance.now();
+          setTimeout(() => {
+            if (state === "failFade") {
+              state = "traceReady";
+              clearTraceStroke();
+            }
+          }, 680);
+        } else {
+          SFX.ding();
+          if (res.grade === "perfect") tone(1568, 0.24, "sine", 0.055, 0.14);
+          state = "blooming";
+          bloomStartT = performance.now();
+          for (const a of geom.anchors) spawnMotes(a.x, a.y, GOLD_PROFILE.glitters, 3, true);
+          setTimeout(() => {
+            if (state === "blooming") enterColoringPhase();
+          }, 760);
+        }
+      }
+      return;
+    }
+
+    if (state === "coloring" && colorZone >= -1) {
+      commitLiveColorStroke();
+    }
+  }
+  cv.addEventListener("pointerup", onPointerFinish);
+  cv.addEventListener("pointercancel", onPointerFinish);
+
+  // ---------------------------------------------------------------
+  // 10. 渲染循环（60fps 持续微光闪烁）
+  // ---------------------------------------------------------------
+  function renderFrame(now) {
+    syncCanvas();
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx2d.clearRect(0, 0, cw, ch);
+
+    const isColorPhase = state === "coloring" || state === "celebrating";
+    const bloomP = state === "blooming" ? Math.min(1, (now - bloomStartT) / 760) : 0;
+
+    // 1) 棉花糖柔奶油底色（一笔画时极淡，凝结后明亮透出）
+    const baseFillAlpha = isColorPhase ? 0.96 : (state === "blooming" ? 0.28 + bloomP * 0.68 : 0.28);
+    ctx2d.save();
+    ctx2d.globalAlpha = baseFillAlpha;
+    ctx2d.fillStyle = "#fffaf3";
+    ctx2d.fill(geom.regionPath);
+    ctx2d.restore();
+
+    // 2) 阶段一：水痕底图 + 淡云影子 + 用户自由手绘全金闪粉笔触
+    if (!isColorPhase) {
+      if (cloudOutlineCv) {
+        ctx2d.save();
+        ctx2d.globalAlpha = state === "blooming" ? (0.28 + bloomP * 0.62) : 0.26;
+        ctx2d.drawImage(cloudOutlineCv, 0, 0, cw, ch);
+        ctx2d.restore();
+      }
+      if (waterBaseCv) {
+        ctx2d.save();
+        ctx2d.globalAlpha = state === "blooming" ? Math.max(0, 1 - bloomP * 1.1) : 1;
+        ctx2d.drawImage(waterBaseCv, 0, 0, cw, ch);
+        ctx2d.restore();
+      }
+      if (state === "tracing") {
+        drawSparkleRibbon(ctx2d, rawPts, GOLD_PROFILE, 1, 0, 1);
+        renderGlitterList(ctx2d, traceGlitters, now, 1, 0);
+        const head = rawPts[rawPts.length - 1];
+        if (head) {
+          drawStarShape(ctx2d, head.x, head.y, 7.2, GOLD_PROFILE.tipOuter, 0.96);
+          drawStarShape(ctx2d, head.x, head.y, 3.8, GOLD_PROFILE.tipInner, 0.98);
+        }
+      } else if (state === "failFade") {
+        const fa = Math.max(0, 1 - (now - failFadeT) / 500);
+        drawSparkleRibbon(ctx2d, rawPts, GOLD_PROFILE, fa * 0.92, 0, 1);
+        renderGlitterList(ctx2d, traceGlitters, now, fa * 0.92, 0);
+      } else if (state === "blooming") {
+        const pulse = Math.sin(bloomP * Math.PI);
+        // 平滑由用户手绘金线淡入干净闪金外轮廓
+        drawSparkleRibbon(ctx2d, rawPts, GOLD_PROFILE, Math.max(0, 1 - bloomP * 0.85), pulse, 1);
+        renderGlitterList(ctx2d, traceGlitters, now, Math.max(0, 1 - bloomP * 0.85), pulse);
+        drawSparkleRibbon(ctx2d, geom.pts, GOLD_PROFILE, bloomP, pulse * 0.7, 0.86);
+        renderGlitterList(ctx2d, geom.outlineGlitters, now, bloomP, pulse * 0.7);
+        // 金光扩散波纹
+        ctx2d.save();
+        ctx2d.strokeStyle = `rgba(255, 224, 108, ${((1 - bloomP) * 0.65).toFixed(3)})`;
+        ctx2d.lineWidth = 2.4 * (1 - bloomP * 0.4);
+        ctx2d.shadowColor = "rgba(255, 212, 74, 0.8)";
+        ctx2d.shadowBlur = 8;
+        ctx2d.beginPath();
+        ctx2d.arc(geom.CX, geom.CY, geom.R * (0.35 + bloomP * 0.9), 0, Math.PI * 2);
+        ctx2d.stroke();
+        ctx2d.restore();
+      }
+    }
+
+    // 3) 阶段二：云朵马卡龙闪粉涂色 + 淡轮廓云边 + 通用闪金外圈
+    if (isColorPhase) {
+      let bobY = 0;
+      let celebGlow = 0;
+      if (state === "celebrating") {
+        const dt = (now - celebrateStartT) / 1000;
+        bobY = Math.sin(dt * 3.2) * 4.5;
+        celebGlow = Math.max(0, 1 - dt / 1.4);
+      }
+
+      ctx2d.save();
+      if (bobY) ctx2d.translate(0, bobY);
+
+      if (paintCv) ctx2d.drawImage(paintCv, 0, 0, cw, ch);
+      if (liveCv && livePts.length) ctx2d.drawImage(liveCv, 0, 0, cw, ch);
+
+      // 各区域独立实时闪烁彩粉与微星芒
+      for (const k in zoneGlitters) {
+        renderGlitterList(ctx2d, zoneGlitters[k], now, 1, celebGlow * 0.6);
+      }
+
+      // 内部五朵云淡轮廓
+      if (cloudOutlineCv) {
+        ctx2d.save();
+        ctx2d.globalAlpha = 0.86;
+        ctx2d.drawImage(cloudOutlineCv, 0, 0, cw, ch);
+        ctx2d.restore();
+      }
+
+      // 外圈：通用金色闪闪发光线
+      drawSparkleRibbon(ctx2d, geom.pts, GOLD_PROFILE, 1, celebGlow * 0.65, 0.82);
+      renderGlitterList(ctx2d, geom.outlineGlitters, now, 0.95, celebGlow * 0.7);
+
+      // 正在涂色时的笔尖微星
+      if (livePts.length && activePointerId !== null) {
+        const head = livePts[livePts.length - 1];
+        const prof = MACARON_COLORS[activeColorIdx];
+        if (isPointInZone(head.x, head.y, colorZone)) {
+          drawStarShape(ctx2d, head.x, head.y, 7.6, prof.tipOuter, 0.95);
+          drawStarShape(ctx2d, head.x, head.y, 4.0, prof.tipInner, 0.98);
+        }
+      }
+
+      ctx2d.restore();
+    }
+
+    // 4) 飘散星尘粒子
+    sparkles = sparkles.filter(s => now - s.t0 < s.dur);
+    for (const s of sparkles) {
+      const t = (now - s.t0) / s.dur;
+      const x = s.x + s.vx * t;
+      const y = s.y + s.vy * t;
+      const a = Math.sin(t * Math.PI);
+      drawStarShape(ctx2d, x, y, s.r * (0.68 + a * 0.45), s.color, a * 0.94);
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  // ---------------------------------------------------------------
+  // 11. 底部调色盘 & 顶部试玩按钮
+  // ---------------------------------------------------------------
+  function buildPalette() {
+    palEl.innerHTML = "";
+    MACARON_COLORS.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "swatch" + (idx === activeColorIdx ? " on" : "");
+      btn.style.background = c.swatch;
+      btn.setAttribute("aria-label", c.id);
+      btn.onclick = () => {
+        ensureAudio();
+        SFX.pop();
+        activeColorIdx = idx;
+        palEl.querySelectorAll(".swatch").forEach((el, i) => el.classList.toggle("on", i === idx));
+      };
+      palEl.appendChild(btn);
+    });
+
+    // 清空涂色按钮
+    const clr = document.createElement("button");
+    clr.className = "tool-circle";
+    clr.setAttribute("aria-label", "清空重涂");
+    clr.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/></svg>';
+    clr.onclick = () => {
+      ensureAudio();
+      SFX.pop();
+      clearColorPaint();
+      state = "coloring";
+    };
+    palEl.appendChild(clr);
+
+    // 完成许愿星星按钮
+    const done = document.createElement("button");
+    done.className = "tool-circle done-btn";
+    done.setAttribute("aria-label", "完成");
+    done.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    done.onclick = () => {
+      ensureAudio();
+      SFX.win();
+      state = "celebrating";
+      celebrateStartT = performance.now();
+      // 沿着 18 个泡泡一圈依次爆出马卡龙彩虹星尘
+      const ring = geom.ringScreen;
+      const step = Math.max(1, Math.floor(ring.length / 18));
+      for (let k = 0; k < 18; k++) {
+        const pt = ring[(k * step) % ring.length];
+        const prof = MACARON_COLORS[k % MACARON_COLORS.length];
+        setTimeout(() => {
+          spawnMotes(pt.x, pt.y, prof.glitters, 3, true);
+        }, k * 38);
+      }
+    };
+    palEl.appendChild(done);
+  }
+
+  function setCloudCount(n) {
+    if (cloudCount === n) return;
+    ensureAudio();
+    SFX.pop();
+    cloudCount = n;
+    btnC5.classList.toggle("active", n === 5);
+    btnC4.classList.toggle("active", n === 4);
+    syncCanvas(true);
+    if (state === "celebrating") state = "coloring";
+  }
+
+  btnC5.onclick = () => setCloudCount(5);
+  btnC4.onclick = () => setCloudCount(4);
+  btnPhase.onclick = () => {
+    ensureAudio();
+    SFX.pop();
+    if (state === "coloring" || state === "celebrating") {
+      enterTracePhase();
+    } else {
+      enterColoringPhase();
+    }
+  };
+
+  window.addEventListener("resize", () => syncCanvas(true));
+  buildPalette();
+  syncCanvas(true);
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>
