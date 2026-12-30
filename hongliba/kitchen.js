@@ -2894,7 +2894,9 @@
           finishedAll = true;
           scrubbing = false;
           ctx.washedItems = itemStates.map(x => x.resolved);
-          const washGrade = washElapsedSec <= 3.0 ? "perfect" : (washElapsedSec <= 5.0 ? "good" : "oops");
+          // 12.30 她说洗菜每次都 Oops：12.29 改成每处要搓好几下以后，还是按原来 3 秒、5 秒评，怎么洗都超时。按样数算，一样 4.5 秒内 Perfect、7 秒内 Good
+          const nWash = Math.max(1, itemStates.length);
+          const washGrade = washElapsedSec <= 4.5 * nWash ? "perfect" : (washElapsedSec <= 7 * nWash ? "good" : "oops");
           showCookFeedback(washGrade, {
             targetEl: basketEl,
             xRatio: 0.20,

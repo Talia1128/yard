@@ -3087,7 +3087,7 @@
 /* ===== 彩虹寿司便当（12.30 桑尼写）===== */
 .sr-hide { display: none !important; }
 .sr-gone { opacity: 0 !important; pointer-events: none !important; transition: opacity .35s; }
-.sr-tub { position: absolute; left: 50%; top: 59%; width: 31%; transform: translate(-50%, -50%); touch-action: none; }
+.sr-tub { position: absolute; left: 50%; top: 58.5%; width: 37%; transform: translate(-50%, -50%); touch-action: none; }
 .sr-tub-img { display: block; width: 100%; }
 .sr-tub-img + .sr-tub-img { position: absolute; left: 0; bottom: 0; }
 #cook-play-area img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
@@ -3110,7 +3110,7 @@
 @keyframes srNudge { 25% { margin-left: -6px; } 75% { margin-left: 6px; } }
 .sr-stream { position: absolute; width: 1.4%; height: 9%; border-radius: 40% 40% 50% 50%; background: linear-gradient(rgba(205,170,120,.0), rgba(205,170,120,.8)); opacity: 0; pointer-events: none; transform-origin: top; }
 .sr-stream.on { opacity: 1; }
-.sr-done { position: absolute; right: 6%; top: 13%; width: 15%; touch-action: none; filter: drop-shadow(0 4px 6px rgba(70,40,10,.22)); }
+.sr-done { position: absolute; left: 50%; top: 93.2%; width: 26.2%; transform: translate(-50%, -50%) scale(.88); touch-action: none; z-index: 60; filter: drop-shadow(0 5px 12px rgba(24, 34, 16, .38)); }
 
 .rl-mat { position: absolute; left: 50%; top: 60.6%; width: 50%; transform: translate(-50%, -50%); touch-action: none; }
 .rl-mat-flat { display: block; width: 100%; transform-origin: 0 50%; transition: opacity .3s; }
@@ -3168,7 +3168,7 @@
 .sr-paddle-rice { position: absolute !important; left: 4%; top: 3%; width: 46% !important; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 1px 1px rgba(120,90,50,.25)); }
 .sr-tool.held { filter: drop-shadow(0 12px 10px rgba(70,40,10,.3)); z-index: 30; }
 .sr-grain { position: absolute; width: 1.1%; height: 0.55%; border-radius: 50%; background: #fffaf0; box-shadow: 0 0 1px rgba(140,110,70,.6); pointer-events: none; z-index: 40; }
-.rl-gauge { position: absolute; left: 50%; top: 51.2%; width: 70%; height: 2.2%; transform: translate(-50%, -50%); pointer-events: none; z-index: 20; transition: opacity .4s; }
+.rl-gauge { position: absolute; left: 50%; top: 48.6%; width: 70%; height: 2.2%; transform: translate(-50%, -50%); pointer-events: none; z-index: 20; transition: opacity .4s; }
 .rl-gauge canvas { width: 100%; height: 100%; display: block; }
 .rl-gauge.ripe { filter: drop-shadow(0 0 8px rgba(255,220,110,.95)); }
 .rl-cyl { position: absolute; top: -3%; height: 106%; border-radius: 40% / 6%; background-repeat: no-repeat; pointer-events: none; box-shadow: inset 6px 0 8px rgba(80,45,10,.45), inset -6px 0 8px rgba(80,45,10,.45), 2px 3px 6px rgba(60,30,5,.3); }
