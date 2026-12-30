@@ -9569,7 +9569,7 @@
             const s = document.createElement("img"); s.src = src.src; s.className = "rl-strip";
             s.style.left = (84 - placed * 9) + "%";
             stripsEl.appendChild(s); placed++;
-            if (placed >= 3) { phase = "roll"; srcRow.classList.add("sr-hide"); mat.classList.add("glow-roll"); }
+            if (placed >= 3) { srcRow.classList.add("sr-hide"); startRollPhase(); }
           } else if (nx <= 0.45 && nx > 0 && ny > 0 && ny < 1) {
             toast("放在右边靠近自己这一边");
           }
@@ -9577,84 +9577,178 @@
         src.addEventListener("pointerup", end); src.addEventListener("pointercancel", end);
       });
 
-      // ④ 从右往左推着竹帘卷：推太快会散；散三回就成了散掉的寿司
-      let fails = 0, rollStart = null, prog = 0, lastY = 0, lastT = 0, fastMs = 0, rollT0 = 0;
-      const setProg = p => {
-        prog = Math.max(0, Math.min(1, p));
-        const k = 1 - prog * 0.78;
-        roll.style.transform = `scaleX(${k.toFixed(3)})`;
-        matFlat.style.transform = `scaleX(${(1 - prog * 0.6).toFixed(3)})`;
-        matRolled.classList.toggle("sr-hide", prog < 0.92);
-        matRolled.style.opacity = Math.max(0, (prog - 0.85) / 0.15).toFixed(2);
-      };
+      // ④ 卷（12.30 她说：轻轻一推就卷好了，没玩头；卷寿司手要出力、慢慢卷）
+      //   砧板上沿一根金色闪粉线，线上一颗珠子是手上的力道：推得稳停在中间亮的那段；
+      //   推太快往右滑、线变蔷薇粉，在粉里待半秒就散；推太慢或手停住往左滑、线发灰，灰得久了卷松，扣一星。
+      //   三段：提帘包馅（前两成，最灵敏）→ 往前卷（竹帘一圈圈卷成竖着的一根）→ 收紧整形（按住，线从两头往中间亮，亮满那一下松手）
+      const gaugeWrap = document.createElement("div"); gaugeWrap.className = "rl-gauge sr-hide";
+      gaugeWrap.innerHTML = `<canvas id="rl-gauge-cv"></canvas>`;
+      frame.appendChild(gaugeWrap);
+      const gcv = gaugeWrap.querySelector("canvas"), gctx = gcv.getContext("2d");
+      const cyl = document.createElement("div"); cyl.className = "rl-cyl sr-hide";
+      cyl.style.backgroundImage = `url(${C}sushi-mat-flat.webp)`;
+      mat.appendChild(cyl);
+      const plateEl = frame.querySelector(".rl-plate");
+      let fails = 0, prog = 0, T = 0, rollOn = false, lastX = 0, lastT = 0, lastMoveT = 0;
+      let fastMs = 0, looseMs = 0, looseHit = false, tickRaf = null, sq = null;
+      function sizeGauge() { const r = gaugeWrap.getBoundingClientRect(); gcv.width = Math.round(r.width * 2); gcv.height = Math.round(r.height * 2); }
+      function drawLine(fillFrom) {
+        const W = gcv.width, H = gcv.height, y = H / 2, x0 = W * 0.04, x1 = W * 0.96, L = x1 - x0;
+        gctx.clearRect(0, 0, W, H);
+        const zone = 0.35, mid = x0 + L / 2, zw = L * zone / 2;
+        const seg = (a, b, col, w, blur, glow) => { gctx.save(); gctx.strokeStyle = col; gctx.lineWidth = w; gctx.lineCap = "round"; gctx.shadowColor = glow; gctx.shadowBlur = blur; gctx.beginPath(); gctx.moveTo(a, y); gctx.lineTo(b, y); gctx.stroke(); gctx.restore(); };
+        const inFast = fillFrom === undefined && T > zone, inLoose = fillFrom === undefined && T < -zone;
+        // 左段（松）、中段（刚好）、右段（太快）
+        seg(x0, mid - zw, inLoose ? "rgba(170,160,150,.85)" : "rgba(238,196,92,.55)", H * 0.16, inLoose ? 2 : 6, "rgba(255,212,74,.6)");
+        seg(mid + zw, x1, inFast ? "rgba(240,150,176,.95)" : "rgba(238,196,92,.55)", H * 0.16, inFast ? 10 : 6, inFast ? "rgba(244,152,188,.9)" : "rgba(255,212,74,.6)");
+        seg(mid - zw, mid + zw, "rgba(250,206,78,.98)", H * 0.22, 14, "rgba(255,212,74,.95)");
+        seg(mid - zw, mid + zw, "rgba(255,240,170,.95)", H * 0.07, 0, "transparent");
+        // 闪粉
+        for (let n = 0; n < 26; n++) { const gx = x0 + ((n * 97.3) % 1) * L + ((n * 37) % L); const xx = x0 + ((gx - x0) % L); gctx.fillStyle = n % 3 ? "rgba(255,240,180,.9)" : "rgba(255,255,240,.95)"; gctx.fillRect(xx, y - H * 0.1 + ((n * 13) % 7) * H * 0.03, 2.2, 2.2); }
+        if (fillFrom !== undefined) {
+          // 收紧：从两头往中间亮
+          const f = Math.min(1, fillFrom), reach = L / 2 * f;
+          seg(x0, x0 + reach, "rgba(255,226,114,1)", H * 0.24, 16, "rgba(255,212,74,1)");
+          seg(x1 - reach, x1, "rgba(255,226,114,1)", H * 0.24, 16, "rgba(255,212,74,1)");
+          return;
+        }
+        // 珠子
+        const bx = mid + Math.max(-1, Math.min(1, T)) * L / 2;
+        const g = gctx.createRadialGradient(bx, y, 0, bx, y, H * 0.42);
+        g.addColorStop(0, "rgba(255,255,245,1)"); g.addColorStop(0.45, inFast ? "rgba(246,170,196,1)" : (inLoose ? "rgba(200,192,182,1)" : "rgba(255,222,120,1)")); g.addColorStop(1, "rgba(255,210,90,0)");
+        gctx.fillStyle = g; gctx.beginPath(); gctx.arc(bx, y, H * 0.42, 0, Math.PI * 2); gctx.fill();
+      }
+      function setProg(p) {
+        prog = Math.max(prog, Math.min(1, p));
+        const mr = mat.getBoundingClientRect();
+        const front = 1 - prog * 0.86;                // 卷的位置（从左数，占竹帘宽的几成）
+        const dia = 0.05 + prog * 0.13;               // 卷越卷越粗
+        const cut = (1 - front) * 100;
+        matFlat.style.clipPath = `inset(0 ${cut.toFixed(2)}% 0 0)`;
+        // 海苔那层占竹帘 11%–89%，换算成它自己的比例
+        const rcut = Math.max(0, Math.min(100, ((1 - front) - 0.11) / 0.78 * 100));
+        roll.style.clipPath = `inset(0 ${rcut.toFixed(2)}% 0 0)`;
+        cyl.classList.remove("sr-hide");
+        cyl.style.left = ((front - dia / 2) * 100) + "%";
+        cyl.style.width = (dia * 100) + "%";
+        cyl.style.backgroundSize = `${mr.width}px auto`;
+        cyl.style.backgroundPosition = `${-(front - dia / 2) * mr.width}px 0`;
+      }
+      function startRollPhase() {
+        phase = "roll";
+        if (plateEl) plateEl.classList.add("sr-gone");
+        gaugeWrap.classList.remove("sr-hide"); sizeGauge(); T = 0; drawLine();
+        mat.classList.add("glow-roll");
+        lastMoveT = performance.now();
+        const tick = now => {
+          if (phase !== "roll") { tickRaf = null; return; }
+          const dt = Math.min(60, now - (lastT || now));
+          if (rollOn || prog > 0) {
+            if (now - lastMoveT > 90) T += (-1 - T) * Math.min(1, dt / 700);   // 手停了，线慢慢松下去
+            if (T > 0.35) { fastMs += dt; if (fastMs > 500) { fall(); } } else fastMs = Math.max(0, fastMs - dt * 2);
+            if (T < -0.35 && prog > 0) { looseMs += dt; gaugeWrap.classList.add("loose"); } else gaugeWrap.classList.remove("loose");
+          }
+          lastT = now;
+          drawLine();
+          tickRaf = requestAnimationFrame(tick);
+        };
+        tickRaf = requestAnimationFrame(tick);
+      }
       mat.addEventListener("pointerdown", e => {
         if (phase === "roll") {
           e.preventDefault(); mat.setPointerCapture(e.pointerId);
-          rollStart = e.clientX + prog * mat.getBoundingClientRect().width * 0.55; lastY = e.clientX; lastT = performance.now(); fastMs = 0; rollT0 = lastT - prog * 900;
+          rollOn = true; lastX = e.clientX; lastMoveT = performance.now();
           mat.classList.remove("glow-roll");
         } else if (phase === "press") {
-          e.preventDefault(); startPress();
+          e.preventDefault(); startSqueeze();
         }
       });
       mat.addEventListener("pointermove", e => {
-        if (phase !== "roll" || rollStart === null) return;
-        const now = performance.now(), dt = Math.max(1, now - lastT);
-        const h = mat.getBoundingClientRect().width;
-        const v = (lastY - e.clientX) / h / dt * 1000;   // 每秒推了几个竹帘宽
-        fastMs = v > 1.25 ? fastMs + dt : Math.max(0, fastMs - dt * 0.5);
-        lastY = e.clientX; lastT = now;
-        setProg((rollStart - e.clientX) / (h * 0.55));
-        if (fastMs > 70) return fall();
-        // 一口气推到头也算太快：整卷至少要推八百毫秒
-        if (prog >= 1) { if (now - rollT0 < 800) return fall(); rolled(); }
+        if (phase !== "roll" || !rollOn) return;
+        const now = performance.now(), dt = Math.max(8, now - lastMoveT);
+        const w = mat.getBoundingClientRect().width;
+        const dx = lastX - e.clientX;                 // 往左推为正
+        lastX = e.clientX;
+        if (dx <= 0) { lastMoveT = dx < 0 ? lastMoveT : now; return; }
+        lastMoveT = now;
+        const v = dx / w / dt * 1000;                 // 每秒推了几个竹帘宽
+        const tuck = prog < 0.2;
+        const ideal = tuck ? 0.18 : 0.24, span = tuck ? 0.13 : 0.2;
+        const target = Math.max(-1, Math.min(1, (v - ideal) / span));
+        T += (target - T) * 0.25;
+        setProg(prog + dx / (w * 0.86));
+        if (prog >= 1) rolled();
       });
-      const endRoll = () => { if (phase === "roll" && rollStart !== null) { rollStart = null; mat.classList.add("glow-roll"); } };
-      mat.addEventListener("pointerup", e => { endRoll(); if (phase === "press") stopPress(); });
-      mat.addEventListener("pointercancel", e => { endRoll(); if (phase === "press") stopPress(); });
+      const endRoll = () => { if (phase === "roll") { rollOn = false; mat.classList.add("glow-roll"); } };
+      mat.addEventListener("pointerup", () => { endRoll(); if (phase === "press") endSqueeze(); });
+      mat.addEventListener("pointercancel", () => { endRoll(); if (phase === "press") endSqueeze(); });
+      function resetRoll() {
+        prog = 0; T = 0; fastMs = 0;
+        matFlat.style.clipPath = ""; roll.style.clipPath = ""; cyl.classList.add("sr-hide");
+      }
       function fall() {
-        rollStart = null; fails++;
+        if (phase !== "roll") return;
+        rollOn = false; fails++;
         SFX.bad(); showCookFeedback("oops", { targetEl: mat });
-        broken.classList.remove("sr-hide"); roll.style.opacity = "0";
+        broken.classList.remove("sr-hide"); roll.style.opacity = "0"; cyl.classList.add("sr-hide"); matFlat.style.clipPath = "";
+        phase = "fallen";
         if (fails >= 3) {
-          phase = "fail";
+          gaugeWrap.classList.add("sr-gone");
           if (cookState.isPractice) {
             lose("卷散了三回！练习模式帮你抢救下来啦");
-            cookState.timers.push(setTimeout(() => { broken.classList.add("sr-hide"); roll.style.opacity = "1"; setProg(1); rolled(true); }, 900));
+            cookState.timers.push(setTimeout(() => { broken.classList.add("sr-hide"); rolled(true); }, 900));
           } else {
             cookState.timers.push(setTimeout(() => finishCook(true), 1100));
           }
           return;
         }
-        toast(fails === 1 ? "推慢一点，散了" : "又散了，再慢一点");
-        cookState.timers.push(setTimeout(() => { broken.classList.add("sr-hide"); roll.style.opacity = "1"; setProg(0); mat.classList.add("glow-roll"); }, 900));
+        toast(fails === 1 ? "推太快，散了" : "又散了，稳一点");
+        cookState.timers.push(setTimeout(() => {
+          broken.classList.add("sr-hide"); roll.style.opacity = "1"; resetRoll();
+          phase = "roll"; mat.classList.add("glow-roll"); lastT = 0;
+          if (!tickRaf) startRollPhase();
+        }, 900));
       }
       function rolled(rescued) {
-        phase = "press"; rollStart = null; setProg(1);
+        phase = "press"; rollOn = false;
+        if (!rescued && looseMs > 1200 && !looseHit) { looseHit = true; lose("中间停了好几回，卷松了"); }
+        // 卷好的竹帘拿起来转个方向，横放到砧板上
+        roll.style.opacity = "0"; matFlat.style.opacity = "0"; cyl.classList.add("sr-hide");
         matRolled.classList.remove("sr-hide"); matRolled.style.opacity = "1";
-        roll.style.opacity = "0"; matFlat.style.opacity = "0";
-        if (!rescued) { SFX.pop(); showCookFeedback(fails ? "good" : "perfect", { targetEl: mat }); }
+        matRolled.animate([{ transform: "translate(-50%,-50%) rotate(-80deg) scale(.6)", opacity: 0.2 }, { transform: "translate(-50%,-50%) rotate(0deg) scale(1)", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.3,1.2,.5,1)" });
+        if (!rescued) { SFX.pop(); showCookFeedback(fails || looseHit ? "good" : "perfect", { targetEl: mat }); }
         mat.classList.add("glow-press");
+        drawLine(0);
       }
-      // ⑤ 按住一秒半压紧
-      let pressT = 0, pressRaf = null;
-      function startPress() {
-        mat.classList.remove("glow-press"); ring.classList.remove("sr-hide");
-        pressT = performance.now();
+      // ⑤ 收紧整形：按住，线从两头往中间亮；亮满（1.6–2.1 秒）那一下松手最好，松早了不紧，按太久压扁
+      function startSqueeze() {
+        if (sq) return;
+        mat.classList.remove("glow-press");
+        sq = { t0: performance.now(), raf: 0 };
         const tick = now => {
-          const p = Math.min(1, (now - pressT) / 1500);
-          ringArc.setAttribute("stroke-dashoffset", (163.4 * (1 - p)).toFixed(1));
-          if (p >= 1) { pressRaf = null; pressed(); return; }
-          pressRaf = requestAnimationFrame(tick);
+          if (!sq) return;
+          const f = (now - sq.t0) / 1850;
+          drawLine(f);
+          if (f >= 1) gaugeWrap.classList.add("ripe");
+          if ((now - sq.t0) > 2600) { endSqueeze(); return; }
+          sq.raf = requestAnimationFrame(tick);
         };
-        pressRaf = requestAnimationFrame(tick);
+        sq.raf = requestAnimationFrame(tick);
       }
-      function stopPress() {
-        if (phase !== "press" || !pressRaf) return;
-        cancelAnimationFrame(pressRaf); pressRaf = null;
-        ringArc.setAttribute("stroke-dashoffset", "163.4"); ring.classList.add("sr-hide"); mat.classList.add("glow-press");
+      function endSqueeze() {
+        if (!sq || phase !== "press") return;
+        cancelAnimationFrame(sq.raf);
+        const held = performance.now() - sq.t0; sq = null;
+        gaugeWrap.classList.remove("ripe");
+        if (held < 500) { drawLine(0); mat.classList.add("glow-press"); return; }   // 只是碰了一下，再按
+        if (held < 1500) { showCookFeedback("oops", { targetEl: mat }); lose("松手早了，没压紧"); }
+        else if (held > 2300) { showCookFeedback("oops", { targetEl: mat }); lose("按太久，饭压扁了"); }
+        else { showCookFeedback("perfect", { targetEl: mat }); }
+        pressed();
       }
       function pressed() {
-        phase = "done"; ring.classList.add("sr-hide");
+        phase = "done";
+        gaugeWrap.classList.add("sr-gone");
         SFX.ding();
         matRolled.classList.add("sr-gone");
         out.classList.remove("sr-hide");
