@@ -34,12 +34,16 @@
     "小番茄": { display: "小番茄",   icon: "img/crops/tomato-7.webp?v=2",       cat: "veg",  sell: 6,  keepHint: 2 },
     "草莓":   { display: "奶油草莓", icon: "img/crops/strawberry-6.webp",       cat: "veg",  sell: 6,  keepHint: 0 },
     "南瓜":   { display: "贝贝南瓜", icon: "img/crops/pumpkin-6.webp",          cat: "veg",  sell: 6,  keepHint: 0 },
+    "黄瓜":   { display: "黄瓜",     icon: "img/crops/cucumber-7.webp",         cat: "veg",  sell: 5,  keepHint: 2 },
+    "牛油果": { display: "牛油果",   icon: "img/crops/avocado-7.webp",          cat: "veg",  sell: 6,  keepHint: 1 },
     "虾":     { display: "鲜甜虾",   icon: "img/kitchen/meat-shrimp.webp?v=1217",  cat: "meat", buy: 12 },
     "鸡":     { display: "走地鸡",   icon: "img/kitchen/meat-chicken.webp?v=1217", cat: "meat", buy: 15, scale: 1.18 },
     "牛排":   { display: "菲力牛排", icon: "img/kitchen/meat-steak.webp?v=1217",   cat: "meat", buy: 20 },
     "羊排":   { display: "法式羊排", icon: "img/kitchen/meat-lamb.webp?v=1217",    cat: "meat", buy: 20, scale: 1.24 },
     "火鸡":   { display: "整只火鸡", icon: "img/kitchen/meat-turkey.webp?v=1217",  cat: "meat", buy: 24 },
+    "三文鱼": { display: "三文鱼",   icon: "img/kitchen/meat-salmon.webp",         cat: "meat", buy: 18 },
     "星星":       { display: "小星星",     icon: "img/kitchen/sp-star.webp?v=3",      cat: "sp" },
+    "彩虹":       { display: "一抹彩虹",   icon: "img/kitchen/sp-rainbow.webp",       cat: "sp" },
     "月光":       { display: "一瓶月光",   icon: "img/kitchen/sp-moonlight.webp?v=3", cat: "sp" },
     "月光果":     { display: "月光果",     icon: "img/props/moonfruit.webp",         cat: "sp", scale: 1.06 },
     "小贝壳":     { display: "补签小贝壳", icon: "img/props/shell.webp",             cat: "sp", scale: 1.06 },
@@ -62,9 +66,9 @@
   };
   const itemLabel = k => (ITEMS[k] && ITEMS[k].display) || k;
 
-  const VEG_SELL_ORDER = ["土豆", "胡萝卜", "西兰花", "小番茄", "草莓", "南瓜"];
-  const MEAT_BUY_ORDER = ["火鸡", "虾", "鸡", "牛排", "羊排"];
-  const SP_ORDER = ["小贝壳", "彩虹蜗牛壳", "星星", "月光", "月光果", "雪花", "蜂蜜", "香草"];
+  const VEG_SELL_ORDER = ["土豆", "胡萝卜", "西兰花", "小番茄", "草莓", "南瓜", "黄瓜", "牛油果"];
+  const MEAT_BUY_ORDER = ["火鸡", "虾", "鸡", "牛排", "羊排", "三文鱼"];
+  const SP_ORDER = ["小贝壳", "彩虹蜗牛壳", "星星", "彩虹", "月光", "月光果", "雪花", "蜂蜜", "香草"];
   const SPICE_ORDER = [
     "橄榄油", "黄油", "海盐", "黑胡椒",
     "烧烤酱", "帕玛森芝士雪", "细糖霜", "酱油",
@@ -195,6 +199,9 @@
     "小番茄": { dirty: "img/kitchen/cook/wash-tomato-dirty.webp?v=1217",     clean: "img/kitchen/cook/wash-tomato-clean.webp?v=1217",     whole: "img/kitchen/cook/veg-tomato.webp?v=1217",   cut: "img/kitchen/cook/cut-tomato.webp?v=1217",   bit: "img/kitchen/cook/bit-tomato.webp?v=1217" },
     "草莓":   { dirty: "img/kitchen/cook/wash-strawberry-dirty.webp", clean: "img/kitchen/cook/wash-strawberry-clean.webp", whole: "img/kitchen/cook/veg-strawberry.webp?v=2" },
     "南瓜":   { dirty: "img/kitchen/cook/wash-pumpkin-dirty.webp",    clean: "img/kitchen/cook/wash-pumpkin-clean.webp",    whole: "img/kitchen/cook/wash-pumpkin-clean.webp" },
+    "黄瓜":   { dirty: "img/kitchen/cook/wash-cucumber-dirty.webp", clean: "img/kitchen/cook/wash-cucumber-clean.webp", whole: "img/kitchen/cook/wash-cucumber-clean.webp", cut: "img/kitchen/cook/strip-cucumber.webp", bit: "img/kitchen/cook/strip-cucumber.webp" },
+    "牛油果": { dirty: "img/kitchen/cook/wash-avocado-dirty.webp",  clean: "img/kitchen/cook/wash-avocado-clean.webp",  whole: "img/kitchen/cook/wash-avocado-clean.webp",  cut: "img/kitchen/cook/cut-avocado-half.webp",  bit: "img/kitchen/cook/cut-avocado-half-pit.webp" },
+    "三文鱼": { clean: "img/kitchen/meat-salmon.webp", whole: "img/kitchen/meat-salmon.webp", cut: "img/kitchen/cook/strip-salmon.webp", bit: "img/kitchen/cook/strip-salmon.webp" },
   };
 
   // 通用切菜刀数与单颗限时规矩（12.16 汐汐定 Sara 玩法：长条类至少 5 刀 12s，对半切类 1 刀 3s）
@@ -402,6 +409,53 @@
           transformToImg: "img/kitchen/cook/dish-wreath-done.webp?v=1217",
           finishDelayMs: 1150,
         },
+      ],
+    },
+    {
+      id: "sushi",
+      code: "003",
+      shortCode: "03",
+      name: "彩虹寿司便当",
+      favorite: "汐汐爱吃",
+      story: "三文鱼、黄瓜、牛油果卷进醋饭和海苔，一块一块挤进木便当盒。向机机许个愿，便当上就落下一道彩虹。",
+      need: { "三文鱼": 1, "黄瓜": 2, "牛油果": 1, "胡萝卜": 1, "小番茄": 1, "彩虹": 1, "星星": 1 },
+      imgDone: "img/kitchen/dish-sushi-done.webp",
+      imgCoal: "img/kitchen/dish-sushi-coal.webp",
+      coalName: "散掉的寿司",
+      steps: [
+        { type: "wash", scene: "sink", cleanThreshold: 0.8,
+          items: [ { id: "cucumber", name: "黄瓜" }, { id: "avocado", name: "牛油果" }, { id: "carrot", name: "胡萝卜" }, { id: "tomato", name: "小番茄" } ] },
+        { type: "sushiRice", scene: "board" },
+        { type: "cut", scene: "board", dragFromBasket: true,
+          tasks: [
+            { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: -80, bowlIndex: 1,
+              cutImg: "img/kitchen/cook/cut-avocado-half.webp", bitImg: "img/kitchen/cook/cut-avocado-half-pit.webp" },
+            { id: "cucumber", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.7, bowlIndex: 2 },
+          ] },
+        { type: "cut", scene: "board", dragFromBasket: true,
+          tasks: [
+            { id: "avocado2", name: "牛油果", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -60, bowlIndex: 1,
+              cleanImg: "img/kitchen/cook/cut-avocado-half.webp", wholeImg: "img/kitchen/cook/cut-avocado-half.webp",
+              cutImg: "img/kitchen/cook/strip-avocado.webp", bitImg: "img/kitchen/cook/strip-avocado.webp" },
+            { id: "salmon", name: "三文鱼", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -20, bowlIndex: 2 },
+          ] },
+        { type: "sushiRoll", scene: "board" },
+        { type: "cut", scene: "board", dragFromBasket: true,
+          tasks: [
+            { id: "roll", name: "寿司卷", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 14, axisDeg: -24, bowlIndex: 1, dip: true,
+              cleanImg: "img/kitchen/cook/sushi-sushi-roll.webp", wholeImg: "img/kitchen/cook/sushi-sushi-roll.webp",
+              cutImg: "img/kitchen/cook/sushi-sushi-cut.webp", bitImg: "img/kitchen/cook/sushi-sushi-cut.webp" },
+          ] },
+        { type: "cut", scene: "board", dragFromBasket: true,
+          tasks: [
+            { id: "carrot", name: "胡萝卜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.3, bowlIndex: 1,
+              cutImg: "img/kitchen/cook/cut-carrot-flower.webp", bitImg: "img/kitchen/cook/cut-carrot-flower.webp" },
+            { id: "cucumber2", name: "黄瓜", mode: "slice", cuts: 5, itemsCount: 1, timeLimitSec: 12, axisDeg: -26.7, bowlIndex: 2,
+              cutImg: "img/kitchen/cook/cut-cucumber-slice.webp", bitImg: "img/kitchen/cook/cut-cucumber-slice.webp" },
+          ] },
+        { type: "bentoPack", scene: "plate" },
+        { type: "drawCottonCandy", scene: "plate", keepStage: true, orbId: "star-orb", orbImg: "img/kitchen/cook/sp-star.webp", orbAlt: "星星", targetId: "bp-box", dropPerTap: 6, finishDelayMs: 700 },
+        { type: "rainbowDrop", scene: "plate" },
       ],
     },
   ];
@@ -1957,6 +2011,15 @@
     return Array.from(urls);
   }
 
+  // 试菜口子（只在 ?dev_cook=1 时有）：__hlTry("sushi", 第几步从0数)
+  if (DEV_UNLOCK_COOK) window.__hlTry = (id, step) => {
+    const rec = RECIPES.find(r => r.id === id); if (!rec) return;
+    if (typeof switchToKitchen === "function") try { switchToKitchen(); } catch (_) {}
+    startCook(rec, true);
+    if (step) { clearCookTimers(); cookState.stepIdx = step; runNextStep(); }
+  };
+  if (DEV_UNLOCK_COOK) window.__hlSkip = () => { if (!cookState) return; clearCookTimers(); const ov = document.getElementById("trace-veil-overlay"); if (ov) ov.remove(); cookState.stepIdx++; runNextStep(); };
+
   function startCook(recipe, isPractice) {
     pickedSpices.clear();
     cleanupFloatingSeasonDom();
@@ -3015,6 +3078,7 @@
           <img class="board-knife" id="cut-knife" src="img/kitchen/cook/tool-knife-rest.webp" alt="厨刀">
         </div>
         <div class="cut-tap-catcher disabled" id="cut-tap-catcher"></div>
+        ${tasks.some(t => t.dip) ? `<img class="cut-dip-bowl" id="cut-dip-bowl" src="img/kitchen/cook/sushi-water-bowl.webp" alt="小水碗">` : ""}
         <div class="brush-ring-timer hidden" id="cut-ring-timer">
           <svg viewBox="0 0 64 64">
             <circle cx="32" cy="32" r="${RING_R}" fill="none" stroke="rgba(168, 122, 66, 0.22)" stroke-width="4.5"/>
@@ -3261,6 +3325,24 @@
         });
       }
 
+      // 12.30 寿司切段：每刀前在小水碗里蘸一下刀，忘了切口会毛，整步最多扣一星
+      let knifeWet = false, dryHit = false;
+      const dipBowl = document.getElementById("cut-dip-bowl");
+      if (dipBowl) {
+        dipBowl.classList.add("glow");
+        dipBowl.addEventListener("pointerdown", e => {
+          e.preventDefault(); e.stopPropagation();
+          if (knifeWet) return;
+          knifeWet = true; dipBowl.classList.remove("glow"); dipBowl.classList.add("dipped");
+          tone(1320, 0.08, "sine", 0.05); tone(1760, 0.1, "sine", 0.04, 0.05);
+          setTimeout(() => dipBowl.classList.remove("dipped"), 300);
+        });
+      }
+      function checkDip() {
+        if (!dipBowl || !activeTask || !activeTask.dip) return;
+        if (!knifeWet && !dryHit) { dryHit = true; deductCutStar("刀没蘸水，切口毛了"); }
+        knifeWet = false; dipBowl.classList.add("glow");
+      }
       function deductCutStar(toastMsg) {
         if (starDeducted || !cookState) return;
         starDeducted = true;
@@ -3549,6 +3631,7 @@
 
       function performTapChop() {
         if (!cookState || cookState.suspended || phase !== "active" || !activeTask || !vegGeom) return;
+        checkDip();
         const now = performance.now();
         const cs = getCursorState(now);
         const curPt = getCutPoint(cutIdx);
@@ -9117,6 +9200,569 @@
     //     ＋任意顺序自由落位（无虚线、无吸附）＋每块落盘后限微调 1 次
     //     ＋全摆完浮现「好了」交卷钮＋对照成品图构图相似度打分
     // ------------------------------------------------------------------
+    // ------------------------------------------------------------------
+    // 彩虹寿司便当专用四段（12.30 桑尼写，她定的步骤见 做菜逻辑.md 第三节）
+    //   sushiRice  拌醋饭：盛热饭 → 斜倒柜子里那瓶香醋 → 饭勺拌四下、团扇扇四下轮着来，热气散尽
+    //   sushiRoll  竹帘卷：铺海苔 → 手指抹饭（顶上留边）→ 三根长条拖上去 → 往前推着卷（推太快会散）→ 按住一秒半
+    //   bentoPack  装便当：夹子一样一样夹进空木盒，拖太快会掉、留缝会倒、压着会弹开，三次失手就 Oops
+    //   rainbowDrop 许完愿，彩虹落在便当上
+    // ------------------------------------------------------------------
+    sushiRice(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "board");
+      const C = "img/kitchen/cook/";
+      const area = document.getElementById("cook-play-area");
+      area.innerHTML = `
+        <div class="cook-stage-frame" id="cook-stage-frame">
+          <div class="sr-tub" id="sr-tub">
+            <img class="sr-tub-img" id="sr-tub-empty" src="${C}sushi-tub-empty.webp" alt="木桶">
+            <img class="sr-tub-img sr-hide" id="sr-tub-hot" src="${C}sushi-tub-hot.webp" alt="热饭">
+            <img class="sr-tub-img sr-hide" id="sr-tub-vin" src="${C}sushi-tub-vinegar.webp" alt="醋饭">
+            <div class="sr-steam" id="sr-steam"><i></i><i></i><i></i><i></i></div>
+            <div class="sr-vin-pool" id="sr-vin-pool"></div>
+          </div>
+          <img class="sr-tool sr-vin" id="sr-vin" src="${C}spice-vinegar.webp" alt="香醋">
+          <div class="sr-stream" id="sr-stream"></div>
+          <img class="sr-tool sr-paddle sr-hide" id="sr-paddle" src="${C}sushi-tool-paddle.webp" alt="饭勺">
+          <img class="sr-tool sr-fan sr-hide" id="sr-fan" src="${C}sushi-tool-fan.webp" alt="团扇">
+          <img class="sr-done sr-hide" id="sr-done" src="img/kitchen/ui-btn-done.webp" alt="好了">
+        </div>`;
+      syncCookStageFrame();
+      const frame = document.getElementById("cook-stage-frame");
+      const $ = id => document.getElementById(id);
+      const tub = $("sr-tub"), hot = $("sr-tub-hot"), vin = $("sr-tub-vin"), empty = $("sr-tub-empty");
+      const steamEl = $("sr-steam"), vinTool = $("sr-vin"), stream = $("sr-stream"), pool = $("sr-vin-pool");
+      const paddle = $("sr-paddle"), fan = $("sr-fan"), doneBtn = $("sr-done");
+      const toast = m => window.HONGLIBA && window.HONGLIBA.toast(m);
+      const lose = m => { cookState.stars = Math.max(1, cookState.stars - 1); updateCookHud(); SFX.bad(); if (m) toast(m); };
+      const fpt = e => { const r = frame.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }; };
+      const tubRect = () => { const fr = frame.getBoundingClientRect(), r = tub.getBoundingClientRect();
+        return { l: (r.left - fr.left) / fr.width * 100, t: (r.top - fr.top) / fr.height * 100, r: (r.right - fr.left) / fr.width * 100, b: (r.bottom - fr.top) / fr.height * 100 }; };
+      const overTub = p => { const t = tubRect(); return p.x > t.l + 4 && p.x < t.r - 4 && p.y > t.t && p.y < t.b - 6; };
+
+      let phase = "scoop";
+      const STIR_EACH = 4, ROUNDS = 3;
+      let stirs = 0, fans = 0, active = "paddle", circled = false;
+      const setSteam = v => { steamEl.style.opacity = Math.max(0, v).toFixed(2); };
+      const setMix = () => { const m = Math.min(1, stirs / (STIR_EACH * ROUNDS)); vin.style.opacity = m.toFixed(2); };
+
+      // ① 点一下空桶，盛进热饭
+      tub.addEventListener("pointerdown", e => {
+        if (phase !== "scoop") return;
+        e.preventDefault();
+        phase = "vinegar";
+        SFX.pop();
+        hot.classList.remove("sr-hide"); empty.style.opacity = "0";
+        setSteam(1);
+        vinTool.classList.add("glow");
+      });
+
+      // ② 拿起醋瓶斜着倒：瓶口在桶上方才出醋，倒少倒多扣一星
+      let pourMs = 0, pourT = 0, pouring = false, vinDrag = false, pourRaf = null;
+      const VIN_REST = { x: 82, y: 40 };
+      const placeTool = (el, p, rot) => { el.style.left = p.x + "%"; el.style.top = p.y + "%"; el.style.transform = `translate(-50%,-50%) rotate(${rot || 0}deg)`; };
+      placeTool(vinTool, VIN_REST, 0);
+      const pourTick = now => {
+        if (!vinDrag) return;
+        if (pouring) { pourMs += now - pourT; pool.style.opacity = Math.min(0.85, pourMs / 2200).toFixed(2); }
+        pourT = now;
+        pourRaf = requestAnimationFrame(pourTick);
+      };
+      vinTool.addEventListener("pointerdown", e => {
+        if (phase !== "vinegar") return;
+        e.preventDefault(); vinTool.setPointerCapture(e.pointerId);
+        vinDrag = true; vinTool.classList.remove("glow"); pourT = performance.now(); pourRaf = requestAnimationFrame(pourTick);
+      });
+      vinTool.addEventListener("pointermove", e => {
+        if (!vinDrag) return;
+        const p = fpt(e);
+        const ot = overTub({ x: p.x - 6, y: p.y + 16 });
+        placeTool(vinTool, p, ot ? -118 : -20);
+        pouring = ot;
+        stream.classList.toggle("on", ot);
+        if (ot) { stream.style.left = (p.x - 9) + "%"; stream.style.top = (p.y + 3) + "%"; }
+      });
+      const endPour = () => {
+        if (!vinDrag) return;
+        vinDrag = false; pouring = false; stream.classList.remove("on");
+        if (pourRaf) cancelAnimationFrame(pourRaf);
+        placeTool(vinTool, VIN_REST, 0);
+        if (pourMs < 250) { vinTool.classList.add("glow"); return; }   // 还没倒，接着拿
+        const s = pourMs / 1000;
+        if (s >= 1.1 && s <= 1.8) showCookFeedback("perfect", { targetEl: tub });
+        else if (s >= 0.8 && s <= 2.3) showCookFeedback("good", { targetEl: tub });
+        else { showCookFeedback("oops", { targetEl: tub }); lose(s < 0.8 ? "醋倒少了" : "醋倒多了"); }
+        vinTool.classList.add("sr-gone");
+        phase = "mix";
+        paddle.classList.remove("sr-hide"); fan.classList.remove("sr-hide");
+        cookState.timers.push(setTimeout(() => doneBtn.classList.remove("sr-hide"), 600));
+        setActive("paddle");
+      };
+      vinTool.addEventListener("pointerup", endPour);
+      vinTool.addEventListener("pointercancel", endPour);
+
+      // ③ 拌四下、扇四下轮着来
+      const PADDLE_REST = { x: 13, y: 61 }, FAN_REST = { x: 87, y: 58 };
+      placeTool(paddle, PADDLE_REST, -18); placeTool(fan, FAN_REST, 14);
+      function setActive(t) { active = t; paddle.classList.toggle("glow", t === "paddle"); fan.classList.toggle("glow", t === "fan"); }
+      let drag = null;
+      function startTool(el, kind, e) {
+        if (phase !== "mix") return;
+        e.preventDefault();
+        if (active !== kind) { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); return; }
+        el.setPointerCapture(e.pointerId);
+        const p = fpt(e);
+        drag = { el, kind, pts: [p], len: 0, lastDir: 0, swingX: p.x, turn: 0, lastAng: null };
+      }
+      function moveTool(e) {
+        if (!drag) return;
+        const p = fpt(e), pts = drag.pts, q = pts[pts.length - 1];
+        const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy);
+        placeTool(drag.el, p, drag.kind === "fan" ? (dx * 4) : -30);
+        if (d < 0.6) return;
+        pts.push(p); drag.len += d;
+        if (drag.kind === "paddle") {
+          if (overTub(p)) {
+            const ang = Math.atan2(dy, dx);
+            if (drag.lastAng !== null) { let da = ang - drag.lastAng; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; drag.turn += da; }
+            drag.lastAng = ang;
+            // 一下 = 在桶里划过一段（像切着翻饭）
+            if (drag.len > 16) { drag.len = 0; countStir(); }
+          }
+        } else {
+          const dir = Math.sign(dx);
+          if (dir && Math.abs(p.x - drag.swingX) > 7 && dir !== drag.lastDir) {
+            const first = drag.lastDir === 0;
+            drag.lastDir = dir; drag.swingX = p.x;
+            if (!first) countFan();
+          }
+        }
+      }
+      function endTool() {
+        if (!drag) return;
+        if (drag.kind === "paddle" && Math.abs(drag.turn) > Math.PI * 1.7 && !circled) {
+          circled = true; showCookFeedback("oops", { targetEl: tub }); lose("醋饭要切着拌，别转圈搅");
+        }
+        placeTool(drag.el, drag.kind === "fan" ? FAN_REST : PADDLE_REST, drag.kind === "fan" ? 14 : -18);
+        drag = null;
+      }
+      function countStir() {
+        stirs++; SFX.pop(); setMix();
+        if (stirs % STIR_EACH === 0) { setActive("fan"); endToolSoon(); }
+        checkDone();
+      }
+      function countFan() {
+        if (fans >= STIR_EACH * ROUNDS) return;
+        fans++; tone(520 + fans * 18, 0.06, "sine", 0.04);
+        setSteam(1 - fans / (STIR_EACH * ROUNDS));
+        if (fans % STIR_EACH === 0) { setActive("paddle"); endToolSoon(); }
+        checkDone();
+      }
+      function endToolSoon() { const d = drag; if (!d) return; drag = null; placeTool(d.el, d.kind === "fan" ? FAN_REST : PADDLE_REST, d.kind === "fan" ? 14 : -18); }
+      [[paddle, "paddle"], [fan, "fan"]].forEach(([el, k]) => {
+        el.addEventListener("pointerdown", e => startTool(el, k, e));
+        el.addEventListener("pointermove", moveTool);
+        el.addEventListener("pointerup", endTool);
+        el.addEventListener("pointercancel", endTool);
+      });
+      function checkDone() {
+        if (phase !== "mix") return;
+        if (stirs >= STIR_EACH * ROUNDS && fans >= STIR_EACH * ROUNDS) finish(false);
+      }
+      function finish(early) {
+        if (phase === "done") return;
+        phase = "done";
+        paddle.classList.remove("glow"); fan.classList.remove("glow"); doneBtn.classList.add("sr-hide");
+        if (early) { showCookFeedback("oops", { targetEl: tub }); lose("饭还冒着热气呢"); }
+        else { setSteam(0); vin.style.opacity = "1"; showCookFeedback(circled ? "good" : "perfect", { targetEl: tub }); SFX.ding(); spawnShineGlints(tub); }
+        cookState.timers.push(setTimeout(() => onDone(), 1100));
+      }
+      doneBtn.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        if (phase !== "mix") return;
+        finish(fans < STIR_EACH * ROUNDS || stirs < STIR_EACH * ROUNDS);
+      });
+    },
+
+    sushiRoll(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "board");
+      const C = "img/kitchen/cook/";
+      const area = document.getElementById("cook-play-area");
+      area.innerHTML = `
+        <div class="cook-stage-frame" id="cook-stage-frame">
+          <div class="rl-mat" id="rl-mat">
+            <img class="rl-mat-flat" id="rl-mat-flat" src="${C}sushi-mat-flat.webp" alt="竹帘">
+            <div class="rl-roll" id="rl-roll">
+              <img class="rl-nori" id="rl-nori" src="${C}sushi-nori.webp" alt="海苔">
+              <canvas class="rl-rice" id="rl-rice"></canvas>
+              <div class="rl-strips" id="rl-strips"></div>
+            </div>
+            <img class="rl-mat-rolled sr-hide" id="rl-mat-rolled" src="${C}sushi-mat-rolled.webp" alt="卷好的竹帘">
+            <img class="rl-out sr-hide" id="rl-out" src="${C}sushi-sushi-roll.webp" alt="寿司卷">
+            <img class="rl-broken sr-hide" id="rl-broken" src="${C}sushi-sushi-broken.webp" alt="散了">
+            <svg class="rl-ring sr-hide" id="rl-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(168,122,66,.22)" stroke-width="5"/><circle id="rl-ring-arc" cx="32" cy="32" r="26" fill="none" stroke="#b67438" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)"/></svg>
+          </div>
+          <img class="rl-nori-src glow" id="rl-nori-src" src="${C}sushi-nori.webp" alt="海苔">
+          <div class="rl-src-row sr-hide" id="rl-src-row">
+            <img class="rl-src" data-k="salmon" src="${C}strip-salmon.webp" alt="三文鱼条">
+            <img class="rl-src" data-k="cucumber" src="${C}strip-cucumber.webp" alt="黄瓜条">
+            <img class="rl-src" data-k="avocado" src="${C}strip-avocado.webp" alt="牛油果条">
+          </div>
+        </div>`;
+      syncCookStageFrame();
+      const frame = document.getElementById("cook-stage-frame");
+      const $ = id => document.getElementById(id);
+      const mat = $("rl-mat"), roll = $("rl-roll"), nori = $("rl-nori"), riceCv = $("rl-rice"), stripsEl = $("rl-strips");
+      const matFlat = $("rl-mat-flat"), matRolled = $("rl-mat-rolled"), out = $("rl-out"), broken = $("rl-broken");
+      const ring = $("rl-ring"), ringArc = $("rl-ring-arc"), noriSrc = $("rl-nori-src"), srcRow = $("rl-src-row");
+      const toast = m => window.HONGLIBA && window.HONGLIBA.toast(m);
+      const lose = m => { cookState.stars = Math.max(1, cookState.stars - 1); updateCookHud(); SFX.bad(); if (m) toast(m); };
+      let phase = "nori";
+
+      // ① 点一下（或拖）海苔，铺到竹帘上
+      noriSrc.addEventListener("pointerdown", e => {
+        if (phase !== "nori") return;
+        e.preventDefault(); SFX.pop();
+        noriSrc.classList.add("sr-gone"); roll.classList.add("on");
+        phase = "rice";
+        cookState.timers.push(setTimeout(sizeRice, 60));
+      });
+
+      // ② 手指抹饭：铺满下面五分之四，顶上留一条边
+      const GX = 14, GY = 10, TOPROWS = 2;   // 顶上两行（五分之一）是留边
+      const cells = new Uint8Array(GX * GY);
+      let topDirty = false;
+      const riceImg = new Image(); riceImg.src = C + "sushi-rice-grains.webp";
+      const rctx = riceCv.getContext("2d");
+      function sizeRice() {
+        const r = nori.getBoundingClientRect();
+        riceCv.width = Math.round(r.width * 2); riceCv.height = Math.round(r.height * 2);
+      }
+      function stampRice(e) {
+        const r = nori.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+        if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
+        const W = riceCv.width, H = riceCv.height, s = W * 0.13;
+        if (riceImg.complete) { rctx.save(); rctx.translate(nx * W, ny * H); rctx.rotate(Math.random() * 6.28); rctx.drawImage(riceImg, -s / 2, -s / 2, s, s * riceImg.naturalHeight / riceImg.naturalWidth); rctx.restore(); }
+        const cx = Math.floor(nx * GX), cy = Math.floor(ny * GY);
+        for (let yy = cy - 1; yy <= cy + 1; yy++) for (let xx = cx - 1; xx <= cx + 1; xx++) {
+          if (xx < 0 || yy < 0 || xx >= GX || yy >= GY) continue;
+          if (Math.abs(xx - cx) + Math.abs(yy - cy) > 1) continue;
+          cells[yy * GX + xx] = 1;
+        }
+        let low = 0, top = 0;
+        for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) if (cells[y * GX + x]) { if (y < TOPROWS) top++; else low++; }
+        if (!topDirty && top > GX * TOPROWS * 0.35) { topDirty = true; showCookFeedback("oops", { targetEl: nori }); lose("顶上要留一条边，不然卷不上"); }
+        if (low >= GX * (GY - TOPROWS) * 0.86) riceDone();
+      }
+      let riceDrag = false;
+      nori.addEventListener("pointerdown", e => { if (phase !== "rice") return; e.preventDefault(); nori.setPointerCapture(e.pointerId); riceDrag = true; stampRice(e); });
+      nori.addEventListener("pointermove", e => { if (riceDrag && phase === "rice") stampRice(e); });
+      const endRice = () => { riceDrag = false; };
+      nori.addEventListener("pointerup", endRice); nori.addEventListener("pointercancel", endRice);
+      function riceDone() {
+        phase = "strips"; riceDrag = false;
+        showCookFeedback(topDirty ? "good" : "perfect", { targetEl: nori });
+        SFX.ding();
+        srcRow.classList.remove("sr-hide");
+      }
+
+      // ③ 三根长条拖上去，放在饭的下三分之一
+      let placed = 0;
+      srcRow.querySelectorAll(".rl-src").forEach(src => {
+        let g = null;
+        src.addEventListener("pointerdown", e => {
+          if (phase !== "strips" || src.classList.contains("used")) return;
+          e.preventDefault(); src.setPointerCapture(e.pointerId);
+          g = src.cloneNode(); g.className = "rl-ghost"; document.body.appendChild(g);
+          g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px";
+        });
+        src.addEventListener("pointermove", e => { if (g) { g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px"; } });
+        const end = e => {
+          if (!g) return;
+          g.remove(); g = null;
+          const r = nori.getBoundingClientRect();
+          const ny = (e.clientY - r.top) / r.height, nx = (e.clientX - r.left) / r.width;
+          if (nx > 0.05 && nx < 0.95 && ny > 0.45 && ny < 1.02) {
+            src.classList.add("used"); SFX.pop();
+            const s = document.createElement("img"); s.src = src.src; s.className = "rl-strip";
+            s.style.top = (68 + placed * 7) + "%";
+            stripsEl.appendChild(s); placed++;
+            if (placed >= 3) { phase = "roll"; srcRow.classList.add("sr-hide"); mat.classList.add("glow-roll"); }
+          } else if (ny < 0.45 && nx > 0 && nx < 1) {
+            toast("放在下面靠近自己这一边");
+          }
+        };
+        src.addEventListener("pointerup", end); src.addEventListener("pointercancel", end);
+      });
+
+      // ④ 推着竹帘往前卷：推太快会散；散三回就成了散掉的寿司
+      let fails = 0, rollStart = null, prog = 0, lastY = 0, lastT = 0, fastMs = 0, rollT0 = 0;
+      const setProg = p => {
+        prog = Math.max(0, Math.min(1, p));
+        const k = 1 - prog * 0.78;
+        roll.style.transform = `scaleY(${k.toFixed(3)})`;
+        matFlat.style.transform = `scaleY(${(1 - prog * 0.6).toFixed(3)})`;
+        matRolled.classList.toggle("sr-hide", prog < 0.92);
+        matRolled.style.opacity = Math.max(0, (prog - 0.85) / 0.15).toFixed(2);
+      };
+      mat.addEventListener("pointerdown", e => {
+        if (phase === "roll") {
+          e.preventDefault(); mat.setPointerCapture(e.pointerId);
+          rollStart = e.clientY + prog * mat.getBoundingClientRect().height * 0.55; lastY = e.clientY; lastT = performance.now(); fastMs = 0; rollT0 = lastT - prog * 900;
+          mat.classList.remove("glow-roll");
+        } else if (phase === "press") {
+          e.preventDefault(); startPress();
+        }
+      });
+      mat.addEventListener("pointermove", e => {
+        if (phase !== "roll" || rollStart === null) return;
+        const now = performance.now(), dt = Math.max(1, now - lastT);
+        const h = mat.getBoundingClientRect().height;
+        const v = (lastY - e.clientY) / h / dt * 1000;   // 每秒推了几个竹帘高
+        fastMs = v > 1.25 ? fastMs + dt : Math.max(0, fastMs - dt * 0.5);
+        lastY = e.clientY; lastT = now;
+        setProg((rollStart - e.clientY) / (h * 0.55));
+        if (fastMs > 70) return fall();
+        // 一口气推到头也算太快：整卷至少要推八百毫秒
+        if (prog >= 1) { if (now - rollT0 < 800) return fall(); rolled(); }
+      });
+      const endRoll = () => { if (phase === "roll" && rollStart !== null) { rollStart = null; mat.classList.add("glow-roll"); } };
+      mat.addEventListener("pointerup", e => { endRoll(); if (phase === "press") stopPress(); });
+      mat.addEventListener("pointercancel", e => { endRoll(); if (phase === "press") stopPress(); });
+      function fall() {
+        rollStart = null; fails++;
+        SFX.bad(); showCookFeedback("oops", { targetEl: mat });
+        broken.classList.remove("sr-hide"); roll.style.opacity = "0";
+        if (fails >= 3) {
+          phase = "fail";
+          if (cookState.isPractice) {
+            lose("卷散了三回！练习模式帮你抢救下来啦");
+            cookState.timers.push(setTimeout(() => { broken.classList.add("sr-hide"); roll.style.opacity = "1"; setProg(1); rolled(true); }, 900));
+          } else {
+            cookState.timers.push(setTimeout(() => finishCook(true), 1100));
+          }
+          return;
+        }
+        toast(fails === 1 ? "推慢一点，散了" : "又散了，再慢一点");
+        cookState.timers.push(setTimeout(() => { broken.classList.add("sr-hide"); roll.style.opacity = "1"; setProg(0); mat.classList.add("glow-roll"); }, 900));
+      }
+      function rolled(rescued) {
+        phase = "press"; rollStart = null; setProg(1);
+        matRolled.classList.remove("sr-hide"); matRolled.style.opacity = "1";
+        roll.style.opacity = "0"; matFlat.style.opacity = "0";
+        if (!rescued) { SFX.pop(); showCookFeedback(fails ? "good" : "perfect", { targetEl: mat }); }
+        mat.classList.add("glow-press");
+      }
+      // ⑤ 按住一秒半压紧
+      let pressT = 0, pressRaf = null;
+      function startPress() {
+        mat.classList.remove("glow-press"); ring.classList.remove("sr-hide");
+        pressT = performance.now();
+        const tick = now => {
+          const p = Math.min(1, (now - pressT) / 1500);
+          ringArc.setAttribute("stroke-dashoffset", (163.4 * (1 - p)).toFixed(1));
+          if (p >= 1) { pressRaf = null; pressed(); return; }
+          pressRaf = requestAnimationFrame(tick);
+        };
+        pressRaf = requestAnimationFrame(tick);
+      }
+      function stopPress() {
+        if (phase !== "press" || !pressRaf) return;
+        cancelAnimationFrame(pressRaf); pressRaf = null;
+        ringArc.setAttribute("stroke-dashoffset", "163.4"); ring.classList.add("sr-hide"); mat.classList.add("glow-press");
+      }
+      function pressed() {
+        phase = "done"; ring.classList.add("sr-hide");
+        SFX.ding();
+        matRolled.classList.add("sr-gone");
+        out.classList.remove("sr-hide");
+        spawnShineGlints(mat);
+        cookState.timers.push(setTimeout(() => onDone(), 1200));
+      }
+    },
+
+    bentoPack(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      setScene(stepCfg.scene || "plate");
+      const C = "img/kitchen/cook/";
+      // 尺寸都按盒子宽度的比例（照师爷那张成品图量的）
+      const KINDS = {
+        sushi:    { imgs: [1, 2, 3, 4, 5, 6].map(i => `${C}sushi-sushi-piece-${i}.webp`), w: 0.215, r: 0.096, count: 6, src: { x: 17, y: 62 } },
+        cucumber: { imgs: [`${C}cut-cucumber-slice.webp`], w: 0.17, r: 0.072, count: 3, src: { x: 40, y: 63 } },
+        carrot:   { imgs: [`${C}cut-carrot-flower.webp`], w: 0.18, r: 0.078, count: 1, src: { x: 61, y: 63 } },
+        tomato:   { imgs: [`${C}sushi-tomato-front.webp`, `${C}sushi-tomato-side.webp`], w: 0.115, r: 0.05, count: 2, src: { x: 82, y: 63 } },
+      };
+      const area = document.getElementById("cook-play-area");
+      const keep = stepCfg.keepStage && document.getElementById("cook-stage-frame");
+      if (!keep) area.innerHTML = `<div class="cook-stage-frame" id="cook-stage-frame"></div>`;
+      const frame = document.getElementById("cook-stage-frame");
+      frame.insertAdjacentHTML("beforeend", `
+        <div class="bp-box" id="bp-box"><img src="${C}sushi-bento-empty.webp" alt="便当盒"><div class="bp-items" id="bp-items"></div></div>
+        <img class="bp-soy sr-hide" id="bp-soy" src="${C}sushi-soy-set.webp" alt="酱油芥末姜片">
+        <div class="bp-srcs" id="bp-srcs">${Object.entries(KINDS).map(([k, v]) => `<div class="bp-src" data-k="${k}" style="left:${v.src.x}%;top:${v.src.y}%"><img src="${v.imgs[0]}" alt=""><b></b></div>`).join("")}</div>
+        <img class="bp-tongs" id="bp-tongs" src="${C}sushi-tool-tongs.webp" alt="夹子">`);
+      syncCookStageFrame();
+      const $ = id => document.getElementById(id);
+      const box = $("bp-box"), itemsEl = $("bp-items"), tongs = $("bp-tongs"), soy = $("bp-soy");
+      const toast = m => window.HONGLIBA && window.HONGLIBA.toast(m);
+      const lose = m => { cookState.stars = Math.max(1, cookState.stars - 1); updateCookHud(); SFX.bad(); if (m) toast(m); };
+      const left = {}; Object.keys(KINDS).forEach(k => left[k] = KINDS[k].count);
+      const placed = [];   // {k, x, y, el, tipped}，x/y 是盒子里的坐标：x 0–1 按盒宽，y 按盒宽同一单位
+      const BOX_AR = 508 / 900;   // 盒子图高/宽
+      // 盒底能放东西的范围（照空盒子那张图量的）
+      const IN = { l: 0.085, r: 0.915, t: 0.26 * BOX_AR, b: 0.80 * BOX_AR };
+      let strikes = 0, phase = "pack", sushiIdx = 0, tomatoIdx = 0;
+      const boxPt = e => { const r = box.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.width }; };
+      const srcCount = k => { const b = $("bp-srcs").querySelector(`[data-k="${k}"] b`); $("bp-srcs").querySelector(`[data-k="${k}"]`).classList.toggle("empty", left[k] <= 0); };
+      function putEl(it) {
+        const kd = KINDS[it.k];
+        it.el.style.left = (it.x * 100) + "%";
+        it.el.style.top = (it.y / BOX_AR * 100) + "%";
+        it.el.style.width = (kd.w * 100) + "%";
+        it.el.style.zIndex = String(10 + Math.round(it.y * 100));
+      }
+      function strike(msg) {
+        strikes++;
+        SFX.bad(); showCookFeedback("oops", { targetEl: box });
+        if (msg) toast(msg);
+        if (strikes >= 3 && phase === "pack") {
+          phase = "fail";
+          if (cookState.isPractice) {
+            lose("失手三回！练习模式帮你摆好啦");
+            itemsEl.innerHTML = `<img class="bp-full" src="${C}sushi-bento-full.webp" alt="">`;
+            box.querySelector("img").style.opacity = "0";
+            cookState.timers.push(setTimeout(() => finishPack(true), 900));
+          } else {
+            cookState.timers.push(setTimeout(() => finishCook(true), 1100));
+          }
+        }
+      }
+      // 放下时判：出边、压着、留缝（寿司要挨着盒壁或别的寿司，不然会倒）
+      function judge(it) {
+        const r = KINDS[it.k].r, tol = 0.022;
+        if (it.x - r < IN.l - 0.02 || it.x + r > IN.r + 0.02 || it.y - r * 0.6 < IN.t - 0.03 || it.y + r * 0.6 > IN.b + 0.03) return "out";
+        for (const o of placed) {
+          if (o === it || o.tipped) continue;
+          const d = Math.hypot(o.x - it.x, (o.y - it.y) * 1.25);
+          if (d < (r + KINDS[o.k].r) * 0.78) return "overlap";
+        }
+        if (it.k === "sushi") {
+          const wall = (it.x - r < IN.l + tol) || (it.x + r > IN.r - tol) || (it.y - r * 0.6 < IN.t + tol) || (it.y + r * 0.6 > IN.b - tol);
+          const touch = placed.some(o => o !== it && !o.tipped && Math.hypot(o.x - it.x, (o.y - it.y) * 1.25) < r + KINDS[o.k].r + tol);
+          if (!wall && !touch) return "gap";
+        }
+        return "ok";
+      }
+      // 夹子：拖着走，拖太快会滑掉
+      let hold = null;
+      function grab(k, e, existing) {
+        if (phase !== "pack") return;
+        e.preventDefault();
+        let it = existing;
+        if (!it) {
+          if (left[k] <= 0) return;
+          left[k]--; srcCount(k);
+          const kd = KINDS[k];
+          const img = k === "sushi" ? kd.imgs[sushiIdx++ % 6] : (k === "tomato" ? kd.imgs[tomatoIdx++ % 2] : kd.imgs[0]);
+          const el = document.createElement("img"); el.src = img; el.className = "bp-item"; el.alt = "";
+          itemsEl.appendChild(el);
+          it = { k, el, x: 0, y: 0, tipped: false };
+          el.addEventListener("pointerdown", ev => { if (it.tipped || placed.includes(it)) { const i = placed.indexOf(it); if (i >= 0) placed.splice(i, 1); it.tipped = false; it.el.classList.remove("tipped"); grab(it.k, ev, it); } });
+        } else {
+          const i = placed.indexOf(it); if (i >= 0) placed.splice(i, 1);
+        }
+        const p = boxPt(e);
+        it.x = p.x; it.y = p.y; putEl(it); it.el.classList.add("held");
+        hold = { it, lx: e.clientX, ly: e.clientY, lt: performance.now(), fast: 0, id: e.pointerId };
+        tongs.classList.add("on"); moveTongs(e);
+        SFX.pop();
+      }
+      function moveTongs(e) { const fr = $("cook-stage-frame").getBoundingClientRect(); tongs.style.left = ((e.clientX - fr.left) / fr.width * 100) + "%"; tongs.style.top = ((e.clientY - fr.top) / fr.height * 100) + "%"; }
+      function onMove(e) {
+        if (!hold || e.pointerId !== hold.id) return;
+        const now = performance.now(), dt = Math.max(1, now - hold.lt);
+        const bw = box.getBoundingClientRect().width;
+        const v = Math.hypot(e.clientX - hold.lx, e.clientY - hold.ly) / bw / dt * 1000;   // 每秒几个盒宽
+        hold.fast = v > 2.3 ? hold.fast + dt : Math.max(0, hold.fast - dt);
+        hold.lx = e.clientX; hold.ly = e.clientY; hold.lt = now;
+        const p = boxPt(e); hold.it.x = p.x; hold.it.y = p.y; putEl(hold.it); moveTongs(e);
+        if (hold.fast > 90) slip();
+      }
+      function slip() {
+        const it = hold.it; hold = null; tongs.classList.remove("on"); it.el.classList.remove("held");
+        const r = KINDS[it.k].r;
+        const inside = it.x > IN.l && it.x < IN.r && it.y > IN.t && it.y < IN.b;
+        if (inside) {
+          // 掉在盒子里：倒着躺下，得重新夹起来
+          it.tipped = true; it.el.classList.add("tipped"); placed.push(it);
+          SFX.bad(); toast("夹太快，掉了");
+        } else {
+          it.el.remove(); left[it.k]++; srcCount(it.k);
+          strike("掉到盒子外面了");
+        }
+        void r;
+      }
+      function onUp(e) {
+        if (!hold || e.pointerId !== hold.id) return;
+        const it = hold.it; hold = null; tongs.classList.remove("on"); it.el.classList.remove("held");
+        const res = judge(it);
+        if (res === "ok") {
+          placed.push(it); tone(880, 0.07, "sine", 0.05);
+          if (placed.filter(o => !o.tipped).length === 12 && Object.values(left).every(n => n === 0)) finishPack(false);
+          return;
+        }
+        if (res === "gap") {
+          it.tipped = true; it.el.classList.add("tipped"); placed.push(it);
+          strike("没挨着放，倒了");
+          return;
+        }
+        // 出边、压着：弹回去
+        it.el.classList.add("bounce");
+        cookState.timers.push(setTimeout(() => { it.el.remove(); }, 260));
+        left[it.k]++; srcCount(it.k);
+        strike(res === "out" ? "出盒子边了" : "压到别的了");
+      }
+      $("bp-srcs").querySelectorAll(".bp-src").forEach(s => s.addEventListener("pointerdown", e => grab(s.dataset.k, e)));
+      const layer = document.getElementById("cook-play-area");
+      const mv = e => onMove(e), up = e => onUp(e);
+      layer.addEventListener("pointermove", mv); layer.addEventListener("pointerup", up); layer.addEventListener("pointercancel", up);
+
+      function finishPack(rescued) {
+        if (phase === "done") return;
+        phase = "done";
+        layer.removeEventListener("pointermove", mv); layer.removeEventListener("pointerup", up); layer.removeEventListener("pointercancel", up);
+        $("bp-srcs").classList.add("sr-gone"); tongs.classList.remove("on");
+        if (!rescued) {
+          // 装满没有：盒底分四乘二格，哪格空着就扣一星
+          let empty = 0;
+          for (let gx = 0; gx < 4; gx++) for (let gy = 0; gy < 2; gy++) {
+            const cx = IN.l + (gx + 0.5) * (IN.r - IN.l) / 4, cy = IN.t + (gy + 0.5) * (IN.b - IN.t) / 2;
+            const hit = placed.some(o => Math.abs(o.x - cx) < (IN.r - IN.l) / 8 + KINDS[o.k].r * 0.6 && Math.abs(o.y - cy) < (IN.b - IN.t) / 4 + KINDS[o.k].r * 0.6);
+            if (!hit) empty++;
+          }
+          if (empty) { lose("盒子还空着一块"); showCookFeedback("good", { targetEl: box }); }
+          else { showCookFeedback(strikes ? "good" : "perfect", { targetEl: box }); SFX.ding(); }
+        }
+        soy.classList.remove("sr-hide");
+        cookState.timers.push(setTimeout(() => onDone(), 1300));
+      }
+    },
+
+    rainbowDrop(stepCfg, ctx, onDone) {
+      clearCookTimers();
+      const box = document.getElementById("bp-box");
+      if (!box) { onDone(); return; }
+      const rb = document.createElement("img");
+      rb.src = stepCfg.img || "img/kitchen/cook/sushi-rainbow.webp";
+      rb.className = "bp-rainbow"; rb.alt = "彩虹";
+      box.appendChild(rb);
+      requestAnimationFrame(() => requestAnimationFrame(() => rb.classList.add("down")));
+      cookState.timers.push(setTimeout(() => { SFX.win(); spawnShineGlints(box); }, 900));
+      cookState.timers.push(setTimeout(() => onDone(), stepCfg.holdMs || 2200));
+    },
+
     plateArrange(stepCfg, ctx, onDone) {
       clearCookTimers();
       setScene(stepCfg.scene || "plate");
