@@ -427,7 +427,7 @@
           items: [ { id: "cucumber", name: "黄瓜" }, { id: "avocado", name: "牛油果" }, { id: "carrot", name: "胡萝卜" }, { id: "tomato", name: "小番茄" } ] },
         { type: "sushiRice", scene: "board", part: "scoop" },
         { type: "season", scene: "board", keepStage: true, targetType: "tub", durationSec: 6, requiredSpices: ["香醋"] },
-        { type: "sushiRice", scene: "board", part: "mix", mixSec: 12 },   // 12.30 她试下来 20 秒剩 13 秒，定 12 秒
+        { type: "sushiRice", scene: "board", part: "mix", mixSec: 15 },   // 12.31 改切拌＋力道线，拌一次扇一次，15 秒
         { type: "cut", scene: "board", dragFromBasket: true,
           tasks: [
             { id: "avocado", name: "牛油果", mode: "half", cuts: 1, itemsCount: 1, timeLimitSec: 3, axisDeg: -8, bowlIndex: 1, halfPair: true,   /* 12.31 师爷重画成竖着的，刀从中间竖着下去；切开一半带核一半没核 */
@@ -9292,8 +9292,9 @@
       const overTub = p => { const t = tubRect(), w = t.r - t.l, h = t.b - t.t; return p.x > t.l + w * 0.08 && p.x < t.r - w * 0.08 && p.y > t.t - h * 0.15 && p.y < t.t + h * 0.8; };
 
       let phase = "scoop";
-      // 12.30 她定：两轮（拌四下、扇四下，来回两遍），不要 Done，跟别的步骤一样计时
-      const STIR_EACH = 4, ROUNDS = 2, MIX_SEC = stepCfg.mixSec || 20;
+      // 12.31 她定：拌一次＋扇一次，限时 15 秒。拌是切拌：饭勺进饭变沉、慢半拍跟手；砧板上方那根力道线管推的速度，
+      //   金＝刚好，粉＝太快（粉里半秒“饭拌烂了”扣一星，一步最多一回），绿＝慢（不罚）。每切一道线从两头往中间亮一截，稳得越多亮得越多，亮满就拌好
+      const FANS_NEED = 4, MIX_SEC = stepCfg.mixSec || 15;
       const RING_R = 26, RING_C = +(2 * Math.PI * RING_R).toFixed(2);
       let mixTimer = null, mixLeft = MIX_SEC, ringWrap = null;
       function showMixRing() {
@@ -9319,7 +9320,50 @@
       }
       let stirs = 0, fans = 0, active = "paddle", circled = false;
       const setSteam = v => { steamEl.style.opacity = Math.max(0, v).toFixed(2); };
-      const setMix = () => { const m = Math.min(1, stirs / (STIR_EACH * ROUNDS)); vin.style.opacity = m.toFixed(2); };
+      // 力道线（照卷寿司那根）
+      let mixProg = 0, T = 0, fastMs = 0, mushed = false, gaugeWrap = null, gcv = null, gctx = null, gRaf = null, gLast = 0, lastFingerT = 0;
+      let strokeGold = 0, strokeAll = 0;
+      const setMix = () => { vin.style.opacity = Math.min(1, mixProg).toFixed(2); };
+      function showGauge() {
+        if (gaugeWrap) return;
+        gaugeWrap = document.createElement("div"); gaugeWrap.className = "rl-gauge sr-mixgauge";
+        gaugeWrap.innerHTML = `<canvas></canvas>`;
+        frame.appendChild(gaugeWrap);
+        gcv = gaugeWrap.querySelector("canvas"); gctx = gcv.getContext("2d");
+        const r = gaugeWrap.getBoundingClientRect(); gcv.width = Math.round(r.width * 2); gcv.height = Math.round(r.height * 2);
+        const tick = now => {
+          if (!gaugeWrap || phase !== "mix") { gRaf = null; return; }
+          const dt = Math.min(60, now - (gLast || now)); gLast = now;
+          if (active === "paddle") {
+            if (now - lastFingerT > 90) T += (-1 - T) * Math.min(1, dt / 700);   // 手停了，珠子慢慢滑回绿
+            if (T > 0.35 && drag && drag.kind === "paddle") { fastMs += dt; if (fastMs > 500 && !mushed) { mushed = true; showCookFeedback("oops", { targetEl: tub }); lose("推太快，饭拌烂了"); } }
+            else fastMs = Math.max(0, fastMs - dt * 2);
+          }
+          drawGauge();
+          gRaf = requestAnimationFrame(tick);
+        };
+        gRaf = requestAnimationFrame(tick);
+      }
+      function drawGauge() {
+        const W = gcv.width, H = gcv.height, y = H / 2, x0 = W * 0.04, x1 = W * 0.96, L = x1 - x0;
+        gctx.clearRect(0, 0, W, H);
+        const zone = 0.35, mid = x0 + L / 2, zw = L * zone / 2;
+        const seg = (a, b, col, w, blur, glow) => { gctx.save(); gctx.strokeStyle = col; gctx.lineWidth = w; gctx.lineCap = "round"; gctx.shadowColor = glow; gctx.shadowBlur = blur; gctx.beginPath(); gctx.moveTo(a, y); gctx.lineTo(b, y); gctx.stroke(); gctx.restore(); };
+        const inFast = T > zone, inSlow = T < -zone;
+        seg(x0, mid - zw, inSlow ? "rgba(62,208,160,.95)" : "rgba(238,196,92,.55)", H * 0.16, inSlow ? 10 : 6, inSlow ? "rgba(104,232,188,.9)" : "rgba(255,212,74,.6)");
+        seg(mid + zw, x1, inFast ? "rgba(240,150,176,.95)" : "rgba(238,196,92,.55)", H * 0.16, inFast ? 10 : 6, inFast ? "rgba(244,152,188,.9)" : "rgba(255,212,74,.6)");
+        seg(mid - zw, mid + zw, "rgba(250,206,78,.98)", H * 0.22, 14, "rgba(255,212,74,.95)");
+        seg(mid - zw, mid + zw, "rgba(255,240,170,.95)", H * 0.07, 0, "transparent");
+        for (let n = 0; n < 26; n++) { const gx = x0 + ((n * 97.3) % 1) * L + ((n * 37) % L); const xx = x0 + ((gx - x0) % L); gctx.fillStyle = n % 3 ? "rgba(255,240,180,.9)" : "rgba(255,255,240,.95)"; gctx.fillRect(xx, y - H * 0.1 + ((n * 13) % 7) * H * 0.03, 2.2, 2.2); }
+        // 拌了多少：从两头往中间亮
+        const reach = L / 2 * Math.min(1, mixProg);
+        if (reach > 0) { seg(x0, x0 + reach, "rgba(255,226,114,1)", H * 0.24, 16, "rgba(255,212,74,1)"); seg(x1 - reach, x1, "rgba(255,226,114,1)", H * 0.24, 16, "rgba(255,212,74,1)"); }
+        if (active !== "paddle") return;
+        const bx = mid + Math.max(-1, Math.min(1, T)) * L / 2;
+        const g = gctx.createRadialGradient(bx, y, 0, bx, y, H * 0.42);
+        g.addColorStop(0, "rgba(255,255,245,1)"); g.addColorStop(0.45, inFast ? "rgba(246,170,196,1)" : (inSlow ? "rgba(110,229,190,1)" : "rgba(255,222,120,1)")); g.addColorStop(1, "rgba(255,210,90,0)");
+        gctx.fillStyle = g; gctx.beginPath(); gctx.arc(bx, y, H * 0.42, 0, Math.PI * 2); gctx.fill();
+      }
 
       // ① 点一下空桶，盛进热饭
       tub.addEventListener("pointerdown", e => {
@@ -9389,7 +9433,7 @@
         phase = "mix";
         paddle.classList.remove("sr-hide"); fan.classList.remove("sr-hide");
         setActive("paddle");
-        showMixRing();
+        showMixRing(); showGauge();
       };
       vinTool.addEventListener("pointerup", endPour);
       vinTool.addEventListener("pointercancel", endPour);
@@ -9409,7 +9453,7 @@
         el.setPointerCapture(e.pointerId);
         startMixTimer();
         const p = fpt(e);
-        drag = { el, kind, last: p, lt: performance.now(), run: 0, runDir: null, inTub: 0, turn: 0, lastAng: null, rot: kind === "fan" ? 0 : -12, peak: 0, lastSign: 0 };
+        drag = { el, kind, last: p, lt: performance.now(), run: 0, runDir: null, inTub: 0, turn: 0, lastAng: null, rot: kind === "fan" ? 0 : -12, peak: 0, lastSign: 0, pos: { x: p.x, y: p.y }, finger: p };
         el.classList.add("held");
         holdTool(p, 0);
       }
@@ -9445,14 +9489,28 @@
         const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy);
         drag.last = p; drag.lt = now;
         if (drag.kind === "paddle") {
-          const tilt = Math.max(-26, Math.min(26, dx / dt * 1000 * 0.35));
+          // 12.31 阻力：勺子在饭里慢半拍跟手（饭又黏又沉），出了饭就轻了
+          const inRice = overTub(drag.pos);
+          const k = inRice ? 0.22 : 0.7;
+          const op = drag.pos;
+          drag.pos = { x: op.x + (p.x - op.x) * k, y: op.y + (p.y - op.y) * k };
+          const pdx = drag.pos.x - op.x, pdy = drag.pos.y - op.y, pd = Math.hypot(pdx, pdy);
+          const tilt = Math.max(-26, Math.min(26, pdx / dt * 1000 * 0.35));
           drag.rot += (-12 + tilt - drag.rot) * 0.3;
-          holdTool(p, drag.rot);
-          if (d < 0.3 || !overTub(p)) { if (!overTub(p)) drag.run = 0; return; }
+          holdTool(drag.pos, drag.rot);
+          // 力道：手指推的速度（每秒推过画面的百分之几）
+          if (inRice && d > 0.05) {
+            lastFingerT = now;
+            const v = d / dt * 1000;
+            const target = Math.max(-1, Math.min(1, (v - 50) / 45));
+            T += (target - T) * 0.25;
+            strokeAll += dt; if (Math.abs(T) <= 0.35) strokeGold += dt;
+          }
+          if (pd < 0.15 || !inRice) { if (!inRice) drag.run = 0; return; }
           // 12.30 她来回翻饭也吃了“别转圈搅”的 Oops：往回一翻方向一下转 180°，两下就凑够一圈。
           // 只把平平顺顺拐过去的弯算进转圈，掉头那一下不算，一掉头就从头数
-          if (d >= 1) {
-            const ang = Math.atan2(dy, dx);
+          if (pd >= 0.6) {
+            const ang = Math.atan2(pdy, pdx);
             if (drag.lastAng !== null) {
               let da = ang - drag.lastAng; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
               if (Math.abs(da) > 1.2) drag.turn = 0; else drag.turn += da;
@@ -9460,10 +9518,10 @@
             drag.lastAng = ang;
           }
           // 一下 = 在饭里朝一个方向划过一段，再往回翻
-          const dir = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : (Math.sign(dy) * 2);
-          if (drag.runDir !== null && dir !== drag.runDir && drag.run > 7) { flipOnce(p, Math.sign(drag.runDir) || 1); if (!drag) return; drag.run = 0; }
+          const dir = Math.abs(pdx) >= Math.abs(pdy) ? Math.sign(pdx) : (Math.sign(pdy) * 2);
+          if (drag.runDir !== null && dir !== drag.runDir && drag.run > 7) { flipOnce(drag.pos, Math.sign(drag.runDir) || 1); if (!drag) return; drag.run = 0; }
           if (dir !== drag.runDir) { drag.runDir = dir; if (drag.run <= 7) drag.run = 0; }
-          drag.run += d;
+          drag.run += pd;
         } else {
           const vx = dx / dt * 1000;
           const target = Math.max(-34, Math.min(34, vx * 0.22));
@@ -9492,7 +9550,7 @@
       }
       function endTool() {
         if (!drag) return;
-        if (drag.kind === "paddle" && drag.run > 7 && drag.last && overTub(drag.last)) flipOnce(drag.last, Math.sign(drag.runDir) || 1);
+        if (drag.kind === "paddle" && drag.run > 7 && drag.pos && overTub(drag.pos)) flipOnce(drag.pos, Math.sign(drag.runDir) || 1);
         if (drag && drag.kind === "paddle" && Math.abs(drag.turn) > Math.PI * 1.7 && !circled) {
           circled = true; showCookFeedback("oops", { targetEl: tub }); lose("醋饭要切着拌，别转圈搅");
         }
@@ -9502,15 +9560,19 @@
         drag = null;
       }
       function countStir() {
-        stirs++; SFX.pop(); setMix();
-        if (stirs % STIR_EACH === 0) { setActive("fan"); endToolSoon(); }
-        checkDone();
+        // 这一道切得稳不稳：金里推的时间占几成，稳的亮一大截（五道亮满），乱的亮一小截
+        const g = strokeAll > 0 ? strokeGold / strokeAll : 0.5;
+        strokeGold = 0; strokeAll = 0;
+        stirs++; SFX.pop();
+        mixProg = Math.min(1, mixProg + 0.2 * (0.45 + 0.55 * g));
+        setMix();
+        if (mixProg >= 0.999) { setActive("fan"); endToolSoon(); }
       }
       function countFan() {
-        if (fans >= STIR_EACH * ROUNDS) return;
+        if (active !== "fan" || fans >= FANS_NEED) return;
         fans++; tone(520 + fans * 18, 0.06, "sine", 0.04);
-        setSteam(1 - fans / (STIR_EACH * ROUNDS));
-        if (fans % STIR_EACH === 0) { setActive("paddle"); endToolSoon(); }
+        setSteam(1 - fans / FANS_NEED);
+        if (fans >= FANS_NEED) endToolSoon();
         checkDone();
       }
       function endToolSoon() { const d = drag; if (!d) return; drag = null; d.el.classList.remove("held"); rest(d.el, d.kind === "fan" ? FAN_REST : PADDLE_REST, d.kind === "fan" ? 10 : -18); }
@@ -9522,7 +9584,7 @@
       });
       function checkDone() {
         if (phase !== "mix") return;
-        if (stirs >= STIR_EACH * ROUNDS && fans >= STIR_EACH * ROUNDS) finish(false);
+        if (mixProg >= 0.999 && fans >= FANS_NEED) finish(false);
       }
       function finish(early) {
         if (phase === "done") return;
@@ -9530,9 +9592,10 @@
         paddle.classList.remove("glow"); fan.classList.remove("glow"); doneBtn.classList.add("sr-hide");
         if (mixTimer) clearInterval(mixTimer);
         if (ringWrap) ringWrap.remove();
+        if (gaugeWrap) { gaugeWrap.remove(); gaugeWrap = null; }
         if (drag) { drag.el.classList.remove("held"); drag = null; }
         if (early) { setSteam(0); vin.style.opacity = "1"; showCookFeedback("oops", { targetEl: tub }); lose("时间到啦，饭拌得慢了，扣 1 颗星"); }
-        else { setSteam(0); vin.style.opacity = "1"; showCookFeedback(circled ? "good" : "perfect", { targetEl: tub }); SFX.ding(); spawnShineGlints(tub); }
+        else { setSteam(0); vin.style.opacity = "1"; showCookFeedback(circled || mushed ? "good" : "perfect", { targetEl: tub }); SFX.ding(); spawnShineGlints(tub); }
         cookState.timers.push(setTimeout(() => onDone(), 1100));
       }
       doneBtn.addEventListener("pointerdown", e => {
@@ -9545,7 +9608,7 @@
         vinTool.classList.add("sr-hide");
         paddle.classList.remove("sr-hide"); fan.classList.remove("sr-hide");
         setActive("paddle");
-        showMixRing();
+        showMixRing(); showGauge();
       }
     },
 
