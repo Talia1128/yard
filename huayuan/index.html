@@ -548,10 +548,10 @@
   .uni{position:absolute;z-index:901;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(60,50,40,.25))}`;
   document.head.appendChild(st);
   const pl = document.createElement("div"); pl.className = "uplate"; pl.style.left = px + "%"; pl.style.top = py + "%"; g.appendChild(pl);
-  const u = new Image(); u.className = "uni"; u.src = "test-unicorn.webp"; u.alt = "";
+  const u = new Image(); u.className = "uni"; const L = q.get("dir") === "l"; u.src = L ? "test-unicorn-l.webp" : "test-unicorn.webp"; u.alt = "";
   // 鼻尖在图里 (81.9%, 83.5%)；花园图宽高比 877:1792，独角兽图 900:607
   const H = W * (607 / 900) * (877 / 1792);
-  u.style.width = W + "%"; u.style.left = (px - 0.819 * W) + "%"; u.style.top = (py - 0.012 * 0 - 0.835 * H - 0.6) + "%";
+  u.style.width = W + "%"; u.style.left = (px - (L ? 0.181 : 0.819) * W) + "%"; u.style.top = (py - 0.012 * 0 - 0.835 * H - 0.6) + "%";
   g.appendChild(u);
 })();
 </script>
