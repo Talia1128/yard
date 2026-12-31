@@ -1008,7 +1008,8 @@ Promise.all([
 <script>
 // 12.31 夜试摆独角兽：?view=kitchen&test_unicorn=1（&dir=l 朝左，&uw=宽度%）。白天景、撤工具栏，马能拖着摆，左下角小字是它的位置，告诉桑尼就行
 (() => {
-  const q = new URLSearchParams(location.search); if (!q.has("test_unicorn")) return;
+  const q = new URLSearchParams(location.search), TEST_ON = true;   // 12.31 夜她在桌面 web app 里测，带不了网址参数，先打开；测完改回 false
+  if (!TEST_ON && !q.has("test_unicorn")) return;
   const go = () => {
     const host = document.getElementById("k-table-vases"); if (!host) return setTimeout(go, 300);
     const par = host.parentElement;
