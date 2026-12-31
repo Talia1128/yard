@@ -1014,17 +1014,30 @@ Promise.all([
     const host = document.getElementById("k-table-vases"); if (!host) return setTimeout(go, 300);
     const par = host.parentElement;
     const kn = document.getElementById("kitchen-bg-night"); if (kn) { kn.style.opacity = 0; kn.classList.add("hidden"); }
-    const st = document.createElement("style"); st.textContent = "#k-dock{display:none!important} #kitchen-bg-night{opacity:0!important}"; document.head.appendChild(st);
+    const st = document.createElement("style"); st.textContent = `#kitchen-bg-night{opacity:0!important} #k-butterfly-jar{visibility:hidden!important}
+      #k-dock.uni-tuck{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.6);transition:opacity .35s,transform .35s}
+      #k-dock.uni-out{left:1.5%!important;bottom:auto!important;top:62.5%;width:32vw!important;transform:none!important;opacity:1;pointer-events:auto;transition:opacity .35s}
+      #uni-hold{position:absolute;left:0;top:62%;width:33%;height:11%;z-index:79;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`; document.head.appendChild(st);
     const W = +(q.get("uw") || 72), L = q.get("dir") === "l";
     const u = new Image(); u.src = L ? "test-unicorn-l.webp" : "test-unicorn.webp"; u.draggable = false;
-    let x = L ? 100 - W - 4 : 4, y = 100 - W * (607 / 900) * (par.clientWidth / par.clientHeight);
+    const UH = W * (607 / 900) * (par.clientWidth / par.clientHeight);
+    let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_test_pos") || "null"); } catch (_) {}
+    let x = saved ? saved.x : (L ? 100 - W - 3.5 : 3.5), y = saved ? saved.y : 94.7 - UH;   // 12.31 23:52 她摆的那个位置
+    // 工具栏：独角兽在的时候藏起来；长按左边木桶上方那块（她画的红框）两秒，工具栏在那儿弹出来；点别处再收回去
+    const dock = document.getElementById("k-dock"); if (dock) dock.classList.add("uni-tuck");
+    const hold = document.createElement("div"); hold.id = "uni-hold"; par.appendChild(hold);
+    let ht = null;
+    hold.addEventListener("pointerdown", e => { e.preventDefault(); clearTimeout(ht); ht = setTimeout(() => { if (dock) { dock.classList.remove("uni-tuck"); dock.classList.add("uni-out"); } if (navigator.vibrate) navigator.vibrate(15); }, 2000); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(ev => hold.addEventListener(ev, () => clearTimeout(ht)));
+    hold.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("pointerdown", e => { if (!dock || !dock.classList.contains("uni-out")) return; if (dock.contains(e.target) || e.target === hold) return; dock.classList.remove("uni-out"); dock.classList.add("uni-tuck"); }, true);
     u.style.cssText = `position:absolute;z-index:80;width:${W}%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 4px 5px rgba(60,50,40,.25))`;
     const tag = document.createElement("div"); tag.style.cssText = "position:absolute;left:2%;bottom:1%;z-index:81;font:11px -apple-system,sans-serif;color:rgba(60,50,40,.7);background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px";
     const put = () => { u.style.left = x + "%"; u.style.top = y + "%"; tag.textContent = `x ${x.toFixed(1)}  y ${y.toFixed(1)}  宽 ${W}`; };
     let sx, sy, ox, oy;
     u.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); u.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; ox = x; oy = y; });
     u.addEventListener("pointermove", e => { if (sx == null) return; const r = par.getBoundingClientRect(); x = ox + (e.clientX - sx) / r.width * 100; y = oy + (e.clientY - sy) / r.height * 100; put(); });
-    const end = () => { sx = null; }; u.addEventListener("pointerup", end); u.addEventListener("pointercancel", end);
+    const end = () => { if (sx != null) try { localStorage.setItem("uni_test_pos", JSON.stringify({ x, y })); } catch (_) {} sx = null; }; u.addEventListener("pointerup", end); u.addEventListener("pointercancel", end);
     u.addEventListener("click", e => e.stopPropagation());
     par.appendChild(u); par.appendChild(tag); put();
   };
