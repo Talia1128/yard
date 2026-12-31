@@ -1016,14 +1016,14 @@ Promise.all([
     const kn = document.getElementById("kitchen-bg-night"); if (kn) { kn.style.opacity = 0; kn.classList.add("hidden"); }
     const st = document.createElement("style"); st.textContent = `#kitchen-bg-night{opacity:0!important} #k-butterfly-jar{visibility:hidden!important}
       #k-dock.uni-tuck{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.6);transition:opacity .35s,transform .35s}
-      #k-dock.uni-out{left:1.5%!important;bottom:auto!important;top:62.5%;width:32vw!important;transform:none!important;opacity:1;pointer-events:auto;transition:opacity .35s}
-      #uni-hold{position:absolute;left:0;top:62%;width:33%;height:11%;z-index:79;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`; document.head.appendChild(st);
+      #k-dock.uni-out{left:1.5%!important;bottom:auto!important;top:64%;width:32vw!important;transform:none!important;opacity:1;pointer-events:auto;transition:opacity .35s}
+      #uni-hold{position:absolute;left:4%;top:60.5%;width:19%;height:8.5%;border-radius:40%;z-index:79;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`; document.head.appendChild(st);
     const W = +(q.get("uw") || 72), L = q.get("dir") === "l";
     const u = new Image(); u.src = L ? "test-unicorn-l.webp" : "test-unicorn.webp"; u.draggable = false;
     const UH = W * (607 / 900) * (par.clientWidth / par.clientHeight);
     let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_test_pos2") || "null"); } catch (_) {}
     let x = saved ? saved.x : (L ? 100 - W - 6 : 6), y = saved ? saved.y : 65.5;   // 12.31 23:52 她摆的那个位置（按厨房底图算的百分比；她手机上底图下面被裁掉一截，不能按屏幕算）
-    // 工具栏：独角兽在的时候藏起来；长按左边木桶上方那块（她画的红框）两秒，工具栏在那儿弹出来；点别处再收回去
+    // 工具栏：独角兽在的时候藏起来；长按左边那只大木桶两秒（她 00:11 改的），工具栏在木桶上方那块（她画的红框）弹出来；点别处再收回去
     const dock = document.getElementById("k-dock"); if (dock) dock.classList.add("uni-tuck");
     const hold = document.createElement("div"); hold.id = "uni-hold"; par.appendChild(hold);
     let ht = null;
