@@ -1021,8 +1021,8 @@ Promise.all([
     const W = +(q.get("uw") || 72), L = q.get("dir") === "l";
     const u = new Image(); u.src = L ? "test-unicorn-l.webp" : "test-unicorn.webp"; u.draggable = false;
     const UH = W * (607 / 900) * (par.clientWidth / par.clientHeight);
-    let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_test_pos") || "null"); } catch (_) {}
-    let x = saved ? saved.x : (L ? 100 - W - 3.5 : 3.5), y = saved ? saved.y : 94.7 - UH;   // 12.31 23:52 她摆的那个位置
+    let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_test_pos2") || "null"); } catch (_) {}
+    let x = saved ? saved.x : (L ? 100 - W - 6 : 6), y = saved ? saved.y : 65.5;   // 12.31 23:52 她摆的那个位置（按厨房底图算的百分比；她手机上底图下面被裁掉一截，不能按屏幕算）
     // 工具栏：独角兽在的时候藏起来；长按左边木桶上方那块（她画的红框）两秒，工具栏在那儿弹出来；点别处再收回去
     const dock = document.getElementById("k-dock"); if (dock) dock.classList.add("uni-tuck");
     const hold = document.createElement("div"); hold.id = "uni-hold"; par.appendChild(hold);
@@ -1037,7 +1037,7 @@ Promise.all([
     let sx, sy, ox, oy;
     u.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); u.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; ox = x; oy = y; });
     u.addEventListener("pointermove", e => { if (sx == null) return; const r = par.getBoundingClientRect(); x = ox + (e.clientX - sx) / r.width * 100; y = oy + (e.clientY - sy) / r.height * 100; put(); });
-    const end = () => { if (sx != null) try { localStorage.setItem("uni_test_pos", JSON.stringify({ x, y })); } catch (_) {} sx = null; }; u.addEventListener("pointerup", end); u.addEventListener("pointercancel", end);
+    const end = () => { if (sx != null) try { localStorage.setItem("uni_test_pos2", JSON.stringify({ x, y })); } catch (_) {} sx = null; }; u.addEventListener("pointerup", end); u.addEventListener("pointercancel", end);
     u.addEventListener("click", e => e.stopPropagation());
     par.appendChild(u); par.appendChild(tag); put();
   };
