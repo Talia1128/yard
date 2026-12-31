@@ -3182,5 +3182,5 @@
 .rl-gauge.ripe { filter: drop-shadow(0 0 8px rgba(255,220,110,.95)); }
 .rl-cyl { position: absolute; top: -3%; height: 106%; border-radius: 40% / 6%; background-repeat: no-repeat; pointer-events: none; box-shadow: inset 6px 0 8px rgba(80,45,10,.45), inset -6px 0 8px rgba(80,45,10,.45), 2px 3px 6px rgba(60,30,5,.3); }
 .rl-cyl::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(60,30,5,.35), rgba(255,240,200,.25) 45%, rgba(255,250,230,.35) 55%, rgba(60,30,5,.4)); }
-/* 12.31 她说拌饭那根金线细，加粗一倍 */
-.rl-gauge.sr-mixgauge { height: 4.2%; }
+/* 12.31 她说金线细，加粗一倍；卷寿司那根一起改，统一 */
+.rl-gauge, .rl-gauge.sr-mixgauge { height: 4.2%; }

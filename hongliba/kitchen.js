@@ -9348,7 +9348,7 @@
         const W = gcv.width, H = gcv.height, y = H / 2, x0 = W * 0.04, x1 = W * 0.96, L = x1 - x0;
         gctx.clearRect(0, 0, W, H);
         const zone = 0.35, mid = x0 + L / 2, zw = L * zone / 2;
-        const seg = (a, b, col, w, blur, glow) => { gctx.save(); gctx.strokeStyle = col; gctx.lineWidth = w; gctx.lineCap = "round"; gctx.shadowColor = glow; gctx.shadowBlur = blur; gctx.beginPath(); gctx.moveTo(a, y); gctx.lineTo(b, y); gctx.stroke(); gctx.restore(); };
+        const seg = (a, b, col, w, blur, glow) => { gctx.save(); gctx.strokeStyle = col; gctx.lineWidth = w; gctx.lineCap = "butt"; gctx.shadowColor = glow; gctx.shadowBlur = blur; gctx.beginPath(); gctx.moveTo(a, y); gctx.lineTo(b, y); gctx.stroke(); gctx.restore(); };
         const inFast = T > zone, inSlow = T < -zone;
         seg(x0, mid - zw, inSlow ? "rgba(62,208,160,.95)" : "rgba(238,196,92,.55)", H * 0.16, inSlow ? 10 : 6, inSlow ? "rgba(104,232,188,.9)" : "rgba(255,212,74,.6)");
         seg(mid + zw, x1, inFast ? "rgba(240,150,176,.95)" : "rgba(238,196,92,.55)", H * 0.16, inFast ? 10 : 6, inFast ? "rgba(244,152,188,.9)" : "rgba(255,212,74,.6)");
@@ -9746,7 +9746,7 @@
         const W = gcv.width, H = gcv.height, y = H / 2, x0 = W * 0.04, x1 = W * 0.96, L = x1 - x0;
         gctx.clearRect(0, 0, W, H);
         const zone = 0.35, mid = x0 + L / 2, zw = L * zone / 2;
-        const seg = (a, b, col, w, blur, glow) => { gctx.save(); gctx.strokeStyle = col; gctx.lineWidth = w; gctx.lineCap = "round"; gctx.shadowColor = glow; gctx.shadowBlur = blur; gctx.beginPath(); gctx.moveTo(a, y); gctx.lineTo(b, y); gctx.stroke(); gctx.restore(); };
+        const seg = (a, b, col, w, blur, glow) => { gctx.save(); gctx.strokeStyle = col; gctx.lineWidth = w; gctx.lineCap = "butt"; gctx.shadowColor = glow; gctx.shadowBlur = blur; gctx.beginPath(); gctx.moveTo(a, y); gctx.lineTo(b, y); gctx.stroke(); gctx.restore(); };
         const inFast = fillFrom === undefined && T > zone, inLoose = fillFrom === undefined && T < -zone;
         // 左段（松）、中段（刚好）、右段（太快）
         seg(x0, mid - zw, inLoose ? "rgba(62,208,160,.95)" : "rgba(238,196,92,.55)", H * 0.16, inLoose ? 10 : 6, inLoose ? "rgba(104,232,188,.9)" : "rgba(255,212,74,.6)");   // 12.30 她说灰看不出，改成 Good 那个绿
