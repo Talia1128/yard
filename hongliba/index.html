@@ -1005,5 +1005,30 @@ Promise.all([
 <script src="seagull.js?v=10"></script>
 <script src="garden-fx.js?v=5"></script>
 <script src="aquarium.js?v=7"></script>
+<script>
+// 12.31 夜试摆独角兽：?view=kitchen&test_unicorn=1（&dir=l 朝左，&uw=宽度%）。白天景、撤工具栏，马能拖着摆，左下角小字是它的位置，告诉桑尼就行
+(() => {
+  const q = new URLSearchParams(location.search); if (!q.has("test_unicorn")) return;
+  const go = () => {
+    const host = document.getElementById("k-table-vases"); if (!host) return setTimeout(go, 300);
+    const par = host.parentElement;
+    const kn = document.getElementById("kitchen-bg-night"); if (kn) { kn.style.opacity = 0; kn.classList.add("hidden"); }
+    const st = document.createElement("style"); st.textContent = "#k-dock{display:none!important} #kitchen-bg-night{opacity:0!important}"; document.head.appendChild(st);
+    const W = +(q.get("uw") || 72), L = q.get("dir") === "l";
+    const u = new Image(); u.src = L ? "test-unicorn-l.webp" : "test-unicorn.webp"; u.draggable = false;
+    let x = L ? 100 - W - 4 : 4, y = 100 - W * (607 / 900) * (par.clientWidth / par.clientHeight);
+    u.style.cssText = `position:absolute;z-index:80;width:${W}%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 4px 5px rgba(60,50,40,.25))`;
+    const tag = document.createElement("div"); tag.style.cssText = "position:absolute;left:2%;bottom:1%;z-index:81;font:11px -apple-system,sans-serif;color:rgba(60,50,40,.7);background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px";
+    const put = () => { u.style.left = x + "%"; u.style.top = y + "%"; tag.textContent = `x ${x.toFixed(1)}  y ${y.toFixed(1)}  宽 ${W}`; };
+    let sx, sy, ox, oy;
+    u.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); u.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; ox = x; oy = y; });
+    u.addEventListener("pointermove", e => { if (sx == null) return; const r = par.getBoundingClientRect(); x = ox + (e.clientX - sx) / r.width * 100; y = oy + (e.clientY - sy) / r.height * 100; put(); });
+    const end = () => { sx = null; }; u.addEventListener("pointerup", end); u.addEventListener("pointercancel", end);
+    u.addEventListener("click", e => e.stopPropagation());
+    par.appendChild(u); par.appendChild(tag); put();
+  };
+  addEventListener("load", () => setTimeout(go, 600));
+})();
+</script>
 </body>
 </html>
