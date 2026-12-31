@@ -535,5 +535,25 @@
   const hit = L.filter(x => x.at === today); if (hit.length) show(hit[hit.length - 1].said === "汐汐" ? "x" : "s");
 })();
 </script>
+<script>
+// 12.31 夜试独角兽（?test=unicorn）：花瓶先撤，那里摆一只空盘，独角兽低头够盘子。只是试大小高低，图是她传的测试图
+(() => {
+  const q = new URLSearchParams(location.search); if (q.get("test") !== "unicorn") return;
+  const g = document.getElementById("g"); if (!g) return;
+  const px = +(q.get("px") || 31), py = +(q.get("py") || 58.6), W = +(q.get("uw") || 55);
+  const st = document.createElement("style");
+  st.textContent = `.ti[data-k="vase"]{display:none!important}
+  .uplate{position:absolute;width:11%;aspect-ratio:3.2/1;transform:translate(-50%,-50%);border-radius:50%;z-index:900;
+    background:radial-gradient(ellipse at 50% 46%,#fffdf8 0 52%,#f1ebe1 60%,#fbf8f2 70%,#e6ded2 100%);box-shadow:0 2px 3px rgba(80,70,60,.28)}
+  .uni{position:absolute;z-index:901;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(60,50,40,.25))}`;
+  document.head.appendChild(st);
+  const pl = document.createElement("div"); pl.className = "uplate"; pl.style.left = px + "%"; pl.style.top = py + "%"; g.appendChild(pl);
+  const u = new Image(); u.className = "uni"; u.src = "test-unicorn.webp"; u.alt = "";
+  // 鼻尖在图里 (81.9%, 83.5%)；花园图宽高比 877:1792，独角兽图 900:607
+  const H = W * (607 / 900) * (877 / 1792);
+  u.style.width = W + "%"; u.style.left = (px - 0.819 * W) + "%"; u.style.top = (py - 0.012 * 0 - 0.835 * H - 0.6) + "%";
+  g.appendChild(u);
+})();
+</script>
 </body>
 </html>
