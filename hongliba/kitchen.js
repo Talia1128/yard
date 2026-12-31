@@ -9880,7 +9880,7 @@
           const f = (now - sq.t0) / 1850;
           drawLine(f);
           if (f >= 1) gaugeWrap.classList.add("ripe");
-          if ((now - sq.t0) > 2600) { endSqueeze(); return; }
+          if ((now - sq.t0) > 3300) { endSqueeze(); return; }
           sq.raf = requestAnimationFrame(tick);
         };
         sq.raf = requestAnimationFrame(tick);
@@ -9891,8 +9891,9 @@
         const held = performance.now() - sq.t0; sq = null;
         gaugeWrap.classList.remove("ripe");
         if (held < 500) { drawLine(0); mat.classList.add("glow-press"); return; }   // 只是碰了一下，再按
-        if (held < 1500) { showCookFeedback("oops", { targetEl: mat }); lose("松手早了，没压紧"); }
-        else if (held > 2300) { showCookFeedback("oops", { targetEl: mat }); lose("按太久，饭压扁了"); }
+        // 12.31 她亮满了才松手也吃了 Oops：原来亮满后只给 0.45 秒，手机上看见再松手就过了。改成亮满前后都宽一点
+        if (held < 1700) { showCookFeedback("oops", { targetEl: mat }); lose("松手早了，没压紧"); }
+        else if (held > 2700) { showCookFeedback("oops", { targetEl: mat }); lose("按太久，饭压扁了"); }
         else { showCookFeedback("perfect", { targetEl: mat }); }
         pressed();
       }
