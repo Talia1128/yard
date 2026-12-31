@@ -1314,8 +1314,11 @@
     // 提取本道菜所需的正选调料（用于五个小瓷碟第 2 页翻页展示）
     const seasonStep = (rec.steps || []).find(st => st.type === "season" && Array.isArray(st.requiredSpices) && st.requiredSpices.length > 0);
     const reqSpices = seasonStep ? seasonStep.requiredSpices : [];
-    const hasSpicePage = reqSpices.length > 0;
-    if (!hasSpicePage) activePearlPage = 0;
+    // 12.31 她说：瓷碟顺着排，食材排完接着排调料，五个一页往后翻（寿司有七样食材，第一页放不下）
+    const plateItems = Object.entries(rec.need).map(([k, v]) => ({ k, v })).concat(reqSpices.map(s => ({ k: s, spice: true })));
+    const pageCount = Math.max(1, Math.ceil(plateItems.length / 5));
+    const hasSpicePage = pageCount > 1;
+    if (activePearlPage > pageCount - 1) activePearlPage = 0;
 
     // 首次解锁日期与谁做的
     let firstDate = entry.firstDate || "";
@@ -1348,10 +1351,11 @@
     if (DEV_UNLOCK_COOK) canCook = true;
 
     // 五个波浪瓷碟（第 1 页放主料，第 2 页放所需调料瓶）
-    const platesHtml = activePearlPage === 1
-      ? [0, 1, 2, 3, 4].map(i => {
-          const spName = reqSpices[i];
-          if (!spName) return `<div class="pearl-plate p${i + 1} empty"></div>`;
+    const platesHtml = [0, 1, 2, 3, 4].map(i => {
+          const item = plateItems[activePearlPage * 5 + i];
+          if (!item) return `<div class="pearl-plate p${i + 1} empty"></div>`;
+          if (!item.spice) return ingPlate(i, item.k, item.v);
+          const spName = item.k;
           const it = ITEMS[spName] || {};
           const fxSpec = SPICE_FX_SPECS[spName] || {};
           const wideCls = fxSpec.deskCls === "is-wide" ? "is-wide" : "";
@@ -1360,11 +1364,8 @@
               <img src="${it.icon}" alt="${itemLabel(spName)}">
             </div>
           `;
-        }).join("")
-      : [0, 1, 2, 3, 4].map(i => {
-          const pair = needEntries[i];
-          if (!pair) return `<div class="pearl-plate p${i + 1} empty"></div>`;
-          const [k, v] = pair;
+        }).join("");
+    function ingPlate(i, k, v) {
           const have = herQty(k);
           const miss = have < v;
           const it = ITEMS[k] || {};
@@ -1374,7 +1375,7 @@
               ${miss ? `<span class="pearl-plate-miss">${have}/${v}</span>` : ""}
             </div>
           `;
-        }).join("");
+    }
 
     // 右上方并排两枚贝母小箭头（与左侧 Ingredients 齐平，第 1 页亮 >，第 2 页亮 <）
     const arrowHtml = !hasSpicePage
@@ -1384,7 +1385,7 @@
           <button type="button" class="pearl-plate-arrow prev ${activePearlPage === 0 ? "disabled" : ""}" id="pearl-plates-prev" aria-label="返回主料">
             <img src="img/kitchen/ui-pearl-prev.webp" alt="">
           </button>
-          <button type="button" class="pearl-plate-arrow next ${activePearlPage === 1 ? "disabled" : ""}" id="pearl-plates-next" aria-label="查看所需调料">
+          <button type="button" class="pearl-plate-arrow next ${activePearlPage >= pageCount - 1 ? "disabled" : ""}" id="pearl-plates-next" aria-label="查看所需调料">
             <img src="img/kitchen/ui-pearl-next.webp" alt="">
           </button>
         </div>
@@ -1427,7 +1428,8 @@
       nextArrow.onclick = e => {
         e.stopPropagation();
         SFX.pop();
-        activePearlPage = 1;
+        if (activePearlPage >= pageCount - 1) return;
+        activePearlPage++;
         openPearlDetail(rec.id, true);
       };
     }
@@ -1436,7 +1438,8 @@
       prevArrow.onclick = e => {
         e.stopPropagation();
         SFX.pop();
-        activePearlPage = 0;
+        if (activePearlPage <= 0) return;
+        activePearlPage--;
         openPearlDetail(rec.id, true);
       };
     }
@@ -10707,6 +10710,7 @@
     addEventListener("orientationchange", () => setTimeout(() => { if (inKitchen) fitKitchen(); }, 300));
 
     BGM.init();
+    window.__openPearl = (id) => openPearlDetail(id);
     window.KITCHEN = {
       syncUI,
       openKitchen,

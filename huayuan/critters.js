@@ -67,13 +67,13 @@
   .cr-snail.got img { opacity: 1; filter: drop-shadow(0 0 12px rgba(255,232,186,.95)) drop-shadow(0 0 22px rgba(196,228,255,.85)); animation: cr-got 2.3s ease-in-out forwards; }
   @keyframes cr-got { 0% { transform: scale(1); } 30% { transform: scale(1.35) translateY(-10%); } 100% { transform: scale(.2) translateY(-60%); opacity: 0; } }
   .cr-trail { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
-  .cr-layer > .cr-rb { position: absolute; width: 11%; aspect-ratio: 320 / 149; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; z-index: 4; -webkit-tap-highlight-color: transparent; }
-  .cr-rb::before { content: ""; position: absolute; inset: -40%; }
+  .cr-layer > .cr-rb { position: absolute; width: 30%; aspect-ratio: 640 / 296; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; z-index: 4; -webkit-tap-highlight-color: transparent; }
+  .cr-rb::before { content: ""; position: absolute; inset: -10%; }
   .cr-rb img { width: 100%; height: 100%; display: block; pointer-events: none; animation: cr-rb-breathe 3.6s ease-in-out infinite; }
   .cr-rb.peek img { animation: cr-rb-peek .7s ease-out 1, cr-rb-breathe 3.6s ease-in-out .7s infinite; }
   .cr-rb.got { pointer-events: none; }
   .cr-rb.got img { animation: cr-got 2.3s ease-in-out forwards; }
-  @keyframes cr-rb-breathe { 0%,100% { opacity: .62; transform: scale(.94); filter: drop-shadow(0 0 3px rgba(255,240,220,.5)); } 50% { opacity: .95; transform: scale(1.03); filter: drop-shadow(0 0 10px rgba(255,236,214,.9)); } }
+  @keyframes cr-rb-breathe { 0%,100% { opacity: .55; } 50% { opacity: .9; } }
   @keyframes cr-rb-peek { 0% { transform: scale(1); } 40% { transform: scale(1.18) translateY(-6%); filter: drop-shadow(0 0 14px rgba(255,240,210,1)); } 100% { transform: scale(1); } }
   `;
   document.head.appendChild(css);
@@ -552,14 +552,8 @@
     if (got || local.rb === n.calDate) return null;
     return { day: n.calDate, owner: n.dayOfWeek <= 3 ? "xixi" : "sonny" };
   }
-  function rbSpot(day) {
-    needPix();
-    for (let k = 0; k < 400; k++) {
-      const x = 8 + (hashStr(`rbspot:${day}:${k}:x`) % 10000) / 10000 * 84, y = 22 + (hashStr(`rbspot:${day}:${k}:y`) % 10000) / 10000 * 66;
-      if (ok(x, y)) return { x, y };
-    }
-    return { x: 30, y: 70 };
-  }
+  // 12.31 她说要真实：挂在天上，脚落在海平面（y 是脚落的那条海平线；x 在树和屋顶之间随机）
+  function rbSpot(day) { return { x: 30 + (hashStr("rbx:" + day) % 1000) / 1000 * 12, y: 21 }; }
   function rbSync(n) {
     const w = rbWanted(n);
     if (!w) { if (RB && !RB.got) { RB.el.remove(); RB = null; } return; }
@@ -567,14 +561,14 @@
     if (RB) RB.el.remove();
     const s = rbSpot(w.day), el = document.createElement("div");
     el.className = "cr-rb"; el.style.left = s.x + "%"; el.style.top = s.y + "%";
-    el.innerHTML = `<img src="${HB}img/kitchen/sp-rainbow.webp" alt="" draggable="false">`;
+    el.innerHTML = `<img src="${HB}img/kitchen/sp-rainbow-sky.webp" alt="" draggable="false">`;
     layer.appendChild(el); RB = { day: w.day, el, owner: w.owner, got: false };
     const stop = e => { e.stopPropagation(); e.preventDefault(); };
     el.addEventListener("pointerdown", stop);
     el.addEventListener("click", e => {
       stop(e); if (RB.got) return;
       if (RB.owner === "sonny") { el.classList.remove("peek"); void el.offsetWidth; el.classList.add("peek"); SFX.soft(); return; }
-      RB.got = true; el.classList.add("got"); SFX.win(); burst(s.x, s.y, ["#ffd6dc", "#ffe9b0", "#d6f2d4", "#cfe6fb", "#e3d6f7"]);
+      RB.got = true; el.classList.add("got"); SFX.win(); burst(s.x, s.y - 5, ["#ffd6dc", "#ffe9b0", "#d6f2d4", "#cfe6fb", "#e3d6f7"]);
       local.rb = w.day; setTimeout(() => { el.remove(); if (RB && RB.el === el) RB = null; }, 2400);
       if (TEST) return;
       commit(d => { const sp = ensureSP(d, n.weekId); sp.rainbows = sp.rainbows || {}; sp.rainbows[w.day] = "汐汐"; d.basket = d.basket || {}; d.basket["彩虹"] = (d.basket["彩虹"] || 0) + 1; }, `红篱笆：在花园收到今天下午那抹彩虹 (${w.day})`);

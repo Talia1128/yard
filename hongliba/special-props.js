@@ -27,6 +27,8 @@
   // 出彩虹的做菜周（周一日期）。每个做菜周那道菜的特殊食材只在那一周出来，想再做彩虹便当就把那周加进来
   const RAINBOW_WEEKS = ["2027-01-04"];
   const RAINBOW_SCENES = ["garden", "kitchen", "huayuan"];
+  // 12.31 她说要真实：彩虹挂在天上，脚落在海平面上。x 在这段里随机（避开树、牌子），bottom 是脚落的那条海平线，w 是宽（都按底图百分比）
+  const RAINBOW_SKY = { garden: { x0: 26, x1: 56, bottom: 15.5, w: 30 }, kitchen: { x0: 38, x1: 60, bottom: 31, w: 34 } };
   const LOCAL_DEMO_KEY = "hongliba_special_props_demo_v1";
 
   // --- 菜园（852×1846）与厨房总图（852×1846）贴地隐蔽坐标 ---
@@ -893,7 +895,8 @@
     // 3.5) 下午那道彩虹（14:00–16:00）：她的三天点一下收进篮子；我的三天她只看，点它只闪一下
     if (activeRainbow) {
       const layer = ensureLayer(activeRainbow.scene);
-      const spot = seededSpot(activeRainbow.scene, "rainbow:" + activeRainbow.dateStr, STAR_SPOTS[activeRainbow.scene][hashStr("rb:" + activeRainbow.dateStr) % 5]);
+      const sky = RAINBOW_SKY[activeRainbow.scene];
+      const spot = { x: sky.x0 + (hashStr("rbx:" + activeRainbow.dateStr) % 1000) / 1000 * (sky.x1 - sky.x0), y: sky.bottom };
       if (layer && spot) {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -901,7 +904,8 @@
         btn.setAttribute("aria-label", "一抹彩虹");
         btn.style.left = spot.x + "%";
         btn.style.top = spot.y + "%";
-        btn.innerHTML = `<img src="img/kitchen/sp-rainbow.webp" alt="一抹彩虹" draggable="false">`;
+        btn.style.width = sky.w + "%";
+        btn.innerHTML = `<img src="img/kitchen/sp-rainbow-sky.webp" alt="一抹彩虹" draggable="false">`;
         btn.onclick = async e => {
           e.stopPropagation();
           if (btn.classList.contains("collected")) return;
@@ -911,7 +915,7 @@
           }
           btn.classList.add("collected");
           if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
-          spawnBurst(layer, spot.x, spot.y, ["#ffd6dc", "#ffe9b0", "#d6f2d4", "#cfe6fb", "#e3d6f7"]);
+          spawnBurst(layer, spot.x, spot.y - 4, ["#ffd6dc", "#ffe9b0", "#d6f2d4", "#cfe6fb", "#e3d6f7"]);
           if (activeRainbow.isTest) {
             state.testCaught.rainbow = true;
             setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
