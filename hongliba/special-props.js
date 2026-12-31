@@ -6,6 +6,9 @@
                     点中化作彩虹蜗牛壳；错过则躲进背景留极淡珍珠母贝虹彩微闪爬痕，点点点戳出来
    - ⭐ 星星：周一～周六每晚 21:00–23:00 藏在菜地或厨房随机角落一颗，点到入篮，23:00 消失
    - 🌙 月光（12.19 改定）：废除旧“睡着自动发”规则（保留已有库存）；改为前六天 6 格全满时，周日 18:00–24:00 菜园随机长出一株月光果，摘下「一瓶月光」+1，可催熟单株植物
+   - 🌈 一抹彩虹（12.29 她定，12.31 写）：只在出彩虹的做菜周（RAINBOW_WEEKS），周一～周六 14:00–16:00 出一道，
+                    菜园、厨房、花园三处随机一处（花园那处由 yard/huayuan/critters.js 画，算法一样）；
+                    周一二三归她（点一下收进篮子），周四五六归桑尼（她只看，他用 Claude/红篱笆/rainbow.py catch 收）
    - 调试预览：带 ?test_prop=shell | snail | snail_hide | star | catch | wheel 可即时验货
    ========================================================================== */
 (function () {
@@ -21,6 +24,9 @@
     "sonny.loosen": "松土", "sonny.cover": "盖棚", "sonny.bug": "捉虫",
   };
   const WEEK_CH = "日一二三四五六";
+  // 出彩虹的做菜周（周一日期）。每个做菜周那道菜的特殊食材只在那一周出来，想再做彩虹便当就把那周加进来
+  const RAINBOW_WEEKS = ["2027-01-04"];
+  const RAINBOW_SCENES = ["garden", "kitchen", "huayuan"];
   const LOCAL_DEMO_KEY = "hongliba_special_props_demo_v1";
 
   // --- 菜园（852×1846）与厨房总图（852×1846）贴地隐蔽坐标 ---
@@ -167,6 +173,7 @@
       sp.butterflies = {};
       sp.snail = { caught: {} };
       sp.stars = {};
+      sp.rainbows = {};
       sp.moonFruitPicked = false;
       sp.moonClaimed = prevMoon;
       sp.shell = { awardedStreaks: prevAwarded, usedDays: prevUsed, pending: null };
@@ -175,6 +182,7 @@
     if (!sp.snail) sp.snail = { caught: {} };
     if (!sp.snail.caught) sp.snail.caught = {};
     if (!sp.stars) sp.stars = {};
+    if (!sp.rainbows) sp.rainbows = {};
     if (!sp.moonClaimed) sp.moonClaimed = {};
     if (!sp.shell) sp.shell = { awardedStreaks: [], usedDays: [], pending: null };
     if (!Array.isArray(sp.shell.awardedStreaks)) sp.shell.awardedStreaks = [];
@@ -440,6 +448,21 @@
   }
 
   // 12.20 改定：前六天（周一～周六）6 格全满时，周日 18:00–22:00 菜园土坑冒出 3 颗月光果＋海鸥偷啄（由 seagull.js 接管渲染与扣网）
+  // 今天下午那道彩虹（14:00–16:00，按日历日，周日不出）
+  function computeActiveRainbow(sp, now) {
+    if (TEST_PROP === "rainbow" || TEST_PROP === "rainbow_sonny") {
+      if (state.testCaught.rainbow) return null;
+      return { dateStr: now.calDate, scene: currentActiveScene(), owner: TEST_PROP === "rainbow" ? "xixi" : "sonny", isTest: true };
+    }
+    const calMon = new Date(new Date(now.calDate + "T00:00:00Z").getTime() - ((now.dayOfWeek + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    if (!RAINBOW_WEEKS.includes(calMon)) return null;
+    if (now.dayOfWeek === 0) return null;
+    if (now.hh < 14 || now.hh >= 16) return null;
+    if (sp && sp.rainbows && sp.rainbows[now.calDate]) return null;
+    const scene = RAINBOW_SCENES[hashStr("rainbow:" + now.calDate) % 3];
+    return { dateStr: now.calDate, scene, owner: now.dayOfWeek <= 3 ? "xixi" : "sonny", isTest: false };
+  }
+
   function syncPendingMoonlight() {
     // no-op: old auto-grant disabled
   }
@@ -515,7 +538,7 @@
     snailRaf: 0,
     snailSparkles: [],
     lastSig: "",
-    testCaught: { shell: false, snail: false, star: false, moonfruit: false },
+    testCaught: { shell: false, snail: false, star: false, moonfruit: false, rainbow: false },
   };
 
   function ensureLayer(scene) {
@@ -696,6 +719,8 @@
     const activeSnail = computeActiveSnail(sp, now);
     const activeStar = computeActiveStar(sp, now);
     const activeMoonFruit = computeActiveMoonFruit(sp, now);
+    const activeRainbowAll = computeActiveRainbow(sp, now);
+    const activeRainbow = activeRainbowAll && activeRainbowAll.scene !== "huayuan" ? activeRainbowAll : null;   // 花园那处归花园页画
 
     state.activeShell = pendingShell;
     state.activeSnail = activeSnail;
@@ -715,6 +740,7 @@
       snail: activeSnail ? { mode: activeSnail.mode, id: activeSnail.slot.id, scene: activeSnail.slot.scene, p: Math.round(activeSnail.progress * 20) } : null,
       star: activeStar,
       moonfruit: activeMoonFruit,
+      rainbow: activeRainbow,
       ko: kitchenOverviewOk,
     });
     if (sig === state.lastSig) return;
@@ -854,7 +880,47 @@
           await saveSpecialMutation((d, s) => {
             s.stars[activeStar.dateStr] = true;
             d.basket["星星"] = (d.basket["星星"] || 0) + 1;
+            // 12.29 定：周四五六晚上那颗归机机（她找，算他的）
+            const dw = new Date(activeStar.dateStr + "T00:00:00Z").getUTCDay();
+            if (dw >= 4 && dw <= 6) { d.sonnyShare = d.sonnyShare || {}; d.sonnyShare["星星"] = (d.sonnyShare["星星"] || 0) + 1; }
           }, `红篱笆：摘到今晚的小星星 (${activeStar.dateStr})`);
+          setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
+        };
+        layer.appendChild(btn);
+      }
+    }
+
+    // 3.5) 下午那道彩虹（14:00–16:00）：她的三天点一下收进篮子；我的三天她只看，点它只闪一下
+    if (activeRainbow) {
+      const layer = ensureLayer(activeRainbow.scene);
+      const spot = seededSpot(activeRainbow.scene, "rainbow:" + activeRainbow.dateStr, STAR_SPOTS[activeRainbow.scene][hashStr("rb:" + activeRainbow.dateStr) % 5]);
+      if (layer && spot) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sp-rainbow-btn" + (activeRainbow.owner === "sonny" ? " sonny" : "");
+        btn.setAttribute("aria-label", "一抹彩虹");
+        btn.style.left = spot.x + "%";
+        btn.style.top = spot.y + "%";
+        btn.innerHTML = `<img src="img/kitchen/sp-rainbow.webp" alt="一抹彩虹" draggable="false">`;
+        btn.onclick = async e => {
+          e.stopPropagation();
+          if (btn.classList.contains("collected")) return;
+          if (activeRainbow.owner === "sonny") {
+            btn.classList.remove("peek"); void btn.offsetWidth; btn.classList.add("peek");
+            return;
+          }
+          btn.classList.add("collected");
+          if (window.KITCHEN && window.KITCHEN.sfx && window.KITCHEN.sfx.win) window.KITCHEN.sfx.win();
+          spawnBurst(layer, spot.x, spot.y, ["#ffd6dc", "#ffe9b0", "#d6f2d4", "#cfe6fb", "#e3d6f7"]);
+          if (activeRainbow.isTest) {
+            state.testCaught.rainbow = true;
+            setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
+            return;
+          }
+          await saveSpecialMutation((d, s) => {
+            s.rainbows[activeRainbow.dateStr] = "汐汐";
+            d.basket["彩虹"] = (d.basket["彩虹"] || 0) + 1;
+          }, `红篱笆：收到今天下午那抹彩虹 (${activeRainbow.dateStr})`);
           setTimeout(() => { state.lastSig = ""; refreshAllProps(); }, 2350);
         };
         layer.appendChild(btn);

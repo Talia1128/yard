@@ -68,6 +68,7 @@
 
   const VEG_SELL_ORDER = ["土豆", "胡萝卜", "西兰花", "小番茄", "草莓", "南瓜", "黄瓜", "牛油果"];
   const MEAT_BUY_ORDER = ["火鸡", "虾", "鸡", "牛排", "羊排", "三文鱼"];
+  const SPLIT_ITEMS = ["星星", "彩虹"];   // 一人一份的特殊食材（周一二三的归她，周四五六的归机机）
   const SP_ORDER = ["小贝壳", "彩虹蜗牛壳", "星星", "彩虹", "月光", "月光果", "雪花", "蜂蜜", "香草"];
   const SPICE_ORDER = [
     "橄榄油", "黄油", "海盐", "黑胡椒",
@@ -303,7 +304,7 @@
       name: "挂在篱笆上的花环沙拉",
       favorite: "汐汐爱吃",
       story: "西兰花围成冬日花环，点缀红彤彤的小番茄与鲜甜虾铃铛。做好挂在红篱笆门上，一直挂到元旦。",
-      need: { "西兰花": 3, "小番茄": 2, "虾": 1 },
+      need: { "西兰花": 3, "小番茄": 2, "虾": 1, "星星": 1 },   // 12.31：星星是每道菜的门票（向机机许愿），沙拉也要一颗
       imgDone: "img/kitchen/dish-wreath-done.webp?v=1217",
       imgCoal: "img/kitchen/dish-wreath-coal.webp?v=2",
       coalName: "沙拉炭",
@@ -1303,6 +1304,9 @@
 
     const d = getData();
     const basket = d.basket || {};
+    // 12.31：星星、彩虹一人一份。篮子里是总数，sonnyShare 记着里头有几颗是机机的，她做菜只能用她那份
+    const sonnyShare = d.sonnyShare || {};
+    const herQty = k => Math.max(0, (basket[k] || 0) - (SPLIT_ITEMS.includes(k) ? (sonnyShare[k] || 0) : 0));
     const entry = (d.cookbook && d.cookbook[rec.id]) || { bestStars: 0, count: 0, coal: [] };
     const today = window.HONGLIBA ? window.HONGLIBA.todayKey() : "2026-12-14";
     const practiceLeft = IS_DEMO || DEV_UNLOCK_COOK || d.practiceUsed !== today;
@@ -1335,7 +1339,7 @@
     let canCook = true;
     const missingNames = [];
     needEntries.forEach(([k, v]) => {
-      const have = basket[k] || 0;
+      const have = herQty(k);
       if (have < v) {
         canCook = false;
         missingNames.push(itemLabel(k));
@@ -1361,7 +1365,7 @@
           const pair = needEntries[i];
           if (!pair) return `<div class="pearl-plate p${i + 1} empty"></div>`;
           const [k, v] = pair;
-          const have = basket[k] || 0;
+          const have = herQty(k);
           const miss = have < v;
           const it = ITEMS[k] || {};
           return `
@@ -1481,7 +1485,10 @@
         } else if (it.cat === "veg") {
           window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(k)}还在菜园里长，周日收菜～`);
         } else {
-          const how = k === "月光" ? "前六天全满、周日 18:00–22:00 扣住偷吃月光果的海鸥得" : "周日菜园收菜时会冒出来～";
+          const how = k === "月光" ? "前六天全满、周日 18:00–22:00 扣住偷吃月光果的海鸥得"
+            : k === "星星" ? "每晚 21:00–23:00 藏在菜园或厨房，周一二三那颗是你的"
+            : k === "彩虹" ? "做菜周的下午 14:00–16:00 出来，周一二三那抹是你的"
+            : "周日菜园收菜时会冒出来～";
           window.HONGLIBA && window.HONGLIBA.toast(`${itemLabel(k)}（缺 ${need - have}）：${how}`);
         }
       };

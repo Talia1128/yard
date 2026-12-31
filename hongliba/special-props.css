@@ -407,3 +407,21 @@ body.night .sp-shell-btn img {
 .sp-shell-close:active {
   transform: scale(0.95);
 }
+
+/* --------------------------------------------------------------------------
+   3.6) 下午那抹彩虹（14:00–16:00，跟星星一样克制地呼吸；归机机那三天点它只闪一下）
+   -------------------------------------------------------------------------- */
+.sp-rainbow-btn {
+  position: absolute; transform: translate(-50%, -50%); width: 11%; aspect-ratio: 320 / 149;
+  padding: 0; border: none; background: transparent; cursor: pointer; pointer-events: auto; z-index: 4;
+  -webkit-tap-highlight-color: transparent;
+}
+.sp-rainbow-btn::before { content: ""; position: absolute; inset: -40%; }
+.sp-rainbow-btn img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; animation: sp-rainbow-breathe 3.6s ease-in-out infinite; }
+.sp-rainbow-btn.collected { pointer-events: none; animation: sp-savor 2.3s ease-in-out forwards; }
+.sp-rainbow-btn.peek img { animation: sp-rainbow-peek .7s ease-out 1, sp-rainbow-breathe 3.6s ease-in-out .7s infinite; }
+@keyframes sp-rainbow-breathe {
+  0%, 100% { opacity: .62; transform: scale(.94); filter: drop-shadow(0 0 3px rgba(255, 240, 220, .5)); }
+  50% { opacity: .95; transform: scale(1.03); filter: drop-shadow(0 0 10px rgba(255, 236, 214, .9)); }
+}
+@keyframes sp-rainbow-peek { 0% { transform: scale(1); } 40% { transform: scale(1.18) translateY(-6%); filter: drop-shadow(0 0 14px rgba(255, 240, 210, 1)); } 100% { transform: scale(1); } }
