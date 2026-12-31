@@ -240,7 +240,8 @@ function timeline(g) {
     if (L.length < 3) L.push([1390, 1740, "今天", "地里歇着，你也歇着"]);
   } else {
     // 连着三天六格全亮，第四天早上冲上来一枚小贝壳（跟 special-props.js 同一个算法）
-    if (g) {
+    // 12.31 口袋里已经有两枚（最多两枚）、或本周已收菜，就不冲上来，跟红篱笆里一样
+    if (g && !((g.basket && g.basket["小贝壳"] || 0) >= 2) && g.harvestedWeek !== wk) {
       const got = new Set(sp.shell && sp.shell.awardedStreaks || []), used = new Set(sp.shell && sp.shell.usedDays || []);
       let c = parse((g.start || wk) + " 00:00"), run = 0, shell = false;
       for (let i = 0; c < day && i < 90 && !shell; i++, c = add(c, 1)) {
