@@ -1040,6 +1040,41 @@ Promise.all([
     const end = () => { if (sx != null) try { localStorage.setItem("uni_test_pos2", JSON.stringify({ x, y })); } catch (_) {} sx = null; }; u.addEventListener("pointerup", end); u.addEventListener("pointercancel", end);
     u.addEventListener("click", e => e.stopPropagation());
     par.appendChild(u); par.appendChild(tag); put();
+    // 走进来（1.1 凌晨的简单版）：三帧轮着换（她挑的三张，翻成朝右），从左边画面外走到站位，再换成低头那张。点两下马重走一遍
+    const WALK = ["uni-walk-1.webp", "uni-walk-2.webp", "uni-walk-3.webp"].map(s => { const i = new Image(); i.src = s; return i; });
+    const wk = document.createElement("img"); wk.draggable = false; wk.alt = "";
+    wk.style.cssText = "position:absolute;z-index:80;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 5px rgba(60,50,40,.25))"; par.appendChild(wk);
+    let walking = false;
+    const walk = () => {
+      if (walking) return; walking = true;
+      const pr = par.getBoundingClientRect(), uW = pr.width * W / 100, uH = uW * 607 / 900;
+      const wh = uH * +(q.get("wh") || 1.45);            // 走路那几张头抬着，比低头那张高
+      const endRight = pr.width * x / 100 + uW * 0.98;    // 停下时角尖的位置，跟低头那张对上
+      const bottom = pr.height * y / 100 + uH;            // 蹄子踩的那条线
+      const startRight = -pr.width * 0.05, T = +(q.get("wt") || 4200), t0 = performance.now(); let fi = -1;
+      u.style.transition = ""; u.style.opacity = 0; wk.style.transition = ""; wk.style.opacity = 1;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - k, 1.6);   // 快到了慢下来
+        const f = Math.floor((now - t0) / 320) % 3; if (f !== fi) { fi = f; wk.src = WALK[f].src; }
+        const ar = (WALK[f].naturalWidth / WALK[f].naturalHeight) || 0.77, ww = wh * ar;
+        const bob = Math.abs(Math.sin((now - t0) / 320 * Math.PI)) * pr.height * 0.004;
+        wk.style.height = wh + "px"; wk.style.width = ww + "px";
+        wk.style.left = (startRight + (endRight - startRight) * e - ww) + "px"; wk.style.top = (bottom - wh - bob) + "px";
+        if (k < 1) return requestAnimationFrame(step);
+        u.style.transition = "opacity .4s"; u.style.opacity = 1; wk.style.transition = "opacity .4s"; wk.style.opacity = 0;
+        setTimeout(() => { walking = false; }, 450);
+      };
+      requestAnimationFrame(step);
+    };
+    let lastTap = 0;
+    u.addEventListener("click", () => { const n = Date.now(); if (n - lastTap < 380) walk(); lastTap = n; });
+    const view = document.getElementById("kitchen-view");
+    const kick = () => setTimeout(walk, 700);
+    if (view) {
+      if (view.classList.contains("open")) kick();
+      new MutationObserver(() => { const o = view.classList.contains("open"); if (o && !view._uniOpen) kick(); view._uniOpen = o; }).observe(view, { attributes: true, attributeFilter: ["class"] });
+      view._uniOpen = view.classList.contains("open");
+    }
   };
   addEventListener("load", () => setTimeout(go, 600));
 })();
