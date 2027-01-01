@@ -300,6 +300,28 @@
     const w = p.w / 100 * r.width, h = w * IMG_AR[k], m = MOUTH[k];
     return { x: p.x / 100 * r.width - w / 2 + m.cx / 100 * w, y: p.y / 100 * r.height - h + m.cy / 100 * h, w };
   }
+  // 倒茶的声音（1.1 晚她要的）：细水流进杯子，越满声音越高（杯里空气柱变短），跟背景乐一样响
+  const POUR = (() => {
+    let ac = null, src = null, bp1 = null, bp2 = null, g = null;
+    const A = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); } if (ac.state === "suspended") ac.resume(); return ac; };
+    const f = lv => 380 + lv * 950, V = 0.36;
+    return {
+      start(lv) {
+        const c = A(); if (!c || src) return; const t = c.currentTime;
+        const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+        src = c.createBufferSource(); src.buffer = nb; src.loop = true;
+        bp1 = c.createBiquadFilter(); bp1.type = "bandpass"; bp1.Q.value = 5; bp2 = c.createBiquadFilter(); bp2.type = "bandpass"; bp2.Q.value = 7;
+        const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2500; const h = c.createGain(); h.gain.value = .25;
+        const mix = c.createGain(), am = c.createGain(); g = c.createGain();
+        src.connect(bp1); src.connect(bp2); src.connect(hp); bp1.connect(mix); bp2.connect(mix); hp.connect(h); h.connect(mix); mix.connect(am); am.connect(g); g.connect(c.destination);
+        const lfo = c.createOscillator(), lg = c.createGain(); lfo.type = "triangle"; lfo.frequency.value = 9; lg.gain.value = .35; am.gain.value = .75; lfo.connect(lg); lg.connect(am.gain); lfo.start(t);
+        bp1.frequency.value = f(lv); bp2.frequency.value = f(lv) * 2.4;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(V, t + .08); src.start(t); src._lfo = lfo;
+      },
+      set(lv) { if (!src) return; const t = ac.currentTime; bp1.frequency.setTargetAtTime(f(lv), t, .05); bp2.frequency.setTargetAtTime(f(lv) * 2.4, t, .05); },
+      stop() { if (!src) return; const t = ac.currentTime, s = src; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value || V, t); g.gain.exponentialRampToValueAtTime(.0001, t + .15); s.stop(t + .2); s._lfo.stop(t + .2); src = null; },
+    };
+  })();
   let pouring = null, pourRaf = 0, lastT = 0;
   function startPour(k) {
     if (pouring === k) return; stopPour(); pouring = k;
@@ -311,18 +333,18 @@
     setTimeout(() => { if (pouring !== k) return;
       const pw2 = DEF.pot.w / 100 * g.getBoundingClientRect().width;
       drawStream([M.x + M.w * .04, M.y - lift], [M.x - M.w * .02, M.y + M.w * .03], Math.max(2.2, pw2 * .05));
-      stream.classList.remove("off"); stream.classList.add("on"); lastT = performance.now(); pourRaf = requestAnimationFrame(tick);
+      stream.classList.remove("off"); stream.classList.add("on"); lastT = performance.now(); POUR.start(level[k]); pourRaf = requestAnimationFrame(tick);
     }, 260);
   }
   function tick(t) {
     if (!pouring) return; const k = pouring;
-    level[k] = Math.min(1, level[k] + (t - lastT) / 1800); lastT = t; showTea(k);   // 一杯倒满一秒八
-    if (level[k] >= 1) { stream.classList.remove("on"); stream.classList.add("off"); pos[k] = { ...(pos[k] || {}), tea: today() }; saveTea = k; return; }
+    level[k] = Math.min(1, level[k] + (t - lastT) / 1800); lastT = t; showTea(k); POUR.set(level[k]);   // 一杯倒满一秒八
+    if (level[k] >= 1) { POUR.stop(); stream.classList.remove("on"); stream.classList.add("off"); pos[k] = { ...(pos[k] || {}), tea: today() }; saveTea = k; return; }
     pourRaf = requestAnimationFrame(tick);
   }
   let saveTea = null;
   function stopPour() {
-    if (!pouring) return; pouring = null; cancelAnimationFrame(pourRaf); if (stream.classList.contains("on")) { stream.classList.remove("on"); stream.classList.add("off"); }
+    if (!pouring) return; pouring = null; cancelAnimationFrame(pourRaf); POUR.stop(); if (stream.classList.contains("on")) { stream.classList.remove("on"); stream.classList.add("off"); }
     el.pot.classList.remove("pour");
   }
   // 拖着的茶壶（手指的位置，没卡桌面之前）碰没碰到哪只杯子：底边挨着杯子、左右叠上
