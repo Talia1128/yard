@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101150143";
+  var BUILD = "20270101150947";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1089,7 +1089,7 @@ Promise.all([
     const A = new Image(), B = new Image(); [A, B].forEach(i => { i.draggable = false; i.alt = ""; horse.appendChild(i); }); B.style.opacity = 0;
     const basket = document.createElement("div"); basket.className = "uni-basket"; basket.innerHTML = `<img class="b" src="uni-basket.webp" alt="" draggable="false">`; inner.appendChild(basket);
     // 篮子：按马的框算百分比，跟着马走、跟着马翻面。里面放三堆（她 13:23 改的），拖哪一堆，拿出来的就是一个
-    let bp = { l: 3, b: -12.5 }; try { const s0 = JSON.parse(localStorage.getItem("uni_bk2") || "null"); if (s0) bp = s0; } catch (_) {}   // 14:18 她划的红线：比马嘴低，不挡着喂（旧位置作废，换了存的名字）
+    let bp = { l: -30, b: -9 }; try { const s0 = JSON.parse(localStorage.getItem("uni_bk3") || "null"); if (s0) bp = s0; } catch (_) {}   // 15:08：它低头吃的地方要空出来，篮子挪到它鼻子前面再往前（旧位置作废，换了存的名字）
     const placeB = () => { basket.style.left = bp.l + "%"; basket.style.bottom = bp.b + "%"; };
     placeB();
     const FOODS = { 草莓: "strawberry", 胡萝卜: "carrot", 南瓜: "pumpkin" }, names = Object.keys(FOODS);
@@ -1289,14 +1289,15 @@ Promise.all([
       if (sulking()) return turnAway(o);
       mode = "eat";
       if (name === LIKE) {
-        // 她递到马嘴边：先贴到 P1 的嘴上，它低头（P2）时跟着嘴落到草上，再一口一口吃掉（她 14:59 问的）
+        // 她 15:08 排的：看篮子、递到嘴边 → 水果先掉到草上，它低头（吃草那张）吃 → 吃着微微抬起来一点（P2）→ 再低头吃完
         const mouthPx = (lx, ly) => { const r = box.getBoundingClientRect(); const xx = flip ? 100 - lx : lx; return [r.left + r.width * xx / 100, r.top + r.height * ly / 100]; };
-        const at = (pt, ms, ease) => { o.style.transition = `left ${ms}ms ${ease},top ${ms}ms ${ease},transform .25s,opacity .3s`; o.style.left = pt[0] + "px"; o.style.top = (pt[1] + o.offsetHeight * 0.32) + "px"; };
-        at(mouthPx(19.5, 50.8), 180, "ease-out"); await wait(200);
-        show("p2", 420); at(mouthPx(20.9, 86.2), 440, "cubic-bezier(.5,0,.8,1)"); await wait(900);
+        const at = (pt, ms, ease, up = 0.32) => { o.style.transition = `left ${ms}ms ${ease},top ${ms}ms ${ease},transform .25s,opacity .3s`; o.style.left = pt[0] + "px"; o.style.top = (pt[1] - o.offsetHeight * up) + "px"; };
+        at(mouthPx(19.5, 98.4), 420, "cubic-bezier(.55,0,1,.6)"); await wait(430);   // 掉到它嘴底下的草上
+        o.style.transform = "translate(-50%,-50%) scale(1.04,.94)"; await wait(110); o.style.transform = "translate(-50%,-50%)";
+        await wait(250); show("graze", 420); await wait(900);
         const bite = s2 => { o.style.transform = `translate(-50%,-50%) scale(${s2}) rotate(${rnd(-6, 6)}deg)`; };
         bite(.78); await wait(700); bite(.58); await wait(600);
-        show("p1"); await wait(900); show("p2", 420); await wait(700);
+        show("p2", 380); await wait(1000); show("graze", 380); await wait(600);
         bite(.36); await wait(650); bite(.16); await wait(500); o.style.opacity = 0; await wait(350); o.remove();
         if (!gifted) { gifted = true; saveSess(); put(); await happy(); }   // 喂中了：通关
         mode = "wait"; show("p1");
@@ -1365,7 +1366,7 @@ Promise.all([
     let arranging = false, arrBtn = null, bkBtn = null, bs = null, b0 = null;
     basket.addEventListener("pointerdown", e => { if (!arranging || e.target.closest(".uni-heap")) return; e.preventDefault(); e.stopPropagation(); basket.setPointerCapture(e.pointerId); bs = { x: e.clientX, y: e.clientY }; b0 = { ...bp }; });
     basket.addEventListener("pointermove", e => { if (!bs) return; e.stopPropagation(); const r = box.getBoundingClientRect(); bp.l = b0.l + (e.clientX - bs.x) * (flip ? -1 : 1) / r.width * 100; bp.b = b0.b - (e.clientY - bs.y) / r.height * 100; placeB(); put(); });
-    const bup = () => { if (bs) { try { localStorage.setItem("uni_bk2", JSON.stringify(bp)); } catch (_) {} } bs = null; }; basket.addEventListener("pointerup", bup); basket.addEventListener("pointercancel", bup);
+    const bup = () => { if (bs) { try { localStorage.setItem("uni_bk3", JSON.stringify(bp)); } catch (_) {} } bs = null; }; basket.addEventListener("pointerup", bup); basket.addEventListener("pointercancel", bup);
     const setArrange = on => { arranging = on; box.classList.toggle("arrange", on); if (arrBtn) arrBtn.classList.toggle("on", on); if (on) { basket.style.opacity = 1; basket.style.pointerEvents = "auto"; } else if (mode !== "wait") { basket.style.opacity = 0; basket.style.pointerEvents = "none"; } };
     buildHeaps();
     window.__uniBasket = () => setBasket(!basketOn);   // 长按竹篓：放下篮子；再长按收回
