@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101180639";
+  var BUILD = "20270101191920";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -560,7 +560,7 @@ function measureAll() {
 addEventListener("resize", () => setTimeout(measureAll, 50));
 
 const CROP_KEY = { "南瓜": "pumpkin", "草莓": "strawberry", "葡萄": "grape", "土豆": "potato", "胡萝卜": "carrot", "西兰花": "broccoli", "小番茄": "tomato" };
-const WITHERED_KEYS = new Set(["tomato", "carrot", "potato", "broccoli", "pumpkin", "strawberry"]);
+const WITHERED_KEYS = new Set(["tomato", "carrot", "potato", "broccoli", "pumpkin", "strawberry", "avocado", "cucumber"]);
 const STAGE_SCALE = [0, .42, .44, .64, .78, .88, 1, 1];
 const FLOWER_STAGE_SCALE = [0, .46, .44, .64, .82, .94, 1.02, 1.12];
 let lastCropSig = "";
