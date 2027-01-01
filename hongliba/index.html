@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101171340";
+  var BUILD = "20270101171724";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1060,7 +1060,7 @@ Promise.all([
       .uni-mist{position:absolute;width:40%;aspect-ratio:2.4;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(255,236,246,.95) 10%,rgba(214,236,255,.75) 40%,rgba(255,248,214,.45) 58%,rgba(255,255,255,0) 72%);animation:uniMist 3s ease-out forwards}
       @keyframes uniMist{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-120%) scale(1.5)}}
       .uni-strand{position:absolute;width:11%;transform:translate(-50%,-50%);transition:left 2.4s cubic-bezier(.3,.1,.4,1),top 2.4s cubic-bezier(.35,0,.55,1),opacity .6s;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}
-      #uni-test{position:absolute;left:3%;top:13%;z-index:82;display:flex;gap:5px;flex-wrap:wrap;width:70%}
+      #uni-test{display:none!important;position:absolute;left:3%;top:13%;z-index:82;gap:5px;flex-wrap:wrap;width:70%}
       #uni-test button{font:12px -apple-system,sans-serif;border:0;border-radius:10px;padding:4px 9px;background:rgba(255,255,255,.78);color:#5d4e44}`;
     const jar = document.getElementById("k-butterfly-jar"); if (jar) jar.classList.add("uni-on-table");
     // 工具栏：独角兽在的时候藏起来；长按左边那只大木桶两秒（她 12.31 夜改的），工具栏在木桶上方那块（她画的红框）弹出来；点别处再收回去
@@ -1098,10 +1098,10 @@ Promise.all([
     const FOODS = { 草莓: "strawberry", 胡萝卜: "carrot", 南瓜: "pumpkin" }, names = Object.keys(FOODS);
     // 三样里只爱一样，每一场各自随机（下午、晚上互不相干，她 14:00 定）。测试时存在手机上，左下角写着；“再来”换新的一场
     let LIKE = null, tries = 0, gifted = false, sulkUntil = 0;
-    try { const ss = JSON.parse(localStorage.getItem("uni_sess") || "null"); if (ss && names.includes(ss.like)) { LIKE = ss.like; tries = ss.tries || 0; gifted = !!ss.gifted; sulkUntil = ss.until || 0; } } catch (_) {}
+    try { const ss = JSON.parse(localStorage.getItem("uni_sess_1a") || "null"); if (ss && names.includes(ss.like)) { LIKE = ss.like; tries = ss.tries || 0; gifted = !!ss.gifted; sulkUntil = ss.until || 0; } } catch (_) {}
     if (q.get("like")) LIKE = q.get("like");
     if (!LIKE) LIKE = names[Math.floor(Math.random() * 3)];
-    const saveSess = () => { try { localStorage.setItem("uni_sess", JSON.stringify({ like: LIKE, tries, gifted, until: sulkUntil })); } catch (_) {} };
+    const saveSess = () => { try { localStorage.setItem("uni_sess_1a", JSON.stringify({ like: LIKE, tries, gifted, until: sulkUntil })); } catch (_) {} };
     saveSess();
     // 单个的大小（占篮子宽的百分比）：草莓最小，胡萝卜大一点，南瓜片跟胡萝卜差不多（她 12:36）
     const ONE_W = { 草莓: 26, 胡萝卜: 52, 南瓜: 48 };   // 拿在手上的大小（占篮子宽）
@@ -1121,7 +1121,7 @@ Promise.all([
     const placeH = n => { const h = heaps[n], d = HEAP[n]; h.style.left = d.x + "%"; h.style.bottom = d.b + "%"; h.style.width = (d.w || 36) + "%"; };
     let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_pos3") || "null"); } catch (_) {}
     let x = saved ? saved.x : 8.8, bot = saved ? saved.b : 87.6, flip = saved ? !!saved.f : q.get("dir") !== "l";   // 默认朝右（她 14:18 定，试过朝左）；蹄子踩在 12.31 夜她摆的那条线上
-    const tag = document.createElement("div"); tag.style.cssText = "position:absolute;left:2%;bottom:1%;z-index:81;font:11px -apple-system,sans-serif;color:rgba(60,50,40,.7);background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px";
+    const tag = document.createElement("div"); tag.style.cssText = "display:none;position:absolute;left:2%;bottom:1%;z-index:81;font:11px -apple-system,sans-serif;color:rgba(60,50,40,.7);background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px";
     const put = () => { box.style.left = x + "%"; box.style.width = W + "%"; box.style.bottom = (100 - bot) + "%"; box.classList.toggle("flip", flip); tag.textContent = `马 x ${x.toFixed(1)} 蹄 ${bot.toFixed(1)} ${flip ? "朝右" : "朝左"} · 篮 ${bp.l.toFixed(1)},${bp.b.toFixed(1)} 宽${(bp.w||48).toFixed(0)} · 爱吃${LIKE} · 错${tries}/2${gifted ? " 已通关" : ""}${sulkUntil > Date.now() ? " 赌气到" + new Date(sulkUntil).toTimeString().slice(0, 5) : ""}`; };
     const keep = () => { try { localStorage.setItem("uni_pos3", JSON.stringify({ x, b: bot, f: flip })); } catch (_) {} };
     // 换图：新图叠在上面淡进来，淡完再换到底下那张
