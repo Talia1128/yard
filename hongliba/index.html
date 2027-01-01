@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101171724";
+  var BUILD = "20270101173732";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1041,6 +1041,11 @@ Promise.all([
       .uni-horse img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
       .uni-horse{position:absolute;inset:0;transition:transform .5s ease-out;filter:drop-shadow(0 4px 5px rgba(60,50,40,.22))}
       .uni-horse img{transition:opacity .5s linear}
+      .uni-hoofs{position:absolute;inset:0;transition:transform .5s ease-out,opacity .6s}
+      .uni-hoofs i,.uni-bsh{position:absolute;border-radius:50%;pointer-events:none;filter:blur(1.5px);background:radial-gradient(ellipse at center,rgba(36,52,64,.55) 0%,rgba(36,52,64,.3) 50%,rgba(36,52,64,0) 82%)}
+      body.night .uni-hoofs i,body.night .uni-bsh{filter:blur(1.8px);background:radial-gradient(ellipse at center,rgba(4,10,22,.78) 0%,rgba(6,14,28,.48) 54%,rgba(6,14,28,0) 86%)}
+      .uni-hoofs i{width:13.5%;height:3.6%;transform:translate(-50%,-50%);transition:left .32s,top .32s,opacity .32s}
+      .uni-bsh{left:-3%;width:106%;bottom:-7%;height:42%}
       .uni-basket{position:absolute;left:3%;width:38%;bottom:-1.5%;opacity:0;transition:opacity .5s;pointer-events:none}
       .uni-basket img.b{position:relative;width:100%;height:auto}
       .uni-heap{position:absolute;width:36%;transform:translateX(-50%);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 2px 2px rgba(60,40,20,.25))}
@@ -1089,8 +1094,15 @@ Promise.all([
     const box = document.createElement("div"); box.id = "uni-box";
     const inner = document.createElement("div"); inner.className = "uni-in"; box.appendChild(inner);
     const horse = document.createElement("div"); horse.className = "uni-horse"; inner.appendChild(horse);
+    // 蹄子和喂食篮底下的影子（她 1.1 要的，大小深浅照海边厨房小桌上花瓶那团；草地比浅蓝桌面深，白天那档加深了些看上去才一样）。垫在马身后；坐标是马图 850×984 里每只蹄子的中心和蹄底
+    const HOOF = { stand: [[224, 971], [319, 979], [489, 957], [615, 966]], p3: [[190, 975], [306, 968, .55], [473, 958], [606, 970]] };   // P3 躲开那张脚位不一样，第二只蹄子抬着，影子淡一点
+    const hoofs = document.createElement("div"); hoofs.className = "uni-hoofs"; inner.insertBefore(hoofs, horse);
+    for (let i = 0; i < 4; i++) hoofs.appendChild(document.createElement("i"));
+    const placeHoofs = k => HOOF[k === "p3" ? "p3" : "stand"].forEach(([hx, hy, a], i) => { const s5 = hoofs.children[i].style; s5.left = (hx / 8.5) + "%"; s5.top = ((hy - 2) / 9.84) + "%"; s5.opacity = a || 1; });
+    placeHoofs("graze");
+    const step = v => { horse.style.transform = v; hoofs.style.transform = v; };   // 往后让一步时影子跟着挪
     const A = new Image(), B = new Image(); [A, B].forEach(i => { i.draggable = false; i.alt = ""; horse.appendChild(i); }); B.style.opacity = 0;
-    const basket = document.createElement("div"); basket.className = "uni-basket"; basket.innerHTML = `<img class="b" src="uni-basket.webp" alt="" draggable="false">`; inner.appendChild(basket);
+    const basket = document.createElement("div"); basket.className = "uni-basket"; basket.innerHTML = `<span class="uni-bsh"></span><img class="b" src="uni-basket.webp" alt="" draggable="false">`; inner.appendChild(basket);
     // 篮子：按马的框算百分比，跟着马走、跟着马翻面。里面放三堆（她 13:23 改的），拖哪一堆，拿出来的就是一个
     let bp = { l: 37.3, b: -12.5, w: 44.5 }; try { const s0 = JSON.parse(localStorage.getItem("uni_bk3") || "null"); if (s0) { bp = s0; if (!bp.w) { bp.w = 48; bp.l -= 5; } } } catch (_) {}   // 16:49 她说篮子做小了，摆位置时拖角上的小圆钮自己调；17:08 她定的大小和位置写成默认   // 15:08：它低头吃的地方要空出来，篮子挪到它鼻子前面再往前（旧位置作废，换了存的名字）
     const placeB = () => { basket.style.left = bp.l + "%"; basket.style.bottom = bp.b + "%"; basket.style.width = bp.w + "%"; };
@@ -1127,7 +1139,7 @@ Promise.all([
     // 换图：新图叠在上面淡进来，淡完再换到底下那张
     let cur = "", fading = null;
     const show = (k, ms = 320) => {   // 换动作时头在两处，淡得太慢会看见两个头，所以短一点；只换尾巴那回慢一点
-      if (k === cur) return; cur = k; clearTimeout(fading);
+      if (k === cur) return; cur = k; clearTimeout(fading); placeHoofs(k);
       B.style.transition = `opacity ${ms}ms linear`; B.src = pre[k].src; B.style.opacity = 0; void B.offsetWidth; B.style.opacity = 1;
       fading = setTimeout(() => { A.src = pre[k].src; B.style.transition = "none"; B.style.opacity = 0; }, ms + 30);
     };
@@ -1236,8 +1248,8 @@ Promise.all([
     // 戳戳（不喂的时候）：戳头抬头，戳屁股甩尾巴；连着戳它就烦了，往后让一步喷口气，不理你（摸一摸 14:18 她划掉了）
     let taps = [];
     const annoyed = async () => {
-      mode = "huff"; clearTimeout(idleT); show("p3"); horse.style.transform = "translateX(3%)"; setTimeout(puff, 300);
-      await wait(2200); horse.style.transform = ""; await wait(300);
+      mode = "huff"; clearTimeout(idleT); show("p3"); step("translateX(3%)"); setTimeout(puff, 300);
+      await wait(2200); step(""); await wait(300);
       mode = "idle"; pose = "look"; show("graze", 500); pose = "graze"; busyT = Date.now() + 3500; idleT = setTimeout(idle, rnd(9000, 14000));
     };
     const poke = (lx) => {
@@ -1330,10 +1342,10 @@ Promise.all([
         if (!gifted) { gifted = true; saveSess(); put(); await happy(); }   // 喂中了：通关
         mode = "wait"; show("p1");
       } else {
-        show("p3"); horse.style.transform = "translateX(3%)";   // 往后让一点点
+        show("p3"); step("translateX(3%)");   // 往后让一点点
         setTimeout(puff, 350);
         o.style.transition = "opacity .8s"; o.style.opacity = 0; setTimeout(() => o.remove(), 900);
-        await wait(2200); horse.style.transform = "";
+        await wait(2200); step("");
         if (gifted) { mode = "wait"; show("p1"); return; }   // 通关以后喂错就只是不吃
         tries++; saveSess(); put();
         if (tries >= 2) { await wait(500); return leave(); }   // 第二回还错：走
@@ -1357,13 +1369,14 @@ Promise.all([
       mode = "gone"; clearTimeout(idleT); basket.style.opacity = 0; basket.style.pointerEvents = "none"; if (bkBtn) bkBtn.classList.remove("on");
       for (let i = 0; i < 5; i++) setTimeout(() => { const m = fx("uni-mist", 30 + i * 11 + rnd(-4, 4), 97 + rnd(-2, 2)); setTimeout(() => m.remove(), 3100); }, i * 160);
       await wait(700);
+      hoofs.style.opacity = 0;
       box.style.transform = `translate(${(flip ? 1 : -1) * 38}%,-42%) scale(.82)`; box.style.opacity = 0;
       for (let i = 0; i < 16; i++) setTimeout(() => { const s3 = fx("uni-star", rnd(20, 80), rnd(40, 90), "✧"); s3.style.color = "#fff6d8"; s3.style.setProperty("--dx", rnd(-10, 10) + "px"); s3.style.setProperty("--dy", rnd(20, 50) + "px"); setTimeout(() => s3.remove(), 1700); }, 600 + i * 120);
       await wait(2800);
       const K = window.KITCHEN; if (K && K.bgm && K.bgm.getTrack && K.bgm.getTrack() === "unicorn") K.bgm.setTrack("seaside");
     };
     const again = () => {   // 测试用：再叫它回来一遍
-      box.style.transition = "none"; box.style.transform = ""; box.style.opacity = 1; void box.offsetWidth; box.style.transition = "";
+      box.style.transition = "none"; box.style.transform = ""; box.style.opacity = 1; hoofs.style.opacity = ""; void box.offsetWidth; box.style.transition = "";
       inner.querySelectorAll(".uni-strand").forEach(s4 => s4.remove()); tries = 0; gifted = false; sulkUntil = 0; clearTimeout(sulkT); basketOn = false;
       LIKE = names[Math.floor(Math.random() * 3)]; saveSess();   // 新的一场，口味重新定
       basket.style.opacity = 0; basket.style.pointerEvents = "none"; if (bkBtn) bkBtn.classList.remove("on");
