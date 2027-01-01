@@ -321,7 +321,7 @@ async function post(m) {
       r(16.6, 2.4, .4, 1.4, G);
       if (a % 3 !== 2) { const ny = -1.5 - (a % 3) * .8; r(15, ny, .4, 1.3, DK); r(15, ny, .9, .4, DK); r(14.6, ny + 1, .6, .5, DK); } }
   ];
-  const q = new URLSearchParams(location.search), day = q.has("hat") ? +q.get("hat") : (new Date().getDate() - 1) % COSTUMES.length;   // ?hat=0..14 预览
+  const q = new URLSearchParams(location.search), day = q.has("hat") ? +q.get("hat") : (((Math.round((Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - Date.UTC(2026, 11, 31)) / 864e5)) % COSTUMES.length) + COSTUMES.length) % COSTUMES.length;   // 1.1 她发现 12.31 和 1.1 撞了同一顶帽子：改成从 12.31（第 1 套）起一天一天往下数，天天换   // ?hat=0..14 预览
   const U = 4, TOP = 6, box = document.querySelector(".box");
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   const L = 4, WD = 23;   // 左边留 4 格给冰碴、雪，右边留到 19 格给雪人、礼物、唱机
