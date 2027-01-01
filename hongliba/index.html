@@ -9,6 +9,20 @@
 <meta name="apple-mobile-web-app-title" content="红篱笆">
 <meta name="theme-color" id="theme-color-meta" content="#659fa3">
 <title>红篱笆</title>
+<script>
+// 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
+// 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
+(function () {
+  var BUILD = "20270101123404";
+  try {
+    fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
+      v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
+      sessionStorage.setItem("hlb_vr", v);
+      var u = new URL(location.href); u.searchParams.set("r", v); location.replace(u.toString());
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
 <link rel="manifest" href="manifest.json?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
