@@ -1030,6 +1030,9 @@ Promise.all([
       .uni-basket{position:absolute;left:3%;width:30%;bottom:-1.5%;opacity:0;transition:opacity .5s;pointer-events:none}
       .uni-basket img.b{position:relative;width:100%;height:auto}
       .uni-basket img.f{position:absolute;left:50%;bottom:38%;transform:translateX(-50%);transition:opacity 1.6s,transform 1.6s}
+      #uni-box.arrange .uni-basket{opacity:1!important;pointer-events:auto;outline:1px dashed rgba(255,255,255,.7)}
+      #uni-box.arrange .uni-basket img.f{outline:1px dashed rgba(255,200,120,.9)}
+      #uni-test button.on{background:#f3c9a8}
       .uni-fx{position:absolute;pointer-events:none}
       .uni-star{position:absolute;font-size:var(--s,14px);line-height:1;transform:translate(-50%,-50%);animation:uniStar 1.6s ease-out forwards;text-shadow:0 0 6px rgba(255,255,255,.9)}
       @keyframes uniStar{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1)}}
@@ -1058,14 +1061,20 @@ Promise.all([
     const A = new Image(), B = new Image(); [A, B].forEach(i => { i.draggable = false; i.alt = ""; horse.appendChild(i); }); B.style.opacity = 0;
     const basket = document.createElement("div"); basket.className = "uni-basket"; basket.innerHTML = `<img class="b" src="uni-basket.webp" alt=""><img class="f" alt="">`; inner.appendChild(basket);
     const food = basket.querySelector("img.f");
+    // 篮子和水果的位置（她自己拖着摆；篮子按马的框算百分比，水果按篮子算，三样水果各记各的）
+    let bp = { l: 3, b: -1.5 }, fp = {}; try { bp = JSON.parse(localStorage.getItem("uni_bk") || "null") || bp; fp = JSON.parse(localStorage.getItem("uni_fd") || "null") || {}; } catch (_) {}
+    let fruit = "草莓";
+    const placeB = () => { basket.style.left = bp.l + "%"; basket.style.bottom = bp.b + "%"; };
+    const placeF = n => { const d = fp[n] || { x: 50, b: 38 }; food.style.left = d.x + "%"; food.style.bottom = d.b + "%"; };
+    placeB();
     let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_pos3") || "null"); } catch (_) {}
     let x = saved ? saved.x : 6, bot = saved ? saved.b : 88.5, flip = saved ? !!saved.f : q.get("dir") === "r";   // 默认朝左（原图方向，她 12:15 要先试这个）；蹄子踩在 12.31 夜她摆的那条线上
     const tag = document.createElement("div"); tag.style.cssText = "position:absolute;left:2%;bottom:1%;z-index:81;font:11px -apple-system,sans-serif;color:rgba(60,50,40,.7);background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px";
-    const put = () => { box.style.left = x + "%"; box.style.width = W + "%"; box.style.bottom = (100 - bot) + "%"; box.classList.toggle("flip", flip); tag.textContent = `x ${x.toFixed(1)}  蹄 ${bot.toFixed(1)}  ${flip ? "朝右" : "朝左"}  爱吃${LIKE}`; };
+    const put = () => { box.style.left = x + "%"; box.style.width = W + "%"; box.style.bottom = (100 - bot) + "%"; box.classList.toggle("flip", flip); tag.textContent = `马 x ${x.toFixed(1)} 蹄 ${bot.toFixed(1)} ${flip ? "朝右" : "朝左"} · 篮 ${bp.l.toFixed(1)},${bp.b.toFixed(1)} · ${fruit} ${(fp[fruit] || { x: 50, b: 38 }).x.toFixed(0)},${(fp[fruit] || { x: 50, b: 38 }).b.toFixed(0)} · 爱吃${LIKE}`; };
     const keep = () => { try { localStorage.setItem("uni_pos3", JSON.stringify({ x, b: bot, f: flip })); } catch (_) {} };
     // 换图：新图叠在上面淡进来，淡完再换到底下那张
     let cur = "", fading = null;
-    const show = (k, ms = 500) => {
+    const show = (k, ms = 320) => {   // 换动作时头在两处，淡得太慢会看见两个头，所以短一点；只换尾巴那回慢一点
       if (k === cur) return; cur = k; clearTimeout(fading);
       B.style.transition = `opacity ${ms}ms linear`; B.src = pre[k].src; B.style.opacity = 0; void B.offsetWidth; B.style.opacity = 1;
       fading = setTimeout(() => { A.src = pre[k].src; B.style.transition = "none"; B.style.opacity = 0; }, ms + 30);
@@ -1093,6 +1102,8 @@ Promise.all([
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const feed = async name => {
       if (mode !== "idle") return; mode = "feed"; clearTimeout(idleT);
+      if (arranging) setArrange(false);
+      fruit = name; placeF(name); put();
       food.src = `uni-food-${FOODS[name]}.webp`; food.style.width = name === "草莓" ? "30%" : "42%"; food.style.opacity = 1; food.style.transform = "translateX(-50%)";
       basket.style.opacity = 1; await wait(500);
       show("p1"); await wait(1300);
@@ -1146,7 +1157,21 @@ Promise.all([
     box.addEventListener("click", e => e.stopPropagation());
     // 测试按钮：翻面、三样吃的、再来
     const bar = document.createElement("div"); bar.id = "uni-test";
-    [["翻面", () => { flip = !flip; put(); keep(); }], ...names.map(n => [n, () => feed(n)]), ["再来", again]].forEach(([t, f]) => { const b = document.createElement("button"); b.textContent = t; b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); f(); }); bar.appendChild(b); });
+    let arranging = false, arrBtn = null;
+    const showFruit = n => { fruit = n; food.src = `uni-food-${FOODS[n]}.webp`; food.style.width = n === "草莓" ? "30%" : "42%"; food.style.opacity = 1; food.style.transform = "translateX(-50%)"; placeF(n); put(); };
+    const setArrange = on => { arranging = on; box.classList.toggle("arrange", on); if (arrBtn) arrBtn.classList.toggle("on", on); if (on) showFruit(fruit); else basket.style.opacity = 0; };
+    // 拖篮子、拖水果（马翻了面，左右要反过来算）
+    const dragIn = (el, onMove, onEnd) => {
+      let s = null;
+      el.addEventListener("pointerdown", e => { if (!arranging) return; e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId); s = { x: e.clientX, y: e.clientY }; onMove(null); });
+      el.addEventListener("pointermove", e => { if (!s) return; e.stopPropagation(); onMove({ dx: (e.clientX - s.x) * (flip ? -1 : 1), dy: e.clientY - s.y }); });
+      const up = () => { if (s) onEnd(); s = null; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    };
+    let b0, f0;
+    dragIn(basket, d => { if (!d) { b0 = { ...bp }; return; } const r = box.getBoundingClientRect(); bp.l = b0.l + d.dx / r.width * 100; bp.b = b0.b - d.dy / r.height * 100; placeB(); put(); }, () => { try { localStorage.setItem("uni_bk", JSON.stringify(bp)); } catch (_) {} });
+    food.style.pointerEvents = "auto";
+    dragIn(food, d => { if (!d) { f0 = { ...(fp[fruit] || { x: 50, b: 38 }) }; return; } const r = basket.getBoundingClientRect(); fp[fruit] = { x: f0.x + d.dx / r.width * 100, b: f0.b - d.dy / r.height * 100 }; placeF(fruit); put(); }, () => { try { localStorage.setItem("uni_fd", JSON.stringify(fp)); } catch (_) {} });
+    [["翻面", () => { flip = !flip; put(); keep(); }], ["摆篮子", () => setArrange(!arranging)], ...names.map(n => [n, () => arranging ? showFruit(n) : feed(n)]), ["再来", again]].forEach(([t, f]) => { const b = document.createElement("button"); b.textContent = t; if (t === "摆篮子") arrBtn = b; b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); f(); }); bar.appendChild(b); });
     par.appendChild(box); par.appendChild(tag); par.appendChild(bar); put();
   };
   addEventListener("load", () => setTimeout(go, 600));
