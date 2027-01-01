@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101142822";
+  var BUILD = "20270101150143";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1289,9 +1289,15 @@ Promise.all([
       if (sulking()) return turnAway(o);
       mode = "eat";
       if (name === LIKE) {
-        show("p2"); await wait(1100);
-        o.style.transition = "opacity 2s,transform 2s"; o.style.opacity = 0; o.style.transform = "translate(-50%,-50%) scale(.5)";
-        await wait(1500); show("p1"); await wait(800); show("p2"); await wait(1700); o.remove();
+        // 她递到马嘴边：先贴到 P1 的嘴上，它低头（P2）时跟着嘴落到草上，再一口一口吃掉（她 14:59 问的）
+        const mouthPx = (lx, ly) => { const r = box.getBoundingClientRect(); const xx = flip ? 100 - lx : lx; return [r.left + r.width * xx / 100, r.top + r.height * ly / 100]; };
+        const at = (pt, ms, ease) => { o.style.transition = `left ${ms}ms ${ease},top ${ms}ms ${ease},transform .25s,opacity .3s`; o.style.left = pt[0] + "px"; o.style.top = (pt[1] + o.offsetHeight * 0.32) + "px"; };
+        at(mouthPx(19.5, 50.8), 180, "ease-out"); await wait(200);
+        show("p2", 420); at(mouthPx(20.9, 86.2), 440, "cubic-bezier(.5,0,.8,1)"); await wait(900);
+        const bite = s2 => { o.style.transform = `translate(-50%,-50%) scale(${s2}) rotate(${rnd(-6, 6)}deg)`; };
+        bite(.78); await wait(700); bite(.58); await wait(600);
+        show("p1"); await wait(900); show("p2", 420); await wait(700);
+        bite(.36); await wait(650); bite(.16); await wait(500); o.style.opacity = 0; await wait(350); o.remove();
         if (!gifted) { gifted = true; saveSess(); put(); await happy(); }   // 喂中了：通关
         mode = "wait"; show("p1");
       } else {
