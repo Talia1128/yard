@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101132650";
+  var BUILD = "20270101134255";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1108,8 +1108,8 @@ Promise.all([
     let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_pos3") || "null"); } catch (_) {}
     let x = saved ? saved.x : 6, bot = saved ? saved.b : 88.5, flip = saved ? !!saved.f : q.get("dir") === "r";   // 默认朝左（原图方向，她 12:15 要先试这个）；蹄子踩在 12.31 夜她摆的那条线上
     const tag = document.createElement("div"); tag.style.cssText = "position:absolute;left:2%;bottom:1%;z-index:81;font:11px -apple-system,sans-serif;color:rgba(60,50,40,.7);background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px";
-    let fed = [];   // 这一回喂对了哪几样
-    const put = () => { box.style.left = x + "%"; box.style.width = W + "%"; box.style.bottom = (100 - bot) + "%"; box.classList.toggle("flip", flip); tag.textContent = `马 x ${x.toFixed(1)} 蹄 ${bot.toFixed(1)} ${flip ? "朝右" : "朝左"} · 篮 ${bp.l.toFixed(1)},${bp.b.toFixed(1)} · 爱吃${LIKE2.join("、")} · 这回对${fed.length} 次数${tries}/3`; };
+    let fed = [], gifted = false;   // 这一场喂对过哪几样；通关了没有
+    const put = () => { box.style.left = x + "%"; box.style.width = W + "%"; box.style.bottom = (100 - bot) + "%"; box.classList.toggle("flip", flip); tag.textContent = `马 x ${x.toFixed(1)} 蹄 ${bot.toFixed(1)} ${flip ? "朝右" : "朝左"} · 篮 ${bp.l.toFixed(1)},${bp.b.toFixed(1)} · 爱吃${LIKE2.join("、")} · 喂到${[...new Set(fed)].join("") || "无"} 错${tries}/2${gifted ? " 已通关" : ""}`; };
     const keep = () => { try { localStorage.setItem("uni_pos3", JSON.stringify({ x, b: bot, f: flip })); } catch (_) {} };
     // 换图：新图叠在上面淡进来，淡完再换到底下那张
     let cur = "", fading = null;
@@ -1239,7 +1239,7 @@ Promise.all([
     const setBasket = on => {
       if (mode === "gone" || mode === "eat") return;
       basket.style.opacity = on ? 1 : 0; basket.style.pointerEvents = on ? "auto" : "none";
-      if (on) { mode = "wait"; fed = []; tries = 0; clearTimeout(idleT); show("p1"); } else if (!arranging) { mode = "idle"; pose = "look"; idle(); }
+      if (on) { mode = "wait"; clearTimeout(idleT); show("p1"); } else if (!arranging) { mode = "idle"; pose = "look"; idle(); }
       if (bkBtn) bkBtn.classList.toggle("on", on); put();
     };
     // 嘴下面那块：马框里的百分比（朝左时；翻面后整个框一起翻，不用另算）
@@ -1274,22 +1274,25 @@ Promise.all([
       };
       h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
     };
+    // 这一场的规矩（她 13:39 举例子讲的）：爱吃的两样都喂到才通关、给鬃毛；喂对不扣机会，同一样喂几回都行；喂错两回它就走，没有鬃毛。
+    // 通关以后它不走，还能戳戳摸摸、接着喂，待到这一场结束（16:00／23:00）自己飞走。爱吃哪两样每一场重新定（下午、晚上各一回）
     const eatOrNot = async (o, name) => {
-      mode = "eat"; tries++;
+      mode = "eat";
       if (LIKE2.includes(name)) {
         fed.push(name); put();
         show("p2"); await wait(1100);
         o.style.transition = "opacity 2s,transform 2s"; o.style.opacity = 0; o.style.transform = "translate(-50%,-50%) scale(.5)";
         await wait(1500); show("p1"); await wait(800); show("p2"); await wait(1700); o.remove();
-        if (fed.length >= 2) return happy();   // 喂对两回，它高兴了
+        if (!gifted && LIKE2.every(n => fed.includes(n))) { gifted = true; put(); await happy(); }   // 两样都喂到了：通关
         mode = "wait"; show("p1");
       } else {
-        put(); show("p3"); horse.style.transform = "translateX(3%)";   // 往后让一点点
+        tries++; put(); show("p3"); horse.style.transform = "translateX(3%)";   // 往后让一点点
         setTimeout(puff, 350);
         o.style.transition = "opacity .8s"; o.style.opacity = 0; setTimeout(() => o.remove(), 900);
-        await wait(2200); horse.style.transform = ""; mode = "wait"; show("p1");
+        await wait(2200); horse.style.transform = "";
+        if (tries >= 2 && !gifted) { await wait(500); return leave(); }   // 喂错两回，它不想吃了，走
+        mode = "wait"; show("p1");
       }
-      if (tries >= 3 && fed.length < 2) { await wait(600); leave(false); }   // 三次机会用完还没喂对两回，它就走了，不留鬃毛
     };
     const happy = async () => {
       show("look", 400); await wait(600);
@@ -1299,8 +1302,7 @@ Promise.all([
       const sd = fx("uni-strand", 40, 22, `<svg viewBox="0 0 60 120" width="100%"><defs><linearGradient id="ug" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2d6"/><stop offset=".3" stop-color="#ffe3a6"/><stop offset=".55" stop-color="#c3f0cf"/><stop offset=".8" stop-color="#b5dcff"/><stop offset="1" stop-color="#dcc5ff"/></linearGradient></defs><path d="M30 4 C8 30 52 52 28 76 C12 92 40 106 26 118" fill="none" stroke="url(#ug)" stroke-width="7" stroke-linecap="round"/></svg>`);
       void sd.offsetWidth; sd.style.left = (bp.l + 44) + "%"; sd.style.top = (100 - bp.b - 6) + "%";
       sd.addEventListener("pointerdown", e => { e.stopPropagation(); sd.style.opacity = 0; setTimeout(() => sd.remove(), 600); });
-      await wait(2600);
-      leave(true);
+      await wait(1200);
     };
     // 走：蹄下起彩虹雾，往它脸朝的那边斜着飞上去，越飞越淡
     const leave = async () => {
@@ -1314,7 +1316,8 @@ Promise.all([
     };
     const again = () => {   // 测试用：再叫它回来一遍
       box.style.transition = "none"; box.style.transform = ""; box.style.opacity = 1; void box.offsetWidth; box.style.transition = "";
-      inner.querySelectorAll(".uni-strand").forEach(s4 => s4.remove()); tries = 0; fed = [];
+      inner.querySelectorAll(".uni-strand").forEach(s4 => s4.remove()); tries = 0; fed = []; gifted = false;
+      { const no = names[Math.floor(Math.random() * 3)]; LIKE2 = names.filter(n => n !== no); try { localStorage.setItem("uni_like2", JSON.stringify(LIKE2)); } catch (_) {} }   // 新的一场，口味重新定
       basket.style.opacity = 0; basket.style.pointerEvents = "none"; if (bkBtn) bkBtn.classList.remove("on");
       mode = "idle"; pose = "graze"; show("graze", 10); clearTimeout(idleT); idleT = setTimeout(idle, rnd(9000, 14000)); music(); put();
     };
@@ -1352,7 +1355,7 @@ Promise.all([
     [["翻面", () => { flip = !flip; put(); keep(); }], ["放篮子", () => setBasket(mode !== "wait")], ["摆位置", () => setArrange(!arranging)],
      ["重堆", () => { HEAP = JSON.parse(JSON.stringify(HEAP0)); try { localStorage.removeItem("uni_heap"); } catch (_) {} names.forEach(placeH); }],
      ["换口味", () => { const no = names[Math.floor(Math.random() * 3)]; LIKE2 = names.filter(n => n !== no); try { localStorage.setItem("uni_like2", JSON.stringify(LIKE2)); } catch (_) {} put(); }],
-     ["再来", again]].forEach(([t2, f]) => { const b = document.createElement("button"); b.textContent = t2; if (t2 === "摆位置") arrBtn = b; if (t2 === "放篮子") bkBtn = b; b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); f(); }); bar.appendChild(b); });
+     ["到点了", () => leave()], ["再来", again]].forEach(([t2, f]) => { const b = document.createElement("button"); b.textContent = t2; if (t2 === "摆位置") arrBtn = b; if (t2 === "放篮子") bkBtn = b; b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); f(); }); bar.appendChild(b); });
     par.appendChild(box); par.appendChild(tag); par.appendChild(bar); put();
   };
   addEventListener("load", () => setTimeout(go, 600));
