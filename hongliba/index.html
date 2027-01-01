@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101142346";
+  var BUILD = "20270101142822";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1043,7 +1043,7 @@ Promise.all([
       .uni-horse img{transition:opacity .5s linear}
       .uni-basket{position:absolute;left:3%;width:38%;bottom:-1.5%;opacity:0;transition:opacity .5s;pointer-events:none}
       .uni-basket img.b{position:relative;width:100%;height:auto}
-      .uni-heap{position:absolute;width:36%;aspect-ratio:1.1;transform:translateX(-50%);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 2px 2px rgba(60,40,20,.25))}
+      .uni-heap{position:absolute;width:36%;transform:translateX(-50%);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 2px 2px rgba(60,40,20,.25))}
       .uni-one{position:fixed;z-index:9999;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 8px 7px rgba(60,40,20,.35)) brightness(1.05)}
       #uni-box.arrange .uni-basket{opacity:1!important;pointer-events:auto;outline:1px dashed rgba(255,255,255,.7)}
       #uni-box.arrange .uni-heap{outline:1px dashed rgba(255,200,120,.9)}
@@ -1102,24 +1102,19 @@ Promise.all([
     saveSess();
     // 单个的大小（占篮子宽的百分比）：草莓最小，胡萝卜大一点，南瓜片跟胡萝卜差不多（她 12:36）
     const ONE_W = { 草莓: 20, 胡萝卜: 46, 南瓜: 42 };
-    // 三堆：x、b 是这一堆在篮子里的中心和底边；每堆由几个单个叠出来（dx、db 偏移，r 转角，m 翻面，s 缩放）
-    const HEAP0 = { 南瓜: { x: 24, b: 40 }, 胡萝卜: { x: 52, b: 44 }, 草莓: { x: 78, b: 44 } };
-    const HEAP_LAYOUT = {
-      南瓜: [{ dx: -8, db: 0, r: -14, s: .72 }, { dx: 9, db: 2, r: 12, m: 1, s: .7 }, { dx: 0, db: 14, r: -4, s: .72 }],
-      胡萝卜: [{ dx: -6, db: 2, r: -30, s: .7 }, { dx: 8, db: 0, r: 26, m: 1, s: .7 }, { dx: 0, db: 12, r: -8, s: .72 }],
-      草莓: [{ dx: -7, db: 0, r: -10, s: .9 }, { dx: 7, db: 2, r: 14, s: .9 }, { dx: -2, db: 14, r: 4, s: .95 }, { dx: 9, db: 15, r: -18, s: .85 }],
-    };
-    let HEAP = JSON.parse(JSON.stringify(HEAP0)); try { const s2 = JSON.parse(localStorage.getItem("uni_heap") || "null"); if (s2 && names.every(n => s2[n])) HEAP = s2; } catch (_) {}
+    // 三堆（她 14:2x 画的三张堆图）：x、b 是这一堆在篮子里的中心和底边，w 是占篮子宽的百分比
+    const HEAP0 = { 南瓜: { x: 25, b: 36, w: 44 }, 胡萝卜: { x: 52, b: 42, w: 44 }, 草莓: { x: 78, b: 38, w: 40 } };
+    let HEAP = JSON.parse(JSON.stringify(HEAP0)); try { const s2 = JSON.parse(localStorage.getItem("uni_heap2") || "null"); if (s2 && names.every(n => s2[n])) HEAP = s2; } catch (_) {}
     const heaps = {};
     const buildHeaps = () => {
       Object.values(heaps).forEach(h => h.remove());
-      names.forEach(n => {
+      ["南瓜", "草莓", "胡萝卜"].forEach(n => {   // 胡萝卜那堆在中间，最后放、压在上面
         const h = document.createElement("div"); h.className = "uni-heap"; h.dataset.n = n;
-        HEAP_LAYOUT[n].forEach(d => { const im = new Image(); im.src = `uni-food-${FOODS[n]}.webp`; im.draggable = false; im.alt = ""; im.style.cssText = `position:absolute;left:${50 + d.dx}%;bottom:${d.db}%;width:${ONE_W[n] * d.s / 0.36}%;transform:translateX(-50%) rotate(${d.r}deg)${d.m ? " scaleX(-1)" : ""};pointer-events:none`; h.appendChild(im); });
+        h.innerHTML = `<img src="uni-heap-${FOODS[n]}.webp" alt="" draggable="false" style="width:100%;display:block;pointer-events:none">`;
         basket.appendChild(h); heaps[n] = h; placeH(n); hookHeap(h);
       });
     };
-    const placeH = n => { const h = heaps[n], d = HEAP[n]; h.style.left = d.x + "%"; h.style.bottom = d.b + "%"; };
+    const placeH = n => { const h = heaps[n], d = HEAP[n]; h.style.left = d.x + "%"; h.style.bottom = d.b + "%"; h.style.width = (d.w || 36) + "%"; };
     let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_pos3") || "null"); } catch (_) {}
     let x = saved ? saved.x : 6, bot = saved ? saved.b : 88.5, flip = saved ? !!saved.f : q.get("dir") !== "l";   // 默认朝右（她 14:18 定，试过朝左）；蹄子踩在 12.31 夜她摆的那条线上
     const tag = document.createElement("div"); tag.style.cssText = "position:absolute;left:2%;bottom:1%;z-index:81;font:11px -apple-system,sans-serif;color:rgba(60,50,40,.7);background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px";
@@ -1267,12 +1262,12 @@ Promise.all([
       });
       h.addEventListener("pointermove", e => {
         if (!s) return; e.stopPropagation();
-        if (arranging) { const r = basket.getBoundingClientRect(); HEAP[h.dataset.n] = { x: h0.x + (e.clientX - s.x) * (flip ? -1 : 1) / r.width * 100, b: h0.b - (e.clientY - s.y) / r.height * 100 }; placeH(h.dataset.n); return; }
+        if (arranging) { const r = basket.getBoundingClientRect(); HEAP[h.dataset.n] = { ...h0, x: h0.x + (e.clientX - s.x) * (flip ? -1 : 1) / r.width * 100, b: h0.b - (e.clientY - s.y) / r.height * 100 }; placeH(h.dataset.n); return; }
         if (one) { one.style.left = e.clientX + "px"; one.style.top = e.clientY + "px"; one._xy = [e.clientX, e.clientY]; }
       });
       const up = () => {
         if (!s) return; s = null;
-        if (arranging) { try { localStorage.setItem("uni_heap", JSON.stringify(HEAP)); } catch (_) {} return; }
+        if (arranging) { try { localStorage.setItem("uni_heap2", JSON.stringify(HEAP)); } catch (_) {} return; }
         if (!one) return; const o = one; one = null;
         const xy = o._xy, p2 = xy ? localPt(xy[0], xy[1]) : null;
         if (!p2 || p2.x < MOUTH.x0 || p2.x > MOUTH.x1 || p2.y < MOUTH.y0 || p2.y > MOUTH.y1 || !(mode === "wait" || (basketOn && mode === "idle"))) {   // 没放到嘴下面，放回篮子
@@ -1371,7 +1366,7 @@ Promise.all([
     // 测试按钮：翻面、放篮子、摆位置（拖马、篮子、三堆）、重堆、换口味、再来
     const bar = document.createElement("div"); bar.id = "uni-test";
     [["翻面", () => { flip = !flip; put(); keep(); }], ["放篮子", () => setBasket(mode !== "wait")], ["摆位置", () => setArrange(!arranging)],
-     ["重堆", () => { HEAP = JSON.parse(JSON.stringify(HEAP0)); try { localStorage.removeItem("uni_heap"); } catch (_) {} names.forEach(placeH); }],
+     ["重堆", () => { HEAP = JSON.parse(JSON.stringify(HEAP0)); try { localStorage.removeItem("uni_heap2"); } catch (_) {} names.forEach(placeH); }],
      ["跳过五分钟", () => { if (sulking()) sulkOver(); }],
      ["到点了", () => leave()], ["再来", again]].forEach(([t2, f]) => { const b = document.createElement("button"); b.textContent = t2; if (t2 === "摆位置") arrBtn = b; if (t2 === "放篮子") bkBtn = b; b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); f(); }); bar.appendChild(b); });
     par.appendChild(box); par.appendChild(tag); par.appendChild(bar); put();
