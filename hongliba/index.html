@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101151824";
+  var BUILD = "20270101164431";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1034,7 +1034,7 @@ Promise.all([
 `; document.head.appendChild(st);
     // ===== 1.1 上午她定的那套（做菜逻辑·独角兽）：不走路，进厨房它已经在；吃草⇄看远处，隔一阵甩尾巴；喂：看篮子→吃/躲开；吃开心了角尖冒星星、落一根鬃毛、腾云驾雾走 =====
     // 蝴蝶罐：独角兽在的时候挪到小圆桌上
-    st.textContent += ` #k-butterfly-jar.uni-on-table{visibility:visible!important;left:${q.get("jx")||75.5}%!important;top:${q.get("jy")||64.9}%!important;width:9.5%!important;z-index:3}
+    st.textContent += ` #k-butterfly-jar.uni-on-table{visibility:visible!important;left:${q.get("jx")||91}%!important;top:${q.get("jy")||66.8}%!important;width:9.5%!important;z-index:3}
       #uni-box{position:absolute;z-index:80;aspect-ratio:1062/1230;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform 2.6s cubic-bezier(.45,0,.7,1),opacity 2.6s ease-in}
       #uni-box.flip>.uni-in{transform:scaleX(-1)}
       .uni-in{position:absolute;inset:0;transform-origin:50% 50%}
@@ -1090,7 +1090,7 @@ Promise.all([
     const A = new Image(), B = new Image(); [A, B].forEach(i => { i.draggable = false; i.alt = ""; horse.appendChild(i); }); B.style.opacity = 0;
     const basket = document.createElement("div"); basket.className = "uni-basket"; basket.innerHTML = `<img class="b" src="uni-basket.webp" alt="" draggable="false">`; inner.appendChild(basket);
     // 篮子：按马的框算百分比，跟着马走、跟着马翻面。里面放三堆（她 13:23 改的），拖哪一堆，拿出来的就是一个
-    let bp = { l: -30, b: -9 }; try { const s0 = JSON.parse(localStorage.getItem("uni_bk3") || "null"); if (s0) bp = s0; } catch (_) {}   // 15:08：它低头吃的地方要空出来，篮子挪到它鼻子前面再往前（旧位置作废，换了存的名字）
+    let bp = { l: 38.5, b: -12.5 }; try { const s0 = JSON.parse(localStorage.getItem("uni_bk3") || "null"); if (s0) bp = s0; } catch (_) {}   // 15:08：它低头吃的地方要空出来，篮子挪到它鼻子前面再往前（旧位置作废，换了存的名字）
     const placeB = () => { basket.style.left = bp.l + "%"; basket.style.bottom = bp.b + "%"; };
     placeB();
     const FOODS = { 草莓: "strawberry", 胡萝卜: "carrot", 南瓜: "pumpkin" }, names = Object.keys(FOODS);
@@ -1105,7 +1105,7 @@ Promise.all([
     const ONE_W = { 草莓: 26, 胡萝卜: 52, 南瓜: 48 };   // 拿在手上的大小（占篮子宽）
     const GROUND_W = { 草莓: 7, 胡萝卜: 10.5, 南瓜: 10 };   // 掉到草上的大小（占马框宽），比马嘴大一点（她 15:14）
     // 三堆（她 14:2x 画的三张堆图）：x、b 是这一堆在篮子里的中心和底边，w 是占篮子宽的百分比
-    const HEAP0 = { 南瓜: { x: 23, b: 30, w: 58 }, 胡萝卜: { x: 52, b: 38, w: 58 }, 草莓: { x: 81, b: 32, w: 52 } };   // 15:12 她说篮里的堆要大一点
+    const HEAP0 = { 南瓜: { x: 22, b: 30, w: 58 }, 胡萝卜: { x: 82.5, b: 31, w: 58 }, 草莓: { x: 47, b: 32, w: 52 } };   // 1.1 16:35 她排定的：篮子在前腿之间，胡萝卜、草莓、南瓜从左到右   // 15:12 她说篮里的堆要大一点
     let HEAP = JSON.parse(JSON.stringify(HEAP0)); try { const s2 = JSON.parse(localStorage.getItem("uni_heap2") || "null"); if (s2 && names.every(n => s2[n])) names.forEach(n => { HEAP[n] = { ...s2[n], w: HEAP0[n].w }; }); } catch (_) {}
     const heaps = {};
     const buildHeaps = () => {
@@ -1118,7 +1118,7 @@ Promise.all([
     };
     const placeH = n => { const h = heaps[n], d = HEAP[n]; h.style.left = d.x + "%"; h.style.bottom = d.b + "%"; h.style.width = (d.w || 36) + "%"; };
     let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_pos3") || "null"); } catch (_) {}
-    let x = saved ? saved.x : 6, bot = saved ? saved.b : 88.5, flip = saved ? !!saved.f : q.get("dir") !== "l";   // 默认朝右（她 14:18 定，试过朝左）；蹄子踩在 12.31 夜她摆的那条线上
+    let x = saved ? saved.x : 8.8, bot = saved ? saved.b : 87.6, flip = saved ? !!saved.f : q.get("dir") !== "l";   // 默认朝右（她 14:18 定，试过朝左）；蹄子踩在 12.31 夜她摆的那条线上
     const tag = document.createElement("div"); tag.style.cssText = "position:absolute;left:2%;bottom:1%;z-index:81;font:11px -apple-system,sans-serif;color:rgba(60,50,40,.7);background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px";
     const put = () => { box.style.left = x + "%"; box.style.width = W + "%"; box.style.bottom = (100 - bot) + "%"; box.classList.toggle("flip", flip); tag.textContent = `马 x ${x.toFixed(1)} 蹄 ${bot.toFixed(1)} ${flip ? "朝右" : "朝左"} · 篮 ${bp.l.toFixed(1)},${bp.b.toFixed(1)} · 爱吃${LIKE} · 错${tries}/2${gifted ? " 已通关" : ""}${sulkUntil > Date.now() ? " 赌气到" + new Date(sulkUntil).toTimeString().slice(0, 5) : ""}`; };
     const keep = () => { try { localStorage.setItem("uni_pos3", JSON.stringify({ x, b: bot, f: flip })); } catch (_) {} };
@@ -1138,10 +1138,18 @@ Promise.all([
       const A = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); } if (ac.state === "suspended") ac.resume(); return ac; };
       const noise = (c, dur) => { const b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; };
       const env = (g, t0, a, peak, d) => { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + d); };
+      // 1.1 16:35 她说音乐老盖过音效：实测喷鼻比背景乐轻 8 dB 左右，整体抬到跟音乐一样响
+      const LOUD = 2.5;
       return {
+        thud() {   // 水果落到草上：闷闷的一小下
+          const c = A(); if (!c) return;
+          const t0 = c.currentTime, n = noise(c, 0.2), lp = c.createBiquadFilter(), g = c.createGain(), o = c.createOscillator(), og = c.createGain();
+          lp.type = "lowpass"; lp.frequency.value = 420; n.connect(lp); lp.connect(g); g.connect(c.destination); env(g, t0, 0.006, 0.9, 0.11); n.start(t0); n.stop(t0 + 0.2);
+          o.type = "sine"; o.frequency.setValueAtTime(120, t0); o.frequency.exponentialRampToValueAtTime(62, t0 + 0.13); o.connect(og); og.connect(c.destination); env(og, t0, 0.005, 0.32, 0.14); o.start(t0); o.stop(t0 + 0.2);
+        },
         snort() {   // 喷鼻：两下带颤的气声
           const c = A(); if (!c) return;
-          [[0, 0.22, 0.5], [0.22, 0.38, 0.75]].forEach(([dt, dur, pk]) => {
+          [[0, 0.22, 0.5 * LOUD], [0.22, 0.38, 0.75 * LOUD]].forEach(([dt, dur, pk]) => {
             const t0 = c.currentTime + dt, n = noise(c, dur + 0.1), bp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain(), am = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
             bp.type = "bandpass"; bp.frequency.value = 650; bp.Q.value = 0.7; lp.type = "lowpass"; lp.frequency.value = 2200;
             lfo.frequency.value = 38; lg.gain.value = 0.45; am.gain.value = 0.55; lfo.connect(lg); lg.connect(am.gain);
@@ -1301,7 +1309,7 @@ Promise.all([
         void g.offsetWidth;
         g.style.transition = "left .42s cubic-bezier(.55,0,1,.6),top .42s cubic-bezier(.55,0,1,.6),width .42s ease-in";
         g.style.left = "19.5%"; g.style.top = "100.4%"; g.style.width = GROUND_W[name] + "%";   // 吃草那张的嘴底下
-        await wait(440);
+        await wait(440); UNI_SFX.thud();
         g.style.transition = "transform .12s"; g.style.transform = "translate(-50%,-50%) scale(1.05,.93)"; await wait(120); g.style.transform = "translate(-50%,-50%)";
         await wait(240); show("graze", 420); await wait(900);
         // 一口：从靠嘴那边（上沿）咬掉一个月牙，剩下的往嘴底下挪一点
