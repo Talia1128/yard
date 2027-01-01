@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101175843";
+  var BUILD = "20270101180639";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1064,7 +1064,9 @@ Promise.all([
       .uni-glit{position:absolute;left:-45%;top:-55%;width:110%;height:95%;pointer-events:none}
       .uni-mist{position:absolute;width:40%;aspect-ratio:2.4;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(255,236,246,.95) 10%,rgba(214,236,255,.75) 40%,rgba(255,248,214,.45) 58%,rgba(255,255,255,0) 72%);animation:uniMist 3s ease-out forwards}
       @keyframes uniMist{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-120%) scale(1.5)}}
-      .uni-strand{position:absolute;width:11%;transform:translate(-50%,-50%);transition:left 2.4s cubic-bezier(.3,.1,.4,1),top 2.4s cubic-bezier(.35,0,.55,1),opacity .6s;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}
+      .uni-strand{position:absolute;width:30%;transform:translate(-50%,-50%);transition:left 2.4s cubic-bezier(.3,.1,.4,1),top 2.4s cubic-bezier(.35,0,.55,1),opacity .6s;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}
+      .uni-strand img{display:block;width:100%;pointer-events:none}
+      #uni-box.flip .uni-strand img{transform:scaleX(-1)}   /* 框翻面时再翻回来：屏幕上永远是 uni-mane.webp 本来的朝向 */
       #uni-test{display:none!important;position:absolute;left:3%;top:13%;z-index:82;gap:5px;flex-wrap:wrap;width:70%}
       #uni-test button{font:12px -apple-system,sans-serif;border:0;border-radius:10px;padding:4px 9px;background:rgba(255,255,255,.78);color:#5d4e44}`;
     const jar = document.getElementById("k-butterfly-jar"); if (jar) jar.classList.add("uni-on-table");
@@ -1090,6 +1092,7 @@ Promise.all([
     document.addEventListener("pointerdown", e => { if (!dock || !dock.classList.contains("uni-out")) return; if (dock.contains(e.target) || zoneAt(e.clientX, e.clientY) === "barrel") return; dock.classList.remove("uni-out"); dock.classList.add("uni-tuck"); }, true);
     const W = +(q.get("uw") || 72);
     const FR = ["graze", "graze-t", "look", "look-t", "p1", "p1-t", "p2", "p2-t", "p3"];
+    new Image().src = "uni-mane.webp";   // 鬃毛先下好
     const pre = {}; FR.forEach(k => { const i = new Image(); i.src = `uni-${k}.webp`; pre[k] = i; i.decode && i.decode().catch(() => {}); });
     const box = document.createElement("div"); box.id = "uni-box";
     const inner = document.createElement("div"); inner.className = "uni-in"; box.appendChild(inner);
@@ -1361,9 +1364,9 @@ Promise.all([
     const happy = async () => {
       show("look", 400); await wait(600);
       glitter(); await wait(2800);
-      // 一根彩虹鬃毛飘下来，落在篮子边（她画好之前先用一缕彩虹色的线顶着）
-      const sd = fx("uni-strand", 40, 22, `<svg viewBox="0 0 60 120" width="100%"><defs><linearGradient id="ug" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2d6"/><stop offset=".3" stop-color="#ffe3a6"/><stop offset=".55" stop-color="#c3f0cf"/><stop offset=".8" stop-color="#b5dcff"/><stop offset="1" stop-color="#dcc5ff"/></linearGradient></defs><path d="M30 4 C8 30 52 52 28 76 C12 92 40 106 26 118" fill="none" stroke="url(#ug)" stroke-width="7" stroke-linecap="round"/></svg>`);
-      void sd.offsetWidth; sd.style.left = (bp.l + 44) + "%"; sd.style.top = (100 - bp.b - 6) + "%";
+      // 一根彩虹鬃毛飘下来，落在篮子边（图是她 1.1 传的那张，照她说的镜像过）
+      const sd = fx("uni-strand", 40, 22, `<img src="uni-mane.webp" alt="" draggable="false">`);
+      void sd.offsetWidth; sd.style.left = (bp.l - 16) + "%"; sd.style.top = (100 - bp.b - 4) + "%";
       sd.addEventListener("pointerdown", e => { e.stopPropagation(); sd.style.opacity = 0; setTimeout(() => sd.remove(), 600); });
       await wait(1200);
     };
