@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101140442";
+  var BUILD = "20270101142346";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1030,8 +1030,8 @@ Promise.all([
     const kn = document.getElementById("kitchen-bg-night"); if (kn) { kn.style.opacity = 0; kn.classList.add("hidden"); }
     const st = document.createElement("style"); st.textContent = `#kitchen-bg-night{opacity:0!important} #k-butterfly-jar{visibility:hidden!important}
       #k-dock.uni-tuck{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.6);transition:opacity .35s,transform .35s}
-      #k-dock.uni-out{left:1.5%!important;bottom:auto!important;top:64%;width:32vw!important;transform:none!important;opacity:1;pointer-events:auto;transition:opacity .35s}
-      #uni-hold{position:absolute;left:4%;top:60.5%;width:19%;height:8.5%;border-radius:40%;z-index:79;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`; document.head.appendChild(st);
+      #k-dock.uni-out{left:1.5%!important;bottom:auto!important;top:64%;width:32vw!important;transform:none!important;opacity:1;pointer-events:auto;transition:opacity .35s;z-index:90!important}
+`; document.head.appendChild(st);
     // ===== 1.1 上午她定的那套（做菜逻辑·独角兽）：不走路，进厨房它已经在；吃草⇄看远处，隔一阵甩尾巴；喂：看篮子→吃/躲开；吃开心了角尖冒星星、落一根鬃毛、腾云驾雾走 =====
     // 蝴蝶罐：独角兽在的时候挪到小圆桌上
     st.textContent += ` #k-butterfly-jar.uni-on-table{visibility:visible!important;left:${q.get("jx")||75.5}%!important;top:${q.get("jy")||64.9}%!important;width:9.5%!important;z-index:3}
@@ -1062,12 +1062,24 @@ Promise.all([
     const jar = document.getElementById("k-butterfly-jar"); if (jar) jar.classList.add("uni-on-table");
     // 工具栏：独角兽在的时候藏起来；长按左边那只大木桶两秒（她 12.31 夜改的），工具栏在木桶上方那块（她画的红框）弹出来；点别处再收回去
     const dock = document.getElementById("k-dock"); if (dock) dock.classList.add("uni-tuck");
-    const hold = document.createElement("div"); hold.id = "uni-hold"; par.appendChild(hold);
-    let ht = null;
-    hold.addEventListener("pointerdown", e => { e.preventDefault(); clearTimeout(ht); ht = setTimeout(() => { if (dock) { dock.classList.remove("uni-tuck"); dock.classList.add("uni-out"); } if (navigator.vibrate) navigator.vibrate(15); }, 2000); });
-    ["pointerup", "pointercancel", "pointerleave"].forEach(ev => hold.addEventListener(ev, () => clearTimeout(ht)));
-    hold.addEventListener("contextmenu", e => e.preventDefault());
-    document.addEventListener("pointerdown", e => { if (!dock || !dock.classList.contains("uni-out")) return; if (dock.contains(e.target) || e.target === hold) return; dock.classList.remove("uni-out"); dock.classList.add("uni-tuck"); }, true);
+    // 拿起水果、长按成功时手机震一下：iPhone 的网页不给 vibrate，借系统开关那一下的震动（iOS 18 起有）；安卓走 vibrate
+    const hap = document.createElement("label"); hap.style.cssText = "position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0"; hap.innerHTML = `<input type="checkbox" switch>`; document.body.appendChild(hap);
+    const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(12); else hap.click(); } catch (_) {} };
+    // 长按：左边大木桶两秒弹工具栏；木桶下面那只竹篓长按一秒，喂马的竹篮子放到草地上（她 14:18 画圈定的）。
+    // 马的尾巴会盖住这两处，所以不靠元素接按，按手指落在底图上的位置算（底图百分比）
+    const ZONES = { barrel: { l: 4, t: 60.5, w: 19, h: 7.5, ms: 2000 }, creel: { l: 0.5, t: 68, w: 14, h: 7.5, ms: 1000 } };
+    let ht = null, hz = null, hp = null; window.__uniLong = false;
+    const zoneAt = (cx, cy) => { const r = par.getBoundingClientRect(), px = (cx - r.left) / r.width * 100, py = (cy - r.top) / r.height * 100; return Object.keys(ZONES).find(k => { const z = ZONES[k]; return px >= z.l && px <= z.l + z.w && py >= z.t && py <= z.t + z.h; }); };
+    document.addEventListener("pointerdown", e => {
+      window.__uniLong = false; clearTimeout(ht);
+      const v = document.getElementById("kitchen-view"); if (!v || !v.classList.contains("open") || e.target.closest("#uni-test,#k-dock,.uni-heap")) return;
+      hz = zoneAt(e.clientX, e.clientY); if (!hz) return; hp = [e.clientX, e.clientY];
+      ht = setTimeout(() => { window.__uniLong = true; buzz(); if (hz === "barrel") { if (dock) { dock.classList.remove("uni-tuck"); dock.classList.add("uni-out"); } } else if (window.__uniBasket) window.__uniBasket(); }, ZONES[hz].ms);
+    }, true);
+    document.addEventListener("pointermove", e => { if (hp && Math.hypot(e.clientX - hp[0], e.clientY - hp[1]) > 12) { clearTimeout(ht); hp = null; } }, true);
+    ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { clearTimeout(ht); hp = null; }, true));
+    document.addEventListener("contextmenu", e => { if (zoneAt(e.clientX, e.clientY)) e.preventDefault(); }, true);
+    document.addEventListener("pointerdown", e => { if (!dock || !dock.classList.contains("uni-out")) return; if (dock.contains(e.target) || zoneAt(e.clientX, e.clientY) === "barrel") return; dock.classList.remove("uni-out"); dock.classList.add("uni-tuck"); }, true);
     const W = +(q.get("uw") || 72);
     const FR = ["graze", "graze-t", "look", "look-t", "p1", "p1-t", "p2", "p2-t", "p3"];
     const pre = {}; FR.forEach(k => { const i = new Image(); i.src = `uni-${k}.webp`; pre[k] = i; i.decode && i.decode().catch(() => {}); });
@@ -1077,7 +1089,7 @@ Promise.all([
     const A = new Image(), B = new Image(); [A, B].forEach(i => { i.draggable = false; i.alt = ""; horse.appendChild(i); }); B.style.opacity = 0;
     const basket = document.createElement("div"); basket.className = "uni-basket"; basket.innerHTML = `<img class="b" src="uni-basket.webp" alt="" draggable="false">`; inner.appendChild(basket);
     // 篮子：按马的框算百分比，跟着马走、跟着马翻面。里面放三堆（她 13:23 改的），拖哪一堆，拿出来的就是一个
-    let bp = { l: 3, b: -1.5 }; try { bp = JSON.parse(localStorage.getItem("uni_bk") || "null") || bp; } catch (_) {}
+    let bp = { l: 3, b: -12.5 }; try { const s0 = JSON.parse(localStorage.getItem("uni_bk2") || "null"); if (s0) bp = s0; } catch (_) {}   // 14:18 她划的红线：比马嘴低，不挡着喂（旧位置作废，换了存的名字）
     const placeB = () => { basket.style.left = bp.l + "%"; basket.style.bottom = bp.b + "%"; };
     placeB();
     const FOODS = { 草莓: "strawberry", 胡萝卜: "carrot", 南瓜: "pumpkin" }, names = Object.keys(FOODS);
@@ -1109,7 +1121,7 @@ Promise.all([
     };
     const placeH = n => { const h = heaps[n], d = HEAP[n]; h.style.left = d.x + "%"; h.style.bottom = d.b + "%"; };
     let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_pos3") || "null"); } catch (_) {}
-    let x = saved ? saved.x : 6, bot = saved ? saved.b : 88.5, flip = saved ? !!saved.f : q.get("dir") === "r";   // 默认朝左（原图方向，她 12:15 要先试这个）；蹄子踩在 12.31 夜她摆的那条线上
+    let x = saved ? saved.x : 6, bot = saved ? saved.b : 88.5, flip = saved ? !!saved.f : q.get("dir") !== "l";   // 默认朝右（她 14:18 定，试过朝左）；蹄子踩在 12.31 夜她摆的那条线上
     const tag = document.createElement("div"); tag.style.cssText = "position:absolute;left:2%;bottom:1%;z-index:81;font:11px -apple-system,sans-serif;color:rgba(60,50,40,.7);background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px";
     const put = () => { box.style.left = x + "%"; box.style.width = W + "%"; box.style.bottom = (100 - bot) + "%"; box.classList.toggle("flip", flip); tag.textContent = `马 x ${x.toFixed(1)} 蹄 ${bot.toFixed(1)} ${flip ? "朝右" : "朝左"} · 篮 ${bp.l.toFixed(1)},${bp.b.toFixed(1)} · 爱吃${LIKE} · 错${tries}/2${gifted ? " 已通关" : ""}${sulkUntil > Date.now() ? " 赌气到" + new Date(sulkUntil).toTimeString().slice(0, 5) : ""}`; };
     const keep = () => { try { localStorage.setItem("uni_pos3", JSON.stringify({ x, b: bot, f: flip })); } catch (_) {} };
@@ -1162,9 +1174,6 @@ Promise.all([
         },
       };
     })();
-    // 拿起水果时手机震一下：iPhone 的网页不给 vibrate，借系统开关那一下的震动（iOS 18 起有）；安卓走 vibrate
-    const hap = document.createElement("label"); hap.style.cssText = "position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0"; hap.innerHTML = `<input type="checkbox" switch>`; document.body.appendChild(hap);
-    const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(12); else hap.click(); } catch (_) {} };
     // 高兴了：角尖冒彩虹闪粉，照做菜画画那支闪粉笔的样子（柔光、细碎闪粉、四角小星一闪一闪）
     const glitter = (lx = 1.8, ly = 0.5, amt = 1, emit = 1700) => {   // lx、ly：马框里的百分比（默认角尖）；amt：多少
       const cv = document.createElement("canvas"); cv.className = "uni-glit"; inner.appendChild(cv);
@@ -1197,11 +1206,10 @@ Promise.all([
     };
     // 第一段：吃草（长）⇄ 看远处（短）；尾巴另算，隔一阵甩一下。不喂它，它就一直在，不会走
     let mode = "idle", pose = "graze", idleT = null, tailT = null, tailing = false, busyT = null, sulkT = null;
-    // 低头吃草久一点（她 13:07 说），自己会抬头，戳它一下也抬头，抬头时轻轻叫一声
+    // 低头吃草久一点（她 13:07 说），自己会抬头，戳它一下也抬头（合成的马叫她说不像，14:18 起不叫，只留喷鼻）
     const idle = (byTap) => {
       clearTimeout(idleT); if (mode !== "idle") return;
       pose = (pose === "graze" || byTap) ? "look" : "graze"; if (!tailing || byTap) { tailing = false; show(pose); }
-      if (pose === "look" && (byTap || Math.random() < 0.35)) setTimeout(() => UNI_SFX.nicker(), 250);
       idleT = setTimeout(idle, pose === "graze" ? rnd(9000, 14000) : rnd(2600, 3800));
     };
     const swish = (force) => {
@@ -1218,7 +1226,7 @@ Promise.all([
     idleT = setTimeout(idle, rnd(9000, 14000)); tailT = setTimeout(tail, rnd(2500, 5000));
     const fx = (cls, l, t2, html) => { const d = document.createElement("div"); d.className = cls; d.style.left = l + "%"; d.style.top = t2 + "%"; if (html) d.innerHTML = html; inner.appendChild(d); return d; };
     const puff = () => { UNI_SFX.snort(); [0, 80, 160, 240].forEach((d, k) => setTimeout(() => { const f = fx("uni-puff", 12 - k * 4, 36 + (k % 2) * 4 - 2); setTimeout(() => f.remove(), 1200); }, d)); };
-    // 戳戳、摸摸（不喂的时候）：戳头抬头，戳屁股甩尾巴，顺着脖子背摸过去它低头享受、鬃毛冒闪粉；连着戳它就烦了，往后让一步喷口气，不理你
+    // 戳戳（不喂的时候）：戳头抬头，戳屁股甩尾巴；连着戳它就烦了，往后让一步喷口气，不理你（摸一摸 14:18 她划掉了）
     let taps = [];
     const annoyed = async () => {
       mode = "huff"; clearTimeout(idleT); show("p3"); horse.style.transform = "translateX(3%)"; setTimeout(puff, 300);
@@ -1231,11 +1239,6 @@ Promise.all([
       if (taps.length >= 4) { taps = []; return annoyed(); }
       if (lx > 62) { swish(true); return; }   // 屁股那头：甩尾巴赶你
       idle(true);
-    };
-    const pet = async () => {
-      if (mode !== "idle" || Date.now() < (busyT || 0)) return;
-      mode = "pet"; clearTimeout(idleT); show("p1", 420); UNI_SFX.nicker(); glitter(40, 24, 0.35, 900);
-      await wait(2600); mode = "idle"; pose = "look"; idle();
     };
     // 第二段：篮子放下，它低头看篮子（P1）等着；她从一堆里拖一个到它嘴下面
     let basketOn = false;
@@ -1281,7 +1284,7 @@ Promise.all([
     };
     // 这一场的规矩（她 14:00 定）：三样里只爱一样。喂中＝通关，给鬃毛，它不走，还能接着喂、戳戳摸摸，待到这一场结束（16:00／23:00）自己飞走。
     // 第一回喂错：扭头喷鼻，不飞走，自己低头吃草赌气五分钟，这五分钟递什么都别过头、不算次数，能戳能摸；五分钟到了它抬头看篮子、轻呼一声，给第二回。第二回还错就走，没有鬃毛
-    const sulkOver = () => { clearTimeout(sulkT); sulkUntil = 0; saveSess(); put(); if (mode === "gone") return; UNI_SFX.nicker(); if (basketOn) { mode = "wait"; clearTimeout(idleT); show("p1", 420); } };
+    const sulkOver = () => { clearTimeout(sulkT); sulkUntil = 0; saveSess(); put(); if (mode === "gone") return; if (basketOn) { mode = "wait"; clearTimeout(idleT); show("p1", 420); } };
     const startSulk = ms => { clearTimeout(sulkT); sulkT = setTimeout(sulkOver, ms); };
     const turnAway = async o => {   // 赌气时递过去：别过头，不吃，不算
       mode = "huff"; show("look", 320); o.style.transition = "left .4s,top .4s,opacity .4s"; o.style.opacity = 0; setTimeout(() => o.remove(), 450);
@@ -1312,7 +1315,6 @@ Promise.all([
     if (sulking()) startSulk(sulkUntil - Date.now()); else if (sulkUntil) { sulkUntil = 0; saveSess(); }
     const happy = async () => {
       show("look", 400); await wait(600);
-      UNI_SFX.whinny(); setTimeout(() => UNI_SFX.whinny(0.8), 1500);   // 高兴了叫两声
       glitter(); await wait(2800);
       // 一根彩虹鬃毛飘下来，落在篮子边（她画好之前先用一缕彩虹色的线顶着）
       const sd = fx("uni-strand", 40, 22, `<svg viewBox="0 0 60 120" width="100%"><defs><linearGradient id="ug" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2d6"/><stop offset=".3" stop-color="#ffe3a6"/><stop offset=".55" stop-color="#c3f0cf"/><stop offset=".8" stop-color="#b5dcff"/><stop offset="1" stop-color="#dcc5ff"/></linearGradient></defs><path d="M30 4 C8 30 52 52 28 76 C12 92 40 106 26 118" fill="none" stroke="url(#ug)" stroke-width="7" stroke-linecap="round"/></svg>`);
@@ -1353,8 +1355,7 @@ Promise.all([
     const end = e => {
       if (sx == null) return;
       if (arranging) { if (moved) keep(); }
-      else if (path > 45) pet();
-      else if (path < 10) poke(localPt(sx, sy).x);
+      else if (path < 10 && !window.__uniLong) poke(localPt(sx, sy).x);
       sx = null;
     };
     box.addEventListener("pointerup", end); box.addEventListener("pointercancel", () => { sx = null; });
@@ -1363,15 +1364,10 @@ Promise.all([
     let arranging = false, arrBtn = null, bkBtn = null, bs = null, b0 = null;
     basket.addEventListener("pointerdown", e => { if (!arranging || e.target.closest(".uni-heap")) return; e.preventDefault(); e.stopPropagation(); basket.setPointerCapture(e.pointerId); bs = { x: e.clientX, y: e.clientY }; b0 = { ...bp }; });
     basket.addEventListener("pointermove", e => { if (!bs) return; e.stopPropagation(); const r = box.getBoundingClientRect(); bp.l = b0.l + (e.clientX - bs.x) * (flip ? -1 : 1) / r.width * 100; bp.b = b0.b - (e.clientY - bs.y) / r.height * 100; placeB(); put(); });
-    const bup = () => { if (bs) { try { localStorage.setItem("uni_bk", JSON.stringify(bp)); } catch (_) {} } bs = null; }; basket.addEventListener("pointerup", bup); basket.addEventListener("pointercancel", bup);
+    const bup = () => { if (bs) { try { localStorage.setItem("uni_bk2", JSON.stringify(bp)); } catch (_) {} } bs = null; }; basket.addEventListener("pointerup", bup); basket.addEventListener("pointercancel", bup);
     const setArrange = on => { arranging = on; box.classList.toggle("arrange", on); if (arrBtn) arrBtn.classList.toggle("on", on); if (on) { basket.style.opacity = 1; basket.style.pointerEvents = "auto"; } else if (mode !== "wait") { basket.style.opacity = 0; basket.style.pointerEvents = "none"; } };
     buildHeaps();
-    // 工具栏的菜篮：它在的时候点菜篮＝把装满瓜果的篮子放到草地上（她 14:02 定）；篮子已经在草地上，再点就照常打开菜篮
-    document.addEventListener("click", e => {
-      if (!e.target.closest || !e.target.closest("#k-dock-basket") || mode === "gone" || basketOn) return;
-      e.stopPropagation(); e.preventDefault();
-      setBasket(true); if (dock) { dock.classList.remove("uni-out"); dock.classList.add("uni-tuck"); }
-    }, true);
+    window.__uniBasket = () => setBasket(!basketOn);   // 长按竹篓：放下篮子；再长按收回
     // 测试按钮：翻面、放篮子、摆位置（拖马、篮子、三堆）、重堆、换口味、再来
     const bar = document.createElement("div"); bar.id = "uni-test";
     [["翻面", () => { flip = !flip; put(); keep(); }], ["放篮子", () => setBasket(mode !== "wait")], ["摆位置", () => setArrange(!arranging)],
