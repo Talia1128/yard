@@ -507,6 +507,7 @@
     ];
     const FLOWER_SRC = "audio/bgm-flower.mp3?v=2";
     const SNAIL_SRC = "audio/bgm-snail.mp3?v=1";
+    const UNI_SRC = "audio/bgm-garden.mp3?v=1";   // 1.1 她定：独角兽来的时候放花园那首慢悠悠的
     const VOL_NORMAL = 0.95;
     const VOL_DUCK = 0.65;
 
@@ -515,6 +516,7 @@
     let mainAudio = null;
     let flowerAudio = null;
     let snailAudio = null;
+    let uniAudio = null;
     let mainIdx = 0;
     let currentTrack = "seaside"; // "seaside" | "flower" | "snail"
     let ducked = false;
@@ -567,13 +569,27 @@
       return snailAudio;
     }
 
+    function getUniAudio() {
+      if (uniAudio) return uniAudio;
+      uniAudio = new Audio(UNI_SRC);
+      uniAudio.loop = true;
+      uniAudio.preload = "metadata";
+      uniAudio.playsInline = true;
+      try { uniAudio.volume = ducked ? VOL_DUCK : VOL_NORMAL; } catch (_) {}
+      uniAudio.addEventListener("play", syncButtons);
+      uniAudio.addEventListener("pause", syncButtons);
+      return uniAudio;
+    }
+
     function activeAudio() {
+      if (currentTrack === "unicorn") return uniAudio;
       if (currentTrack === "flower") return flowerAudio;
       if (currentTrack === "snail") return snailAudio;
       return mainAudio;
     }
 
     function getOrCreateActive() {
+      if (currentTrack === "unicorn") return getUniAudio();
       if (currentTrack === "flower") return getFlowerAudio();
       if (currentTrack === "snail") return getSnailAudio();
       return getMainAudio();
@@ -583,6 +599,7 @@
       if (mainAudio && !mainAudio.paused) mainAudio.pause();
       if (flowerAudio && !flowerAudio.paused) flowerAudio.pause();
       if (snailAudio && !snailAudio.paused) snailAudio.pause();
+      if (uniAudio && !uniAudio.paused) uniAudio.pause();
     }
 
     function isPlaying() {
@@ -636,7 +653,7 @@
     }
 
     function setTrack(trackName, opts) {
-      const nextKey = (trackName === "flower" || trackName === "snail") ? trackName : "seaside";
+      const nextKey = (trackName === "flower" || trackName === "snail" || trackName === "unicorn") ? trackName : "seaside";
       const restart = !!(opts && opts.restart);
       if (nextKey === currentTrack) {
         if (enabled && !isPlaying()) tryPlay();
