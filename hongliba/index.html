@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101191920";
+  var BUILD = "20270101220832";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1022,7 +1022,7 @@ Promise.all([
 <script>
 // 12.31 夜试摆独角兽：?view=kitchen&test_unicorn=1（&dir=l 朝左，&uw=宽度%）。白天景、撤工具栏，马能拖着摆，左下角小字是它的位置，告诉桑尼就行
 (() => {
-  const q = new URLSearchParams(location.search), TEST_ON = true;   // 12.31 夜她在桌面 web app 里测，带不了网址参数，先打开；测完改回 false
+  const q = new URLSearchParams(location.search), TEST_ON = false;   // 1.1 晚她说马不用测了，厨房还原。独角兽 1.18 那周上；要再看用 ?test_unicorn=1
   if (!TEST_ON && !q.has("test_unicorn")) return;
   const go = () => {
     const host = document.getElementById("k-table-vases"); if (!host) return setTimeout(go, 300);
