@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101173732";
+  var BUILD = "20270101175843";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1109,11 +1109,12 @@ Promise.all([
     placeB();
     const FOODS = { 草莓: "strawberry", 胡萝卜: "carrot", 南瓜: "pumpkin" }, names = Object.keys(FOODS);
     // 三样里只爱一样，每一场各自随机（下午、晚上互不相干，她 14:00 定）。测试时存在手机上，左下角写着；“再来”换新的一场
+    // 调试期（TEST_ON，她 1.1 定：下下周才上线）：喂中了或它走了，重新打开就是新的一轮；赌气中途关掉照旧接着算
     let LIKE = null, tries = 0, gifted = false, sulkUntil = 0;
-    try { const ss = JSON.parse(localStorage.getItem("uni_sess_1a") || "null"); if (ss && names.includes(ss.like)) { LIKE = ss.like; tries = ss.tries || 0; gifted = !!ss.gifted; sulkUntil = ss.until || 0; } } catch (_) {}
+    try { const ss = JSON.parse(localStorage.getItem("uni_sess_1b") || "null"); if (ss && names.includes(ss.like) && !(TEST_ON && (ss.gifted || ss.tries >= 2))) { LIKE = ss.like; tries = ss.tries || 0; gifted = !!ss.gifted; sulkUntil = ss.until || 0; } } catch (_) {}
     if (q.get("like")) LIKE = q.get("like");
     if (!LIKE) LIKE = names[Math.floor(Math.random() * 3)];
-    const saveSess = () => { try { localStorage.setItem("uni_sess_1a", JSON.stringify({ like: LIKE, tries, gifted, until: sulkUntil })); } catch (_) {} };
+    const saveSess = () => { try { localStorage.setItem("uni_sess_1b", JSON.stringify({ like: LIKE, tries, gifted, until: sulkUntil })); } catch (_) {} };
     saveSess();
     // 单个的大小（占篮子宽的百分比）：草莓最小，胡萝卜大一点，南瓜片跟胡萝卜差不多（她 12:36）
     const ONE_W = { 草莓: 26, 胡萝卜: 52, 南瓜: 48 };   // 拿在手上的大小（占篮子宽）
@@ -1228,7 +1229,7 @@ Promise.all([
     // 低头吃草久一点（她 13:07 说），自己会抬头，戳它一下也抬头（合成的马叫她说不像，14:18 起不叫，只留喷鼻）
     const idle = (byTap) => {
       clearTimeout(idleT); if (mode !== "idle") return;
-      pose = (pose === "graze" || byTap) ? "look" : "graze"; if (!tailing || byTap) { tailing = false; show(pose); }
+      pose = (sulking() && !byTap) ? "graze" : (pose === "graze" || byTap) ? "look" : "graze";   /* 赌气时一直低头吃草，戳它才抬头 */ if (!tailing || byTap) { tailing = false; show(pose); }
       idleT = setTimeout(idle, pose === "graze" ? rnd(9000, 14000) : rnd(2600, 3800));
     };
     const swish = (force) => {
@@ -1355,6 +1356,8 @@ Promise.all([
     };
     const SULK_MS = 5 * 60 * 1000;
     if (sulking()) startSulk(sulkUntil - Date.now()); else if (sulkUntil) { sulkUntil = 0; saveSess(); }
+    // 手机切到后台时计时会停，回来按真时间补上
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && sulkUntil) startSulk(Math.max(0, sulkUntil - Date.now())); });
     const happy = async () => {
       show("look", 400); await wait(600);
       glitter(); await wait(2800);
