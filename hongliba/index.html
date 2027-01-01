@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101165021";
+  var BUILD = "20270101171340";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1034,7 +1034,7 @@ Promise.all([
 `; document.head.appendChild(st);
     // ===== 1.1 上午她定的那套（做菜逻辑·独角兽）：不走路，进厨房它已经在；吃草⇄看远处，隔一阵甩尾巴；喂：看篮子→吃/躲开；吃开心了角尖冒星星、落一根鬃毛、腾云驾雾走 =====
     // 蝴蝶罐：独角兽在的时候挪到小圆桌上
-    st.textContent += ` #k-butterfly-jar.uni-on-table{visibility:visible!important;left:${q.get("jx")||91}%!important;top:${q.get("jy")||66.8}%!important;width:9.5%!important;z-index:3}
+    st.textContent += ` #k-butterfly-jar.uni-on-table{visibility:visible!important;left:${q.get("jx")||91}%!important;top:${q.get("jy")||65.6}%!important;width:11.5%!important;z-index:3}
       #uni-box{position:absolute;z-index:80;aspect-ratio:1062/1230;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform 2.6s cubic-bezier(.45,0,.7,1),opacity 2.6s ease-in}
       #uni-box.flip>.uni-in{transform:scaleX(-1)}
       .uni-in{position:absolute;inset:0;transform-origin:50% 50%}
@@ -1092,7 +1092,7 @@ Promise.all([
     const A = new Image(), B = new Image(); [A, B].forEach(i => { i.draggable = false; i.alt = ""; horse.appendChild(i); }); B.style.opacity = 0;
     const basket = document.createElement("div"); basket.className = "uni-basket"; basket.innerHTML = `<img class="b" src="uni-basket.webp" alt="" draggable="false">`; inner.appendChild(basket);
     // 篮子：按马的框算百分比，跟着马走、跟着马翻面。里面放三堆（她 13:23 改的），拖哪一堆，拿出来的就是一个
-    let bp = { l: 33.5, b: -12.5, w: 48 }; try { const s0 = JSON.parse(localStorage.getItem("uni_bk3") || "null"); if (s0) { bp = s0; if (!bp.w) { bp.w = 48; bp.l -= 5; } } } catch (_) {}   // 16:49 她说篮子做小了：默认放大到 48，摆位置时拖右下角自己调   // 15:08：它低头吃的地方要空出来，篮子挪到它鼻子前面再往前（旧位置作废，换了存的名字）
+    let bp = { l: 37.3, b: -12.5, w: 44.5 }; try { const s0 = JSON.parse(localStorage.getItem("uni_bk3") || "null"); if (s0) { bp = s0; if (!bp.w) { bp.w = 48; bp.l -= 5; } } } catch (_) {}   // 16:49 她说篮子做小了，摆位置时拖角上的小圆钮自己调；17:08 她定的大小和位置写成默认   // 15:08：它低头吃的地方要空出来，篮子挪到它鼻子前面再往前（旧位置作废，换了存的名字）
     const placeB = () => { basket.style.left = bp.l + "%"; basket.style.bottom = bp.b + "%"; basket.style.width = bp.w + "%"; };
     placeB();
     const FOODS = { 草莓: "strawberry", 胡萝卜: "carrot", 南瓜: "pumpkin" }, names = Object.keys(FOODS);
