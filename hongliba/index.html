@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101164431";
+  var BUILD = "20270101165021";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -1048,6 +1048,8 @@ Promise.all([
       .uni-one{position:fixed;z-index:9999;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 8px 7px rgba(60,40,20,.35)) brightness(1.05)}
       #uni-box.arrange .uni-basket{opacity:1!important;pointer-events:auto;outline:1px dashed rgba(255,255,255,.7)}
       #uni-box.arrange .uni-heap{outline:1px dashed rgba(255,200,120,.9)}
+      .uni-bsize{position:absolute;right:-10px;bottom:-10px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);border:2px solid #e8a87c;display:none;touch-action:none;z-index:5}
+      #uni-box.arrange .uni-bsize{display:block}
       #uni-test button.on{background:#f3c9a8}
       .uni-fx{position:absolute;pointer-events:none}
       .uni-star{position:absolute;font-size:var(--s,14px);line-height:1;transform:translate(-50%,-50%);animation:uniStar 1.6s ease-out forwards;text-shadow:0 0 6px rgba(255,255,255,.9)}
@@ -1090,8 +1092,8 @@ Promise.all([
     const A = new Image(), B = new Image(); [A, B].forEach(i => { i.draggable = false; i.alt = ""; horse.appendChild(i); }); B.style.opacity = 0;
     const basket = document.createElement("div"); basket.className = "uni-basket"; basket.innerHTML = `<img class="b" src="uni-basket.webp" alt="" draggable="false">`; inner.appendChild(basket);
     // 篮子：按马的框算百分比，跟着马走、跟着马翻面。里面放三堆（她 13:23 改的），拖哪一堆，拿出来的就是一个
-    let bp = { l: 38.5, b: -12.5 }; try { const s0 = JSON.parse(localStorage.getItem("uni_bk3") || "null"); if (s0) bp = s0; } catch (_) {}   // 15:08：它低头吃的地方要空出来，篮子挪到它鼻子前面再往前（旧位置作废，换了存的名字）
-    const placeB = () => { basket.style.left = bp.l + "%"; basket.style.bottom = bp.b + "%"; };
+    let bp = { l: 33.5, b: -12.5, w: 48 }; try { const s0 = JSON.parse(localStorage.getItem("uni_bk3") || "null"); if (s0) { bp = s0; if (!bp.w) { bp.w = 48; bp.l -= 5; } } } catch (_) {}   // 16:49 她说篮子做小了：默认放大到 48，摆位置时拖右下角自己调   // 15:08：它低头吃的地方要空出来，篮子挪到它鼻子前面再往前（旧位置作废，换了存的名字）
+    const placeB = () => { basket.style.left = bp.l + "%"; basket.style.bottom = bp.b + "%"; basket.style.width = bp.w + "%"; };
     placeB();
     const FOODS = { 草莓: "strawberry", 胡萝卜: "carrot", 南瓜: "pumpkin" }, names = Object.keys(FOODS);
     // 三样里只爱一样，每一场各自随机（下午、晚上互不相干，她 14:00 定）。测试时存在手机上，左下角写着；“再来”换新的一场
@@ -1120,7 +1122,7 @@ Promise.all([
     let saved = null; try { saved = JSON.parse(localStorage.getItem("uni_pos3") || "null"); } catch (_) {}
     let x = saved ? saved.x : 8.8, bot = saved ? saved.b : 87.6, flip = saved ? !!saved.f : q.get("dir") !== "l";   // 默认朝右（她 14:18 定，试过朝左）；蹄子踩在 12.31 夜她摆的那条线上
     const tag = document.createElement("div"); tag.style.cssText = "position:absolute;left:2%;bottom:1%;z-index:81;font:11px -apple-system,sans-serif;color:rgba(60,50,40,.7);background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px";
-    const put = () => { box.style.left = x + "%"; box.style.width = W + "%"; box.style.bottom = (100 - bot) + "%"; box.classList.toggle("flip", flip); tag.textContent = `马 x ${x.toFixed(1)} 蹄 ${bot.toFixed(1)} ${flip ? "朝右" : "朝左"} · 篮 ${bp.l.toFixed(1)},${bp.b.toFixed(1)} · 爱吃${LIKE} · 错${tries}/2${gifted ? " 已通关" : ""}${sulkUntil > Date.now() ? " 赌气到" + new Date(sulkUntil).toTimeString().slice(0, 5) : ""}`; };
+    const put = () => { box.style.left = x + "%"; box.style.width = W + "%"; box.style.bottom = (100 - bot) + "%"; box.classList.toggle("flip", flip); tag.textContent = `马 x ${x.toFixed(1)} 蹄 ${bot.toFixed(1)} ${flip ? "朝右" : "朝左"} · 篮 ${bp.l.toFixed(1)},${bp.b.toFixed(1)} 宽${(bp.w||48).toFixed(0)} · 爱吃${LIKE} · 错${tries}/2${gifted ? " 已通关" : ""}${sulkUntil > Date.now() ? " 赌气到" + new Date(sulkUntil).toTimeString().slice(0, 5) : ""}`; };
     const keep = () => { try { localStorage.setItem("uni_pos3", JSON.stringify({ x, b: bot, f: flip })); } catch (_) {} };
     // 换图：新图叠在上面淡进来，淡完再换到底下那张
     let cur = "", fading = null;
@@ -1390,7 +1392,12 @@ Promise.all([
     box.addEventListener("click", e => e.stopPropagation());
     // 拖篮子（摆位置模式里）
     let arranging = false, arrBtn = null, bkBtn = null, bs = null, b0 = null;
-    basket.addEventListener("pointerdown", e => { if (!arranging || e.target.closest(".uni-heap")) return; e.preventDefault(); e.stopPropagation(); basket.setPointerCapture(e.pointerId); bs = { x: e.clientX, y: e.clientY }; b0 = { ...bp }; });
+    const bsz = document.createElement("div"); bsz.className = "uni-bsize"; basket.appendChild(bsz);   // 拖这个角放大缩小篮子，三堆跟着一起变
+    let zs = null, zw = 0;
+    bsz.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); bsz.setPointerCapture(e.pointerId); zs = e.clientX; zw = bp.w; });
+    bsz.addEventListener("pointermove", e => { if (zs == null) return; e.stopPropagation(); const r = box.getBoundingClientRect(); bp.w = Math.max(25, Math.min(90, zw + (e.clientX - zs) * (flip ? -1 : 1) / r.width * 100)); placeB(); put(); });
+    const zup = () => { if (zs != null) { try { localStorage.setItem("uni_bk3", JSON.stringify(bp)); } catch (_) {} } zs = null; }; bsz.addEventListener("pointerup", zup); bsz.addEventListener("pointercancel", zup);
+    basket.addEventListener("pointerdown", e => { if (!arranging || e.target.closest(".uni-heap,.uni-bsize")) return; e.preventDefault(); e.stopPropagation(); basket.setPointerCapture(e.pointerId); bs = { x: e.clientX, y: e.clientY }; b0 = { ...bp }; });
     basket.addEventListener("pointermove", e => { if (!bs) return; e.stopPropagation(); const r = box.getBoundingClientRect(); bp.l = b0.l + (e.clientX - bs.x) * (flip ? -1 : 1) / r.width * 100; bp.b = b0.b - (e.clientY - bs.y) / r.height * 100; placeB(); put(); });
     const bup = () => { if (bs) { try { localStorage.setItem("uni_bk3", JSON.stringify(bp)); } catch (_) {} } bs = null; }; basket.addEventListener("pointerup", bup); basket.addEventListener("pointercancel", bup);
     const setArrange = on => { arranging = on; box.classList.toggle("arrange", on); if (arrBtn) arrBtn.classList.toggle("on", on); if (on) { basket.style.opacity = 1; basket.style.pointerEvents = "auto"; } else if (mode !== "wait") { basket.style.opacity = 0; basket.style.pointerEvents = "none"; } };
