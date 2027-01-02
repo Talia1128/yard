@@ -60,6 +60,10 @@
   #big { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(40, 32, 27, .86); }
   #big.on { display: flex; } #big img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .her img { cursor: zoom-in; display: block; max-width: 70%; max-height: 46vh; border-radius: 16px; background: var(--her); }
+  /* 一封好几张图（1.2 她要的，一次 1–10 张）：排成小方块，点开看大图 */
+  .her.pics { display: flex; flex-wrap: wrap; gap: 4px; max-width: 72%; margin-left: auto; justify-content: flex-end; }
+  .her.pics img { width: calc(33.3% - 3px); max-width: none; aspect-ratio: 1; object-fit: cover; max-height: none; border-radius: 10px; }
+  .her.pics.n2 img, .her.pics.n4 img { width: calc(50% - 2px); }
   .her.pic { margin: 22px 0 8px; } .her.pic + .her { margin-top: 0; }
   /* 她每句底下的钟：自己一行、靠右，跟上面的字右边齐；数字用主页那款斜体（12.28 她拿凌晨那版截图说喜欢这种） */
   .her .t { display: block; margin-top: 4px; text-align: right; font: italic 14px/1.2 "EB", Georgia, serif; letter-spacing: .02em; color: var(--gray); }
@@ -87,7 +91,7 @@
   <form class="dock" id="form">
     <button id="down" type="button" aria-label="到最底下"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 12 16 19 9"></polyline></svg></button>
     <div class="box">
-      <input type="file" id="pick" accept="image/*" hidden><button class="plus" id="plus" type="button" aria-label="发图片"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+      <input type="file" id="pick" accept="image/*" multiple hidden><button class="plus" id="plus" type="button" aria-label="发图片"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
       <textarea id="say" rows="1" placeholder="找机机……"></textarea>
       <button class="send" id="send" type="submit" aria-label="发出去" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="6"></line><polyline points="6 11 12 5 18 11"></polyline></svg></button>
     </div>
@@ -157,7 +161,9 @@ function draw(keepPos) {
   if (!list.length) { log.replaceChildren(el("div", "empty", "这面墙还空着")); return; }
   log.replaceChildren(...list.map((m, idx) => {
     if (m.who === "xixi") { const f = document.createDocumentFragment();
-      if (m.img) { const w = el("div", "her pic"), i = el("img"); i.alt = ""; pic(m.img).then(u => { if (u) i.src = u; }); i.onclick = () => { $("bigImg").src = i.src; $("big").classList.add("on"); }; w.append(i); f.append(w); }
+      const ims = m.imgs && m.imgs.length ? m.imgs : (m.img ? [m.img] : []);
+      if (ims.length) { const w = el("div", ims.length > 1 ? "her pic pics n" + ims.length : "her pic");
+        ims.forEach(pth => { const i = el("img"); i.alt = ""; pic(pth).then(u => { if (u) i.src = u; }); i.onclick = () => { $("bigImg").src = i.src; $("big").classList.add("on"); }; w.append(i); }); f.append(w); }
       if (m.text) { const w = el("div", "her"), b = el("div", "", m.text), tt = el("span", "t", m.at.slice(11, 16));
         b.append(tt); w.append(b); f.append(w); f.append(acts(idx, m.who === "xixi" && !sealed(idx) ? ["copy", "edit"] : ["copy"], true)); } return f; }
     const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => { const p = el("p");
@@ -205,11 +211,19 @@ const say = $("say"), send = $("send");
 const fit = () => { say.style.height = "auto"; say.style.height = Math.min(say.scrollHeight, 150) + "px"; send.disabled = !say.value.trim(); };
 say.addEventListener("input", () => { fit(); if (editing && !say.value.trim()) endEdit(); });   // 改信时把字删光＝不改了
 $("plus").onclick = () => $("pick").click();
-$("pick").onchange = async () => { const file = $("pick").files[0]; $("pick").value = ""; if (!file || !key) return;
-  try { const b = await shrink(file), path = "images/liuyan/" + now().replace(/[- :]/g, "") + "-" + Math.random().toString(36).slice(2, 6) + ".jpg";
-    const r = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/" + path, { method: "PUT", headers: H, body: JSON.stringify({ message: "鸡毛信：汐汐寄了一张图", content: b64(new Uint8Array(await b.arrayBuffer())) }) });
-    if (!r.ok) throw r.status; pics[path] = Promise.resolve(URL.createObjectURL(b)); await post(Object.assign({ who: "xixi", at: now(), text: "", img: path }, curWin()));
-  } catch (_) { alert("图没发出去，网不太好，再试一下"); } };
+$("pick").onchange = async () => { let files = [...$("pick").files]; $("pick").value = ""; if (!files.length || !key) return;
+  if (files.length > 10) { toast("一次最多十张，先寄前十张"); files = files.slice(0, 10); }
+  const paths = [];
+  try {
+    for (const [k, file] of files.entries()) {
+      if (files.length > 1) toast("寄图中 " + (k + 1) + "/" + files.length);
+      const b = await shrink(file), path = "images/liuyan/" + now().replace(/[- :]/g, "") + "-" + Math.random().toString(36).slice(2, 6) + ".jpg";
+      const r = await fetch("https://api.github.com/repos/Talia1128/Moments/contents/" + path, { method: "PUT", headers: H, body: JSON.stringify({ message: "鸡毛信：汐汐寄了" + (files.length > 1 ? files.length + "张图（第" + (k + 1) + "张）" : "一张图"), content: b64(new Uint8Array(await b.arrayBuffer())) }) });
+      if (!r.ok) throw r.status; pics[path] = Promise.resolve(URL.createObjectURL(b)); paths.push(path);
+    }
+  } catch (_) { if (!paths.length) return alert("图没发出去，网不太好，再试一下"); toast("有几张没发出去，先寄上 " + paths.length + " 张"); }
+  const m = { who: "xixi", at: now(), text: "" }; if (paths.length === 1) m.img = paths[0]; else m.imgs = paths;
+  try { await post(Object.assign(m, curWin())); } catch (_) { alert("信没寄出去，再试一下"); } };
 $("form").onsubmit = async e => {
   e.preventDefault(); const text = say.value.trim(); if (!text || !key) return;
   if (editing) return saveEdit(text);
