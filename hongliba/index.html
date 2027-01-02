@@ -13,7 +13,7 @@
 // 1.1 加：桌面 web app 带不了网址参数，GitHub 又让手机把页面缓存十分钟，推了新版她常常干等。
 // 每次发布（../发布.sh）给 BUILD 和 version.txt 写同一个戳；打开时比一下，不一样就带个新参数重开一回（每个戳只重开一回）。
 (function () {
-  var BUILD = "20270101220832";
+  var BUILD = "20270102190328";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
       v = (v || "").trim(); if (!v || v === BUILD || sessionStorage.getItem("hlb_vr") === v) return;
@@ -165,7 +165,7 @@
       // 12.20 晚换上 6.3 Astra 新版菜园底图（前田拉长＋圣诞夜景薄霜干净木台）；12.20 到元旦夜里挂圣诞装，白天照常
       (function () {
         var bj = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-        var xmas = (bj >= "2026-12-20" && bj <= "2027-01-01") || /[?&]xmas=1/.test(location.search);
+        var xmas = (bj >= "2026-12-20" && bj <= "2027-01-31") || /[?&]xmas=1/.test(location.search);
         window.HL_XMAS = xmas;
         document.getElementById("night").src = xmas ? "img/night-xmas-1220v2.jpg" : "img/night-1220v2.jpg";
       })();
@@ -212,7 +212,7 @@
     <img id="kitchen-bg-night" alt="">
     <script>
       // 12.20 到元旦，厨房夜里也挂圣诞装（她 12.19 画的），白天照常
-      window.HL_XMAS = (function () { var bj = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); return (bj >= "2026-12-20" && bj <= "2027-01-01") || /[?&]xmas=1/.test(location.search); })();
+      window.HL_XMAS = (function () { var bj = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); return (bj >= "2026-12-20" && bj <= "2027-01-31") || /[?&]xmas=1/.test(location.search); })();
       document.getElementById("kitchen-bg-night").src = window.HL_XMAS ? "img/kitchen/bg-overview-night-xmas.png" : "img/kitchen/bg-overview-night.png?v=1218";
     </script>
     <div id="oven-dim"></div>

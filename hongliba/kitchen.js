@@ -1153,7 +1153,7 @@
     const coinEl = document.getElementById("k-coin-val");
     if (coinEl) coinEl.textContent = d.coins || 0;
 
-    // 田页：花环沙拉挂红篱笆（挂到 2027-01-01）
+    // 田页：花环沙拉挂红篱笆（挂到 2027-01-31，1.2 她要回来）
     const wreathEl = document.getElementById("garden-wreath");
     if (wreathEl) {
       const today = window.HONGLIBA ? window.HONGLIBA.todayKey() : "2026-12-14";
@@ -2597,7 +2597,7 @@
           cb.count = (cb.count || 0) + 1;
           cb.bestStars = Math.max(cb.bestStars || 0, finalStars);
           if (recipe.id === "wreath") {
-            data.doorWreath = { active: true, stars: finalStars, date: today, until: "2027-01-01" };
+            data.doorWreath = { active: true, stars: finalStars, date: today, until: "2027-01-31" };
           }
           // 12.19 定：她做的菜不上菜园桌（她天天做菜，不用摆出来）；那块空位只摆桑尼做的，话写去小院子
         }
