@@ -70,6 +70,7 @@
   .her div { max-width: calc(100% - 30px);   /* 12.28 照 Claude 窗口里她的气泡放宽，左边能伸到离屏幕边四十几像素 */
   padding: 10px 16px; border-radius: 20px; background: var(--her); white-space: pre-wrap; word-break: break-word; }
   .me { margin: 22px 0; }
+  .me .by { margin: 0 0 6px; color: var(--gray); font: 400 13px/1.4 -apple-system, "PingFang SC", sans-serif; letter-spacing: .02em; }   /* 不是我写的信，标上是谁写的（1.2 夜她同意的） */
   .me p { margin: 0 0 .75em; white-space: pre-wrap; word-break: break-word; }
   .me p:last-child { margin-bottom: 0; }
   .me a { color: var(--main); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(133, 117, 106, .4); word-break: break-all; }
@@ -181,6 +182,7 @@ function draw(keepPos) {
       if (m.text) { const w = el("div", "her"), b = el("div", "", m.text), tt = el("span", "t", m.at.slice(11, 16));
         b.append(tt); w.append(b); f.append(w); f.append(acts(idx, m.who === "xixi" && !sealed(idx) ? ["copy", "edit"] : ["copy"], true)); } return f; }
     const w = el("div", "me");
+    if (m.by) w.append(el("div", "by", "这封是" + m.by + "写的"));
     if (m.note && m.note.trim()) {
       const nk = m.at + "|" + idx, jj = el("div", "jj" + (openNotes.has(nk) ? " open" : ""));
       const hd = el("button", "jj-hd"); hd.type = "button"; hd.setAttribute("aria-expanded", openNotes.has(nk) ? "true" : "false");
