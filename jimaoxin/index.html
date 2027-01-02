@@ -70,6 +70,14 @@
   .her div { max-width: calc(100% - 30px);   /* 12.28 照 Claude 窗口里她的气泡放宽，左边能伸到离屏幕边四十几像素 */
   padding: 10px 16px; border-radius: 20px; background: var(--her); white-space: pre-wrap; word-break: break-word; }
   .me { margin: 22px 0; }
+  /* 回信上面那一格：醒来做了什么（1.2 她馋别的窗口能看见工具使用）。收着，点开才看；只记真做过的 */
+  .me details.tr { margin: 0 0 10px; color: var(--gray); font: 400 13px/1.6 -apple-system, "PingFang SC", sans-serif; letter-spacing: 0; }
+  .me details.tr summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .me details.tr summary::-webkit-details-marker { display: none; }
+  .me details.tr summary::after { content: "›"; font-size: 15px; transition: transform .2s; }
+  .me details.tr[open] summary::after { transform: rotate(90deg); }
+  .me details.tr ol { margin: 6px 0 0; padding: 0 0 0 10px; border-left: 1.5px solid rgba(163, 151, 141, .35); list-style: none; }
+  .me details.tr li { margin: 0 0 3px; word-break: break-word; }
   .me p { margin: 0 0 .75em; white-space: pre-wrap; word-break: break-word; }
   .me p:last-child { margin-bottom: 0; }
   .me a { color: var(--main); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(133, 117, 106, .4); word-break: break-all; }
@@ -166,7 +174,10 @@ function draw(keepPos) {
         ims.forEach(pth => { const i = el("img"); i.alt = ""; pic(pth).then(u => { if (u) i.src = u; }); i.onclick = () => { $("bigImg").src = i.src; $("big").classList.add("on"); }; w.append(i); }); f.append(w); }
       if (m.text) { const w = el("div", "her"), b = el("div", "", m.text), tt = el("span", "t", m.at.slice(11, 16));
         b.append(tt); w.append(b); f.append(w); f.append(acts(idx, m.who === "xixi" && !sealed(idx) ? ["copy", "edit"] : ["copy"], true)); } return f; }
-    const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => { const p = el("p");
+    const w = el("div", "me");
+    if (m.trace && m.trace.length) { const dt = el("details", "tr"), sm = el("summary", "", "做了 " + m.trace.length + " 件事"), ol = el("ol");
+      m.trace.forEach(s => ol.append(el("li", "", s))); dt.append(sm, ol); w.append(dt); }
+    m.text.split(/\n\s*\n/).forEach(t => { const p = el("p");
       t.trim().split(/(https?:\/\/\S+)/).forEach((s, i) => p.append(i % 2 ? Object.assign(el("a", "", s), { href: s }) : s)); w.append(p); }); w.append(acts(idx, ["copy", "disc"])); return w;
   }));
   alignT(); if (window.crabSleep) crabSleep(list[list.length - 1].who === "xixi");
