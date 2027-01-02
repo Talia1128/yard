@@ -73,6 +73,17 @@
   .me p { margin: 0 0 .75em; white-space: pre-wrap; word-break: break-word; }
   .me p:last-child { margin-bottom: 0; }
   .me a { color: var(--main); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(133, 117, 106, .4); word-break: break-all; }
+  /* 机机的小九九：信头可折起的小附注 */
+  .jj { margin: 0 0 10px; }
+  .jj-hd { display: inline-flex; align-items: center; gap: 5px; padding: 2px 0; border: 0; background: none; color: var(--gray); font: 400 15.5px/1.4 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; letter-spacing: .02em; cursor: pointer; }
+  body.song .jj-hd { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 15px; }
+  .jj-hd:active { color: var(--main); }
+  .jj-bulb { flex: none; opacity: .88; }
+  .jj-arw { flex: none; opacity: .78; transition: transform .2s ease; }
+  .jj.open .jj-arw { transform: rotate(90deg); }
+  .jj-bd { display: none; margin: 6px 0 4px 6px; padding: 2px 0 2px 12px; border-left: 1.5px solid rgba(163, 151, 141, .35); color: var(--main); font: 300 17px/1.6 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; letter-spacing: .01em; white-space: pre-wrap; word-break: break-word; opacity: .9; }
+  body.song .jj-bd { font: 400 15.5px/1.75 "Noto Serif SC", "Songti SC", serif; letter-spacing: .02em; }
+  .jj.open .jj-bd { display: block; }
   .empty { margin-top: 30vh; text-align: center; color: var(--gray); font-size: 14px; }
   .dock { flex: none; background: var(--dock); padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); }
   body.kb .dock { padding-bottom: 0; }   /* 键盘弹出来时底下那截横杠被键盘盖住了，不用再让 */
@@ -156,6 +167,9 @@ async function disc(i, btn) { const m = list[i], box = btn.closest(".me"), sel =
   } catch (_) { toast("没收上，再点一下"); } }
 function edit(i) { const m = list[i]; if (!m || sealed(i)) return toast("邮差来过了，这封封口了");
   editing = { at: m.at, text: m.text }; document.body.classList.add("editing"); say.value = m.text; fit(); say.focus(); say.placeholder = "改这封信……"; }
+const openNotes = new Set();
+const JJ_BULB = '<svg class="jj-bulb" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 21.5h4"/></svg>';
+const JJ_ARW = '<svg class="jj-arw" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
 function draw(keepPos) {
   const log = $("log"), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   if (!list.length) { log.replaceChildren(el("div", "empty", "这面墙还空着")); return; }
@@ -166,7 +180,15 @@ function draw(keepPos) {
         ims.forEach(pth => { const i = el("img"); i.alt = ""; pic(pth).then(u => { if (u) i.src = u; }); i.onclick = () => { $("bigImg").src = i.src; $("big").classList.add("on"); }; w.append(i); }); f.append(w); }
       if (m.text) { const w = el("div", "her"), b = el("div", "", m.text), tt = el("span", "t", m.at.slice(11, 16));
         b.append(tt); w.append(b); f.append(w); f.append(acts(idx, m.who === "xixi" && !sealed(idx) ? ["copy", "edit"] : ["copy"], true)); } return f; }
-    const w = el("div", "me"); m.text.split(/\n\s*\n/).forEach(t => { const p = el("p");
+    const w = el("div", "me");
+    if (m.note && m.note.trim()) {
+      const nk = m.at + "|" + idx, jj = el("div", "jj" + (openNotes.has(nk) ? " open" : ""));
+      const hd = el("button", "jj-hd"); hd.type = "button"; hd.setAttribute("aria-expanded", openNotes.has(nk) ? "true" : "false");
+      hd.innerHTML = JJ_BULB + "<span>机机的小九九</span>" + JJ_ARW;
+      hd.onclick = () => { const on = jj.classList.toggle("open"); hd.setAttribute("aria-expanded", on ? "true" : "false"); if (on) openNotes.add(nk); else openNotes.delete(nk); };
+      jj.append(hd, el("div", "jj-bd", m.note.trim())); w.append(jj);
+    }
+    m.text.split(/\n\s*\n/).forEach(t => { const p = el("p");
       t.trim().split(/(https?:\/\/\S+)/).forEach((s, i) => p.append(i % 2 ? Object.assign(el("a", "", s), { href: s }) : s)); w.append(p); }); w.append(acts(idx, ["copy", "disc"])); return w;
   }));
   alignT(); if (window.crabSleep) crabSleep(list[list.length - 1].who === "xixi");
